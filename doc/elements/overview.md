@@ -17,7 +17,8 @@ solid bodies under small- and finite-strain assumptions. They are suitable for
 bulk materials in two or three dimensions, including axisymmetric and
 thermo-mechanical problems. The available formulations cover small- and
 finite-strain kinematics, thermal expansion and conduction-related coupling,
-and surface heat-transfer effects. Choose an element according to the assumed
+and surface heat-transfer effects, such as convection on boundary edges and
+faces (`ThermalBC`, `ThermoSurface`). Choose an element according to the assumed
 strain regime, geometry, field variables, and material behavior. The individual
 pages provide the supported degrees of freedom, integration details, required
 material properties, and example `.pro` definitions.
@@ -29,6 +30,7 @@ finitestrainaxisym.md
 finitestraincontinuum.md
 smallstrainaxisym.md
 smallstraincontinuum.md
+thermalbc.md
 thermoaxiym.md
 thermocontinuum.md
 thermosmallstrainaxiym.md
@@ -65,18 +67,20 @@ truss.md
 
 ## Special Elements
 
-Special formulations include interface, cohesive-zone, and spring elements.
-These elements represent localized behavior that is not efficiently described
-by standard continuum or structural elements. Interface and cohesive elements
-can model separation, contact-like interactions, and damage along surfaces or
-between material regions, while spring elements provide discrete stiffness or
-connector behavior. They are often combined with other element types to model
-joints, supports, delamination, or other localized mechanical effects. Consult
-the individual pages for connectivity, degrees of freedom, and input syntax.
+Special formulations include interface, phase-field, spring, and load
+elements. These elements represent behavior that is not efficiently described
+by standard continuum or structural elements. Interface elements with a
+cohesive law model separation and damage along surfaces or between material
+regions, the phase-field element models fracture with a diffuse crack field,
+and spring elements provide discrete stiffness or connector behavior.
+`DistributedLoad` applies a traction or a normal pressure, scaled by the load
+factor, on boundary edges (2D) or faces (3D) of a continuum mesh. Consult the
+individual pages for connectivity, degrees of freedom, and input syntax.
 
 ```{toctree}
 :maxdepth: 1
 
+distributedload.md
 interface.md
 phasefield.md
 spring.md

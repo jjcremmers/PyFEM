@@ -3,7 +3,9 @@
 `Larc03` implements the LARC03 failure criterion for unidirectional composite
 plies under quasi-2D stress states. It distinguishes between matrix tension,
 matrix compression, fiber tension, and fiber compression, and uses a
-misaligned-frame check for fiber compression.
+misaligned-frame check for fiber compression. For matrix compression, the
+fracture-plane angle is selected by maximizing the Mohr–Coulomb interaction
+over the admissible plane angles, as in LaRC03 criterion #1.
 
 ```{warning}
 This page was generated with the assistance of AI and must be checked
@@ -43,6 +45,10 @@ Provide one of the following two sets:
 - `g`: mixed-mode weighting factor for matrix tension
 - `alpha0`: fracture-plane angle in radians
 - `alpha0_deg`: fracture-plane angle in degrees when `alpha0` is not given
+
+`alpha0` is the uniaxial transverse-compression calibration angle used to
+derive the transverse influence coefficient and transverse shear strength. It
+does not fix the fracture plane for general matrix-compression stress states.
 
 ## Example
 
