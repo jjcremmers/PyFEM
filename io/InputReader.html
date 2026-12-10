@@ -1,0 +1,1130 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InputReader &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MeshWriter" href="MeshWriter.html" />
+    <link rel="prev" title="HDF5Writer" href="HDF5Writer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">InputReader</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#degrees-of-freedom">Degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restart-from-a-dump-file">Restart from a dump file</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#the-property-file">The property file</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#syntax">Syntax</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#comments">Comments</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#other-pitfalls">Other pitfalls</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#top-level-keys">Top-level keys</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#command-line-options">Command-line options</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#the-mesh-file">The mesh file</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#nodes">Nodes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#elements">Elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#node-groups">Node groups</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#node-constraints">Node constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#external-forces">External forces</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gmsh-meshes">Gmsh meshes</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test">Example 1: patch test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-nodal-force">Example 2: nodal force</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-3-node-groups">Example 3: node groups</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-4-gmsh-mesh">Example 4: Gmsh mesh</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-5-a-named-constraint-table">Example 5: a named constraint table</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-6-overriding-keys-on-the-command-line">Example 6: overriding keys on the command line</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#the-property-tree">The property tree</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#parser">Parser</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#mesh-readers">Mesh readers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">InputReader</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/InputReader.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="inputreader">
+<h1>InputReader<a class="headerlink" href="#inputreader" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">InputReader</span></code> reads the input of an analysis and builds the two objects that
+all other parts of PyFEM work with: <code class="docutils literal notranslate"><span class="pre">props</span></code>, the tree of input parameters, and
+<code class="docutils literal notranslate"><span class="pre">globdat</span></code>, the global data (mesh, degrees of freedom, constraints, loads and
+state vectors). It is not an output module and has no block in the input
+file: the <code class="docutils literal notranslate"><span class="pre">pyfem</span></code> command calls it once, before the solver and the output
+modules are created. This page is the reference for the two input files it
+reads:</p>
+<ul class="simple">
+<li><p>the <strong>property file</strong> (<code class="docutils literal notranslate"><span class="pre">.pro</span></code>), with the element groups, the solver, the
+output modules and the models; see
+<a class="reference internal" href="#inputreader-pro">The property file</a>;</p></li>
+<li><p>the <strong>mesh file</strong> (usually <code class="docutils literal notranslate"><span class="pre">.dat</span></code>), named by the key <code class="docutils literal notranslate"><span class="pre">input</span></code> in the
+property file, with the nodes, elements, node groups, constraints and
+nodal forces, or a reference to a <a class="reference internal" href="#inputreader-gmsh">Gmsh mesh</a>; see
+<a class="reference internal" href="#inputreader-mesh">The mesh file</a>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">InputReader</span></code> can also restore a complete analysis state from a dump file
+written by <a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a>; see
+<a class="reference internal" href="#inputreader-restart">Restart from a dump file</a>.</p>
+<p>The PyFEM library is introduced in Section 1.6 (pp. 25–29) of <em>Non-Linear
+Finite Element Analysis of Solids and Structures</em> (de Borst, Crisfield,
+Remmers and Verhoosel, 2nd edition, 2012). Section 2.6 (pp. 53–62) of the
+book presents a linear finite element code and the patch tests whose input
+files are used in <a class="reference internal" href="#inputreader-example-1">Example 1</a>.</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">InputRead(</span> <span class="pre">fname</span> <span class="pre">,</span> <span class="pre">dname</span> <span class="pre">,</span> <span class="pre">parameters</span> <span class="pre">)</span></code> performs these steps:</p>
+<ol class="arabic simple">
+<li><p>If a dump file <code class="docutils literal notranslate"><span class="pre">dname</span></code> is given, it is loaded with <code class="docutils literal notranslate"><span class="pre">pickle</span></code>, and <code class="docutils literal notranslate"><span class="pre">props</span></code>
+is taken from it.</p></li>
+<li><p>If an input file <code class="docutils literal notranslate"><span class="pre">fname</span></code> is given, <code class="docutils literal notranslate"><span class="pre">.pro</span></code> is appended when the name does
+not end with <code class="docutils literal notranslate"><span class="pre">.pro</span></code>, and the file is parsed into <code class="docutils literal notranslate"><span class="pre">props</span></code> (this replaces
+the <code class="docutils literal notranslate"><span class="pre">props</span></code> of the dump file).</p></li>
+<li><p>Every override <code class="docutils literal notranslate"><span class="pre">name=value</span></code> of the command-line option <code class="docutils literal notranslate"><span class="pre">-p</span></code> is stored in
+<code class="docutils literal notranslate"><span class="pre">props</span></code> (see <a class="reference internal" href="#inputreader-cli">Command-line options</a>).</p></li>
+<li><p>If a dump file was given, <code class="docutils literal notranslate"><span class="pre">props</span></code> and the <code class="docutils literal notranslate"><span class="pre">globdat</span></code> of the dump file are
+returned; the mesh file is not read.</p></li>
+<li><p>Otherwise the mesh file is the value of <code class="docutils literal notranslate"><span class="pre">input</span></code>, relative to the
+directory of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file. The logger is configured from the block
+<code class="docutils literal notranslate"><span class="pre">logger</span></code> and the header <code class="docutils literal notranslate"><span class="pre">PyFEM</span> <span class="pre">analysis:</span> <span class="pre">&lt;file&gt;</span></code> is written.</p></li>
+<li><p>The nodes are read: the <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> blocks or the Gmsh mesh, and the
+<code class="docutils literal notranslate"><span class="pre">&lt;NodeGroup&gt;</span></code> blocks.</p></li>
+<li><p>The elements are read: the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block or the Gmsh mesh. Every
+element object is created here, with its material, from the element group
+block of the same name in <code class="docutils literal notranslate"><span class="pre">props</span></code>.</p></li>
+<li><p>The degrees of freedom are created from the elements, and the
+<code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> blocks are read.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">globdat</span></code> is created, with zero state and force vectors, and the
+<code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block is read into the external force vector.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">globdat.active</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code> to the name of the
+<code class="docutils literal notranslate"><span class="pre">.pro</span></code> file without extension, and the models listed in <code class="docutils literal notranslate"><span class="pre">models</span></code> are
+created.</p></li>
+</ol>
+<p>Each of steps 6 to 9 opens the mesh file again and looks for its own
+sections; text outside these sections is ignored.</p>
+</section>
+<section id="degrees-of-freedom">
+<h3>Degrees of freedom<a class="headerlink" href="#degrees-of-freedom" title="Link to this heading"></a></h3>
+<p>The degree-of-freedom types are collected from the elements (for example
+<code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> for 2D continuum elements, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code> in 3D, <code class="docutils literal notranslate"><span class="pre">phase</span></code> or <code class="docutils literal notranslate"><span class="pre">temp</span></code>
+for coupled elements), in the order in which they first occur. <strong>Every node
+gets every type</strong>, also nodes that are not connected to an element of that
+type. The degrees of freedom are numbered per node, in the order in which
+the nodes are read and, within a node, in the order of the types.</p>
+</section>
+<section id="restart-from-a-dump-file">
+<span id="inputreader-restart"></span><h3>Restart from a dump file<a class="headerlink" href="#restart-from-a-dump-file" title="Link to this heading"></a></h3>
+<p>A dump file written by <a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a> contains <code class="docutils literal notranslate"><span class="pre">props</span></code> and
+<code class="docutils literal notranslate"><span class="pre">globdat</span></code> at the end of a cycle. With, for example,</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>-d<span class="w"> </span>PatchTest4_3.dump
+</pre></div>
+</div>
+<p>the analysis continues from that state: the solver and the output modules
+are created again from <code class="docutils literal notranslate"><span class="pre">props</span></code>, and the solver continues with the next
+cycle (<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.cycle</span></code> is in the dump). With an input file as
+well,</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-d<span class="w"> </span>PatchTest4_3.dump
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">props</span></code> is read from the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file instead of the dump file, so that
+solver or output settings can be changed; the mesh file is not read.
+Overrides with <code class="docutils literal notranslate"><span class="pre">-p</span></code> are applied in both cases. Output files are written
+with the prefix stored in the dump. A dump written in the last cycle has
+<code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>, and a restart from it stops immediately.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">InputRead</span></code> returns <code class="docutils literal notranslate"><span class="pre">props</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat</span></code>. The log shows the number of nodes
+and elements, the node and element groups with their sizes, and the models.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">globdat</span></code> attribute</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodes</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">NodeSet</span></code>: coordinates per node ID, <code class="docutils literal notranslate"><span class="pre">rank</span></code> (dimension) and <code class="docutils literal notranslate"><span class="pre">groups</span></code> (node groups).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementSet</span></code>: element objects per element ID and <code class="docutils literal notranslate"><span class="pre">groups</span></code> (element groups).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dofs</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">DofSpace</span></code>: <code class="docutils literal notranslate"><span class="pre">dofTypes</span></code>, the numbering, and the constraints <code class="docutils literal notranslate"><span class="pre">cons</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">Dstate</span></code>, <code class="docutils literal notranslate"><span class="pre">fint</span></code>, <code class="docutils literal notranslate"><span class="pre">velo</span></code>, <code class="docutils literal notranslate"><span class="pre">acce</span></code></p></td>
+<td><p>Zero vectors of the length of the number of degrees of freedom.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fhat</span></code></p></td>
+<td><p>External force vector from <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solverStatus</span></code></p></td>
+<td><p>Cycle, iteration, time and load factor, all at their initial values.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outputNames</span></code></p></td>
+<td><p>Empty list of nodal output names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">active</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>Name of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file without extension, used by the output modules for their file names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">models</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelManager</span></code> with the models of <code class="docutils literal notranslate"><span class="pre">models</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code></p></td>
+<td><p>Wall-clock time at the start of <code class="docutils literal notranslate"><span class="pre">InputRead</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="the-property-file">
+<span id="inputreader-pro"></span><h2>The property file<a class="headerlink" href="#the-property-file" title="Link to this heading"></a></h2>
+<section id="syntax">
+<h3>Syntax<a class="headerlink" href="#syntax" title="Link to this heading"></a></h3>
+<p>The property file is a list of assignments, each ending with a semicolon:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>key = value;
+
+name =
+{
+  key = value;
+  ...
+};
+</pre></div>
+</div>
+<p>The parser works in two passes:</p>
+<ol class="arabic simple">
+<li><p>Every line whose first non-blank character is <code class="docutils literal notranslate"><span class="pre">#</span></code> is removed. Then <strong>all
+whitespace</strong> (spaces, tabs and line breaks) is removed from the file, also
+inside strings.</p></li>
+<li><p>The remaining text is read statement by statement: the text up to the
+next <code class="docutils literal notranslate"><span class="pre">=</span></code> is the key, and the value ends at the next <code class="docutils literal notranslate"><span class="pre">;</span></code>. A value that
+starts with <code class="docutils literal notranslate"><span class="pre">{</span></code> opens a block, which ends with <code class="docutils literal notranslate"><span class="pre">};</span></code>. Blocks can be nested
+to any depth.</p></li>
+</ol>
+<p>Keys are case-sensitive. A key that is assigned twice keeps the last value;
+a block that is defined twice is replaced, not merged. Every key is
+accepted: there is no check on misspelled or unused keys (see the page of
+the class that reads them).</p>
+<p>A value is converted as follows: <code class="docutils literal notranslate"><span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">false</span></code> become Booleans;
+otherwise the text is evaluated with Python’s <code class="docutils literal notranslate"><span class="pre">eval</span></code>, and when that fails
+the text itself is kept as a string. This gives these value types:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Example</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>String</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;PlaneStress&quot;;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;PlaneStress&quot;</span></code>. Whitespace inside the quotes is removed: <code class="docutils literal notranslate"><span class="pre">&quot;my</span> <span class="pre">mesh.dat&quot;</span></code> becomes <code class="docutils literal notranslate"><span class="pre">&quot;mymesh.dat&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Integer, float</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">maxCycle</span> <span class="pre">=</span> <span class="pre">20;</span></code>, <code class="docutils literal notranslate"><span class="pre">E</span> <span class="pre">=</span> <span class="pre">1.e6;</span></code></p></td>
+<td><p>Python <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Arithmetic expression</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">E</span> <span class="pre">=</span> <span class="pre">2*1.e5;</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">1/3;</span></code></p></td>
+<td><p>Evaluated once when the file is read (<code class="docutils literal notranslate"><span class="pre">200000.0</span></code>, <code class="docutils literal notranslate"><span class="pre">0.333...</span></code>). Only Python literals and operators can be used, no other keys and no functions such as <code class="docutils literal notranslate"><span class="pre">sin</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Boolean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onScreen</span> <span class="pre">=</span> <span class="pre">true;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code>; <code class="docutils literal notranslate"><span class="pre">false</span></code>, and Python’s <code class="docutils literal notranslate"><span class="pre">True</span></code> and <code class="docutils literal notranslate"><span class="pre">False</span></code>, also work.</p></td>
+</tr>
+<tr class="row-even"><td><p>Array</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">outputModules</span> <span class="pre">=</span> <span class="pre">[&quot;vtk&quot;,&quot;graph&quot;];</span></code>, <code class="docutils literal notranslate"><span class="pre">unitStrain</span> <span class="pre">=</span> <span class="pre">[0.034,0.15,0.01];</span></code></p></td>
+<td><p>Python <code class="docutils literal notranslate"><span class="pre">list</span></code>. The text between the brackets is split at the commas and every element is converted as above.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Block</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">material</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">};</span></code></p></td>
+<td><p>A nested property tree.</p></td>
+</tr>
+<tr class="row-even"><td><p>Unquoted word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">PlaneStress;</span></code></p></td>
+<td><p>The string <code class="docutils literal notranslate"><span class="pre">&quot;PlaneStress&quot;</span></code>, because <code class="docutils literal notranslate"><span class="pre">eval</span></code> fails; but a word that is a Python built-in name (<code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">input</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>, …) gives that Python object. Always quote strings.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Keys of the type Expression, such as <code class="docutils literal notranslate"><span class="pre">loadFunc</span> <span class="pre">=</span> <span class="pre">&quot;t&quot;;</span></code> in the solvers, are
+stored as strings and evaluated later by the class that uses them; see the
+page of that class for the variables they may use.</p>
+<p>Arrays cannot be nested: <code class="docutils literal notranslate"><span class="pre">[[1,2],[3,4]]</span></code> gives the four strings <code class="docutils literal notranslate"><span class="pre">&quot;[1&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;2]&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;[3&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;4]&quot;</span></code>. An empty array <code class="docutils literal notranslate"><span class="pre">[]</span></code> gives a list with one empty
+string.</p>
+</section>
+<section id="comments">
+<h3>Comments<a class="headerlink" href="#comments" title="Link to this heading"></a></h3>
+<p>The only safe comment is a line that starts with <code class="docutils literal notranslate"><span class="pre">#</span></code> (leading spaces are
+allowed):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Young&#39;s modulus and Poisson&#39;s ratio
+E  = 1.e6;
+nu = 0.25;
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Comments anywhere else change the input without an error message:</p>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">#</span></code> <strong>after a value</strong> is not removed. Because whitespace is removed,
+the comment text is glued to the next key: in <code class="docutils literal notranslate"><span class="pre">E</span> <span class="pre">=</span> <span class="pre">1.e6;</span> <span class="pre">#</span> <span class="pre">modulus</span></code>
+followed by <code class="docutils literal notranslate"><span class="pre">nu</span> <span class="pre">=</span> <span class="pre">0.25;</span></code>, the key <code class="docutils literal notranslate"><span class="pre">nu</span></code> becomes <code class="docutils literal notranslate"><span class="pre">#modulusnu</span></code> and <code class="docutils literal notranslate"><span class="pre">nu</span></code> is
+lost. When the next text is <code class="docutils literal notranslate"><span class="pre">};</span></code>, the block is not closed, and all
+following input ends up inside it. The example files
+<code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/oriented_shear.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">simple_tension.pro</span></code> and
+<code class="docutils literal notranslate"><span class="pre">examples/materials/sintering/free_sintering.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pressure_sintering.pro</span></code> are affected.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">//</span></code> comment removes the comment text <strong>and the next assignment</strong> up to
+its <code class="docutils literal notranslate"><span class="pre">;</span></code>. <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">h</span> <span class="pre">=</span> <span class="pre">8;</span></code> therefore disables the assignment <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">=</span> <span class="pre">8;</span></code>, but
+<code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">modulus</span></code> followed by <code class="docutils literal notranslate"><span class="pre">E</span> <span class="pre">=</span> <span class="pre">1.e6;</span></code> removes <code class="docutils literal notranslate"><span class="pre">E</span></code>. A <code class="docutils literal notranslate"><span class="pre">//</span></code> comment in front
+of a block removes the block name and its first assignment; the rest of
+the block is read at the wrong level and the parser stops at its <code class="docutils literal notranslate"><span class="pre">};</span></code>.</p></li>
+</ul>
+</div>
+</section>
+<section id="other-pitfalls">
+<h3>Other pitfalls<a class="headerlink" href="#other-pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>A missing <code class="docutils literal notranslate"><span class="pre">;</span></code> after a value makes the next assignment part of the value:
+<code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">1.0</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">2.0;</span></code> gives the string <code class="docutils literal notranslate"><span class="pre">&quot;1.0e=2.0&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">d</span></code>.</p></li>
+<li><p>A missing <code class="docutils literal notranslate"><span class="pre">;</span></code> after <code class="docutils literal notranslate"><span class="pre">}</span></code> makes all following keys part of the block.</p></li>
+<li><p>A string cannot contain <code class="docutils literal notranslate"><span class="pre">;</span></code>.</p></li>
+<li><p>Dotted keys such as <code class="docutils literal notranslate"><span class="pre">solver.type</span> <span class="pre">=</span> <span class="pre">&quot;LinearSolver&quot;;</span></code> stop the parser with a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code>; write the block instead. Dotted names do work with <code class="docutils literal notranslate"><span class="pre">-p</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">include</span> <span class="pre">&quot;file&quot;;</span></code> statement exists in the parser, but it always stops
+with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> after reading the included file, so it cannot be
+used.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<section id="top-level-keys">
+<h3>Top-level keys<a class="headerlink" href="#top-level-keys" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">input</span></code></p></td>
+<td><p>Name of the mesh file, relative to the directory of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file.</p></td>
+<td><p>String</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solver</span></code></p></td>
+<td><p>Solver block with its <code class="docutils literal notranslate"><span class="pre">type</span></code>; see the solver pages, for example <a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outputModules</span></code></p></td>
+<td><p>Names of the output modules, in the order in which they run.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default no output. Every name needs a block with a <code class="docutils literal notranslate"><span class="pre">type</span></code>. A name without a block stops with an <code class="docutils literal notranslate"><span class="pre">UnboundLocalError</span></code> when it is the first name, and otherwise creates the module of the previous name again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">models</span></code></p></td>
+<td><p>Names of the models, for example <code class="docutils literal notranslate"><span class="pre">[&quot;rve&quot;]</span></code>; see the <a class="reference internal" href="../models/overview.html"><span class="std std-doc">models overview</span></a>.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional. Every name needs a block with a <code class="docutils literal notranslate"><span class="pre">type</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logger</span></code></p></td>
+<td><p>Block with the key <code class="docutils literal notranslate"><span class="pre">level</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;info&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;warning&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;critical&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;info&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>element group</em></p></td>
+<td><p>One block per element group of the mesh file, named as the group, with the element <code class="docutils literal notranslate"><span class="pre">type</span></code>, the element keys and a <code class="docutils literal notranslate"><span class="pre">material</span></code> block; see the <a class="reference internal" href="../elements/overview.html"><span class="std std-doc">elements overview</span></a>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for every group whose elements are to be used.</p></td>
+</tr>
+<tr class="row-even"><td><p><em>module block</em></p></td>
+<td><p>One block per name in <code class="docutils literal notranslate"><span class="pre">outputModules</span></code> and <code class="docutils literal notranslate"><span class="pre">models</span></code>, with its <code class="docutils literal notranslate"><span class="pre">type</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>See the page of the module.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The order of the blocks in the file does not matter. Element lines in the
+mesh file whose group has no block in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file are skipped without
+a message. An element group block without <code class="docutils literal notranslate"><span class="pre">type</span></code> stops with
+<code class="docutils literal notranslate"><span class="pre">Missing</span> <span class="pre">type</span> <span class="pre">for</span> <span class="pre">model</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</section>
+<section id="command-line-options">
+<span id="inputreader-cli"></span><h3>Command-line options<a class="headerlink" href="#command-line-options" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span><span class="o">[</span>input_file<span class="o">]</span><span class="w"> </span><span class="o">[</span>-i<span class="w"> </span>INPUT<span class="o">]</span><span class="w"> </span><span class="o">[</span>-d<span class="w"> </span>DUMP<span class="o">]</span><span class="w"> </span><span class="o">[</span>-p<span class="w"> </span><span class="nv">NAME</span><span class="o">=</span>VALUE<span class="w"> </span>...<span class="o">]</span><span class="w"> </span><span class="o">[</span>--version<span class="o">]</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">input_file</span></code>, <code class="docutils literal notranslate"><span class="pre">-i</span></code>, <code class="docutils literal notranslate"><span class="pre">--input</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file; the extension may be left out. Give it in only one of the two ways.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-d</span></code>, <code class="docutils literal notranslate"><span class="pre">--dump</span></code></p></td>
+<td><p>A dump file of <a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a> to restart from; see <a class="reference internal" href="#inputreader-restart">Restart from a dump file</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-p</span></code>, <code class="docutils literal notranslate"><span class="pre">--param</span></code></p></td>
+<td><p>Override a key, as <code class="docutils literal notranslate"><span class="pre">name=value</span></code>; can be repeated.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--version</span></code></p></td>
+<td><p>Print the PyFEM version.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-test</span></code>, <code class="docutils literal notranslate"><span class="pre">-coverage</span></code></p></td>
+<td><p>Run the unit tests (developers); see the <a class="reference internal" href="../installation/installation.html"><span class="std std-doc">installation guide</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>An override is applied after the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file is read and before the mesh file
+is read, so <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">input=other.dat</span></code> selects another mesh file. A name with dots
+selects a key in a block, for example <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">solver.maxCycle=10</span></code> or
+<code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">ContElem.material.E=2.e6</span></code>; the value is converted as in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file,
+and the blocks on the path must exist. A name without dots sets a top-level
+key, and its value is stored as a string <strong>without conversion</strong>: for
+example, <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">E=210000</span></code> stores the string <code class="docutils literal notranslate"><span class="pre">&quot;210000&quot;</span></code> at the top level, which
+no element reads.</p>
+</section>
+</section>
+<section id="the-mesh-file">
+<span id="inputreader-mesh"></span><h2>The mesh file<a class="headerlink" href="#the-mesh-file" title="Link to this heading"></a></h2>
+<p>The mesh file contains sections between tags such as <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;/Nodes&gt;</span></code>. Text outside the sections is ignored, so a header of <code class="docutils literal notranslate"><span class="pre">#</span></code> lines is
+allowed. Node and element IDs are integers; they need not be contiguous or
+start at 0. The readers recognise the tags in different ways:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Section</p></th>
+<th class="head"><p>Opening tag</p></th>
+<th class="head"><p>Blocks read</p></th>
+<th class="head"><p>Separator of entries</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code></p></td>
+<td><p>leading spaces allowed</p></td>
+<td><p>all</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code></p></td>
+<td><p><strong>must start in column 1</strong>, also <code class="docutils literal notranslate"><span class="pre">&lt;/Elements&gt;</span></code></p></td>
+<td><p>the first</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NodeGroup</span> <span class="pre">name=&quot;...&quot;&gt;</span></code></p></td>
+<td><p>leading spaces allowed</p></td>
+<td><p>all</p></td>
+<td><p>whitespace</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints</span> <span class="pre">name=&quot;...&quot;&gt;</span></code></p></td>
+<td><p>leading whitespace allowed</p></td>
+<td><p>all</p></td>
+<td><p>one entry per line</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code></p></td>
+<td><p>anywhere on the line; no <code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>the first</p></td>
+<td><p>one entry per line</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gmsh</span> <span class="pre">=</span> <span class="pre">&quot;file.msh&quot;</span></code></p></td>
+<td><p>must start in column 1</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>When the mesh file has no <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> tag in column 1 and no <code class="docutils literal notranslate"><span class="pre">gmsh</span></code> line,
+the element reader does not stop at the end of the file: PyFEM hangs
+after <code class="docutils literal notranslate"><span class="pre">Reading</span> <span class="pre">elements</span></code>. An indented <code class="docutils literal notranslate"><span class="pre">&lt;/Elements&gt;</span></code> makes the reader read the
+next sections as elements and stop with a <code class="docutils literal notranslate"><span class="pre">NameError</span></code>.</p>
+</div>
+<section id="nodes">
+<h3>Nodes<a class="headerlink" href="#nodes" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
+  ID  x  y  [z] ;
+&lt;/Nodes&gt;
+</pre></div>
+</div>
+<p>One node per entry: the node ID and its coordinates, separated by spaces.
+Several entries can be on one line, each ended by <code class="docutils literal notranslate"><span class="pre">;</span></code>. The dimension of the
+mesh (<code class="docutils literal notranslate"><span class="pre">rank</span></code>, 1, 2 or 3) is the number of coordinates of the first node; the
+other nodes are not checked. An entry that starts with <code class="docutils literal notranslate"><span class="pre">//</span></code> or <code class="docutils literal notranslate"><span class="pre">#</span></code> ends the
+line. A node ID that is used twice stops with <code class="docutils literal notranslate"><span class="pre">ID</span> <span class="pre">...</span> <span class="pre">already</span> <span class="pre">exists</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A single tab is not a separator: a line <code class="docutils literal notranslate"><span class="pre">3&lt;TAB&gt;1.0&lt;TAB&gt;1.0;</span></code> is skipped
+without a message, and an element that uses node 3 then stops with
+<code class="docutils literal notranslate"><span class="pre">Node</span> <span class="pre">ID</span> <span class="pre">3</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code>. Use spaces, or at least two whitespace
+characters, between the values. The same holds for <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code>.</p>
+</div>
+</section>
+<section id="elements">
+<h3>Elements<a class="headerlink" href="#elements" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  ID  &quot;group&quot;  node1  node2  ...  ;
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<p>One element per entry: the element ID, the name of the element group in
+quotes (single or double), and the node IDs. Several entries can be on one
+line. The group name selects the block of that name in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file,
+which gives the element type and its material; the number of nodes gives
+the shape of the element (see the <a class="reference internal" href="../elements/overview.html"><span class="std std-doc">elements overview</span></a>
+and the page of the element). A node that does not exist stops with
+<code class="docutils literal notranslate"><span class="pre">Node</span> <span class="pre">ID</span> <span class="pre">...</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code>. Elements of a group without a block in the
+<code class="docutils literal notranslate"><span class="pre">.pro</span></code> file are skipped.</p>
+</section>
+<section id="node-groups">
+<h3>Node groups<a class="headerlink" href="#node-groups" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeGroup name=&quot;Left&quot;&gt;
+  0 10 20 30
+&lt;/NodeGroup&gt;
+</pre></div>
+</div>
+<p>All integers on the lines of the block, separated by whitespace, are node
+IDs; other text is ignored, so braces <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">0</span> <span class="pre">10</span> <span class="pre">20</span> <span class="pre">30</span> <span class="pre">}</span></code> are allowed, but
+<code class="docutils literal notranslate"><span class="pre">0;</span> <span class="pre">10;</span></code> gives no node at all. Blocks with the same name are merged, and
+duplicate IDs are removed. A group with no valid ID is not created. Node
+groups are used in <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code>, by output modules such as
+<a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> and by models such as
+<a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a>.</p>
+</section>
+<section id="node-constraints">
+<span id="inputreader-nodeconstraints"></span><h3>Node constraints<a class="headerlink" href="#node-constraints" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+  dof[node] = value;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>Each line prescribes the value of one degree of freedom: the type (<code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>,
+<code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code>, …), in brackets a node ID or the name of a node group, and
+the value, a number or an arithmetic expression. With a group name, the
+value is prescribed on all nodes of the group. The type must be a
+degree-of-freedom type of the elements; otherwise the reader stops with
+<code class="docutils literal notranslate"><span class="pre">DOF</span> <span class="pre">type</span> <span class="pre">&quot;...&quot;</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code>.</p>
+<p>The prescribed values are multiplied by the load factor of the solver.
+A table can be given a name:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints name=&quot;nodes1&quot;&gt;
+  u[10] = 0.001;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>A table without a name has the name <code class="docutils literal notranslate"><span class="pre">None</span></code>. Solvers with load cases, such as
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> and
+<a class="reference internal" href="../solvers/StaggeredSolver.html"><span class="std std-doc">StaggeredSolver</span></a>, scale a named table with
+the load function of a load case (<code class="docutils literal notranslate"><span class="pre">nodeTable</span> <span class="pre">=</span> <span class="pre">&quot;nodes1&quot;;</span></code>), and all other
+tables with the main load factor.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The line format is strict:</p>
+<ul class="simple">
+<li><p>Exactly one <code class="docutils literal notranslate"><span class="pre">;</span></code> per line. A line with two entries, <code class="docutils literal notranslate"><span class="pre">u[1]</span> <span class="pre">=</span> <span class="pre">0.0;</span> <span class="pre">v[1]</span> <span class="pre">=</span> <span class="pre">0.0;</span></code>,
+is <strong>ignored</strong> without a message.</p></li>
+<li><p>A comment after the <code class="docutils literal notranslate"><span class="pre">;</span></code> is allowed. A comment line that contains a <code class="docutils literal notranslate"><span class="pre">;</span></code>,
+such as <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">u[4]</span> <span class="pre">=</span> <span class="pre">0.0;</span></code>, stops with <code class="docutils literal notranslate"><span class="pre">DOF</span> <span class="pre">type</span> <span class="pre">&quot;//</span> <span class="pre">u&quot;</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code>;
+remove such lines instead of commenting them out.</p></li>
+<li><p>The same degree of freedom twice in one table <strong>adds</strong> the values.</p></li>
+<li><p>Two tables with the same name (also two tables without a name): the
+values of the first table are lost, and its degrees of freedom are fixed
+at zero.</p></li>
+<li><p>A node group named as a Python built-in (<code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>, <code class="docutils literal notranslate"><span class="pre">id</span></code>, …)
+cannot be used.</p></li>
+<li><p>The reader also accepts linear dependencies such as <code class="docutils literal notranslate"><span class="pre">u[3]</span> <span class="pre">=</span> <span class="pre">0.5*u[4];</span></code>,
+but building the constraints then stops with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, so they cannot
+be used.</p></li>
+</ul>
+</div>
+</section>
+<section id="external-forces">
+<h3>External forces<a class="headerlink" href="#external-forces" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;ExternalForces&gt;
+  dof[node] = value;
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+<p>Each line gives the value of one component of the external force vector
+<code class="docutils literal notranslate"><span class="pre">globdat.fhat</span></code>, which the solvers multiply by their load factor. The node
+must be a node ID: a group name stops with a <code class="docutils literal notranslate"><span class="pre">NameError</span></code>. Only the first
+<code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block is read, and a <code class="docutils literal notranslate"><span class="pre">name</span></code> in the tag makes the block
+unrecognised. The same degree of freedom twice keeps the last value. The
+rules of <a class="reference internal" href="#inputreader-nodeconstraints">Node constraints</a> for <code class="docutils literal notranslate"><span class="pre">;</span></code> and
+comments also apply here. The
+section can be empty or left out.</p>
+</section>
+<section id="gmsh-meshes">
+<span id="inputreader-gmsh"></span><h3>Gmsh meshes<a class="headerlink" href="#gmsh-meshes" title="Link to this heading"></a></h3>
+<p>Instead of <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code>, the mesh file can refer to a Gmsh
+mesh in its first column:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gmsh = &quot;two_fibres.msh&quot;
+</pre></div>
+</div>
+<p>The quotes are required; a final <code class="docutils literal notranslate"><span class="pre">;</span></code> is optional. The mesh is read with
+<a class="reference external" href="https://github.com/nschloe/meshio">meshio</a> (<code class="docutils literal notranslate"><span class="pre">file_format=&quot;gmsh&quot;</span></code>), which
+must be installed. Then:</p>
+<ul class="simple">
+<li><p>The <strong>file name is relative to the working directory</strong>, not to the
+directory of the mesh file. Run PyFEM from the directory of the mesh, or
+give a path that is valid from where PyFEM is started.</p></li>
+<li><p>All nodes of the mesh are read, numbered from 0 in the order of
+<code class="docutils literal notranslate"><span class="pre">mesh.points</span></code> in meshio; these are the node IDs to use in
+<code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>, not the Gmsh node tags.</p></li>
+<li><p>The mesh is 3D when it contains tetrahedra, hexahedra, wedges or pyramids,
+and 2D otherwise; in 2D the <span class="math notranslate nohighlight">\(z\)</span> coordinate is dropped.</p></li>
+<li><p>Every physical group (<code class="docutils literal notranslate"><span class="pre">Physical</span> <span class="pre">Point</span></code>, <code class="docutils literal notranslate"><span class="pre">Curve</span></code>, <code class="docutils literal notranslate"><span class="pre">Surface</span></code>, <code class="docutils literal notranslate"><span class="pre">Volume</span></code>)
+becomes a <strong>node group</strong> with all nodes of its cells.</p></li>
+<li><p>The cells of a physical group whose name is an element group in the
+<code class="docutils literal notranslate"><span class="pre">.pro</span></code> file become the <strong>elements</strong> of that group. The element IDs are
+numbered from 0 over the cells of all physical groups, so they are not
+contiguous. Cells that are not in a physical group are not used.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;NodeGroup&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> are read from the
+mesh file as usual. The <a class="reference internal" href="../tutorials/gmsh_input_tutorial.html"><span class="std std-doc">Gmsh tutorial</span></a>
+shows the complete workflow.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test">
+<span id="inputreader-example-1"></span><h3>Example 1: patch test<a class="headerlink" href="#example-1-patch-test" title="Link to this heading"></a></h3>
+<p>The patch tests of Section 2.6 of the book. From
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>,
+without the header of <code class="docutils literal notranslate"><span class="pre">#</span></code> lines:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input = &quot;PatchTest4.dat&quot;;
+
+ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E    = 1.e6;
+    nu   = 0.25;
+  };
+};
+
+solver =
+{
+  type = &quot;LinearSolver&quot;;
+};
+
+outputModules = [&quot;vtk&quot;,&quot;output&quot;,&quot;h5&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+};
+
+output =
+{
+  type = &quot;OutputWriter&quot;;
+
+  onScreen = true;
+};
+
+h5 =
+{
+  type = &quot;HDF5Writer&quot;;
+};
+</pre></div>
+</div>
+<p>The mesh file
+<a class="reference download internal" download="" href="../_downloads/ac6126acf1969a464e10c30061bc4594/PatchTest4.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.dat</span></code></span></a> has
+several nodes and elements on one line, IDs that are not contiguous, and
+lines disabled with <code class="docutils literal notranslate"><span class="pre">//</span></code> (in the mesh file, unlike the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file, a <code class="docutils literal notranslate"><span class="pre">//</span></code>
+at the start of an entry only disables that line):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
+  0 0.0  0.0  ; 1 0.24 0.0 ;
+//  1 0.24 0.0  ;
+ 22 0.24 0.12 ;
+  3 0.0  0.12 ;
+ 14 0.04 0.02 ;
+  5 0.18 0.03 ;
+  6 0.16 0.08 ;
+ 99 0.08 0.08 ;
+&lt;/Nodes&gt;
+
+&lt;Elements&gt;
+  1 &quot;ContElem&quot; 0 1 5 14;  4 &quot;ContElem&quot; 3 0 14 99;
+
+  2 &quot;ContElem&quot; 1 22 6 5;
+  3 &quot;ContElem&quot; 22 3 99 6;
+//  4 &quot;ContElem&quot; 3 0 4 99;
+  5 &quot;ContElem&quot; 14 5    6 99;
+&lt;/Elements&gt;
+
+&lt;NodeConstraints&gt;
+ u[0] = 0.0;
+ v[0] = 0.0;
+ u[1]    = 2.4e-4;
+ v[1] = 1.2e-4;
+ u[22] = 3.0e-4;
+ v[22] = 2.4e-4;
+ u[3] = 6.0e-5;
+ v[3] = 1.2e-4;
+&lt;/NodeConstraints&gt;
+
+&lt;ExternalForces&gt;
+
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> in the element lines is the name of the element
+group block in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file.</p>
+</section>
+<section id="example-2-nodal-force">
+<h3>Example 2: nodal force<a class="headerlink" href="#example-2-nodal-force" title="Link to this heading"></a></h3>
+<p>From <a class="reference download internal" download="" href="../_downloads/3810a8953468d4ffc226930d3e4486cc/cantilever8.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/cantilever8.dat</span></code></span></a>,
+a cantilever beam with eight-node elements, loaded by a vertical force on
+node 48 (single quotes around the group name are also allowed; lines left
+out):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  1  &#39;ContElem&#39;    0  1  2  22  34  33  32  21  ;
+  2  &#39;ContElem&#39;    2  3  4  23  36  35  34  22  ;
+  ...
+&lt;/Elements&gt;
+
+&lt;ExternalForces&gt;
+ v[48] = 0.01;
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+</section>
+<section id="example-3-node-groups">
+<h3>Example 3: node groups<a class="headerlink" href="#example-3-node-groups" title="Link to this heading"></a></h3>
+<p>From <a class="reference download internal" download="" href="../_downloads/27588bd0fd9fd382730db1777d7d0f87/rve_test01.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.dat</span></code></span></a>,
+where the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model uses the node groups <code class="docutils literal notranslate"><span class="pre">Left</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Right</span></code>, <code class="docutils literal notranslate"><span class="pre">Top</span></code> and <code class="docutils literal notranslate"><span class="pre">Bottom</span></code> of a unit cell:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeGroup name=&quot;Left&quot;&gt;
+ { 0 10 20 30 }
+&lt;/NodeGroup&gt;
+
+&lt;NodeGroup name=&quot;Right&quot;&gt;
+ { 3 13 23 33 }
+&lt;/NodeGroup&gt;
+
+&lt;NodeGroup name=&quot;Top&quot;&gt;
+ { 30 31 32 33 }
+&lt;/NodeGroup&gt;
+
+&lt;NodeGroup name=&quot;Bottom&quot;&gt;
+ { 0 1 2 3 }
+&lt;/NodeGroup&gt;
+</pre></div>
+</div>
+<p>The model is activated in
+<a class="reference download internal" download="" href="../_downloads/05e5d66433145801d3f8c6566f69004b/rve_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.pro</span></code></span></a>
+with a <code class="docutils literal notranslate"><span class="pre">models</span></code> line and a block of that name:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>models = [&quot;rve&quot;];
+
+rve =
+{
+  type = &quot;RVE&quot;;
+  unitStrain = [0.034,0.15,0.01];
+};
+</pre></div>
+</div>
+</section>
+<section id="example-4-gmsh-mesh">
+<h3>Example 4: Gmsh mesh<a class="headerlink" href="#example-4-gmsh-mesh" title="Link to this heading"></a></h3>
+<p>From <a class="reference download internal" download="" href="../_downloads/f7b884fc1b8aa88eb4cf92b132e09b16/two_fibres.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/two_fibres.dat</span></code></span></a>,
+the complete mesh file:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gmsh = &quot;two_fibres.msh&quot;
+
+&lt;NodeConstraints&gt;
+  u[Right] = 2.5;
+  v[Right] = 0.0;
+  u[Left]  = 0.0;
+  v[Left]  = 0.0;
+&lt;/NodeConstraints&gt;
+
+&lt;ExternalForces&gt;
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+<p>The Gmsh geometry <code class="docutils literal notranslate"><span class="pre">two_fibres.geo</span></code> defines the physical surfaces <code class="docutils literal notranslate"><span class="pre">Epoxy</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Fibre</span></code> and <code class="docutils literal notranslate"><span class="pre">Fibre2</span></code>, the physical curves <code class="docutils literal notranslate"><span class="pre">Left</span></code> and <code class="docutils literal notranslate"><span class="pre">Right</span></code> and the
+physical point <code class="docutils literal notranslate"><span class="pre">SinglePoint</span></code>. In
+<a class="reference download internal" download="" href="../_downloads/95f6a9971f28843a57374e1cac371c27/two_fibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/two_fibres.pro</span></code></span></a>, the
+three surfaces are element groups:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoxy =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrain&quot;;
+    E    = 1.e5;
+    nu   = 0.25;
+  };
+};
+</pre></div>
+</div>
+<p>and similarly <code class="docutils literal notranslate"><span class="pre">Fibre</span></code> and <code class="docutils literal notranslate"><span class="pre">Fibre2</span></code> with <code class="docutils literal notranslate"><span class="pre">E</span> <span class="pre">=</span> <span class="pre">1.e6</span></code>. The curves and the point
+have no block; they are only node groups, used in <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> and by
+the <a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> (<code class="docutils literal notranslate"><span class="pre">node</span> <span class="pre">=</span> <span class="pre">&quot;SinglePoint&quot;;</span></code>). The example must
+be run from <code class="docutils literal notranslate"><span class="pre">examples/gmsh</span></code>, because the name <code class="docutils literal notranslate"><span class="pre">two_fibres.msh</span></code> is relative to
+the working directory.</p>
+</section>
+<section id="example-5-a-named-constraint-table">
+<h3>Example 5: a named constraint table<a class="headerlink" href="#example-5-a-named-constraint-table" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/fb51fcc56b5cf459588f11070bd7a289/Dogbone9new.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9new.dat</span></code></span></a>,
+a table without a name with the supports, and a table <code class="docutils literal notranslate"><span class="pre">nodes1</span></code> with the
+prescribed displacement:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+ u[1] = 0.0;
+ v[1] = 0.0;
+ u[11] = 0.0;
+ v[11] = 0.0;
+
+ v[10] = 0.0;
+ v[20] = 0.0;
+
+&lt;/NodeConstraints&gt;
+
+&lt;NodeConstraints name = &quot;nodes1&quot; &gt;
+ u[10] = 0.001;
+ u[20] = 0.001;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>The solver block of
+<a class="reference download internal" download="" href="../_downloads/1de7ea09b4a82a4db5da5fcc5c2f5697/Dogbone9new.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9new.pro</span></code></span></a>
+scales the table <code class="docutils literal notranslate"><span class="pre">nodes1</span></code> with a load case (other keys left out):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+  ...
+  loadCases = [&quot;loadCase1&quot;];
+
+  loadCase1 =
+  {
+    nodeTable = &quot;nodes1&quot;;
+    loadFunc  = &quot;0.25*t&quot;;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-6-overriding-keys-on-the-command-line">
+<h3>Example 6: overriding keys on the command line<a class="headerlink" href="#example-6-overriding-keys-on-the-command-line" title="Link to this heading"></a></h3>
+<p>This is an illustration. The patch test of Example 1 with another Young’s
+modulus, and a run with another mesh file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-p<span class="w"> </span>ContElem.material.E<span class="o">=</span><span class="m">2</span>.e6
+pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-p<span class="w"> </span><span class="nv">input</span><span class="o">=</span>PatchTest4_fine.dat
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Other patch tests, in 2D and 3D:
+<a class="reference download internal" download="" href="../_downloads/16022e7f1d9cad88b09c13d6cdec5b20/PatchTest3.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest3.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/e579b2171305dde15eda52fed7079f6b/PatchTest8.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/dc09252a69ea11440e6f60601dcacba1/PatchTest9.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest9.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/6051990224fbad42d444a87d42dcfe8a/PatchTest8_3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code></span></a>.</p></li>
+<li><p>A 3D Gmsh mesh:
+<a class="reference download internal" download="" href="../_downloads/b8a4895a94b4327f8f1211bfd6ad6b09/twist.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/twist.pro</span></code></span></a> with
+<a class="reference download internal" download="" href="../_downloads/010872362ecbc444d95086fc9fc27f02/twist.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/twist.dat</span></code></span></a>.</p></li>
+<li><p>Gmsh meshes of unit cells:
+<a class="reference download internal" download="" href="../_downloads/c515d5e7ab95d5957fef463489af5a8c/twofibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/composite/twofibres.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/io/InputReader.py</span></code>: the functions
+<code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.io.InputReader.InputRead()</span></code> (the reader),
+<code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.io.InputReader.InputReader()</span></code> (the same, from an argument
+list) and <code class="docutils literal notranslate"><span class="pre">getArguments</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">parse_arguments</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/core/cli.py</span></code>. There is no class and no base class.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/util/fileParser.py</span></code>: the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> parser
+<code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.util.fileParser.fileParser()</span></code> with <code class="docutils literal notranslate"><span class="pre">readBlock</span></code>, <code class="docutils literal notranslate"><span class="pre">readItem</span></code>,
+<code class="docutils literal notranslate"><span class="pre">storeValue</span></code> and <code class="docutils literal notranslate"><span class="pre">cleanVariable</span></code>, and
+<code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.util.fileParser.readNodeTable()</span></code> for tables of the form
+<code class="docutils literal notranslate"><span class="pre">dof[node]</span> <span class="pre">=</span> <span class="pre">value;</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/util/dataStructures.py</span></code>:
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.dataStructures.Properties</span></code> (the <code class="docutils literal notranslate"><span class="pre">props</span></code> tree) and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.dataStructures.GlobalData</span></code> (<code class="docutils literal notranslate"><span class="pre">globdat</span></code>, reads
+<code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/fem/NodeSet.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pyfem/fem/ElementSet.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pyfem/fem/DofSpace.py</span></code>
+and <code class="docutils literal notranslate"><span class="pre">pyfem/fem/Constrainer.py</span></code>: the classes that read and store the mesh,
+the elements, the degrees of freedom and the constraints.</p></li>
+<li><p>Callers of <code class="docutils literal notranslate"><span class="pre">InputRead</span></code>: <code class="docutils literal notranslate"><span class="pre">main</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/core/cli.py</span></code> (the <code class="docutils literal notranslate"><span class="pre">pyfem</span></code>
+command), <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.core.api.PyFEMAPI</span></code>, the GUI in
+<code class="docutils literal notranslate"><span class="pre">pyfem/gui/app.py</span></code>, and the material
+<a class="reference internal" href="../materials/micromodel.html"><span class="std std-doc">MicroModel</span></a>, which reads the input of the
+micro model with it.</p></li>
+</ul>
+</section>
+<section id="the-property-tree">
+<h3>The property tree<a class="headerlink" href="#the-property-tree" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Properties</span></code> stores every key as an attribute; <code class="docutils literal notranslate"><span class="pre">props.solver.type</span></code> is the
+key <code class="docutils literal notranslate"><span class="pre">type</span></code> in the block <code class="docutils literal notranslate"><span class="pre">solver</span></code>. Iteration (<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">name,</span> <span class="pre">val</span> <span class="pre">in</span> <span class="pre">props</span></code>) uses
+<code class="docutils literal notranslate"><span class="pre">dir()</span></code>: the keys come in alphabetical order, not in the order of the file,
+and the method <code class="docutils literal notranslate"><span class="pre">store</span></code> is included. The base classes of elements, materials,
+modules and models copy all pairs to attributes, so they also get an
+attribute <code class="docutils literal notranslate"><span class="pre">store</span></code>. <code class="docutils literal notranslate"><span class="pre">Properties.store(</span> <span class="pre">key</span> <span class="pre">,</span> <span class="pre">val</span> <span class="pre">)</span></code> is used by <code class="docutils literal notranslate"><span class="pre">-p</span></code>: it
+converts the value with <code class="docutils literal notranslate"><span class="pre">cleanVariable</span></code> only for dotted keys.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ElementSet.add</span></code> adds two keys to every element group block before the
+element is created: <code class="docutils literal notranslate"><span class="pre">rank</span></code> (the dimension of the mesh) and <code class="docutils literal notranslate"><span class="pre">solverStat</span></code> (the
+shared <code class="docutils literal notranslate"><span class="pre">solverStatus</span></code> object, also <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code>). The modules set
+<code class="docutils literal notranslate"><span class="pre">props.currentModule</span></code> while they are created (see <code class="docutils literal notranslate"><span class="pre">BaseModule</span></code>).</p>
+</section>
+<section id="parser">
+<h3>Parser<a class="headerlink" href="#parser" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">fileParser</span></code> removes the comment lines and the whitespace, and calls
+<code class="docutils literal notranslate"><span class="pre">readBlock</span></code>, which splits the text at the first <code class="docutils literal notranslate"><span class="pre">=</span></code>. A value starting with
+<code class="docutils literal notranslate"><span class="pre">{</span></code> gives a recursive call to <code class="docutils literal notranslate"><span class="pre">readBlock</span></code> for a new <code class="docutils literal notranslate"><span class="pre">Properties</span></code> object;
+<code class="docutils literal notranslate"><span class="pre">};</span></code> returns to the caller. Other values go to <code class="docutils literal notranslate"><span class="pre">readItem</span></code>, which splits at
+the first <code class="docutils literal notranslate"><span class="pre">;</span></code>; values starting with <code class="docutils literal notranslate"><span class="pre">[</span></code> are split at commas. <code class="docutils literal notranslate"><span class="pre">cleanVariable</span></code>
+converts each value; it is defined twice, identically, in <code class="docutils literal notranslate"><span class="pre">fileParser.py</span></code>
+and <code class="docutils literal notranslate"><span class="pre">dataStructures.py</span></code>. <code class="docutils literal notranslate"><span class="pre">eval</span></code> runs in the namespace of <code class="docutils literal notranslate"><span class="pre">fileParser.py</span></code>, so
+the names imported there (<code class="docutils literal notranslate"><span class="pre">Properties</span></code>, <code class="docutils literal notranslate"><span class="pre">Path</span></code>, <code class="docutils literal notranslate"><span class="pre">re</span></code>) and the Python
+built-ins are values too.</p>
+</section>
+<section id="mesh-readers">
+<h3>Mesh readers<a class="headerlink" href="#mesh-readers" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Data</p></th>
+<th class="head"><p>Reader</p></th>
+<th class="head"><p>Stored in</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">gmsh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NodeSet.readFromFile</span></code>, <code class="docutils literal notranslate"><span class="pre">readNodalCoords</span></code>, <code class="docutils literal notranslate"><span class="pre">readGmshFile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NodeSet</span></code> (an <code class="docutils literal notranslate"><span class="pre">itemList</span></code>: node ID to coordinates), <code class="docutils literal notranslate"><span class="pre">rank</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NodeGroup&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NodeSet.readFromFile</span></code>, <code class="docutils literal notranslate"><span class="pre">readNodegroup</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NodeSet.groups</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">gmsh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ElementSet.readFromFile</span></code>, <code class="docutils literal notranslate"><span class="pre">readGmshFile</span></code>, <code class="docutils literal notranslate"><span class="pre">add</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ElementSet</span></code> (element ID to element object), <code class="docutils literal notranslate"><span class="pre">groups</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DofSpace.readFromFile</span></code>, <code class="docutils literal notranslate"><span class="pre">readNodeTable</span></code>, <code class="docutils literal notranslate"><span class="pre">createConstrainer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DofSpace.cons</span></code>: <code class="docutils literal notranslate"><span class="pre">constrainedDofs</span></code>, <code class="docutils literal notranslate"><span class="pre">constrainedVals</span></code> and <code class="docutils literal notranslate"><span class="pre">constrainedFac</span></code> per table name, and the matrix <code class="docutils literal notranslate"><span class="pre">C</span></code> that maps the free degrees of freedom to all</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GlobalData.readFromFile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">globdat.fhat</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The degree-of-freedom array <code class="docutils literal notranslate"><span class="pre">DofSpace.dofs</span></code> has one row per node (in the
+order of the <code class="docutils literal notranslate"><span class="pre">NodeSet</span></code>) and one column per type; <code class="docutils literal notranslate"><span class="pre">IDmap</span></code> maps node IDs to
+rows. A new section of the mesh file needs its own reader, called from
+<code class="docutils literal notranslate"><span class="pre">InputRead</span></code>; for tables of the form <code class="docutils literal notranslate"><span class="pre">dof[node]</span> <span class="pre">=</span> <span class="pre">value;</span></code>, reuse
+<code class="docutils literal notranslate"><span class="pre">readNodeTable</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deepFileParser</span></code> (the <code class="docutils literal notranslate"><span class="pre">include</span></code> statement) ends with <code class="docutils literal notranslate"><span class="pre">ln.close()</span></code> on a
+string, so every include stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>; the included file
+is also opened relative to the working directory and its <code class="docutils literal notranslate"><span class="pre">#</span></code> lines are
+not removed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">readItem</span></code> tests <code class="docutils literal notranslate"><span class="pre">l2[0]</span> <span class="pre">in</span> <span class="pre">db</span></code> and assigns <code class="docutils literal notranslate"><span class="pre">db[l2[0]]</span> <span class="pre">=</span> <span class="pre">child</span></code> on a
+<code class="docutils literal notranslate"><span class="pre">Properties</span></code> object, which supports neither; dotted keys in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code>
+file stop with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ElementSet.readFromFile</span></code> loops with <code class="docutils literal notranslate"><span class="pre">while</span> <span class="pre">True</span></code> and <code class="docutils literal notranslate"><span class="pre">readline</span></code>, and
+only leaves the loop at <code class="docutils literal notranslate"><span class="pre">&lt;/Elements&gt;</span></code> or a <code class="docutils literal notranslate"><span class="pre">gmsh</span></code> line in column 1; at the
+end of the file <code class="docutils literal notranslate"><span class="pre">readline</span></code> returns an empty string forever.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">readNodeTable</span></code> stores the node of a linear dependency
+(<code class="docutils literal notranslate"><span class="pre">u[3]</span> <span class="pre">=</span> <span class="pre">0.5*u[4]</span></code>) as a list; <code class="docutils literal notranslate"><span class="pre">createConstrainer</span></code> turns it into a NumPy
+array, and <code class="docutils literal notranslate"><span class="pre">Constrainer.flush</span></code> then uses it as a dictionary key
+(<code class="docutils literal notranslate"><span class="pre">item[1]</span> <span class="pre">in</span> <span class="pre">self.constrainData</span></code>), which gives
+<code class="docutils literal notranslate"><span class="pre">TypeError:</span> <span class="pre">unhashable</span> <span class="pre">type</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">createConstrainer</span></code> starts a table with empty lists for its name, so a
+second table with the same name overwrites the values of the first, while
+<code class="docutils literal notranslate"><span class="pre">constrainData</span></code> still removes its degrees of freedom from <code class="docutils literal notranslate"><span class="pre">C</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GlobalData.readFromFile</span></code> evaluates the node in <code class="docutils literal notranslate"><span class="pre">dof[node]</span></code> with <code class="docutils literal notranslate"><span class="pre">eval</span></code>,
+so group names are not possible, and it stops at the first
+<code class="docutils literal notranslate"><span class="pre">&lt;/ExternalForces&gt;</span></code>.</p></li>
+<li><p>The node and element readers split on single spaces after replacing runs
+of two or more whitespace characters, so a single tab joins two values.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">gmsh</span></code> file name is passed to meshio as it is, not joined with the
+directory of the mesh file as <code class="docutils literal notranslate"><span class="pre">input</span></code> is.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a>: writes the dump files for a restart.</p></li>
+<li><p><a class="reference internal" href="../tutorials/gmsh_input_tutorial.html"><span class="std std-doc">Gmsh tutorial</span></a>.</p></li>
+<li><p><a class="reference internal" href="../elements/overview.html"><span class="std std-doc">Elements overview</span></a>,
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a>,
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">models overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+<li><p><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyfem.io.InputReader</span></code> and <code class="xref py py-mod docutils literal notranslate"><span class="pre">pyfem.util.fileParser</span></code> in the
+API reference.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
+<li><p>Section 2.6, pp. 53–62: a linear finite element code and the patch tests.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="HDF5Writer.html" class="btn btn-neutral float-left" title="HDF5Writer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MeshWriter.html" class="btn btn-neutral float-right" title="MeshWriter" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

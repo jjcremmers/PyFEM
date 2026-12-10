@@ -1,0 +1,587 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiksSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="StaggeredSolver" href="StaggeredSolver.html" />
+    <link rel="prev" title="ReducedOrderSolver" href="ReducedOrderSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">RiksSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/RiksSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="rikssolver">
+<h1>RiksSolver<a class="headerlink" href="#rikssolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code> is a path-following (arc-length) solver for quasi-static,
+load-controlled analyses. The load factor <span class="math notranslate nohighlight">\(\lambda\)</span> is not prescribed, as in
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>, but is an unknown that is solved
+together with the displacements, so that the solver can follow an
+equilibrium path through limit points: snap-through of shallow trusses and
+arches, buckling of imperfect beams and frames. Each step consists of a
+predictor and Newton–Raphson corrections under an arc-length constraint, and
+the step size is adapted to the number of iterations of the previous step.</p>
+<p>The load is the reference load vector <span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span> of the
+<code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block of the mesh file, multiplied by <span class="math notranslate nohighlight">\(\lambda\)</span>. For
+problems where a material softens or fails, such as delamination and
+peeling, use <a class="reference internal" href="DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>, which
+starts with the same arc-length method and switches to control of the
+dissipated energy.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Path-following or arc-length methods are described in Section 4.2
+(pp. 116–124) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012);
+Section 4.3 (pp. 124–129) of the book presents the PyFEM implementation of
+Riks’ arc-length solver.</p>
+<p>Under load control, the equilibrium equations for the nodal displacements
+<span class="math notranslate nohighlight">\(\mathbf{a}\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{r}(\mathbf{a},\lambda) =
+\lambda\,\hat{\mathbf{f}} - \mathbf{f}_{\mathrm{int}}(\mathbf{a}) =
+\mathbf{0} .\]</div>
+<p>At a limit point the tangent stiffness matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is singular and
+<span class="math notranslate nohighlight">\(\lambda\)</span> reaches a maximum or minimum, so a scheme that increases <span class="math notranslate nohighlight">\(\lambda\)</span>
+in every step fails there. An arc-length method adds the increment of the
+load factor <span class="math notranslate nohighlight">\(\Delta\lambda\)</span> to the unknowns of a step, and adds one
+constraint equation that fixes the size of the step.</p>
+<p><strong>Predictor.</strong> In the first step, the solver computes the linear solution
+for the reference load with <span class="math notranslate nohighlight">\(\Delta\lambda_1 = 1\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\Delta\mathbf{a}_1 = \mathbf{K}^{-1}\,\hat{\mathbf{f}} .\]</div>
+<p>In every later step, the predictor is the converged increment of the
+previous step, scaled with a factor <span class="math notranslate nohighlight">\(\eta\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\Delta\mathbf{a}_1 = \eta\,\Delta\mathbf{a}^{\mathrm{prev}} , \qquad
+\Delta\lambda_1 = \eta\,\Delta\lambda^{\mathrm{prev}} .\]</div>
+<p>Because the predictor follows the direction of the previous step, the load
+factor decreases after a limit point without further measures.</p>
+<p><strong>Corrector.</strong> In iteration <span class="math notranslate nohighlight">\(j\)</span>, with <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and the residual
+<span class="math notranslate nohighlight">\(\mathbf{r}_j\)</span> at the current estimate, the solver computes two solutions,</p>
+<div class="math notranslate nohighlight">
+\[\delta\mathbf{a}^{\mathrm{I}} = \mathbf{K}^{-1}\,\hat{\mathbf{f}} , \qquad
+\delta\mathbf{a}^{\mathrm{II}} = \mathbf{K}^{-1}\,\mathbf{r}_j ,\]</div>
+<p>and combines them into the correction</p>
+<div class="math notranslate nohighlight">
+\[\delta\mathbf{a} = \delta\lambda\,\delta\mathbf{a}^{\mathrm{I}} +
+\delta\mathbf{a}^{\mathrm{II}} .\]</div>
+<p>The load factor correction <span class="math notranslate nohighlight">\(\delta\lambda\)</span> follows from the constraint that
+the correction is orthogonal to the predictor,
+<span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1^{\mathrm{T}}\,\delta\mathbf{a} = 0\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\delta\lambda = -\frac{\Delta\mathbf{a}_1^{\mathrm{T}}\,
+\delta\mathbf{a}^{\mathrm{II}}}{\Delta\mathbf{a}_1^{\mathrm{T}}\,
+\delta\mathbf{a}^{\mathrm{I}}} .\]</div>
+<p>The iterations thus stay in the hyperplane through the end of the predictor
+that is normal to <span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1\)</span>, and the projection of the step on the
+predictor, <span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1^{\mathrm{T}}\Delta\mathbf{a} =
+\Delta\mathbf{a}_1^{\mathrm{T}}\Delta\mathbf{a}_1\)</span>, is the same in every
+iteration. Only displacements enter the constraint; the load factor has no
+weight in it.</p>
+<p><strong>Step size.</strong> After a converged step that needed <span class="math notranslate nohighlight">\(n\)</span> iterations, the
+factor for the next predictor is</p>
+<div class="math notranslate nohighlight">
+\[\eta = 0.5^{\,(n - n_{\mathrm{opt}})/4} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(n_{\mathrm{opt}}\)</span> the key <code class="docutils literal notranslate"><span class="pre">optiter</span></code>. A step that converges in fewer
+iterations than <code class="docutils literal notranslate"><span class="pre">optiter</span></code> makes the next step larger (for example
+<span class="math notranslate nohighlight">\(\eta = 2\)</span> for <span class="math notranslate nohighlight">\(n = 1\)</span> and <span class="math notranslate nohighlight">\(n_{\mathrm{opt}} = 5\)</span>), a step that needs more
+makes it smaller. With <code class="docutils literal notranslate"><span class="pre">fixedStep</span> <span class="pre">=</span> <span class="pre">true</span></code>, <span class="math notranslate nohighlight">\(\eta = 1\)</span> and every predictor is
+the previous converged increment.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>The constructor sets <span class="math notranslate nohighlight">\(\lambda = 1\)</span>, the step factors
+<code class="docutils literal notranslate"><span class="pre">globdat.factor</span> <span class="pre">=</span> <span class="pre">globdat.totalFactor</span> <span class="pre">=</span> <span class="pre">1</span></code>, and, unless they already exist,
+<code class="docutils literal notranslate"><span class="pre">globdat.Daprev</span></code> (zeros) and <code class="docutils literal notranslate"><span class="pre">globdat.Dlamprev</span> <span class="pre">=</span> <span class="pre">1</span></code>. Every call of <code class="docutils literal notranslate"><span class="pre">run</span></code>
+performs one step (cycle):</p>
+<ol class="arabic simple">
+<li><p>Increase the step counter and set the iteration counter to zero.</p></li>
+<li><p>Predictor. In step 1, assemble <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> at the initial state and
+solve <span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1 = \mathbf{K}^{-1}(\lambda\hat{\mathbf{f}})\)</span> with
+<span class="math notranslate nohighlight">\(\lambda = \Delta\lambda_1 = 1\)</span>. In later steps, set
+<span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1\)</span> and <span class="math notranslate nohighlight">\(\Delta\lambda_1\)</span> to the previous converged
+increments times <code class="docutils literal notranslate"><span class="pre">globdat.factor</span></code>, and add <span class="math notranslate nohighlight">\(\Delta\lambda_1\)</span> to
+<span class="math notranslate nohighlight">\(\lambda\)</span>.</p></li>
+<li><p>Add <span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1\)</span> to the state, set the step increment
+<code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code> to <span class="math notranslate nohighlight">\(\Delta\mathbf{a}_1\)</span>, and assemble <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> (<code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>).</p></li>
+<li><p>Iterate:</p>
+<ol class="arabic simple">
+<li><p>solve <span class="math notranslate nohighlight">\(\delta\mathbf{a}^{\mathrm{I}}\)</span> and <span class="math notranslate nohighlight">\(\delta\mathbf{a}^{\mathrm{II}}\)</span>
+with the current <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{r} = \lambda\hat{\mathbf{f}} - \mathbf{f}_{\mathrm{int}}\)</span>;</p></li>
+<li><p>compute <span class="math notranslate nohighlight">\(\delta\lambda\)</span> and <span class="math notranslate nohighlight">\(\delta\mathbf{a}\)</span> and add them to
+<span class="math notranslate nohighlight">\(\lambda\)</span>, to the state and to the step increment;</p></li>
+<li><p>assemble <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> at the new state
+and compute the relative residual (see
+<a class="reference internal" href="#rikssolver-convergence">Convergence and termination</a>);</p></li>
+<li><p>stop with a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the iteration counter equals
+<code class="docutils literal notranslate"><span class="pre">iterMax</span></code>.</p></li>
+</ol>
+</li>
+<li><p>After convergence, commit the history of all elements
+(<code class="docutils literal notranslate"><span class="pre">globdat.elements.commitHistory()</span></code>) and store
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> in <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code>.</p></li>
+<li><p>Unless <code class="docutils literal notranslate"><span class="pre">fixedStep</span></code> is true, compute the factor
+<span class="math notranslate nohighlight">\(\eta = 0.5^{(n-\mathtt{optiter})/4}\)</span> for the next step and multiply
+<code class="docutils literal notranslate"><span class="pre">globdat.totalFactor</span></code> by it. When <code class="docutils literal notranslate"><span class="pre">globdat.totalFactor</span></code> exceeds
+<code class="docutils literal notranslate"><span class="pre">maxFactor</span></code>, the factor of the next step is set to 1.</p></li>
+<li><p>Store the converged increments <span class="math notranslate nohighlight">\(\Delta\mathbf{a}\)</span> and <span class="math notranslate nohighlight">\(\Delta\lambda\)</span> as
+the base of the next predictor, and check for termination.</p></li>
+</ol>
+<p>The matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is assembled once for the predictor and once per
+iteration (full Newton–Raphson). The linear systems are solved by
+<code class="docutils literal notranslate"><span class="pre">globdat.dofs.solve</span></code>, which eliminates the constrained degrees of freedom.</p>
+</section>
+<section id="convergence-and-termination">
+<span id="rikssolver-convergence"></span><h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<ul>
+<li><p><strong>Convergence.</strong> A step has converged when</p>
+<div class="math notranslate nohighlight">
+\[\frac{\| \lambda\hat{\mathbf{f}} - \mathbf{f}_{\mathrm{int}} \|}
+{\| \lambda\hat{\mathbf{f}} \|} \le \mathtt{tol} ,\]</div>
+<p>with the L2 norms taken over the unconstrained degrees of freedom. The
+residual is computed after the first correction, so every step takes at
+least one iteration. The denominator is proportional to <span class="math notranslate nohighlight">\(|\lambda|\)</span>: near
+<span class="math notranslate nohighlight">\(\lambda = 0\)</span> (for example on a snap-through path that passes through a
+negative load) the criterion becomes strict, and at <span class="math notranslate nohighlight">\(\lambda = 0\)</span> it is not
+defined.</p>
+</li>
+<li><p><strong>No convergence.</strong> The check on <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> comes after the convergence
+test but does not use it: when the iteration counter reaches <code class="docutils literal notranslate"><span class="pre">iterMax</span></code>,
+the analysis stops with <code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>, even if that iteration converged. A step must therefore
+converge in at most <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> − 1 iterations. There is no step reduction
+and no retry.</p></li>
+<li><p><strong>End of the analysis.</strong> After a converged step, the analysis stops
+(<code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>) when <span class="math notranslate nohighlight">\(\lambda\)</span> &gt; <code class="docutils literal notranslate"><span class="pre">maxLam</span></code> or when the step
+number is larger than 1000. The last step, in which <span class="math notranslate nohighlight">\(\lambda\)</span> exceeds
+<code class="docutils literal notranslate"><span class="pre">maxLam</span></code>, is completed and written by the output modules. The number of
+steps cannot be set: a key <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> is ignored. With the default
+<code class="docutils literal notranslate"><span class="pre">maxLam</span></code>, an analysis therefore runs 1001 steps, unless it fails before.</p></li>
+</ul>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The solver writes no files. Results are written by the output modules
+(for example <a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>,
+<a class="reference internal" href="../io/OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> and
+<a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>) after every step.</p></li>
+<li><p>The load factor is stored in <code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code>; a <code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> column with
+<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;lam&quot;</span></code> writes it. The internal force vector of the converged state
+is stored in <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code> (columns with <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;fint&quot;</span></code>), the
+displacements in <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code> (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;state&quot;</span></code>).</p></li>
+<li><p>Log output per step: a header <code class="docutils literal notranslate"><span class="pre">RiksSolver</span>&#160; <span class="pre">step:</span> <span class="pre">&lt;n&gt;</span></code>, the relative
+residual of every iteration (<code class="docutils literal notranslate"><span class="pre">Iteration</span>&#160;&#160;&#160; <span class="pre">1</span> <span class="pre">...........</span> <span class="pre">:</span> <span class="pre">1.2345e-03</span></code>),
+<code class="docutils literal notranslate"><span class="pre">Converged</span></code>, and the elapsed time.</p></li>
+</ul>
+</section>
+<section id="restrictions">
+<span id="rikssolver-restrictions"></span><h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Loads.</strong> Only the nodal forces of <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">globdat.fhat</span></code>)
+are scaled with <span class="math notranslate nohighlight">\(\lambda\)</span>. The solver does not call
+<code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, so element loads are ignored: a
+<a class="reference internal" href="../elements/distributedload.html"><span class="std std-doc">DistributedLoad</span></a> element and the
+self-weight of beam elements (for example
+<a class="reference internal" href="../elements/beamnl.html"><span class="std std-doc">BeamNL</span></a>) have no effect.</p></li>
+<li><p><strong>Prescribed displacements.</strong> <code class="docutils literal notranslate"><span class="pre">globdat.dofs.solve</span></code> adds the prescribed
+values of <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> to every solution, also to
+<span class="math notranslate nohighlight">\(\delta\mathbf{a}^{\mathrm{I}}\)</span> and <span class="math notranslate nohighlight">\(\delta\mathbf{a}^{\mathrm{II}}\)</span>, and
+they are not scaled with the load factor. Use the solver with zero
+prescribed displacements (supports); for displacement control use
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>.</p></li>
+<li><p><strong>Commit.</strong> After a converged step, only the history of the materials and
+elements is committed (<code class="docutils literal notranslate"><span class="pre">commitHistory</span></code>). The <code class="docutils literal notranslate"><span class="pre">commit</span></code> routine of
+<code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code> is not called, so the <code class="docutils literal notranslate"><span class="pre">commit</span></code> methods of elements
+(for example <code class="docutils literal notranslate"><span class="pre">Beam3D</span></code>, <code class="docutils literal notranslate"><span class="pre">SolidLikeShell</span></code>, <code class="docutils literal notranslate"><span class="pre">PhaseField</span></code>) and models are not
+executed, and neither is <code class="docutils literal notranslate"><span class="pre">prepare</span></code>.</p></li>
+<li><p><strong>Time.</strong> The solver does not change the time increment
+(<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.dtime</span></code>, 0 by default) or
+<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.lam</span></code> (1.0). Rate-dependent materials see
+<span class="math notranslate nohighlight">\(\Delta t = 0\)</span>, and models that use <code class="docutils literal notranslate"><span class="pre">solverStatus.lam</span></code> do not follow the
+load factor.</p></li>
+<li><p><strong>Initial step.</strong> The first step always has <span class="math notranslate nohighlight">\(\Delta\lambda = 1\)</span>, so the
+size of the first step is set by the magnitude of the forces in
+<code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>. There is no key for the initial load factor or arc
+length.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;RiksSolver&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tol</span></code></p></td>
+<td><p>Tolerance on the relative residual norm.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0e-5</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iterMax</span></code></p></td>
+<td><p>Iteration count at which the analysis stops with an error.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 10. A step must converge in at most <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> − 1 iterations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">optiter</span></code></p></td>
+<td><p>Optimal number of iterations per step, <span class="math notranslate nohighlight">\(n_{\mathrm{opt}}\)</span> in the step size factor.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 5. Not used when <code class="docutils literal notranslate"><span class="pre">fixedStep</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fixedStep</span></code></p></td>
+<td><p>Use the previous converged increment as predictor without scaling.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxFactor</span></code></p></td>
+<td><p>Upper bound on the product of all step factors <span class="math notranslate nohighlight">\(\eta\)</span> (see below).</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxLam</span></code></p></td>
+<td><p>The analysis stops after the first step with <span class="math notranslate nohighlight">\(\lambda\)</span> &gt; <code class="docutils literal notranslate"><span class="pre">maxLam</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>. Set it: otherwise the analysis runs 1001 steps.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">maxFactor</span></code> limits the growth of the step: <code class="docutils literal notranslate"><span class="pre">globdat.totalFactor</span></code> is the
+product of all factors <span class="math notranslate nohighlight">\(\eta\)</span> computed after the converged steps, and when it
+exceeds <code class="docutils literal notranslate"><span class="pre">maxFactor</span></code>, the next step uses <span class="math notranslate nohighlight">\(\eta = 1\)</span>. The product also contains
+the factors that were replaced by 1, so once the bound is exceeded, steps can
+still become smaller but not larger again until the product has dropped
+below <code class="docutils literal notranslate"><span class="pre">maxFactor</span></code>.</p>
+<p>The keys <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> and <code class="docutils literal notranslate"><span class="pre">lam</span></code>, used by other solvers, are accepted but
+ignored. The solver block is <code class="docutils literal notranslate"><span class="pre">solver</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;RiksSolver&quot;;</span> <span class="pre">...</span> <span class="pre">};</span></code> at
+the top level of the input file.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-snap-through-of-a-shallow-truss">
+<h3>Example 1: snap-through of a shallow truss<a class="headerlink" href="#example-1-snap-through-of-a-shallow-truss" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/21bf6669798043870a1b3eb2636492b4/ShallowtrussRiks.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch04/ShallowtrussRiks.pro</span></code></span></a>
+is the shallow truss of Sections 3.2 and 4.3 of the book: two
+<a class="reference internal" href="../elements/truss.html"><span class="std std-doc">Truss</span></a> elements and a vertical
+<a class="reference internal" href="../elements/spring.html"><span class="std std-doc">Spring</span></a>, loaded by a vertical force of <span class="math notranslate nohighlight">\(-100\)</span> at the
+top node (the <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block of <code class="docutils literal notranslate"><span class="pre">ShallowtrussRiks.dat</span></code>). The solver
+block uses a fixed step:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &#39;RiksSolver&#39;;
+
+  fixedStep = true;
+  maxLam    = 10.0;
+};
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> writes the displacement and the
+internal force of the loaded node, the step number and the load factor:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>graph =
+{
+  type = &quot;GraphWriter&quot;;
+
+  columns = [ &quot;disp&quot; , &quot;load&quot; , &quot;cycle&quot; , &quot;lam&quot; ];
+
+  disp =
+  {
+    type = &quot;state&quot;;
+    node = 4;
+    dof  = &#39;v&#39;;
+    factor = -1.0;
+  };
+
+  load =
+  {
+    type = &quot;fint&quot;;
+    node = 4;
+    dof  = &#39;v&#39;;
+    factor = -1.0;
+  };
+};
+</pre></div>
+</div>
+<p>In a run of this file, every step converged in one iteration: the vertical
+displacement of node 4 is the only non-zero degree of freedom, so the
+constraint fixes the displacement increment (0.0386, the linear solution of
+the first step) and the corrections change only <span class="math notranslate nohighlight">\(\lambda\)</span>. The load factor
+reaches its maximum of 2.61 in step 6, becomes negative after step 14
+(snap-through), reaches its minimum of <span class="math notranslate nohighlight">\(-1.61\)</span> in step 20 and rises again;
+the analysis stops after step 32 with <span class="math notranslate nohighlight">\(\lambda = 11.9\)</span> &gt; <code class="docutils literal notranslate"><span class="pre">maxLam</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">fixedStep</span> <span class="pre">=</span> <span class="pre">false</span></code> in a copy of the file (an illustration, not an
+example file), the step doubles after every step that converges in one
+iteration (<span class="math notranslate nohighlight">\(\eta = 0.5^{(1-5)/4} = 2\)</span>). The solver then steps over both
+limit points: the six steps of that run had <span class="math notranslate nohighlight">\(\lambda\)</span> = 0.89, 2.08, 2.53,
+<span class="math notranslate nohighlight">\(-0.38\)</span>, 9.36 and 337, which shows why the example uses a fixed step.</p>
+</section>
+<section id="example-2-buckling-of-an-imperfect-beam">
+<h3>Example 2: buckling of an imperfect beam<a class="headerlink" href="#example-2-buckling-of-an-imperfect-beam" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/e5f94ef35a87ec9fcb6272bc047e7769/KirchhoffEuler.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler.pro</span></code></span></a>
+is the Euler beam with a sinusoidal imperfection of Section 9.2 (pp. 317–321)
+of the book, with <a class="reference internal" href="../elements/kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a> elements. The
+step size is adapted, and <code class="docutils literal notranslate"><span class="pre">maxFactor</span></code> keeps the steps from growing more than
+a factor 5 beyond the first step:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;RiksSolver&quot;;
+
+  maxLam    = 35;
+  maxFactor = 5;
+};
+</pre></div>
+</div>
+<p>In a run of this file the analysis stopped after 42 steps, when <span class="math notranslate nohighlight">\(\lambda\)</span>
+exceeded 35.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/6c7f72de5a6abd38bc04e5b61c190fc0/KirchhoffEuler_01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler_01.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/b5ed26e6514c3fef8b1fde18d4784ccd/KirchhoffEuler_1.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler_1.pro</span></code></span></a>:
+the beam of Example 2 with other imperfections (Section 9.2 of the book).</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/91aaa4eb69f04750aadf7ec1779437bf/Frame.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/Frame.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/fa160e981175139bdbb94cf521b2f106/FrameKirchhoff.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/FrameKirchhoff.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/028014f4448e4e2ed11258b9317efd34/FrameTimoshenko.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/FrameTimoshenko.pro</span></code></span></a>:
+a hinged frame with beam elements.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/d6a5f14b478795e8b891a7ff4d7f39e7/pinched_hemisphere.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/reissnermindlin/nonlinear/pinched_hemisphere.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/1ffea1cccbdbfe4d01ed146bd5dab6a2/pinched_hemisphere_fine.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/reissnermindlin/pinched_hemisphere_fine.pro</span></code></span></a>:
+a pinched hemisphere with <a class="reference internal" href="../elements/reissnermindlinshell.html"><span class="std std-doc">ReissnerMindlinShell</span></a>
+elements. The <code class="docutils literal notranslate"><span class="pre">maxCycle</span> <span class="pre">=</span> <span class="pre">20</span></code> of <code class="docutils literal notranslate"><span class="pre">pinched_hemisphere.pro</span></code> is ignored by
+this solver.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/9e66b584c80fa9dd4ea2271b453088f3/deployable_ring.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/beam3D/deployable_ring.pro</span></code></span></a>:
+a deployable ring with <a class="reference internal" href="../elements/beam3d.html"><span class="std std-doc">Beam3D</span></a> elements. The
+<code class="docutils literal notranslate"><span class="pre">maxCycle</span> <span class="pre">=</span> <span class="pre">40</span></code> of the file is ignored; in a run of this file the analysis
+continued after step 40 and stopped in step 56 with <code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>. <code class="docutils literal notranslate"><span class="pre">Beam3D</span></code> has a <code class="docutils literal notranslate"><span class="pre">commit</span></code>
+method, which this solver does not call (see
+<a class="reference internal" href="#rikssolver-restrictions">Restrictions</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/RiksSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.RiksSolver.RiksSolver</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>The solver is created by <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.Solver.Solver</span></code> from
+<code class="docutils literal notranslate"><span class="pre">solver.type</span></code>; <code class="docutils literal notranslate"><span class="pre">BaseModule.__init__</span></code> copies the keys of the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block
+to attributes. The defaults are assigned before that call, so input values
+overwrite them.</p></li>
+<li><p>Assembly: only <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="data-in-globdat">
+<h3>Data in globdat<a class="headerlink" href="#data-in-globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fhat</span></code></p></td>
+<td><p>Read: reference load vector from <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">Dstate</span></code></p></td>
+<td><p>Updated in place: total displacements and the increment of the current step.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lam</span></code></p></td>
+<td><p>Load factor; set to 1.0 in the constructor and updated in every iteration.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">factor</span></code>, <code class="docutils literal notranslate"><span class="pre">totalFactor</span></code></p></td>
+<td><p>Step factor <span class="math notranslate nohighlight">\(\eta\)</span> for the next predictor and the product of all computed factors.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Daprev</span></code>, <code class="docutils literal notranslate"><span class="pre">Dlamprev</span></code></p></td>
+<td><p>Converged increments of the previous step, the base of the predictor; created in the constructor only when <code class="docutils literal notranslate"><span class="pre">globdat</span></code> has no <code class="docutils literal notranslate"><span class="pre">Daprev</span></code> yet.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fint</span></code></p></td>
+<td><p>Written after convergence: internal force vector.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solverStatus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">increaseStep()</span></code> at the start of a step; <code class="docutils literal notranslate"><span class="pre">iiter</span></code> counts the iterations; <code class="docutils literal notranslate"><span class="pre">cycle</span></code> is the step number. <code class="docutils literal notranslate"><span class="pre">lam</span></code> and <code class="docutils literal notranslate"><span class="pre">dtime</span></code> are not changed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">active</span></code></p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> at the end of the analysis.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">commitHistory()</span></code> after convergence.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The step data (<code class="docutils literal notranslate"><span class="pre">factor</span></code>, <code class="docutils literal notranslate"><span class="pre">Daprev</span></code>, …) are stored on <code class="docutils literal notranslate"><span class="pre">globdat</span></code> rather than
+on the solver object. Because the constructor does not overwrite an existing
+<code class="docutils literal notranslate"><span class="pre">Daprev</span></code>, a second <code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code> (for example in a
+<a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>) continues from the increments of the first;
+<code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code> and <code class="docutils literal notranslate"><span class="pre">factor</span></code> are reset to 1, however.</p>
+</section>
+<section id="order-of-the-calls-in-one-step">
+<h3>Order of the calls in one step<a class="headerlink" href="#order-of-the-calls-in-one-step" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">solverStatus.increaseStep</span></code> → <code class="docutils literal notranslate"><span class="pre">writeHeader</span></code> → (step 1 only)
+<code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code> and solve → <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code> → per
+iteration: two calls of <code class="docutils literal notranslate"><span class="pre">dofs.solve</span></code>, update, <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dofs.norm</span></code> → <code class="docutils literal notranslate"><span class="pre">elements.commitHistory</span></code> → step factor → <code class="docutils literal notranslate"><span class="pre">writeFooter</span></code>.</p>
+<p>Each iteration costs one assembly and two solves with the same matrix; the
+solves do not reuse a factorisation.</p>
+</section>
+<section id="pitfalls-and-extensions">
+<h3>Pitfalls and extensions<a class="headerlink" href="#pitfalls-and-extensions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Not called: <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">prepare</span></code>,
+<code class="docutils literal notranslate"><span class="pre">commit</span></code> (see <a class="reference internal" href="#rikssolver-restrictions">Restrictions</a>). A solver derived
+from this class that needs element loads must assemble them as in
+<a class="reference internal" href="DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>.</p></li>
+<li><p>The check on <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> is made after the convergence test without using
+its result, so a step that converges in exactly <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> iterations still
+raises the error.</p></li>
+<li><p>The termination test uses a fixed limit of 1000 steps instead of a key.</p></li>
+<li><p>The constraint uses only the displacement part of the predictor. A
+spherical constraint with a load term, or a different predictor, can be
+implemented by replacing the computation of <code class="docutils literal notranslate"><span class="pre">ddlam</span></code> in the iteration loop.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: load or displacement control with a
+prescribed load factor.</p></li>
+<li><p><a class="reference internal" href="DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>: arc-length control
+followed by control of the dissipated energy, for material failure.</p></li>
+<li><p><a class="reference internal" href="../elements/truss.html"><span class="std std-doc">Truss</span></a>, <a class="reference internal" href="../elements/spring.html"><span class="std std-doc">Spring</span></a>,
+<a class="reference internal" href="../elements/kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>: elements of the examples.</p></li>
+<li><p><a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>: load–displacement curves.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>: overview of the solvers.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solver modules</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 4.2, pp. 116–124: path-following or arc-length methods.</p></li>
+<li><p>Section 4.3, pp. 124–129: PyFEM implementation of Riks’ arc-length solver.</p></li>
+<li><p>Section 3.2, pp. 76–85: the shallow truss problem.</p></li>
+<li><p>Section 9.2, pp. 317–321: the Kirchhoff beam example.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ReducedOrderSolver.html" class="btn btn-neutral float-left" title="ReducedOrderSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="StaggeredSolver.html" class="btn btn-neutral float-right" title="StaggeredSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

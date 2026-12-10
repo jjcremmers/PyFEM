@@ -1,0 +1,665 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StaggeredSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ContourWriter" href="../io/ContourWriter.html" />
+    <link rel="prev" title="RiksSolver" href="RiksSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">StaggeredSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/StaggeredSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="staggeredsolver">
+<h1>StaggeredSolver<a class="headerlink" href="#staggeredsolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code> solves a coupled problem in a staggered way: in every step
+it first solves for one group of degree-of-freedom types (sub-solver
+<code class="docutils literal notranslate"><span class="pre">solver1</span></code>) while all other degrees of freedom are kept fixed, and then for a
+second group (sub-solver <code class="docutils literal notranslate"><span class="pre">solver2</span></code>), starting from the updated state. Each
+sub-solve is either a single linear solve or a Newton–Raphson iteration. The
+two fields are not iterated to mutual convergence: each step makes exactly
+one pass.</p>
+<p>The solver is used for the <a class="reference internal" href="../elements/phasefield.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PhaseField</span></code></span></a>
+element, where the phase field (<code class="docutils literal notranslate"><span class="pre">phase</span></code>) and the displacements (<code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>)
+are solved one after the other. To solve all degrees of freedom together,
+use <a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a>; to run complete solvers one
+after the other, use <a class="reference internal" href="MultiSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code></span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code, the increment of every prescribed displacement is
+applied in <strong>both</strong> sub-solves of a step, so prescribed values grow twice as
+fast as <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code> prescribes. See
+<a class="reference internal" href="#staggeredsolver-prescribed">Prescribed values</a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Consider a discretised problem with two fields, with the nodal unknowns
+split as <span class="math notranslate nohighlight">\(\mathbf{a} = [\mathbf{a}_1 ,\ \mathbf{a}_2]\)</span> and the residual
+<span class="math notranslate nohighlight">\(\mathbf{r} = \mathbf{f}_{\mathrm{ext}} - \mathbf{f}_{\mathrm{int}}
+(\mathbf{a}_1 , \mathbf{a}_2)\)</span>. A monolithic Newton–Raphson method (Section
+2.4, pp. 41–50, of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012))
+solves for both fields with the full tangent matrix</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{K} =
+\begin{bmatrix}
+\mathbf{K}_{11} &amp; \mathbf{K}_{12} \\
+\mathbf{K}_{21} &amp; \mathbf{K}_{22}
+\end{bmatrix} .\end{split}\]</div>
+<p>A staggered scheme ignores the coupling blocks <span class="math notranslate nohighlight">\(\mathbf{K}_{12}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{K}_{21}\)</span> and solves the two fields one after the other. In step
+<span class="math notranslate nohighlight">\(n+1\)</span>, starting from the converged state <span class="math notranslate nohighlight">\((\mathbf{a}_1^n ,
+\mathbf{a}_2^n)\)</span>:</p>
+<ol class="arabic">
+<li><p>solve <span class="math notranslate nohighlight">\(\mathbf{r}_1(\mathbf{a}_1 , \mathbf{a}_2^n) = \mathbf{0}\)</span> for
+<span class="math notranslate nohighlight">\(\mathbf{a}_1^{n+1}\)</span> with <span class="math notranslate nohighlight">\(\mathbf{a}_2 = \mathbf{a}_2^n\)</span> fixed, using
+only <span class="math notranslate nohighlight">\(\mathbf{K}_{11}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{11}\,\delta\mathbf{a}_1 = \mathbf{r}_1 ,
+\qquad
+\mathbf{a}_1 \leftarrow \mathbf{a}_1 + \delta\mathbf{a}_1 ;\]</div>
+</li>
+<li><p>solve <span class="math notranslate nohighlight">\(\mathbf{r}_2(\mathbf{a}_1^{n+1} , \mathbf{a}_2) = \mathbf{0}\)</span> for
+<span class="math notranslate nohighlight">\(\mathbf{a}_2^{n+1}\)</span> with the new <span class="math notranslate nohighlight">\(\mathbf{a}_1^{n+1}\)</span> fixed, using only
+<span class="math notranslate nohighlight">\(\mathbf{K}_{22}\)</span>.</p></li>
+</ol>
+<p>Each sub-problem is smaller than the coupled problem. The price is that the
+step ends with a residual in <span class="math notranslate nohighlight">\(\mathbf{r}_1\)</span>, because <span class="math notranslate nohighlight">\(\mathbf{a}_2\)</span>
+changed after <span class="math notranslate nohighlight">\(\mathbf{a}_1\)</span> was computed; this error is controlled only
+by the step size.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<p>The two fields are defined by degree-of-freedom types, not by node sets: a
+sub-solver with <code class="docutils literal notranslate"><span class="pre">dofTypes</span> <span class="pre">=</span> <span class="pre">[&quot;phase&quot;]</span></code> solves for all <code class="docutils literal notranslate"><span class="pre">phase</span></code> degrees of
+freedom of the mesh. At construction, each sub-solver gets a copy of the
+constraints of the mesh file in which all degrees of freedom of the <em>other</em>
+types are fixed; the solve in a sub-solver is therefore the solve of the full
+tangent matrix restricted to the rows and columns of its own types.</p>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>In every step (cycle):</p>
+<ol class="arabic simple">
+<li><p>The step number and the time are increased: <span class="math notranslate nohighlight">\(t \leftarrow t +
+\Delta t\)</span>, with <span class="math notranslate nohighlight">\(\Delta t\)</span> = <code class="docutils literal notranslate"><span class="pre">dtime</span></code>.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">solver1</span></code> and then <code class="docutils literal notranslate"><span class="pre">solver2</span></code>:</p>
+<ol class="arabic simple">
+<li><p>Assemble the tangent stiffness matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, the internal force
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> and the external force
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{ext}}\)</span> of the current state.</p></li>
+<li><p>Set the prescribed values to the increment <span class="math notranslate nohighlight">\(\lambda(t) -
+\lambda(t - \Delta t)\)</span> of the load function (and of each load case,
+for its own node table).</p></li>
+<li><p>Solve <span class="math notranslate nohighlight">\(\mathbf{K}\,\Delta\mathbf{a} = \mathbf{f}_{\mathrm{ext}} -
+\mathbf{f}_{\mathrm{int}}\)</span> for the degrees of freedom of the
+sub-solver, with the prescribed increments, and add
+<span class="math notranslate nohighlight">\(\Delta\mathbf{a}\)</span> to the state.</p></li>
+<li><p>Only when the sub-solver <code class="docutils literal notranslate"><span class="pre">type</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code>: Newton–Raphson
+iterations. Each iteration assembles <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> at the current state, solves with zero
+prescribed increments, and updates the state, until the convergence
+criterion below is met.</p></li>
+</ol>
+</li>
+<li><p>Assemble the internal force of the final state (stored for output),
+call the <code class="docutils literal notranslate"><span class="pre">commit</span></code> method of the elements and commit the material
+history.</p></li>
+</ol>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Sub-solver of type <code class="docutils literal notranslate"><span class="pre">&quot;Linear&quot;</span></code></strong> (or any other value than
+<code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code>): one solve, no convergence check.</p></li>
+<li><p><strong>Sub-solver of type <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code></strong>: the error of an iteration is the
+Euclidean norm of <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{ext}} - \mathbf{f}_{\mathrm{int}}\)</span>
+over the free degrees of freedom of the sub-solver, where
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> is the internal force <em>before</em> the correction
+of that iteration. It is an absolute norm, not scaled by the external
+force. The iterations stop when the error is at most <code class="docutils literal notranslate"><span class="pre">tol</span></code>; the state then
+already includes one more correction. When the iteration counter reaches
+<code class="docutils literal notranslate"><span class="pre">iterMax</span></code>, the analysis stops with
+<code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>, also when
+the error of that last iteration is below <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></li>
+<li><p><strong>Coupling</strong>: there is no check of the residual of the other field.</p></li>
+<li><p><strong>End of the analysis</strong>: after step <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>. There is no other
+criterion; <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> has no useful default (see
+<a class="reference internal" href="#staggeredsolver-parameters">Parameters</a>).</p></li>
+</ul>
+</section>
+<section id="loads-and-prescribed-values">
+<span id="staggeredsolver-prescribed"></span><h3>Loads and prescribed values<a class="headerlink" href="#loads-and-prescribed-values" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Prescribed values</strong> from the <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> tables of the mesh file
+are applied incrementally: in a step, the increment is the prescribed
+value times <span class="math notranslate nohighlight">\(\lambda(t) - \lambda(t-\Delta t)\)</span>, with <span class="math notranslate nohighlight">\(\lambda\)</span> =
+<code class="docutils literal notranslate"><span class="pre">loadFunc</span></code>. A load case (see <a class="reference internal" href="#staggeredsolver-loadcases">Load cases</a>)
+replaces this factor for the dofs of its node table.</p></li>
+<li><p>Each sub-solver has its own copy of all prescribed values, also of the
+degrees of freedom of the other field. The increment is therefore applied
+in <strong>both</strong> sub-solves of a step: a prescribed value grows by twice the
+intended increment per step. In
+<a class="reference download internal" download="" href="../_downloads/246986256b6086a58981b32f24d101bf/PhaseFieldPatch4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">PhaseFieldPatch4.pro</span></code></span></a>
+(<code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">0.001</span></code> on the top nodes, <code class="docutils literal notranslate"><span class="pre">loadFunc</span> <span class="pre">=</span> <span class="pre">&quot;t&quot;</span></code>), <span class="math notranslate nohighlight">\(v\)</span> of nodes 2 and 3
+is 0.002 after step 1 and 0.1 after step 50, instead of 0.001 and 0.05; in
+<a class="reference download internal" download="" href="../_downloads/1de7ea09b4a82a4db5da5fcc5c2f5697/Dogbone9new.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">Dogbone9new.pro</span></code></span></a>
+(<code class="docutils literal notranslate"><span class="pre">loadFunc</span> <span class="pre">=</span> <span class="pre">&quot;0.25*t&quot;</span></code> on <code class="docutils literal notranslate"><span class="pre">u</span> <span class="pre">=</span> <span class="pre">0.001</span></code>) it is 0.0005 per step instead of
+0.00025. In the first sub-solve (the phase field in all examples), the
+prescribed nodes move while all other displacements are fixed, so the
+next assembly sees distorted elements at the boundary.</p></li>
+<li><p><strong>Nodal forces</strong> of the <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> table are <strong>not</strong> scaled by
+<code class="docutils literal notranslate"><span class="pre">loadFunc</span></code>: the solver does not set the load factor, so they act with
+their full value from the first step on. Element loads that use the load
+factor (for example <a class="reference internal" href="../elements/distributedload.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code></span></a>)
+are likewise applied with factor 1.</p></li>
+</ul>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Log</strong>: per step a header <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span>&#160; <span class="pre">step:</span> <span class="pre">&lt;n&gt;</span></code>, the name of each
+sub-solver, and for <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solvers the error of each
+iteration.</p></li>
+<li><p><strong>Data</strong>: the state vector <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code> and the internal force
+<code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code> of the final state; they are written by the output modules,
+for example <a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code></span></a> with
+<code class="docutils literal notranslate"><span class="pre">extraFields</span> <span class="pre">=</span> <span class="pre">&quot;phase&quot;</span></code> for the phase field.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<span id="staggeredsolver-parameters"></span><h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;StaggeredSolver&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solver1</span></code></p></td>
+<td><p>First sub-solver.</p></td>
+<td><p>Block</p></td>
+<td><p>Required; see <a class="reference internal" href="#staggeredsolver-subsolver">Sub-solver blocks</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solver2</span></code></p></td>
+<td><p>Second sub-solver, solved after <code class="docutils literal notranslate"><span class="pre">solver1</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required; see <a class="reference internal" href="#staggeredsolver-subsolver">Sub-solver blocks</a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxCycle</span></code></p></td>
+<td><p>Number of steps.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional in the code, but in practice required: the default is <code class="docutils literal notranslate"><span class="pre">sys.maxsize</span></code>, so without <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> the analysis does not stop by itself.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dtime</span></code></p></td>
+<td><p>Time increment per step.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loadFunc</span></code></p></td>
+<td><p>Load factor <span class="math notranslate nohighlight">\(\lambda\)</span> as a function of the time <code class="docutils literal notranslate"><span class="pre">t</span></code>, for the prescribed values.</p></td>
+<td><p>Expression</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code>. A Python expression in <code class="docutils literal notranslate"><span class="pre">t</span></code>; NumPy is available as <code class="docutils literal notranslate"><span class="pre">np</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loadCases</span></code></p></td>
+<td><p>Names of load-case blocks in the solver block.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[]</span></code>. See <a class="reference internal" href="#staggeredsolver-loadcases">Load cases</a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tol</span></code></p></td>
+<td><p>Tolerance on the absolute residual norm of a <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solver.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0e-3.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iterMax</span></code></p></td>
+<td><p>Maximum number of Newton–Raphson iterations per <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solve.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 10.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The key <code class="docutils literal notranslate"><span class="pre">maxLam</span></code> is set to a default (1.0e20) but not used; the solver does
+not stop on the load factor.</p>
+<section id="sub-solver-blocks">
+<span id="staggeredsolver-subsolver"></span><h3>Sub-solver blocks<a class="headerlink" href="#sub-solver-blocks" title="Link to this heading"></a></h3>
+<p>The blocks <code class="docutils literal notranslate"><span class="pre">solver1</span></code> and <code class="docutils literal notranslate"><span class="pre">solver2</span></code> are not solver modules: their <code class="docutils literal notranslate"><span class="pre">type</span></code> is
+read only by <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>Name of the sub-solver, printed in the log.</p></td>
+<td><p>String</p></td>
+<td><p>Required. The name <code class="docutils literal notranslate"><span class="pre">&quot;dummy&quot;</span></code> makes a <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solver stop after one Newton–Raphson iteration (when <code class="docutils literal notranslate"><span class="pre">tol</span></code> &gt; 1.0e-8).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> for Newton–Raphson iterations; any other value (the examples use <code class="docutils literal notranslate"><span class="pre">&quot;Linear&quot;</span></code>) for a single linear solve.</p></td>
+<td><p>String</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dofTypes</span></code></p></td>
+<td><p>Degree-of-freedom types solved by this sub-solver, for example <code class="docutils literal notranslate"><span class="pre">[&quot;phase&quot;]</span></code> or <code class="docutils literal notranslate"><span class="pre">[&quot;u&quot;,&quot;v&quot;]</span></code>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required. All other types are fixed during this sub-solve.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The code does not check the lists: a type that is in both lists is solved
+twice, and a type that is in neither list is never solved (it keeps its
+prescribed values). In 3D, the displacement sub-solver needs
+<code class="docutils literal notranslate"><span class="pre">[&quot;u&quot;,&quot;v&quot;,&quot;w&quot;]</span></code>.</p>
+</section>
+<section id="load-cases">
+<span id="staggeredsolver-loadcases"></span><h3>Load cases<a class="headerlink" href="#load-cases" title="Link to this heading"></a></h3>
+<p>Each name in <code class="docutils literal notranslate"><span class="pre">loadCases</span></code> refers to a block in the solver block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodeTable</span></code></p></td>
+<td><p>Name of a <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;&gt;</span></code> table in the mesh file.</p></td>
+<td><p>String</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loadFunc</span></code></p></td>
+<td><p>Load factor of the prescribed values of this table, as a function of <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></td>
+<td><p>Expression</p></td>
+<td><p>Required. Replaces the main <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code> for this table.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test-with-linear-sub-solvers">
+<h3>Example 1: patch test with linear sub-solvers<a class="headerlink" href="#example-1-patch-test-with-linear-sub-solvers" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/246986256b6086a58981b32f24d101bf/PhaseFieldPatch4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/PhaseFieldPatch4.pro</span></code></span></a>
+pulls a single <a class="reference internal" href="../elements/phasefield.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PhaseField</span></code></span></a> element in the
+<span class="math notranslate nohighlight">\(y\)</span>-direction (<code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">0.001</span></code> on the top nodes in the mesh file). Each step
+makes one linear solve for the phase field and then one for the
+displacements:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+
+  solver1 =
+  {
+    name     = &quot;PhaseField&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;phase&quot;];
+  };
+
+  solver2 =
+  {
+    name     = &quot;Displacement&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;u&quot;,&quot;v&quot;];
+  };
+
+  maxCycle = 50;
+};
+
+outputModules = [&quot;vtk&quot;,&quot;output&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+
+  extraFields = &quot;phase&quot;;
+};
+</pre></div>
+</div>
+<p>Because the prescribed increment is applied in both sub-solves (see
+<a class="reference internal" href="#staggeredsolver-prescribed">Prescribed values</a>), the top nodes are at
+<span class="math notranslate nohighlight">\(v = 0.1\)</span> after the 50 steps.</p>
+</section>
+<section id="example-2-newtonraphson-iterations-per-field">
+<h3>Example 2: Newton–Raphson iterations per field<a class="headerlink" href="#example-2-newtonraphson-iterations-per-field" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/74c53d69f33d35932e480a0e5d1c50fc/Dogbone9.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9.pro</span></code></span></a>
+solves a strip of four-node elements with <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solvers, with
+the default <code class="docutils literal notranslate"><span class="pre">tol</span></code> and <code class="docutils literal notranslate"><span class="pre">iterMax</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+
+  solver1 =
+  {
+    name     = &quot;PhaseField&quot;;
+    type     = &quot;Nonlinear&quot;;
+    dofTypes = [&quot;phase&quot;];
+  };
+
+  solver2 =
+  {
+    name     = &quot;Displacement&quot;;
+    type     = &quot;Nonlinear&quot;;
+    dofTypes = [&quot;u&quot;,&quot;v&quot;];
+  };
+
+  maxCycle = 4;
+};
+</pre></div>
+</div>
+<p>The log shows the error of each iteration, for example in step 1:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>    Solver.................... : PhaseField
+      Newton-Raphson........... : L2-norm residual
+      Iteration    1 ........... : 1.3462e+00
+      Iteration    2 ........... : 2.2312e-16
+    Solver.................... : Displacement
+      Newton-Raphson........... : L2-norm residual
+      Iteration    1 ........... : 8.0799e-13
+</pre></div>
+</div>
+</section>
+<section id="example-3-a-load-case">
+<h3>Example 3: a load case<a class="headerlink" href="#example-3-a-load-case" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/1de7ea09b4a82a4db5da5fcc5c2f5697/Dogbone9new.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9new.pro</span></code></span></a>
+prescribes the horizontal displacement of the right end in a separate node
+table <code class="docutils literal notranslate"><span class="pre">nodes1</span></code> of the mesh file <code class="docutils literal notranslate"><span class="pre">Dogbone9new.dat</span></code>, with its own load
+function:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+
+  solver1 =
+  {
+    name     = &quot;PhaseField&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;phase&quot;];
+  };
+
+  solver2 =
+  {
+    name     = &quot;Displacement&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;u&quot;,&quot;v&quot;];
+  };
+
+  maxCycle = 4;
+  dtime = 1.0;
+
+  loadCases = [&quot;loadCase1&quot;];
+
+  loadCase1 =
+  {
+    nodeTable = &quot;nodes1&quot;;
+    loadFunc  = &quot;0.25*t&quot;;
+  };
+};
+</pre></div>
+</div>
+<p>with, in the mesh file:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints name = &quot;nodes1&quot; &gt;
+ u[10] = 0.001;
+ u[20] = 0.001;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>No other input files use <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code>.
+<a class="reference download internal" download="" href="../_downloads/fe292b4bd78c316409ecd13f92acd1e1/dogbone3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/dogbone3D.pro</span></code></span></a>
+contains <code class="docutils literal notranslate"><span class="pre">solver1</span></code> and <code class="docutils literal notranslate"><span class="pre">solver2</span></code> blocks, but uses <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, which
+ignores them.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/StaggeredSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.StaggeredSolver.StaggeredSolver</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>,
+<code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code> and <code class="docutils literal notranslate"><span class="pre">commit</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code>;
+<code class="docutils literal notranslate"><span class="pre">DofSpace.copyConstrainer</span></code>, <code class="docutils literal notranslate"><span class="pre">DofSpace.solve</span></code> and <code class="docutils literal notranslate"><span class="pre">DofSpace.norm</span></code> from
+<code class="docutils literal notranslate"><span class="pre">pyfem/fem/DofSpace.py</span></code>; <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.fem.Constrainer.Constrainer</span></code>.</p></li>
+</ul>
+</section>
+<section id="sub-solver-constraints">
+<h3>Sub-solver constraints<a class="headerlink" href="#sub-solver-constraints" title="Link to this heading"></a></h3>
+<p>The constructor creates one constrainer per sub-solver:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dofsToRemove</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">dofTypes</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver1</span><span class="o">.</span><span class="n">dofTypes</span> <span class="p">]</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">solver1</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">copyConstrainer</span><span class="p">(</span><span class="n">dofsToRemove</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">copyConstrainer</span></code> deep-copies the main constrainer <code class="docutils literal notranslate"><span class="pre">globdat.dofs.cons</span></code> and
+adds a zero constraint for every dof of the removed types, in every label
+(node table). A dof that is already prescribed in a label keeps its value,
+because <code class="docutils literal notranslate"><span class="pre">Constrainer.addConstraint</span></code> <em>adds</em> the new value (0.0) to the
+existing one. This is why each sub-solver keeps all prescribed values of the
+mesh file and applies them (see
+<a class="reference internal" href="#staggeredsolver-prescribed">Prescribed values</a>). The constrainers are
+stored as attributes <code class="docutils literal notranslate"><span class="pre">cons</span></code> on the <code class="docutils literal notranslate"><span class="pre">solver1</span></code> and <code class="docutils literal notranslate"><span class="pre">solver2</span></code> property blocks,
+and the blocks are collected in <code class="docutils literal notranslate"><span class="pre">self.solvers</span></code>, which <code class="docutils literal notranslate"><span class="pre">run</span></code> loops over.</p>
+</section>
+<section id="globdat">
+<h3>globdat<a class="headerlink" href="#globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code></p></td>
+<td><p>Constrainers, <code class="docutils literal notranslate"><span class="pre">solve</span></code>, <code class="docutils literal notranslate"><span class="pre">norm</span></code>; <code class="docutils literal notranslate"><span class="pre">setConstrainFactor</span></code> is called on the sub-solver constrainers, not on <code class="docutils literal notranslate"><span class="pre">globdat.dofs.cons</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.state</span></code></p></td>
+<td><p>Updated in place after every solve.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code></p></td>
+<td><p>Not changed: it keeps its initial value (zero). Materials that use the strain increment (<code class="docutils literal notranslate"><span class="pre">deformation.dstrain</span></code>) therefore get a zero increment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code></p></td>
+<td><p>Set at the end of the step by <code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.fhat</span></code></p></td>
+<td><p>Read through <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, multiplied by <code class="docutils literal notranslate"><span class="pre">solverStatus.lam</span></code>, which this solver never sets (initial value 1.0).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">increaseStep</span></code> (cycle, time), <code class="docutils literal notranslate"><span class="pre">iiter</span></code>; <code class="docutils literal notranslate"><span class="pre">dtime</span></code> is set in the constructor. <code class="docutils literal notranslate"><span class="pre">lam</span></code> is not set.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.dlam</span></code></p></td>
+<td><p>Not set.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.active</span></code></p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> after step <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="order-of-assembly-calls">
+<h3>Order of assembly calls<a class="headerlink" href="#order-of-assembly-calls" title="Link to this heading"></a></h3>
+<p>Per step: for each sub-solver <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>,
+<code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, a solve, and for <code class="docutils literal notranslate"><span class="pre">&quot;Nonlinear&quot;</span></code> sub-solvers one
+<code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code> and one solve per iteration; then
+<code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">commit</span></code> (the <code class="docutils literal notranslate"><span class="pre">commit</span></code> method of the elements, for
+example the history field of <code class="docutils literal notranslate"><span class="pre">PhaseField</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">globdat.elements.commitHistory()</span></code> (the material history).</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul>
+<li><p>Prescribed values are applied in both sub-solves (above). A fix would set
+the factor of the prescribed dofs of the <em>other</em> types to zero in each
+sub-solver.</p></li>
+<li><p>The scaling of the error by the initial residual is never used because of
+the threshold:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">elif</span> <span class="n">norm</span> <span class="o">&lt;</span> <span class="mf">1.0e16</span><span class="p">:</span>
+  <span class="n">error</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span> <span class="n">fext</span><span class="o">-</span><span class="n">fint</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+  <span class="n">error</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span> <span class="n">fext</span><span class="o">-</span><span class="n">fint</span> <span class="p">)</span> <span class="o">/</span> <span class="n">norm</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> uses <code class="docutils literal notranslate"><span class="pre">1.0e-16</span></code> at this place; here the absolute norm is
+always used.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.fext</span></code> and <code class="docutils literal notranslate"><span class="pre">maxLam</span></code> are set but not used.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> check comes after the error is computed, so the solver
+stops with an error when convergence is reached exactly in iteration
+<code class="docutils literal notranslate"><span class="pre">iterMax</span></code>.</p></li>
+</ul>
+</section>
+<section id="deriving-from-the-solver">
+<h3>Deriving from the solver<a class="headerlink" href="#deriving-from-the-solver" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> loops over <code class="docutils literal notranslate"><span class="pre">self.solvers</span></code>, so a derived class can append more
+sub-solver blocks (each with a <code class="docutils literal notranslate"><span class="pre">cons</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">type</span></code> and <code class="docutils literal notranslate"><span class="pre">dofTypes</span></code>) in its
+constructor to stagger more than two fields. A loop over the sub-solvers
+until both residuals are small (an iterated staggered scheme) would replace
+the single pass in <code class="docutils literal notranslate"><span class="pre">run</span></code>. See <a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">developing solvers</span></a>
+for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../elements/phasefield.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PhaseField</span></code></span></a>: the element solved with this
+solver.</p></li>
+<li><p><a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a>: monolithic Newton–Raphson
+solver.</p></li>
+<li><p><a class="reference internal" href="MultiSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code></span></a>: runs several solvers one after the
+other.</p></li>
+<li><p><a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code></span></a>: writes the phase field with
+<code class="docutils literal notranslate"><span class="pre">extraFields</span></code>.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.4, pp. 41–50: incremental-iterative analysis and the
+Newton–Raphson method used in each sub-solve.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="RiksSolver.html" class="btn btn-neutral float-left" title="RiksSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../io/ContourWriter.html" class="btn btn-neutral float-right" title="ContourWriter" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

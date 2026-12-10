@@ -1,0 +1,822 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReissnerMindlinShell &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="SLS" href="sls.html" />
+    <link rel="prev" title="Plate" href="plate.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">ReissnerMindlinShell</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/reissnermindlinshell.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="reissnermindlinshell">
+<h1>ReissnerMindlinShell<a class="headerlink" href="#reissnermindlinshell" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code> element models flat and curved shell midsurfaces
+with transverse shear deformation and geometrically nonlinear kinematics. It
+is a four-node quadrilateral element with six degrees of freedom per node:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>u, v, w, rx, ry, rz
+</pre></div>
+</div>
+<p>The translational degrees of freedom are <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, and <code class="docutils literal notranslate"><span class="pre">w</span></code>; <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and
+<code class="docutils literal notranslate"><span class="pre">rz</span></code> are the components of a rotation vector in the global axes, which
+rotates the director of the node. The rotation about the element normal is
+the drilling rotation; it is held by a small artificial stiffness. The element
+is formulated in a local shell frame and supports layer-wise integration
+through the thickness. It is used in 3D meshes, where the mesh gives the
+midsurface of the shell and the thickness is an input parameter. For a shell
+modelled with nodes on both surfaces and translational degrees of freedom
+only, use <a class="reference internal" href="sls.html"><span class="std std-doc">SLS</span></a>; for flat laminated plates, <a class="reference internal" href="plate.html"><span class="std std-doc">Plate</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Only four-node quadrilateral midsurfaces are supported. The element can be
+used for flat and initially curved geometries, but other interpolation types
+are not supported.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The element is an isoparametric degenerate continuum shell element. This
+type of element is described in Section 10.2 (pp. 351–356) of <em>Non-Linear
+Finite Element Analysis of Solids and Structures</em> (de Borst, Crisfield,
+Remmers and Verhoosel, 2nd edition, 2012). The rotation vector
+parametrisation, the drilling stabilisation and the layer-wise integration
+described below are those of the PyFEM code.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The midsurface is interpolated with the bilinear <code class="docutils literal notranslate"><span class="pre">Quad4</span></code> shape functions
+<span class="math notranslate nohighlight">\(h_k(\xi,\eta)\)</span>. Each node <span class="math notranslate nohighlight">\(k\)</span> has a reference director <span class="math notranslate nohighlight">\(\mathbf{D}_k\)</span>, the
+unit normal of the element surface at the node, computed per element from
+the element geometry. The current director follows from the nodal rotation
+vector <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_k\)</span> with the Rodrigues formula:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{d}_k = \mathbf{R}(\boldsymbol{\theta}_k)\,\mathbf{D}_k ,
+\qquad
+\mathbf{R} = \mathbf{I} + \frac{\sin\theta}{\theta}\,\boldsymbol{\Theta}
++ \frac{1-\cos\theta}{\theta^2}\,\boldsymbol{\Theta}^2 ,
+\qquad
+\theta = |\boldsymbol{\theta}_k| ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\Theta}\)</span> is the skew-symmetric matrix of
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta}_k\)</span>. The rotation vector is total: it is the sum of the
+increments and is applied to the reference director. The current position
+of a point at distance <span class="math notranslate nohighlight">\(\zeta\)</span> from the midsurface,
+<span class="math notranslate nohighlight">\(-t/2 \le \zeta \le t/2\)</span>, is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{x}(\xi,\eta,\zeta) = \sum_k h_k \left( \mathbf{X}_k + \mathbf{u}_k
+\right) + \zeta \sum_k h_k\, \mathbf{d}_k .\]</div>
+<p>The director has unit length, so the thickness does not change.</p>
+<p>At each integration point the element builds an orthonormal reference frame:
+<span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span> is the normalised interpolated reference director,
+<span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> is the projection of <span class="math notranslate nohighlight">\(\partial\mathbf{X}/\partial\xi\)</span> on the
+plane normal to <span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span>, and <span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_3 \times
+\mathbf{e}_1\)</span>. With the current covariant vectors
+<span class="math notranslate nohighlight">\(\mathbf{g}_\beta = \partial\mathbf{x}/\partial\xi^\beta\)</span> and the reference
+contravariant vectors <span class="math notranslate nohighlight">\(\mathbf{G}^\beta\)</span> of the midsurface, the element uses
+the current vectors in the directions <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> and <span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{a}_\alpha = \left( \mathbf{e}_\alpha \cdot \mathbf{G}^\beta \right)
+\mathbf{g}_\beta ,
+\qquad
+\mathbf{d} = \sum_k h_k\, \mathbf{d}_k ,\]</div>
+<p>and computes five strain components in the local frame, in the order
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 12,\ 13,\ 23\,]\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_{11} = \tfrac{1}{2}\left( \mathbf{a}_1 \cdot \mathbf{a}_1 - 1
+\right) , \quad
+\varepsilon_{22} = \tfrac{1}{2}\left( \mathbf{a}_2 \cdot \mathbf{a}_2 - 1
+\right) , \quad
+\gamma_{12} = \mathbf{a}_1 \cdot \mathbf{a}_2 , \quad
+\gamma_{13} = \mathbf{a}_1 \cdot \mathbf{d} , \quad
+\gamma_{23} = \mathbf{a}_2 \cdot \mathbf{d} .\]</div>
+<p>These are Green–Lagrange type strains measured from an orthonormal frame:
+they are zero in the reference configuration of a flat element. The normal
+stress in the thickness direction is zero (plane stress in each layer).</p>
+</section>
+<section id="constitutive-relation">
+<span id="reissnermindlinshell-constitutive-relation"></span><h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The material response is evaluated layer by layer. Each layer has an
+orthotropic material with the principal moduli <span class="math notranslate nohighlight">\(E_1\)</span>, <span class="math notranslate nohighlight">\(E_2\)</span>, Poisson’s ratio
+<span class="math notranslate nohighlight">\(\nu_{12}\)</span> and shear moduli <span class="math notranslate nohighlight">\(G_{12}\)</span>, <span class="math notranslate nohighlight">\(G_{13}\)</span>, <span class="math notranslate nohighlight">\(G_{23}\)</span>, rotated by the
+layer angle <span class="math notranslate nohighlight">\(\theta\)</span> about <span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span> (measured from <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{bmatrix} \sigma_{11} \\ \sigma_{22} \\ \sigma_{12} \end{bmatrix}
+= \bar{\mathbf{Q}}(\theta)
+\begin{bmatrix} \varepsilon_{11} \\ \varepsilon_{22} \\ \gamma_{12}
+\end{bmatrix} ,
+\qquad
+\begin{bmatrix} \sigma_{13} \\ \sigma_{23} \end{bmatrix}
+= k\, \bar{\mathbf{Q}}_{s}(\theta)
+\begin{bmatrix} \gamma_{13} \\ \gamma_{23} \end{bmatrix} ,\end{split}\]</div>
+<p>with the reduced stiffness</p>
+<div class="math notranslate nohighlight">
+\[Q_{11} = \frac{E_1}{1-\nu_{12}\nu_{21}} , \quad
+Q_{12} = \frac{\nu_{12} E_2}{1-\nu_{12}\nu_{21}} , \quad
+Q_{22} = \frac{E_2}{1-\nu_{12}\nu_{21}} , \quad
+Q_{66} = G_{12} , \quad
+\nu_{21} = \frac{E_2}{E_1}\,\nu_{12} ,\]</div>
+<p>transformed to <span class="math notranslate nohighlight">\(\bar{\mathbf{Q}}(\theta)\)</span> with the usual laminate
+transformation, and</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\bar{\mathbf{Q}}_{s}(\theta) =
+\begin{bmatrix}
+G_{13}\cos^2\theta + G_{23}\sin^2\theta &amp; (G_{23}-G_{13})\cos\theta\sin\theta \\
+(G_{23}-G_{13})\cos\theta\sin\theta &amp; G_{23}\cos^2\theta + G_{13}\sin^2\theta
+\end{bmatrix} .\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(k\)</span> is the shear-correction factor <code class="docutils literal notranslate"><span class="pre">shearCorrection</span></code>. For an isotropic
+material, <span class="math notranslate nohighlight">\(E_1 = E_2 = E\)</span> and <span class="math notranslate nohighlight">\(G_{12} = G_{13} = G_{23} = E/[2(1+\nu)]\)</span>.</p>
+<p>For small displacements of a flat element, the in-plane strains vary
+linearly through the thickness, <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}(\zeta) =
+\boldsymbol{\varepsilon}^{0} + \zeta\,\boldsymbol{\kappa}\)</span>, and the
+two-point rule per layer integrates the stresses exactly. The in-plane
+resultants and bending moments then follow the laminate relation</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{bmatrix}
+\boldsymbol{N} \\
+\boldsymbol{M}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\boldsymbol{A} &amp; \boldsymbol{B} \\
+\boldsymbol{B} &amp; \boldsymbol{D}
+\end{bmatrix}
+\begin{bmatrix}
+\boldsymbol{\varepsilon}^{0} \\
+\boldsymbol{\kappa}
+\end{bmatrix},
+\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\boldsymbol{A} = \sum_i \bar{\mathbf{Q}}_i (z_{i+1} - z_i)\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{B} = \tfrac{1}{2}\sum_i \bar{\mathbf{Q}}_i (z_{i+1}^2 -
+z_i^2)\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{D} = \tfrac{1}{3}\sum_i \bar{\mathbf{Q}}_i
+(z_{i+1}^3 - z_i^3)\)</span>, where <span class="math notranslate nohighlight">\(z_i\)</span> and <span class="math notranslate nohighlight">\(z_{i+1}\)</span> are the bottom and top of
+layer <span class="math notranslate nohighlight">\(i\)</span>. The element does not form these matrices; it integrates the layer
+stresses directly.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The element discretises the principle of virtual work,</p>
+<div class="math notranslate nohighlight">
+\[\int_{A} \int_{-t/2}^{t/2} \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma}\, \mathrm{d}\zeta\, \mathrm{d}A
++ \delta\mathbf{a}^{\mathrm{T}} \mathbf{f}_{\mathrm{drill}}
+= \delta\mathbf{a}^{\mathrm{T}} \mathbf{f}_{\mathrm{ext}} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(A\)</span> is the reference midsurface, <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> contains the nodal
+displacements and rotations, and <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{drill}}\)</span> is the force
+of the drilling stabilisation. The volume element is the area element of the
+midsurface times <span class="math notranslate nohighlight">\(\mathrm{d}\zeta\)</span>.</p>
+</section>
+<section id="discretisation">
+<span id="reissnermindlinshell-discretisation"></span><h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The variations of the strains give the rows of the matrix <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> (5 ×
+24):</p>
+<div class="math notranslate nohighlight">
+\[\delta\varepsilon_{11} = \mathbf{a}_1 \cdot \delta\mathbf{a}_1 , \quad
+\delta\varepsilon_{22} = \mathbf{a}_2 \cdot \delta\mathbf{a}_2 , \quad
+\delta\gamma_{12} = \mathbf{a}_2 \cdot \delta\mathbf{a}_1 + \mathbf{a}_1
+\cdot \delta\mathbf{a}_2 , \quad
+\delta\gamma_{\alpha 3} = \mathbf{d} \cdot \delta\mathbf{a}_\alpha +
+\mathbf{a}_\alpha \cdot \delta\mathbf{d} ,\]</div>
+<p>with</p>
+<div class="math notranslate nohighlight">
+\[\delta\mathbf{a}_\alpha = \sum_k \alpha_\alpha^k \left( \delta\mathbf{u}_k
++ \zeta\, \mathbf{J}_k\, \delta\boldsymbol{\theta}_k \right) , \qquad
+\delta\mathbf{d} = \sum_k h_k\, \mathbf{J}_k\, \delta\boldsymbol{\theta}_k ,
+\qquad
+\alpha_\alpha^k = \left( \mathbf{e}_\alpha \cdot \mathbf{G}^\beta \right)
+\frac{\partial h_k}{\partial \xi^\beta} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{J}_k = \partial\mathbf{d}_k/\partial\boldsymbol{\theta}_k\)</span> is
+the director Jacobian. The element stiffness matrix and internal force are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K} = \int \mathbf{B}^{\mathrm{T}} \mathbf{C}\, \mathbf{B}\,
+\mathrm{d}V + \mathbf{K}_{\mathrm{geo}} + \mathbf{K}_{\mathrm{drill}} ,
+\qquad
+\mathbf{f}_{\mathrm{int}} = \int \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma}\, \mathrm{d}V + \mathbf{f}_{\mathrm{drill}} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> is the 5 × 5 layer matrix of the
+<a class="reference internal" href="#reissnermindlinshell-constitutive-relation">Constitutive relation</a> and the geometric stiffness
+<span class="math notranslate nohighlight">\(\mathbf{K}_{\mathrm{geo}}\)</span> contains the products of the derivatives of
+<span class="math notranslate nohighlight">\(\mathbf{a}_\alpha\)</span> and <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>, weighted by the stresses. The second
+derivatives of the director with respect to the rotations are not included.</p>
+<p>The drilling stabilisation adds a spring on the rotation about the element
+normal at each node,</p>
+<div class="math notranslate nohighlight">
+\[k_{\mathrm{drill}} = s\, A_e \max\!\left(1,\ \sum_i t_i \left( |\bar{Q}_{11}|
++ |\bar{Q}_{22}| + 2|\bar{Q}_{66}| \right)_i \right) ,\]</div>
+<p>with the scale <span class="math notranslate nohighlight">\(s\)</span> (<code class="docutils literal notranslate"><span class="pre">drillingScale</span></code>), the element area <span class="math notranslate nohighlight">\(A_e\)</span> and the layer
+thicknesses <span class="math notranslate nohighlight">\(t_i\)</span>. The force is <span class="math notranslate nohighlight">\(k_{\mathrm{drill}}\)</span> times the drilling
+rotation.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<p>The implementation is in <code class="docutils literal notranslate"><span class="pre">pyfem/elements/ReissnerMindlinShell.py</span></code>. It uses
+the same material and laminate definitions as the <a class="reference internal" href="plate.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Plate</span></code></span></a>
+element (class <code class="docutils literal notranslate"><span class="pre">Laminate</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/elements/Composite.py</span></code>).</p>
+<p>The element computes a local frame at the element centre and transforms the
+nodal coordinates, displacements and rotation vectors to this frame. At each
+integration point, the element evaluates the current shell basis and
+director, then computes the generalized membrane, bending, and transverse
+shear strains. The results are transformed back to the global frame, and the
+stiffness matrix is made symmetric, <span class="math notranslate nohighlight">\(\tfrac{1}{2}(\mathbf{K} +
+\mathbf{K}^{\mathrm{T}})\)</span>.</p>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></td>
+<td><p>5: 11, 22, 12, 13, 23</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11_top</span></code>, <code class="docutils literal notranslate"><span class="pre">S22_top</span></code>, <code class="docutils literal notranslate"><span class="pre">S12_top</span></code>, <code class="docutils literal notranslate"><span class="pre">S13_top</span></code>, <code class="docutils literal notranslate"><span class="pre">S23_top</span></code>, <code class="docutils literal notranslate"><span class="pre">S11_bot</span></code>, <code class="docutils literal notranslate"><span class="pre">S22_bot</span></code>, <code class="docutils literal notranslate"><span class="pre">S12_bot</span></code>, <code class="docutils literal notranslate"><span class="pre">S13_bot</span></code>, <code class="docutils literal notranslate"><span class="pre">S23_bot</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>In-plane points</p></th>
+<th class="head"><p>Points through the thickness</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2 Gauss)</p></td>
+<td><p>2 Gauss points per layer</p></td>
+</tr>
+</tbody>
+</table>
+<p>By default (<code class="docutils literal notranslate"><span class="pre">reducedShearIntegration</span> <span class="pre">=</span> <span class="pre">true</span></code>), the transverse shear terms use
+selective reduced integration: the in-plane terms are integrated at the 2 × 2
+× 2 points per layer, and the transverse shear terms at one point per layer,
+at the element centre and the middle of the layer. The weight of this point
+is half the layer thickness times the area of the element, so the transverse
+shear stiffness is half that of full integration (see
+<a class="reference internal" href="#reissnermindlinshell-pitfalls">Pitfalls</a>). With <code class="docutils literal notranslate"><span class="pre">reducedShearIntegration</span> <span class="pre">=</span> <span class="pre">false</span></code>, all five
+components are integrated at the 2 × 2 × 2 points per layer.</p>
+<p>An element with another number of nodes stops with
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError:</span> <span class="pre">ReissnerMindlinShell</span> <span class="pre">currently</span> <span class="pre">only</span> <span class="pre">supports</span> <span class="pre">Quad4</span> <span class="pre">elements.</span></code></p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong> (<code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>): material,
+geometric and drilling stiffness, and the internal force, as in
+<a class="reference internal" href="#reissnermindlinshell-discretisation">Discretisation</a>. The tangent contains both material and
+geometric contributions. The director Jacobian <span class="math notranslate nohighlight">\(\mathbf{J}_k\)</span> is evaluated
+locally by central differences, with the perturbation
+<code class="docutils literal notranslate"><span class="pre">tangentPerturbation</span></code> × max(1, <span class="math notranslate nohighlight">\(|\theta_i|\)</span>, <span class="math notranslate nohighlight">\(t\)</span>) for each component
+<span class="math notranslate nohighlight">\(\theta_i\)</span> of the rotation vector.</p></li>
+<li><p><strong>Internal force</strong> (<code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code>): the same integration without the
+stiffness matrix.</p></li>
+<li><p><strong>External force</strong>: the element has no <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>; loads are nodal
+forces and moments.</p></li>
+<li><p><strong>Mass</strong> (<code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code>): consistent mass with the 2 × 2 Gauss rule,
+with <span class="math notranslate nohighlight">\(\sum_i \rho_i t_i\)</span> for the three translations and
+<span class="math notranslate nohighlight">\(\sum_i \rho_i (z_{i+1}^3 - z_i^3)/3\)</span> (for one layer <span class="math notranslate nohighlight">\(\rho t^3/12\)</span>) for
+the three rotations, including the drilling rotation. The lumped mass is
+not usable (see <a class="reference internal" href="#reissnermindlinshell-pitfalls">Pitfalls</a>).</p></li>
+<li><p><strong>Dissipation</strong>, <strong>history</strong>: not implemented; the material is linear
+elastic.</p></li>
+</ul>
+<p>A small drilling stabilization prevents the drilling rotation from being
+singular. The default drilling scale is deliberately small so that it does
+not significantly affect the shell response.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>Stress output is reported at the top and bottom surfaces using these labels:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>S11_top, S22_top, S12_top, S13_top, S23_top,
+S11_bot, S22_bot, S12_bot, S13_bot, S23_bot
+</pre></div>
+</div>
+<p>The stresses are evaluated at the corner nodes of the element, at <span class="math notranslate nohighlight">\(\zeta =
+t/2\)</span> (top, with the material of the top layer) and <span class="math notranslate nohighlight">\(\zeta = -t/2\)</span> (bottom,
+with the material of the bottom layer), with the full layer matrix
+<span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, including the shear-correction factor. They are the components
+in the local frame <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span> at the node, not in the
+material axes of the layer, and they are averaged over the elements that
+share a node. The output is written by <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> and
+<code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code>.</p>
+</section>
+<section id="analysis-types">
+<span id="reissnermindlinshell-analysis-types"></span><h3>Analysis types<a class="headerlink" href="#analysis-types" title="Link to this heading"></a></h3>
+<p>The element has a tangent stiffness, an internal force and a consistent mass
+matrix, and can be used with the <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>, the <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code>, the <code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code> and the <code class="docutils literal notranslate"><span class="pre">BuckEigSolver</span></code>. The examples
+<code class="docutils literal notranslate"><span class="pre">clamped_bending.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">panel_eigenfrequencies.pro</span></code> and <code class="docutils literal notranslate"><span class="pre">panel_buckling.pro</span></code>
+run to the end. The non-linear examples <code class="docutils literal notranslate"><span class="pre">curved_cantilever.pro</span></code> and
+<code class="docutils literal notranslate"><span class="pre">curved_cantilever_composite.pro</span></code> stop in load step 5 and 4 with
+<code class="docutils literal notranslate"><span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The element block must contain <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;ReissnerMindlinShell&quot;</span></code> and either a
+single material definition or a laminate definition. The element reads the
+material data itself; the material block has no <code class="docutils literal notranslate"><span class="pre">type</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Must be <code class="docutils literal notranslate"><span class="pre">&quot;ReissnerMindlinShell&quot;</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Single material definition.</p></td>
+<td><p>Block</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">layers</span></code>; see <a class="reference internal" href="#reissnermindlinshell-material-blocks">Material blocks</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code></p></td>
+<td><p>Shell thickness.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">layers</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Material orientation in degrees, measured from <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 0. Only without <code class="docutils literal notranslate"><span class="pre">layers</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materials</span></code></p></td>
+<td><p>Names of material blocks.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">layers</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p>Ordered layer-block names, from bottom to top.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; selects the laminate form.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shearCorrection</span></code></p></td>
+<td><p>Transverse shear correction factor.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(5/6\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tangentPerturbation</span></code></p></td>
+<td><p>Relative perturbation for the finite-difference director Jacobian.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(10^{-7}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drillingScale</span></code></p></td>
+<td><p>Stabilization scale for the drilling rotation.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(10^{-6}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reducedShearIntegration</span></code></p></td>
+<td><p>Enables selective reduced integration of shear terms.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The total shell thickness is the sum of the layer thicknesses:</p>
+<div class="math notranslate nohighlight">
+\[
+t = \sum_{i=1}^{n} t_i.
+\]</div>
+<p>The midsurface lies halfway: the layers run from <span class="math notranslate nohighlight">\(\zeta = -t/2\)</span> (first layer)
+to <span class="math notranslate nohighlight">\(\zeta = t/2\)</span> (last layer).</p>
+<section id="material-blocks">
+<span id="reissnermindlinshell-material-blocks"></span><h3>Material blocks<a class="headerlink" href="#material-blocks" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">material</span></code> block of the single-material form and each block named in
+<code class="docutils literal notranslate"><span class="pre">materials</span></code> contain:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E1</span></code>, <code class="docutils literal notranslate"><span class="pre">E2</span></code></p></td>
+<td><p>Principal Young’s moduli.</p></td>
+<td><p>Float</p></td>
+<td><p>Required, or <code class="docutils literal notranslate"><span class="pre">E</span></code>; when <code class="docutils literal notranslate"><span class="pre">E1</span></code> is given, <code class="docutils literal notranslate"><span class="pre">E2</span></code> is required and <code class="docutils literal notranslate"><span class="pre">E</span></code> is not read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus; a scalar or a list <code class="docutils literal notranslate"><span class="pre">[E]</span></code> gives <span class="math notranslate nohighlight">\(E_1 = E_2 = E\)</span>, a list <code class="docutils literal notranslate"><span class="pre">[E1,</span> <span class="pre">E2]</span></code> gives both moduli.</p></td>
+<td><p>Float or Array</p></td>
+<td><p>Used when <code class="docutils literal notranslate"><span class="pre">E1</span></code> is not given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nu12</span></code> or <code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{12}\)</span> in material axes.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">nu12</span></code> is used when both are given.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G12</span></code></p></td>
+<td><p>In-plane shear modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(E_1/[2(1+\nu_{12})]\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G13</span></code></p></td>
+<td><p>1–3 shear modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">G12</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G23</span></code></p></td>
+<td><p>2–3 shear modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">G12</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Material density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required, also in a static analysis (read when the element is created).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="layer-blocks">
+<h3>Layer blocks<a class="headerlink" href="#layer-blocks" title="Link to this heading"></a></h3>
+<p>Each name in <code class="docutils literal notranslate"><span class="pre">layers</span></code> refers to a block with:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Name of a material in <code class="docutils literal notranslate"><span class="pre">materials</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code></p></td>
+<td><p>Thickness of the layer.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Layer orientation in degrees, measured from <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(0^\circ\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>The examples are in <code class="docutils literal notranslate"><span class="pre">examples/elements/reissnermindlin</span></code>. In all of them the
+element group is called <code class="docutils literal notranslate"><span class="pre">Shell</span></code>, the name used in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of
+the mesh files.</p>
+<section id="example-1-linear-bending-of-a-single-material-shell">
+<h3>Example 1: linear bending of a single-material shell<a class="headerlink" href="#example-1-linear-bending-of-a-single-material-shell" title="Link to this heading"></a></h3>
+<p>This is the form used by
+<a class="reference download internal" download="" href="../_downloads/511484ed89fa2633c8269162c2fa18b7/clamped_bending.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">clamped_bending.pro</span></code></span></a>,
+a flat strip of 4 × 1 elements, clamped at one end and loaded by two nodal
+forces in <code class="docutils literal notranslate"><span class="pre">w</span></code> at the other end, with the <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Shell =
+{
+  type = &quot;ReissnerMindlinShell&quot;;
+
+  material =
+  {
+    E   = 2.1e5;
+    nu  = 0.3;
+    rho = 7.85e-9;
+  };
+
+  thickness = 1.0;
+
+  drillingScale = 1.0e-6;
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">Shell</span></code> must match the name in the mesh file
+<a class="reference download internal" download="" href="../_downloads/df508455e7040efd208ba19cd59d37f7/clamped_bending.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">clamped_bending.dat</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  1 &quot;Shell&quot;  0  1  6  5 ;
+  ...
+&lt;/Elements&gt;
+</pre></div>
+</div>
+</section>
+<section id="example-2-laminated-curved-strip">
+<h3>Example 2: laminated curved strip<a class="headerlink" href="#example-2-laminated-curved-strip" title="Link to this heading"></a></h3>
+<p>For a layered shell, define the material names in <code class="docutils literal notranslate"><span class="pre">materials</span></code> and the layer
+names in <code class="docutils literal notranslate"><span class="pre">layers</span></code>. This is demonstrated by
+<a class="reference download internal" download="" href="../_downloads/51e14fca42f74f26f361f2d915701607/curved_cantilever_composite.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">curved_cantilever_composite.pro</span></code></span></a>,
+a 0/90/90/0 laminate on a curved strip of four flat elements with a
+prescribed end displacement and the <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>. The element group is
+given here in a compact form:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Shell =
+{
+  type      = &quot;ReissnerMindlinShell&quot;;
+  materials = [ &quot;UD&quot; ];
+  layers    = [ &quot;ply0_bot&quot; , &quot;ply90_bot&quot; , &quot;ply90_top&quot; , &quot;ply0_top&quot; ];
+
+  UD =
+  {
+    E1   = 1.35e5;
+    E2   = 1.0e4;
+    nu12 = 0.3;
+    G12  = 5.0e3;
+    G13  = 4.0e3;
+    G23  = 3.8e3;
+    rho  = 1.6e-9;
+  };
+
+  ply0_bot  = { material = &quot;UD&quot;; theta = 0.0;  thickness = 0.005; };
+  ply90_bot = { material = &quot;UD&quot;; theta = 90.0; thickness = 0.005; };
+  ply90_top = { material = &quot;UD&quot;; theta = 90.0; thickness = 0.005; };
+  ply0_top  = { material = &quot;UD&quot;; theta = 0.0;  thickness = 0.005; };
+
+  drillingScale = 1.0e-6;
+};
+</pre></div>
+</div>
+<p>In the current code this analysis stops in load step 4 (see
+<a class="reference internal" href="#reissnermindlinshell-analysis-types">Analysis types</a>).</p>
+</section>
+<section id="example-3-eigenfrequencies-and-buckling-of-a-panel">
+<h3>Example 3: eigenfrequencies and buckling of a panel<a class="headerlink" href="#example-3-eigenfrequencies-and-buckling-of-a-panel" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/72036cc1925513018775e1b486feb01c/panel_eigenfrequencies.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">panel_eigenfrequencies.pro</span></code></span></a>
+uses the element group of Example 1 (with <code class="docutils literal notranslate"><span class="pre">rho</span></code> for the mass matrix) and the
+<code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;DynEigSolver&quot;;
+};
+</pre></div>
+</div>
+<p><a class="reference download internal" download="" href="../_downloads/f6104294f304b8e3a71fc361d6fab71d/panel_buckling.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">panel_buckling.pro</span></code></span></a>
+uses the same element group with the <code class="docutils literal notranslate"><span class="pre">BuckEigSolver</span></code>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/d6a5f14b478795e8b891a7ff4d7f39e7/pinched_hemisphere.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">pinched_hemisphere.pro</span></code></span></a>:
+geometrically nonlinear analysis of a pinched hemisphere with the
+<code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code>.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/1ffea1cccbdbfe4d01ed146bd5dab6a2/pinched_hemisphere_fine.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">pinched_hemisphere_fine.pro</span></code></span></a>:
+the same benchmark on a finer mesh.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/a957e55663eeeb60c97a57d318ace561/curved_cantilever.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">curved_cantilever.pro</span></code></span></a>:
+the curved strip of Example 2 with a single material.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/ReissnerMindlinShell.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell</span></code>,
+derived from <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Element.Element</span></code>. The containers
+<code class="docutils literal notranslate"><span class="pre">CurrentBasisData</span></code>, <code class="docutils literal notranslate"><span class="pre">KinematicOperatorData</span></code> and <code class="docutils literal notranslate"><span class="pre">ReferenceBasisData</span></code> in the
+same file hold the data of one integration point.</p></li>
+<li><p>Material: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Composite.Laminate</span></code> (in
+<code class="docutils literal notranslate"><span class="pre">self.material</span></code>), with one <code class="docutils literal notranslate"><span class="pre">pyfem.elements.Composite.TransverseIsotropic</span></code>
+per material and one <code class="docutils literal notranslate"><span class="pre">Layer</span></code> per layer; <code class="docutils literal notranslate"><span class="pre">Laminate.h</span></code> holds the layer
+boundaries <span class="math notranslate nohighlight">\(z_i\)</span>, <code class="docutils literal notranslate"><span class="pre">Laminate.thick</span></code> the total thickness and
+<code class="docutils literal notranslate"><span class="pre">Laminate.shearCorr</span></code> the shear-correction factor. These are classes of
+<code class="docutils literal notranslate"><span class="pre">Composite.py</span></code>, not material models of <code class="docutils literal notranslate"><span class="pre">pyfem/materials/</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">getShapeData</span></code> and <code class="docutils literal notranslate"><span class="pre">getShapeQuad4</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>, <code class="docutils literal notranslate"><span class="pre">skew</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/util/matrixUtils.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sin_over_x</span></code> and <code class="docutils literal notranslate"><span class="pre">one_minus_cos_over_x2</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/util/utilFunctions.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code>; writes nodal output.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code> through <code class="docutils literal notranslate"><span class="pre">getLocalInternalForce</span></code>; writes nodal output.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.mass</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.lumped</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>inherited</p></td>
+<td><p>No-op of <code class="docutils literal notranslate"><span class="pre">Element</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kinematics-and-b-matrix">
+<h3>Kinematics and B-matrix<a class="headerlink" href="#kinematics-and-b-matrix" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> calls <code class="docutils literal notranslate"><span class="pre">getElementRotation</span></code> (the frame at the element
+centre), <code class="docutils literal notranslate"><span class="pre">getElementTransformation</span></code> (a 24 × 24 block-diagonal matrix with
+the same 3 × 3 rotation for the translations and the rotations of each
+node), and <code class="docutils literal notranslate"><span class="pre">assembleElement</span></code> in the local frame. <code class="docutils literal notranslate"><span class="pre">assembleElement</span></code> loops
+over the layers (<code class="docutils literal notranslate"><span class="pre">iterateLayers</span></code>, which also stores <code class="docutils literal notranslate"><span class="pre">z0</span></code> and <code class="docutils literal notranslate"><span class="pre">z1</span></code> on each
+<code class="docutils literal notranslate"><span class="pre">Layer</span></code>), the in-plane points and the thickness points. Per point it calls
+<code class="docutils literal notranslate"><span class="pre">getReferenceBasis</span></code> (the frame <span class="math notranslate nohighlight">\(\mathbf{e}_i\)</span> and the coefficients
+<code class="docutils literal notranslate"><span class="pre">ref.c1</span></code>, <code class="docutils literal notranslate"><span class="pre">ref.c2</span></code> <span class="math notranslate nohighlight">\(= \mathbf{e}_\alpha \cdot \mathbf{G}^\beta\)</span>),
+<code class="docutils literal notranslate"><span class="pre">getCurrentBasis</span></code> (<span class="math notranslate nohighlight">\(\mathbf{a}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{a}_2\)</span>, <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>),
+<code class="docutils literal notranslate"><span class="pre">getKinematicOperators</span></code> (the matrices <code class="docutils literal notranslate"><span class="pre">A1</span></code>, <code class="docutils literal notranslate"><span class="pre">A2</span></code>, <code class="docutils literal notranslate"><span class="pre">D</span></code> per node, which map
+<span class="math notranslate nohighlight">\(\delta\mathbf{u}_k\)</span>, <span class="math notranslate nohighlight">\(\delta\boldsymbol{\theta}_k\)</span> to
+<span class="math notranslate nohighlight">\(\delta\mathbf{a}_\alpha\)</span>, <span class="math notranslate nohighlight">\(\delta\mathbf{d}\)</span>, and the matrix <code class="docutils literal notranslate"><span class="pre">B</span></code>),
+<code class="docutils literal notranslate"><span class="pre">getStrainFromBasis</span></code> and <code class="docutils literal notranslate"><span class="pre">getGeometricStiffness</span></code>. The reference directors
+are computed by <code class="docutils literal notranslate"><span class="pre">getReferenceDirectors</span></code> at every call; they are not stored.
+<code class="docutils literal notranslate"><span class="pre">getLayerMatrix</span></code> builds the 5 × 5 matrix <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> from
+<code class="docutils literal notranslate"><span class="pre">Laminate.materials[name].getQbar(theta)</span></code> and <code class="docutils literal notranslate"><span class="pre">getQshearbar(theta)</span></code>.</p>
+<p>The element does not use the <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> of <code class="docutils literal notranslate"><span class="pre">Element</span></code>: when the
+<code class="docutils literal notranslate"><span class="pre">material</span></code> block contains a <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code> creates <code class="docutils literal notranslate"><span class="pre">self.mat</span></code>,
+but the shell does not call it.</p>
+</section>
+<section id="pitfalls">
+<span id="reissnermindlinshell-pitfalls"></span><h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">reducedShearIntegration</span> <span class="pre">=</span> <span class="pre">true</span></code> (the default), the weight of the
+shear point is <code class="docutils literal notranslate"><span class="pre">getShapeWeight(...)</span> <span class="pre">*</span> <span class="pre">0.5</span> <span class="pre">*</span> <span class="pre">(layer.z1</span> <span class="pre">-</span> <span class="pre">layer.z0)</span></code>, half
+the layer thickness. A constant transverse shear strain on a flat element
+gives half the strain energy of the full integration.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> sets <code class="docutils literal notranslate"><span class="pre">elemdat.lumped</span> <span class="pre">=</span> <span class="pre">sum(mass)</span></code> with <code class="docutils literal notranslate"><span class="pre">sum</span></code> imported from
+NumPy, which gives a scalar (the sum of all entries), not a vector. The
+assembly adds this scalar to every degree of freedom of the element, so the
+lumped mass (used by the <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code>) is wrong. The consistent mass is
+correct.</p></li>
+<li><p>The strains are measured from an orthonormal frame and not from the
+reference configuration. For a warped element (four nodes not in one
+plane), the reference directors differ per node and the internal force is
+not zero at zero displacement.</p></li>
+<li><p>The director Jacobian is computed by finite differences and the geometric
+stiffness does not contain the second derivatives of the director, so the
+tangent is not fully consistent at non-zero rotations (in a check with
+rotations of about 0.05 the relative difference with a finite-difference
+tangent was about <span class="math notranslate nohighlight">\(10^{-3}\)</span>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code> form a total rotation vector, which is added to like
+translations by the solvers; it is not an incremental (multiplicative)
+rotation update.</p></li>
+<li><p>In a layer block, a <code class="docutils literal notranslate"><span class="pre">material</span></code> that is not a string is replaced by the
+name <code class="docutils literal notranslate"><span class="pre">&quot;mat&quot;</span></code>, which only exists in the single-material form.</p></li>
+</ul>
+</section>
+<section id="using-the-element-as-a-base-class">
+<h3>Using the element as a base class<a class="headerlink" href="#using-the-element-as-a-base-class" title="Link to this heading"></a></h3>
+<p>No class in PyFEM derives from <code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code>. A derived element can
+override <code class="docutils literal notranslate"><span class="pre">getShapeData</span></code>, <code class="docutils literal notranslate"><span class="pre">getReducedShearPoint</span></code> or <code class="docutils literal notranslate"><span class="pre">getLayerMatrix</span></code>; note that
+<code class="docutils literal notranslate"><span class="pre">checkElementShape</span></code>, <code class="docutils literal notranslate"><span class="pre">getReferenceDirectors</span></code> and <code class="docutils literal notranslate"><span class="pre">getElementTransformation</span></code>
+assume four nodes. See <a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a> for
+the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="plate.html"><span class="std std-doc">Plate</span></a>: laminated plate element with the same laminate input.</p></li>
+<li><p><a class="reference internal" href="sls.html"><span class="std std-doc">SLS</span></a>: solid-like shell element with translational degrees of
+freedom only.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 10.2, pp. 351–356: isoparametric degenerate continuum shell
+elements.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="plate.html" class="btn btn-neutral float-left" title="Plate" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sls.html" class="btn btn-neutral float-right" title="SLS" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

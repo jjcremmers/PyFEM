@@ -1,0 +1,592 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaneStrainDamage &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="SandwichCore" href="sandwichcore.html" />
+    <link rel="prev" title="PlaneStress" href="planestress.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">PlaneStrainDamage</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#equivalent-strain">Equivalent strain</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#damage-evolution">Damage evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-bar-in-tension">Example 1: bar in tension</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-damage-in-a-representative-volume-element">Example 2: damage in a representative volume element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#tangent">Tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deformation-object">Deformation object</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deriving-a-variant">Deriving a variant</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">PlaneStrainDamage</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/PlaneStrainDamage.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="planestraindamage">
+<h1>PlaneStrainDamage<a class="headerlink" href="#planestraindamage" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">PlaneStrainDamage</span></code> is an isotropic, elasticity-based damage model for
+two-dimensional plane strain analyses. The stress is the linear-elastic plane
+strain stress, reduced by a scalar damage variable <span class="math notranslate nohighlight">\(\omega\)</span>. Damage grows
+with the largest equivalent strain reached so far (a modified von Mises
+measure) and follows a linear softening law; unloading is elastic with the
+reduced stiffness. This model is described in Section 6.2 (pp. 171–175) of
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012); Section 6.3
+(pp. 175–179) presents the PyFEM implementation.</p>
+<p>The model has three strain and stress components and is used with
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> elements in a 2D
+mesh. For an undamaged plane strain material, use
+<a class="reference internal" href="planestrain.html"><span class="std std-doc">PlaneStrain</span></a>; for damage with a regularised crack, see the
+<a class="reference internal" href="../elements/phasefield.html"><span class="std std-doc">PhaseField</span></a> element.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Displacements and strains are small. The strain vector contains the in-plane
+components with the engineering shear strain,</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{xx},\ \varepsilon_{yy},\ \gamma_{xy} \right]^{\mathrm{T}} ,\]</div>
+<p>and the stress vector <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = [\sigma_{xx},\ \sigma_{yy},\
+\sigma_{xy}]^{\mathrm{T}}\)</span> has the same order. The stress-strain relation is
+that of plane strain (<span class="math notranslate nohighlight">\(\varepsilon_{zz} = 0\)</span>); the out-of-plane stress
+<span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> is not computed.</p>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The stress follows from the total strain (Section 6.2 of the book):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\sigma} = (1-\omega)\,\mathbf{D}^{\mathrm{e}}\,
+\boldsymbol{\varepsilon} ,
+\qquad
+\mathbf{D}^{\mathrm{e}} = \frac{E}{(1+\nu)(1-2\nu)}
+\begin{bmatrix}
+1-\nu &amp; \nu &amp; 0 \\
+\nu &amp; 1-\nu &amp; 0 \\
+0 &amp; 0 &amp; \tfrac{1}{2}(1-2\nu)
+\end{bmatrix} ,\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{D}^{\mathrm{e}}\)</span> is the elastic plane strain matrix of
+<a class="reference internal" href="planestrain.html"><span class="std std-doc">PlaneStrain</span></a>, with <span class="math notranslate nohighlight">\(D^{\mathrm{e}}_{33}\)</span> equal to the shear
+modulus <span class="math notranslate nohighlight">\(E/(2(1+\nu))\)</span>, and <span class="math notranslate nohighlight">\(0 \le \omega \le 1\)</span> is the damage variable:
+<span class="math notranslate nohighlight">\(\omega = 0\)</span> is the undamaged material, <span class="math notranslate nohighlight">\(\omega = 1\)</span> a material that carries
+no stress.</p>
+</section>
+<section id="equivalent-strain">
+<h3>Equivalent strain<a class="headerlink" href="#equivalent-strain" title="Link to this heading"></a></h3>
+<p>The strain state is measured by a scalar equivalent strain
+<span class="math notranslate nohighlight">\(\tilde{\varepsilon}\)</span>, the modified von Mises definition:</p>
+<div class="math notranslate nohighlight">
+\[\tilde{\varepsilon} = \frac{k-1}{2k(1-2\nu)}\,I_1 + \frac{1}{2k}
+\sqrt{ \left( \frac{k-1}{1-2\nu} \right)^2 I_1^2
+       + \frac{12k}{(1+\nu)^2}\,J_2 } ,\]</div>
+<p>with, as computed in the code,</p>
+<div class="math notranslate nohighlight">
+\[I_1 = \varepsilon_{xx} + \varepsilon_{yy} + \varepsilon_{zz} ,
+\qquad
+J_2 = \tfrac{1}{3}\left( \varepsilon_{xx}^2 + \varepsilon_{yy}^2
+      + \varepsilon_{zz}^2 - \varepsilon_{xx}\varepsilon_{yy}
+      - \varepsilon_{yy}\varepsilon_{zz}
+      - \varepsilon_{zz}\varepsilon_{xx} \right) + \gamma_{xy}^2 ,
+\qquad
+\varepsilon_{zz} = -\frac{\nu}{1-\nu}\left( \varepsilon_{xx}
+      + \varepsilon_{yy} \right) .\]</div>
+<p>The parameter <span class="math notranslate nohighlight">\(k\)</span> is the ratio of the compressive and the tensile strength:
+for a uniaxial stress state, <span class="math notranslate nohighlight">\(\tilde{\varepsilon}\)</span> equals the strain in
+tension and <span class="math notranslate nohighlight">\(1/k\)</span> times its absolute value in compression (checked
+numerically with the class). For <span class="math notranslate nohighlight">\(k = 1\)</span> the measure reduces to
+<span class="math notranslate nohighlight">\(\tilde{\varepsilon} = \sqrt{3J_2}/(1+\nu)\)</span>, which does not distinguish
+tension from compression.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Two details of the code differ from the usual definition of the modified von
+Mises strain in terms of the strain tensor:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span> is the out-of-plane strain of <em>plane stress</em>, not the
+value <span class="math notranslate nohighlight">\(\varepsilon_{zz} = 0\)</span> of plane strain used for the stress.</p></li>
+<li><p><span class="math notranslate nohighlight">\(J_2\)</span> contains <span class="math notranslate nohighlight">\(\gamma_{xy}^2\)</span>, the square of the engineering shear
+strain, instead of <span class="math notranslate nohighlight">\(\varepsilon_{xy}^2 = (\gamma_{xy}/2)^2\)</span>. In pure shear,
+<span class="math notranslate nohighlight">\(\tilde{\varepsilon}\)</span> is therefore twice the value of the tensorial
+definition.</p></li>
+</ul>
+<p>The formulas above are those of the code.</p>
+</div>
+</section>
+<section id="damage-evolution">
+<h3>Damage evolution<a class="headerlink" href="#damage-evolution" title="Link to this heading"></a></h3>
+<p>The history variable <span class="math notranslate nohighlight">\(\kappa\)</span> is the largest equivalent strain reached so
+far:</p>
+<div class="math notranslate nohighlight">
+\[\kappa = \max\left( \kappa_{\mathrm{old}},\ \tilde{\varepsilon} \right) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\kappa_{\mathrm{old}}\)</span> is the value of the last converged step
+(initially 0). The damage follows from <span class="math notranslate nohighlight">\(\kappa\)</span> by a linear softening law:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\omega(\kappa) =
+\begin{cases}
+0 &amp; \kappa \le \kappa_0 , \\[4pt]
+\dfrac{\kappa_c}{\kappa}\,\dfrac{\kappa-\kappa_0}{\kappa_c-\kappa_0}
+  &amp; \kappa_0 &lt; \kappa &lt; \kappa_c , \\[4pt]
+1 &amp; \kappa \ge \kappa_c .
+\end{cases}\end{split}\]</div>
+<p>In a uniaxial test the stress therefore increases linearly to
+<span class="math notranslate nohighlight">\(E\kappa_0\)</span> at <span class="math notranslate nohighlight">\(\kappa = \kappa_0\)</span> and then decreases linearly to zero at
+<span class="math notranslate nohighlight">\(\kappa = \kappa_c\)</span>: <span class="math notranslate nohighlight">\((1-\omega)\,\kappa = \kappa_0(\kappa_c-\kappa)/(\kappa_c-\kappa_0)\)</span>.
+Because damage cannot decrease, unloading follows a straight line to the
+origin with the reduced stiffness <span class="math notranslate nohighlight">\((1-\omega)\,\mathbf{D}^{\mathrm{e}}\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<span id="planestraindamage-stress-update"></span><h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Total strain.</strong> <code class="docutils literal notranslate"><span class="pre">getStress</span></code> uses the total strain <code class="docutils literal notranslate"><span class="pre">kinematics.strain</span></code>;
+the strain increment is not used. It computes <span class="math notranslate nohighlight">\(\tilde{\varepsilon}\)</span>,
+updates <span class="math notranslate nohighlight">\(\kappa\)</span>, computes <span class="math notranslate nohighlight">\(\omega(\kappa)\)</span> and returns
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = (1-\omega)\,\mathbf{D}^{\mathrm{e}}\boldsymbol{\varepsilon}\)</span>.</p></li>
+<li><p><strong>Tangent.</strong> The returned tangent is the secant stiffness
+<span class="math notranslate nohighlight">\((1-\omega)\,\mathbf{D}^{\mathrm{e}}\)</span>, also when damage grows. The code
+contains the damage term of the consistent tangent, but it is multiplied
+by a zero vector (see
+<a class="reference internal" href="#planestraindamage-developer-notes">Developer notes</a>). The Newton-Raphson
+iterations of a softening analysis therefore converge more slowly than with
+a consistent tangent, and the tangent never becomes negative.</p></li>
+<li><p><strong>History.</strong> One variable per integration point: <code class="docutils literal notranslate"><span class="pre">kappa</span></code>, initially <code class="docutils literal notranslate"><span class="pre">0.</span></code>.
+It is committed only when the solver has converged, so the iterations of a
+step all start from the value of the last converged step.</p></li>
+<li><p><strong>Dissipation.</strong> Not computed: the model does not set <code class="docutils literal notranslate"><span class="pre">g</span></code> and <code class="docutils literal notranslate"><span class="pre">dgdstrain</span></code>
+of the kinematics object.</p></li>
+</ul>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Output label</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma_{xx}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\sigma_{yy}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S22</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma_{xy}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\omega\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> averages the
+values of the integration points to the nodes, so a nodal <code class="docutils literal notranslate"><span class="pre">damage</span></code> value is
+smaller than the largest value in the elements around the node.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>2D only: the elastic matrix has three rows. In a 3D mesh (six strain
+components) the stress computation fails.</p></li>
+<li><p>The parameters are not checked. Use <span class="math notranslate nohighlight">\(E &gt; 0\)</span>, <span class="math notranslate nohighlight">\(-1 &lt; \nu &lt; 0.5\)</span>, <span class="math notranslate nohighlight">\(k &gt; 0\)</span> and
+<span class="math notranslate nohighlight">\(0 \le \kappa_0 &lt; \kappa_c\)</span>. With <span class="math notranslate nohighlight">\(\kappa_c \le \kappa_0\)</span> the damage jumps
+from 0 to 1 at <span class="math notranslate nohighlight">\(\kappa = \kappa_0\)</span>.</p></li>
+<li><p>The model is local: with softening, the solution depends on the mesh, and
+the damage localises in a band of one element wide (Section 6.4 of the
+book). Regularised damage models are treated in Section 6.9 of the book;
+they are not available in this class.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;PlaneStrainDamage&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">k</span></code></p></td>
+<td><p>Ratio <span class="math notranslate nohighlight">\(k\)</span> of compressive and tensile strength in the equivalent strain.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <span class="math notranslate nohighlight">\(k = 1\)</span>: no difference between tension and compression.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kappa0</span></code></p></td>
+<td><p>Damage threshold <span class="math notranslate nohighlight">\(\kappa_0\)</span>: equivalent strain at which damage starts.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read at the first stress evaluation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kappac</span></code></p></td>
+<td><p>Equivalent strain <span class="math notranslate nohighlight">\(\kappa_c\)</span> at which <span class="math notranslate nohighlight">\(\omega = 1\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read at the first stress evaluation.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> reads the mass
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code> from the material block, only for analyses that need the mass
+matrix. The material itself does not use it.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-bar-in-tension">
+<h3>Example 1: bar in tension<a class="headerlink" href="#example-1-bar-in-tension" title="Link to this heading"></a></h3>
+<p>The example of Chapter 6 that accompanies the book. From
+<a class="reference download internal" download="" href="../_downloads/d069b70362a5dc5422f18b6401c5da42/ContDamExample.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch06/ContDamExample.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem  =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrainDamage&quot;;
+
+    E    = 100.0;
+    nu   = 0.3;
+    k    = 1.0;
+    kappa0 = 1.0e-6;
+    kappac = 1.0e-5;
+  };
+};
+
+solver =
+{
+  type = &#39;NonlinearSolver&#39;;
+
+  fixedStep = true;
+  maxLam    = 100.0;
+  dtime     = 1.0;
+};
+</pre></div>
+</div>
+<p>The mesh <code class="docutils literal notranslate"><span class="pre">ContDamExample.dat</span></code> is a bar of length 100 and height 10 with
+eleven four-node elements; the sixth element, in the middle, is 9 high and
+acts as an imperfection, and its neighbours taper towards it. The left end
+is fixed and the right end is pulled with a prescribed displacement <code class="docutils literal notranslate"><span class="pre">u</span></code> of
+<span class="math notranslate nohighlight">\(1.5\times 10^{-6}\)</span> per step, until the load factor reaches <code class="docutils literal notranslate"><span class="pre">maxLam</span></code>
+(<code class="docutils literal notranslate"><span class="pre">fixedStep</span></code> is not read by
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>). The
+<a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> writes the displacement and the internal
+force of node 12 to <code class="docutils literal notranslate"><span class="pre">ContDamExample.out</span></code>. A run of this file shows a linear
+increase of the force, a peak at a displacement of about
+<span class="math notranslate nohighlight">\(9.8\times10^{-5}\)</span>, and softening to zero force, with the damage
+concentrated in the middle element.</p>
+<p>Every step of this run is accepted after one iteration. Without external
+forces, <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> compares the absolute norm of the residual with
+its default tolerance <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1.0e-3</span></code>, and the forces in this example are
+smaller than <span class="math notranslate nohighlight">\(10^{-3}\)</span>, so equilibrium is not enforced. With a smaller
+tolerance the secant tangent (see
+<a class="reference internal" href="#planestraindamage-stress-update">Stress update and tangent</a>) shows: in
+test runs with <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1.0e-7</span></code> or <code class="docutils literal notranslate"><span class="pre">1.0e-8</span></code> and <code class="docutils literal notranslate"><span class="pre">iterMax</span> <span class="pre">=</span> <span class="pre">100</span></code>, the
+iterations converge slowly and the analysis stops shortly after the peak
+with <code class="docutils literal notranslate"><span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>.</p>
+<p>The header of the file describes the shallow truss example of Chapter 3;
+it was copied from another file and does not belong to this example.</p>
+</section>
+<section id="example-2-damage-in-a-representative-volume-element">
+<h3>Example 2: damage in a representative volume element<a class="headerlink" href="#example-2-damage-in-a-representative-volume-element" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/0a1380a80488a310f7ba0508045c2fe4/micro_rve.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/micro_rve.pro</span></code></span></a>
+is the micro-scale problem of the multiscale example of
+<a class="reference internal" href="micromodel.html"><span class="std std-doc">MicroModel</span></a>: a periodic <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> of four
+elements made of <code class="docutils literal notranslate"><span class="pre">PlaneStrainDamage</span></code> material:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MicroElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrainDamage&quot;;
+    E = 1000.0;
+    nu = 0.25;
+    k = 1.0;
+    kappa0 = 7.5e-4;
+    kappac = 2.5e-3;
+  };
+};
+</pre></div>
+</div>
+<p>This file is not run on its own; it is read by the macro-scale input file
+<a class="reference download internal" download="" href="../_downloads/d2766ed27efb0f54e21e7ecbc257dfd0/macro_fe2.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/macro_fe2.pro</span></code></span></a>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<span id="planestraindamage-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/PlaneStrainDamage.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.PlaneStrainDamage.PlaneStrainDamage</span></code>, derived
+from <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>Methods: the constructor (elastic matrix <code class="docutils literal notranslate"><span class="pre">self.De</span></code>, the constants <code class="docutils literal notranslate"><span class="pre">a1</span></code> to
+<code class="docutils literal notranslate"><span class="pre">a4</span></code> of the equivalent strain, the history variable), <code class="docutils literal notranslate"><span class="pre">getStress</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getEquivStrain(</span> <span class="pre">strain</span> <span class="pre">)</span></code> (returns <span class="math notranslate nohighlight">\(\tilde{\varepsilon}\)</span> and its
+derivative) and <code class="docutils literal notranslate"><span class="pre">getDamage(</span> <span class="pre">kappa</span> <span class="pre">)</span></code> (returns <span class="math notranslate nohighlight">\(\omega\)</span> and
+<span class="math notranslate nohighlight">\(\mathrm{d}\omega/\mathrm{d}\kappa\)</span>).</p></li>
+<li><p>No method of <code class="docutils literal notranslate"><span class="pre">BaseMaterial</span></code> is overridden apart from the constructor;
+<code class="docutils literal notranslate"><span class="pre">getTangent</span></code> does not exist.</p></li>
+</ul>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Initial value</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kappa</span></code></p></td>
+<td><p>scalar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.</span></code></p></td>
+<td><p>Largest equivalent strain of the converged steps.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> reads <code class="docutils literal notranslate"><span class="pre">kappa</span></code> with <code class="docutils literal notranslate"><span class="pre">getHistoryParameter</span></code> (the committed value)
+and stores the new value with <code class="docutils literal notranslate"><span class="pre">setHistoryParameter</span></code>;
+<code class="docutils literal notranslate"><span class="pre">MaterialManager.commitHistory</span></code> copies it after convergence. The damage
+<span class="math notranslate nohighlight">\(\omega\)</span> is not stored; it is recomputed from <code class="docutils literal notranslate"><span class="pre">kappa</span></code>.</p>
+</section>
+<section id="tangent">
+<h3>Tangent<a class="headerlink" href="#tangent" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> adds the damage term of the consistent tangent when damage
+grows (<span class="math notranslate nohighlight">\(\tilde{\varepsilon} &gt; \kappa_{\mathrm{old}}\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D} = (1-\omega)\,\mathbf{D}^{\mathrm{e}}
+ - \frac{\mathrm{d}\omega}{\mathrm{d}\kappa}\,
+   \left( \mathbf{D}^{\mathrm{e}}\boldsymbol{\varepsilon} \right)
+   \otimes \frac{\partial\tilde{\varepsilon}}{\partial\boldsymbol{\varepsilon}} .\]</div>
+<p>However, <code class="docutils literal notranslate"><span class="pre">getEquivStrain</span></code> computes the derivative in the local variable
+<code class="docutils literal notranslate"><span class="pre">detadstrain</span></code> and returns <code class="docutils literal notranslate"><span class="pre">depsdstrain</span></code>, which is <code class="docutils literal notranslate"><span class="pre">zeros(3)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="n">depsdstrain</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="o">...</span>
+    <span class="k">return</span> <span class="n">eps</span> <span class="p">,</span> <span class="n">depsdstrain</span>
+</pre></div>
+</div>
+<p>The damage term is therefore always zero and the tangent is the secant
+<span class="math notranslate nohighlight">\((1-\omega)\,\mathbf{D}^{\mathrm{e}}\)</span>. A finite-difference check during
+damage growth confirms that the returned tangent differs from the
+derivative of the stress. Returning <code class="docutils literal notranslate"><span class="pre">detadstrain</span></code> is not enough to obtain
+the consistent tangent: the derivative uses
+<span class="math notranslate nohighlight">\(\partial\varepsilon_{xy}/\partial\gamma_{xy} = 1/2\)</span> (<code class="docutils literal notranslate"><span class="pre">dexydstrain</span></code>), while
+<span class="math notranslate nohighlight">\(J_2\)</span> uses <code class="docutils literal notranslate"><span class="pre">exy</span> <span class="pre">=</span> <span class="pre">strain[2]</span></code> without the factor <span class="math notranslate nohighlight">\(1/2\)</span>, and the branch for
+<code class="docutils literal notranslate"><span class="pre">disc</span> <span class="pre">&lt;</span> <span class="pre">1e-16</span></code> uses the constant vector <code class="docutils literal notranslate"><span class="pre">O4</span></code> as derivative of the square
+root.</p>
+</section>
+<section id="deformation-object">
+<h3>Deformation object<a class="headerlink" href="#deformation-object" title="Link to this heading"></a></h3>
+<p>The element must provide <code class="docutils literal notranslate"><span class="pre">kinematics.strain</span></code> with three components. Other
+attributes of the kinematics object are not used.</p>
+</section>
+<section id="deriving-a-variant">
+<h3>Deriving a variant<a class="headerlink" href="#deriving-a-variant" title="Link to this heading"></a></h3>
+<p>Another damage law can be obtained by overriding <code class="docutils literal notranslate"><span class="pre">getDamage(</span> <span class="pre">kappa</span> <span class="pre">)</span></code>, and
+another equivalent strain by overriding <code class="docutils literal notranslate"><span class="pre">getEquivStrain(</span> <span class="pre">strain</span> <span class="pre">)</span></code>; both
+return the value and its derivative, as used by <code class="docutils literal notranslate"><span class="pre">getStress</span></code>. See
+<a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="planestrain.html"><span class="std std-doc">PlaneStrain</span></a>: the elastic plane strain model.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>: the element
+used with this model.</p></li>
+<li><p><a class="reference internal" href="../elements/phasefield.html"><span class="std std-doc">PhaseField</span></a>: fracture with a phase field.</p></li>
+<li><p><a class="reference internal" href="micromodel.html"><span class="std std-doc">MicroModel</span></a> and <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a>: multiscale
+analysis with this model on the micro scale.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 6.2, pp. 171–175: isotropic elasticity-based damage.</p></li>
+<li><p>Section 6.3, pp. 175–179: the PyFEM plane strain damage model.</p></li>
+<li><p>Section 6.4, pp. 179–185: stability, ellipticity and mesh sensitivity.</p></li>
+<li><p>Section 6.9, pp. 210–215: regularised damage models.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="planestress.html" class="btn btn-neutral float-left" title="PlaneStress" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sandwichcore.html" class="btn btn-neutral float-right" title="SandwichCore" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

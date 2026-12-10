@@ -1,0 +1,559 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReducedOrderSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="RiksSolver" href="RiksSolver.html" />
+    <link rel="prev" title="ROMBasisBuilder" href="ROMBasisBuilder.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">ReducedOrderSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/ReducedOrderSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="reducedordersolver">
+<h1>ReducedOrderSolver<a class="headerlink" href="#reducedordersolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code> is a load-controlled Newton–Raphson solver that
+searches the solution in a reduced basis: the displacement increments are
+restricted to a linear combination of a small number of modes, which are
+read from an HDF5 file. It is the online stage of the reduced-order workflow
+of PyFEM: the snapshots are collected with
+<a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a> and the modes are computed
+with <a class="reference internal" href="ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a> (see
+<a class="reference internal" href="#reducedordersolver-workflow">Reduced-order workflow</a>).</p>
+<p>The full model is still assembled in every iteration; only the linear system
+is reduced. For the full-order solution of the same problem, use
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The solver does not apply prescribed values or other constraints of the
+mesh file. The solution satisfies the boundary conditions only as far as the
+modes do. It can therefore be used only for problems that are loaded by
+forces and whose constraints are zero displacements, like the snapshots from
+which the modes were built.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The solver follows the load-controlled Newton–Raphson method of Section 2.4
+(pp. 41–50) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012),
+applied to a projected system of equations. The book does not treat
+reduced-order models.</p>
+<p>The nodal degrees of freedom <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> (length <span class="math notranslate nohighlight">\(n\)</span>) are approximated in
+the span of the columns of the basis matrix <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> (<span class="math notranslate nohighlight">\(n \times k\)</span>,
+<span class="math notranslate nohighlight">\(k \ll n\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{a} = \mathbf{V}\,\mathbf{q} ,\]</div>
+<p>with the reduced coordinates <span class="math notranslate nohighlight">\(\mathbf{q}\)</span> (length <span class="math notranslate nohighlight">\(k\)</span>). Equilibrium is
+imposed in the Galerkin sense: the residual must be orthogonal to the
+basis,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{V}^{\mathrm{T}} \left( \lambda\,\hat{\mathbf{f}} -
+\mathbf{f}_{\mathrm{int}}(\mathbf{V}\mathbf{q}) \right) = \mathbf{0} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\lambda\)</span> is the load factor and <span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span> the reference
+load. Linearisation gives the reduced Newton–Raphson iteration</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{\mathrm{r}}\,\delta\mathbf{q} = \mathbf{V}^{\mathrm{T}}
+\left( \mathbf{f}_{\mathrm{ext}} - \mathbf{f}_{\mathrm{int}} \right) ,
+\qquad
+\mathbf{K}_{\mathrm{r}} = \mathbf{V}^{\mathrm{T}} \mathbf{K}\,\mathbf{V} ,
+\qquad
+\mathbf{a} \leftarrow \mathbf{a} + \mathbf{V}\,\delta\mathbf{q} ,\]</div>
+<p>a dense <span class="math notranslate nohighlight">\(k \times k\)</span> system instead of the sparse <span class="math notranslate nohighlight">\(n \times n\)</span> system of
+the full model. With a basis from proper orthogonal decomposition
+(<a class="reference internal" href="ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>), the columns of <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> are
+orthonormal.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="reduced-order-workflow">
+<span id="reducedordersolver-workflow"></span><h3>Reduced-order workflow<a class="headerlink" href="#reduced-order-workflow" title="Link to this heading"></a></h3>
+<p>A reduced-order analysis in PyFEM consists of three separate runs, which
+exchange one HDF5 file (<code class="docutils literal notranslate"><span class="pre">clamped.h5</span></code> in the examples in <code class="docutils literal notranslate"><span class="pre">examples/rom/</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Module</p></th>
+<th class="head"><p>Example input files</p></th>
+<th class="head"><p>Reads from the HDF5 file</p></th>
+<th class="head"><p>Writes to the HDF5 file</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1. Collect snapshots</p></td>
+<td><p><a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a>: output module, next to a full-order solver such as <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_training1.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training2.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training3.pro</span></code></p></td>
+<td><p>–</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code> (one row per step), <code class="docutils literal notranslate"><span class="pre">elements</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2. Build the basis</p></td>
+<td><p><a class="reference internal" href="ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_prepare.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3. Reduced solve</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_ROM.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_online.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The file is given by the key <code class="docutils literal notranslate"><span class="pre">filename</span></code> in stages 1 and 2 and by <code class="docutils literal notranslate"><span class="pre">modes</span></code> in
+stage 3. All runs must use the same mesh and degree-of-freedom types, so
+that the rows of <code class="docutils literal notranslate"><span class="pre">state</span></code> and <code class="docutils literal notranslate"><span class="pre">modes</span></code> refer to the same degrees of freedom;
+only the loads may differ. The datasets are described in
+<a class="reference internal" href="../io/ROMSnapshotWriter.html#romsnapshotwriter-file"><span class="std std-ref">HDF5 file</span></a>. The snapshot writer appends to an
+existing file: delete the file before collecting a new set of snapshots.</p>
+</section>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>At construction, the solver reads the first <code class="docutils literal notranslate"><span class="pre">modeCount</span></code> columns of the
+dataset <code class="docutils literal notranslate"><span class="pre">modes</span></code> as <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> and checks that <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> has as many
+rows as the model has degrees of freedom. Then, in every step:</p>
+<ol class="arabic simple">
+<li><p>Increase the step number and the time, <span class="math notranslate nohighlight">\(t \leftarrow t + \Delta t\)</span>, and
+set the load factor <span class="math notranslate nohighlight">\(\lambda\)</span> from <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> or <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code>.</p></li>
+<li><p>Assemble <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> at the current
+state and the external force <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{ext}} =
+\lambda\,\hat{\mathbf{f}}\)</span> (plus element loads).</p></li>
+<li><p>Iterate:</p>
+<ol class="arabic simple">
+<li><p>compute <span class="math notranslate nohighlight">\(\mathbf{K}_{\mathrm{r}} = \mathbf{V}^{\mathrm{T}}
+\mathbf{K}\,\mathbf{V}\)</span> and the reduced residual
+<span class="math notranslate nohighlight">\(\mathbf{V}^{\mathrm{T}} (\mathbf{f}_{\mathrm{ext}} -
+\mathbf{f}_{\mathrm{int}})\)</span>;</p></li>
+<li><p>solve for <span class="math notranslate nohighlight">\(\delta\mathbf{q}\)</span> (dense solve, <code class="docutils literal notranslate"><span class="pre">numpy.linalg.solve</span></code>);</p></li>
+<li><p>add <span class="math notranslate nohighlight">\(\mathbf{V}\,\delta\mathbf{q}\)</span> to the state and to the step
+increment;</p></li>
+<li><p>assemble <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> at the new
+state;</p></li>
+<li><p>stop when <span class="math notranslate nohighlight">\(\delta\mathbf{q}^{\mathrm{T}}\delta\mathbf{q} \le\)</span> <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></li>
+</ol>
+</li>
+<li><p>Commit the material history and store <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span>.</p></li>
+</ol>
+<p>The external force is not reassembled during the iterations.</p>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Convergence</strong>: the error is <span class="math notranslate nohighlight">\(\delta\mathbf{q}^{\mathrm{T}}
+\delta\mathbf{q}\)</span>, the <em>squared</em> Euclidean norm of the reduced increment;
+the log calls it <code class="docutils literal notranslate"><span class="pre">L2-norm</span> <span class="pre">residual</span></code>. It has the units of the degrees of
+freedom squared, so <code class="docutils literal notranslate"><span class="pre">tol</span></code> depends on the scale of the problem. The
+residual itself is not checked.</p></li>
+<li><p><strong>No convergence</strong>: when the iteration counter reaches <code class="docutils literal notranslate"><span class="pre">iterMax</span></code>, the
+analysis stops with
+<code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code>, also when
+the error of that last iteration is below <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></li>
+<li><p><strong>End of the analysis</strong>: after step <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>, or after the step in
+which <span class="math notranslate nohighlight">\(\lambda\)</span> &gt; <code class="docutils literal notranslate"><span class="pre">maxLam</span></code>. When neither <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> nor <code class="docutils literal notranslate"><span class="pre">maxLam</span></code> is
+given, <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> is 5; a <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> sets <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> to its length.</p></li>
+</ul>
+</section>
+<section id="loads-and-constraints">
+<span id="reducedordersolver-loads"></span><h3>Loads and constraints<a class="headerlink" href="#loads-and-constraints" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Load factor</strong>: <span class="math notranslate nohighlight">\(\lambda\)</span> is <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code> evaluated at the time <span class="math notranslate nohighlight">\(t\)</span>, or
+the entry of <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> for the step. The nodal forces of the mesh file
+(<span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span>) are multiplied by <span class="math notranslate nohighlight">\(\lambda\)</span>.</p></li>
+<li><p><strong>Constraints are not applied.</strong> The solver sets the factor of the
+prescribed values, but never uses the constrainer: the state changes only
+by <span class="math notranslate nohighlight">\(\mathbf{V}\,\delta\mathbf{q}\)</span>. A degree of freedom that is zero in
+all snapshots is (close to) zero in the leading modes, so homogeneous
+constraints are reproduced approximately; the modes are stored in single
+precision, and in the clamped-beam example the clamped nodes move by about
+<span class="math notranslate nohighlight">\(10^{-6}\)</span>. Non-zero prescribed values, tyings and the <code class="docutils literal notranslate"><span class="pre">loadCases</span></code> have no
+effect.</p></li>
+<li><p><strong>Modes beyond the snapshots</strong>: <code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code> stores a square
+matrix of modes (<span class="math notranslate nohighlight">\(n \times n\)</span>), of which at most the first <span class="math notranslate nohighlight">\(m\)</span> (<span class="math notranslate nohighlight">\(m\)</span> the
+number of snapshots) are determined by the data. With <code class="docutils literal notranslate"><span class="pre">modeCount</span></code> &gt; <span class="math notranslate nohighlight">\(m\)</span>,
+the extra columns are an arbitrary orthonormal completion that does not
+vanish at the constrained degrees of freedom (see the table in
+<a class="reference internal" href="#reducedordersolver-example1">Example 1</a>).</p></li>
+</ul>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Log</strong>: at construction the file, the size of the basis and the
+parameters; per step the load factor and its increment, the norm of the
+initial reduced residual, and per iteration the error, <span class="math notranslate nohighlight">\(|\delta\mathbf{q}|\)</span>
+and <span class="math notranslate nohighlight">\(|\mathbf{V}\delta\mathbf{q}|\)</span>.</p></li>
+<li><p><strong>Data</strong>: <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code> (the full state vector, reconstructed from the
+reduced coordinates), <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code>; the normal output
+modules, for example <a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code></span></a>, write them.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ReducedOrderSolver&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p>Name of the HDF5 file with the dataset <code class="docutils literal notranslate"><span class="pre">modes</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required; relative to the working directory.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">modeCount</span></code></p></td>
+<td><p>Number of modes <span class="math notranslate nohighlight">\(k\)</span> used: the first <code class="docutils literal notranslate"><span class="pre">modeCount</span></code> columns of <code class="docutils literal notranslate"><span class="pre">modes</span></code>.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 5. A larger value than the number of columns uses all columns.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxCycle</span></code></p></td>
+<td><p>Number of steps.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 5 when neither <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> nor <code class="docutils literal notranslate"><span class="pre">maxLam</span></code> is given. Replaced by the length of <code class="docutils literal notranslate"><span class="pre">loadTable</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxLam</span></code></p></td>
+<td><p>Stop after the step in which <span class="math notranslate nohighlight">\(\lambda\)</span> exceeds this value.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0e20 (no limit).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loadFunc</span></code></p></td>
+<td><p>Load factor <span class="math notranslate nohighlight">\(\lambda\)</span> as a function of the time <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></td>
+<td><p>Expression</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code>. A Python expression in <code class="docutils literal notranslate"><span class="pre">t</span></code>; NumPy is available as <code class="docutils literal notranslate"><span class="pre">np</span></code>. Not used with <code class="docutils literal notranslate"><span class="pre">loadTable</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loadTable</span></code></p></td>
+<td><p>Load factor of each step.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional. Sets <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> to its length.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dtime</span></code></p></td>
+<td><p>Time increment per step.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tol</span></code></p></td>
+<td><p>Tolerance on <span class="math notranslate nohighlight">\(\delta\mathbf{q}^{\mathrm{T}}\delta\mathbf{q}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0e-3.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iterMax</span></code></p></td>
+<td><p>Maximum number of iterations per step.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 10.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loadCases</span></code></p></td>
+<td><p>Names of load-case blocks (<code class="docutils literal notranslate"><span class="pre">nodeTable</span></code>, <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code>), as in <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[]</span></code>. Read, but without effect: load cases scale prescribed values, which this solver does not apply.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples">
+<span id="reducedordersolver-examples"></span><h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>The examples are in <code class="docutils literal notranslate"><span class="pre">examples/rom/</span></code>. Run them from that directory, in the
+order of the <a class="reference internal" href="#reducedordersolver-workflow">workflow</a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pyfem clamped_beam_training1.pro
+pyfem clamped_beam_training2.pro
+pyfem clamped_beam_training3.pro
+pyfem clamped_beam_prepare.pro
+pyfem clamped_beam_ROM.pro
+</pre></div>
+</div>
+<p>The model is a plane-strain beam of 10 × 0.5, clamped at <span class="math notranslate nohighlight">\(x = 0\)</span> and
+meshed with 120 four-node
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code></span></a> elements. The
+training runs differ only in the nodal forces of their mesh files: a
+vertical force at the free end (<code class="docutils literal notranslate"><span class="pre">clamped_beam1.dat</span></code>), the same force and an
+opposite one at <span class="math notranslate nohighlight">\(x \approx 7.8\)</span> (<code class="docutils literal notranslate"><span class="pre">clamped_beam2.dat</span></code>), and a horizontal
+force at the free end (<code class="docutils literal notranslate"><span class="pre">clamped_beam3.dat</span></code>). Each runs five steps of
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, so the snapshot file gets 15 snapshots. The reduced run
+uses <code class="docutils literal notranslate"><span class="pre">clamped_beam.dat</span></code>, with the vertical force at the free end.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">clamped_beam1.dat</span></code> also lists a horizontal force at the free end, but its
+line <code class="docutils literal notranslate"><span class="pre">u[183]</span> <span class="pre">=</span>&#160; <span class="pre">1.0e-2</span></code> has no closing <code class="docutils literal notranslate"><span class="pre">;</span></code> and is not read. The first
+training run therefore has the same load as the reduced run, which then
+reproduces a training case.</p>
+</div>
+<section id="example-1-reduced-solve-with-three-modes">
+<span id="reducedordersolver-example1"></span><h3>Example 1: reduced solve with three modes<a class="headerlink" href="#example-1-reduced-solve-with-three-modes" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/532f4bb43815677fd49444e821738cba/clamped_beam_ROM.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_ROM.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;ReducedOrderSolver&quot;;
+
+  modes = &quot;clamped.h5&quot;;
+
+  modeCount = 3;
+};
+
+outputModules = [&quot;vtk&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+};
+</pre></div>
+</div>
+<p>With the default <code class="docutils literal notranslate"><span class="pre">loadFunc</span></code> and <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>, the solver makes five steps
+with <span class="math notranslate nohighlight">\(\lambda = 1, \ldots, 5\)</span>. The problem is linear, so each step converges
+in two iterations. The same model with <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> is
+<a class="reference download internal" download="" href="../_downloads/b6236224bd686b456785dcf5363dabe7/clamped_beam_FOM.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_FOM.pro</span></code></span></a>.
+The relative difference <span class="math notranslate nohighlight">\(|\mathbf{a}_{\mathrm{ROM}} -
+\mathbf{a}_{\mathrm{FOM}}| / |\mathbf{a}_{\mathrm{FOM}}|\)</span> of the final
+state, in a run of the workflow above with <code class="docutils literal notranslate"><span class="pre">modeCount</span></code> changed for the
+rows marked “variation”:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">modeCount</span></code></p></th>
+<th class="head"><p>Relative difference</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>2.9e-2</p></td>
+<td><p>variation</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>5.3e-4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_online.pro</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>3.4e-5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_ROM.pro</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>2.4e-2</p></td>
+<td><p>variation; more modes than snapshots (15)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="example-2-reduced-solve-with-two-modes">
+<h3>Example 2: reduced solve with two modes<a class="headerlink" href="#example-2-reduced-solve-with-two-modes" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/bbf3183a697906a044cd4741a4b85f29/clamped_beam_online.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_online.pro</span></code></span></a>
+is the same input file with <code class="docutils literal notranslate"><span class="pre">modeCount</span> <span class="pre">=</span> <span class="pre">2</span></code>. See
+<a class="reference internal" href="ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a> for how the singular values help to
+choose <code class="docutils literal notranslate"><span class="pre">modeCount</span></code>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/ReducedOrderSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.ReducedOrderSolver.ReducedOrderSolver</span></code>, derived
+from <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code> and <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code> from
+<code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code>; <code class="docutils literal notranslate"><span class="pre">h5py</span></code> to read the basis; <code class="docutils literal notranslate"><span class="pre">scipy.sparse</span></code> and
+<code class="docutils literal notranslate"><span class="pre">numpy.linalg.solve</span></code> for the projection and the reduced solve.</p></li>
+</ul>
+</section>
+<section id="globdat">
+<h3>globdat<a class="headerlink" href="#globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.state</span></code></p></td>
+<td><p>Updated in place with <span class="math notranslate nohighlight">\(\mathbf{V}\delta\mathbf{q}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code></p></td>
+<td><p>Set to zero at the start of a step, accumulates the increments of the step (used by incremental materials), set to zero again after <code class="docutils literal notranslate"><span class="pre">commitHistory</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code></p></td>
+<td><p>Internal force of the last iteration.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.dlam</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.lam</span></code></p></td>
+<td><p>Set by <code class="docutils literal notranslate"><span class="pre">setLoadAndConstraints</span></code>; <code class="docutils literal notranslate"><span class="pre">solverStatus.lam</span></code> scales <code class="docutils literal notranslate"><span class="pre">globdat.fhat</span></code> in <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code></p></td>
+<td><p>Only <code class="docutils literal notranslate"><span class="pre">len(globdat.dofs)</span></code> and <code class="docutils literal notranslate"><span class="pre">setConstrainFactor</span></code>; <code class="docutils literal notranslate"><span class="pre">solve</span></code> is not used.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.active</span></code></p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> at the end.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="order-of-assembly-calls">
+<h3>Order of assembly calls<a class="headerlink" href="#order-of-assembly-calls" title="Link to this heading"></a></h3>
+<p>Per step: <code class="docutils literal notranslate"><span class="pre">setLoadAndConstraints</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>,
+<code class="docutils literal notranslate"><span class="pre">setLoadAndConstraints</span></code> again (the second call gives the same values),
+<code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>; then per iteration one <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>
+after the update; finally <code class="docutils literal notranslate"><span class="pre">globdat.elements.commitHistory()</span></code>. Unlike
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, the solver does not call <code class="docutils literal notranslate"><span class="pre">Assembly.commit</span></code>, so elements
+with a <code class="docutils literal notranslate"><span class="pre">commit</span></code> method (for example <code class="docutils literal notranslate"><span class="pre">PhaseField</span></code>, <code class="docutils literal notranslate"><span class="pre">SolidLikeShell</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Beam3D</span></code>) do not update their own history.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Constraints are not imposed (see
+<a class="reference internal" href="#reducedordersolver-loads">Loads and constraints</a>). Imposing them would
+need a basis built from the free degrees of freedom only (for example
+<span class="math notranslate nohighlight">\(\mathbf{C}^{\mathrm{T}}\mathbf{V}\)</span> with the constraint matrix
+<span class="math notranslate nohighlight">\(\mathbf{C}\)</span> of <code class="docutils literal notranslate"><span class="pre">Constrainer</span></code>) and a particular solution for the
+prescribed values.</p></li>
+<li><p>Only the number of rows of <code class="docutils literal notranslate"><span class="pre">modes</span></code> is checked, not the numbering of the
+degrees of freedom; a basis from a different mesh with the same number
+of degrees of freedom is accepted silently.</p></li>
+<li><p>The basis is read in the constructor. Inside a
+<a class="reference internal" href="MultiSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code></span></a>, all solvers are constructed at the start,
+so a <code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code> stage before a <code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code> stage in the
+same run would not provide the modes in time; use separate runs.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> check comes after the error is computed, so the solver
+stops with an error when convergence is reached exactly in iteration
+<code class="docutils literal notranslate"><span class="pre">iterMax</span></code>.</p></li>
+</ul>
+</section>
+<section id="deriving-from-the-solver">
+<h3>Deriving from the solver<a class="headerlink" href="#deriving-from-the-solver" title="Link to this heading"></a></h3>
+<p>The solver accepts any basis: it needs only an HDF5 dataset <code class="docutils literal notranslate"><span class="pre">modes</span></code> with
+one row per degree of freedom (in the numbering of <code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code>) and one
+column per mode. A hyper-reduction method, which avoids the full assembly in
+every iteration, would replace the assembly calls in <code class="docutils literal notranslate"><span class="pre">run</span></code>. See
+<a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">developing solvers</span></a> for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a>: collects the
+snapshots (stage 1).</p></li>
+<li><p><a class="reference internal" href="ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>: computes the modes (stage 2).</p></li>
+<li><p><a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a>: the full-order solver.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.4, pp. 41–50: incremental-iterative analysis and the
+Newton–Raphson method.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ROMBasisBuilder.html" class="btn btn-neutral float-left" title="ROMBasisBuilder" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="RiksSolver.html" class="btn btn-neutral float-right" title="RiksSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

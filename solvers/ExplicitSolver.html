@@ -1,0 +1,518 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExplicitSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="LinearSolver" href="LinearSolver.html" />
+    <link rel="prev" title="DissipatedEnergySolver" href="DissipatedEnergySolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">ExplicitSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/ExplicitSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="explicitsolver">
+<h1>ExplicitSolver<a class="headerlink" href="#explicitsolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code> integrates the equations of motion in time with the explicit
+central difference scheme and a lumped (diagonal) mass matrix. It is meant for
+short, fast dynamic events such as stress waves and impact, where the time
+step is small anyway. Every step needs one assembly of the internal force
+vector and no system of equations has to be solved, but the time step must be
+smaller than a critical value. The method is described in Sections 5.1–5.3
+(pp. 143–152) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012);
+Section 5.3 (pp. 149–152) presents this PyFEM solver and the stress wave
+example.</p>
+<p>The elements must provide a lumped mass, which for the continuum elements
+requires the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> in the material block (see
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> and
+<a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>). PyFEM has no
+implicit time integration solver (Section 5.4 of the book). For the natural
+frequencies and modes of a structure, use <a class="reference internal" href="DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="semi-discrete-equations-of-motion">
+<h3>Semi-discrete equations of motion<a class="headerlink" href="#semi-discrete-equations-of-motion" title="Link to this heading"></a></h3>
+<p>After discretisation in space, the equations of motion are (Section 5.1 of
+the book)</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{M}\,\ddot{\mathbf{a}} + \mathbf{f}_{\mathrm{int}}(\mathbf{a})
+= \mathbf{f}_{\mathrm{ext}}(t) ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> the nodal displacements, <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> the mass matrix and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> the internal force vector, which may depend
+non-linearly on <span class="math notranslate nohighlight">\(\mathbf{a}\)</span>. In <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code>, the external force is a
+fixed load vector <span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span> scaled by a load function of time,
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{ext}}(t) = \lambda(t)\,\hat{\mathbf{f}}\)</span>. There is no
+damping term.</p>
+</section>
+<section id="central-difference-scheme">
+<h3>Central difference scheme<a class="headerlink" href="#central-difference-scheme" title="Link to this heading"></a></h3>
+<p>The solver uses the central difference scheme (Section 5.2 of the book) in
+its velocity form, with a half-step velocity. With the time step <span class="math notranslate nohighlight">\(\Delta t\)</span>
+and <span class="math notranslate nohighlight">\(t_{n+1} = t_n + \Delta t\)</span>, a step from <span class="math notranslate nohighlight">\(t_n\)</span> to <span class="math notranslate nohighlight">\(t_{n+1}\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\dot{\mathbf{a}}_{n+1/2} &amp;= \dot{\mathbf{a}}_n
+  + \tfrac{1}{2}\Delta t\,\ddot{\mathbf{a}}_n , \\
+\mathbf{a}_{n+1} &amp;= \mathbf{a}_n + \Delta t\,\dot{\mathbf{a}}_{n+1/2} , \\
+\ddot{\mathbf{a}}_{n+1} &amp;= \mathbf{M}_{\mathrm{L}}^{-1}
+  \left( \lambda(t_{n+1})\,\hat{\mathbf{f}}
+  - \mathbf{f}_{\mathrm{int}}(\mathbf{a}_{n+1}) \right) , \\
+\dot{\mathbf{a}}_{n+1} &amp;= \dot{\mathbf{a}}_{n+1/2}
+  + \tfrac{1}{2}\Delta t\,\ddot{\mathbf{a}}_{n+1} .
+\end{aligned}\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(\mathbf{M}_{\mathrm{L}}\)</span> is the lumped mass matrix. Because it is diagonal,
+the accelerations follow from a division per degree of freedom. The new
+displacements depend only on known quantities, so the scheme is explicit; a
+non-linear internal force needs no iterations.</p>
+</section>
+<section id="critical-time-step">
+<h3>Critical time step<a class="headerlink" href="#critical-time-step" title="Link to this heading"></a></h3>
+<p>The central difference scheme is conditionally stable: the time step must
+satisfy</p>
+<div class="math notranslate nohighlight">
+\[\Delta t \le \Delta t_{\mathrm{crit}} = \frac{2}{\omega_{\max}} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\omega_{\max}\)</span> is the highest natural frequency of the discretised
+system with the lumped mass. For low-order continuum elements,
+<span class="math notranslate nohighlight">\(\Delta t_{\mathrm{crit}}\)</span> is of the order of the element size divided by the
+dilatational wave speed. The solver does not check the time step: with a time
+step that is too large, the solution grows without bound.</p>
+<p>For the mesh of <a class="reference internal" href="#explicitsolver-example-1">Example 1</a> with
+<code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code> elements, <span class="math notranslate nohighlight">\(2/\omega_{\max} = 2.34 \cdot 10^{-7}\)</span>
+(computed from the assembled stiffness and lumped mass with a short script),
+close to <span class="math notranslate nohighlight">\(h / c_{\mathrm{d}} = 2.39 \cdot 10^{-7}\)</span> for the element size
+<span class="math notranslate nohighlight">\(h = 5 \cdot 10^{-4}\)</span> and the plane-strain dilatational wave speed
+<span class="math notranslate nohighlight">\(c_{\mathrm{d}} = \sqrt{E(1-\nu)/((1+\nu)(1-2\nu)\rho)} = 2090\)</span>. A run with
+<span class="math notranslate nohighlight">\(\Delta t = 2.2 \cdot 10^{-7}\)</span> stays bounded; with
+<span class="math notranslate nohighlight">\(\Delta t = 2.5 \cdot 10^{-7}\)</span> the kinetic energy grows to <span class="math notranslate nohighlight">\(10^{21}\)</span> in 50
+steps. The example itself uses <span class="math notranslate nohighlight">\(\Delta t = 10^{-8}\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<span id="explicitsolver-algorithm"></span><h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>The constructor assembles the mass matrix once
+(<code class="docutils literal notranslate"><span class="pre">assembleMassMatrix</span></code>) and keeps only the lumped mass vector
+<span class="math notranslate nohighlight">\(\mathbf{M}_{\mathrm{L}}\)</span>. It converts <code class="docutils literal notranslate"><span class="pre">lam</span></code> to the function <span class="math notranslate nohighlight">\(\lambda(t)\)</span> and
+sets the time step of the solver status to <code class="docutils literal notranslate"><span class="pre">dtime</span></code>. The analysis starts at
+<span class="math notranslate nohighlight">\(t = 0\)</span> with zero displacements, velocities and accelerations.</p>
+<p>Each call of <code class="docutils literal notranslate"><span class="pre">run</span></code> performs one time step:</p>
+<ol class="arabic simple">
+<li><p>Increase the cycle counter and the time: <span class="math notranslate nohighlight">\(t_{n+1} = t_n + \Delta t\)</span>.</p></li>
+<li><p>Evaluate the load factor <span class="math notranslate nohighlight">\(\lambda(t_{n+1})\)</span>.</p></li>
+<li><p>Update the velocity to the half step and the displacements to
+<span class="math notranslate nohighlight">\(t_{n+1}\)</span>.</p></li>
+<li><p>Assemble the internal force <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}(\mathbf{a}_{n+1})\)</span>
+(<code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>).</p></li>
+<li><p>Compute the accelerations
+<span class="math notranslate nohighlight">\((\lambda\,\hat{\mathbf{f}} - \mathbf{f}_{\mathrm{int}})/\mathbf{M}_{\mathrm{L}}\)</span>,
+degree of freedom by degree of freedom, and set the prescribed degrees of
+freedom (see <a class="reference internal" href="#explicitsolver-constraints">Constraints and loads</a>).</p></li>
+<li><p>Complete the velocity update with the new accelerations.</p></li>
+<li><p>Commit the history of the elements and materials.</p></li>
+<li><p>Print a line with the cycle, the time and the kinetic energy.</p></li>
+</ol>
+</section>
+<section id="constraints-and-loads">
+<span id="explicitsolver-constraints"></span><h3>Constraints and loads<a class="headerlink" href="#constraints-and-loads" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Loads.</strong> The forces in the <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block of the mesh file form
+<span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span>, which is multiplied by <span class="math notranslate nohighlight">\(\lambda(t)\)</span>. The solver does not
+call <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, so element loads (<code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>, for
+example the self-weight of beams or a
+<a class="reference internal" href="../elements/distributedload.html"><span class="std std-doc">DistributedLoad</span></a>) are not applied.</p></li>
+<li><p><strong>Prescribed degrees of freedom.</strong> The values in the <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code>
+block are <strong>accelerations</strong>, multiplied by <span class="math notranslate nohighlight">\(\lambda(t_{n+1})\)</span>: after the
+division by the mass, the acceleration of a prescribed degree of freedom is
+overwritten with <span class="math notranslate nohighlight">\(\lambda(t_{n+1})\)</span> times its value. A zero value therefore
+fixes the degree of freedom (it starts at rest). A non-zero value combined
+with a load function that is non-zero only for a short time gives a
+velocity: in Example 1, the value 1.0 and <span class="math notranslate nohighlight">\(\lambda = 10^8\)</span> during
+<span class="math notranslate nohighlight">\(10^{-7}\)</span> give the top edge a velocity of 10, after which it moves at this
+constant velocity.</p></li>
+<li><p><strong>Initial conditions.</strong> All displacements and velocities are zero at
+<span class="math notranslate nohighlight">\(t = 0\)</span>; initial velocities cannot be given in the input.</p></li>
+</ul>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<p>There are no iterations and no convergence check. The analysis stops after
+<code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> steps. The default of <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> is <code class="docutils literal notranslate"><span class="pre">sys.maxsize</span></code>, which in
+practice means that the analysis does not stop: always give <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Log.</strong> Every step prints the cycle number, the time and the kinetic
+energy <span class="math notranslate nohighlight">\(\tfrac{1}{2}\dot{\mathbf{a}}^{\mathrm{T}}\mathbf{M}_{\mathrm{L}}
+\dot{\mathbf{a}}\)</span>, with a header line before the first step and before
+every 20th step. These lines are written with <code class="docutils literal notranslate"><span class="pre">print</span></code>, not with the logger.</p></li>
+<li><p><strong>Global data.</strong> The solver updates the displacements <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>, the
+velocities <code class="docutils literal notranslate"><span class="pre">globdat.velo</span></code> and the accelerations <code class="docutils literal notranslate"><span class="pre">globdat.acce</span></code>. The nodal
+output of the elements (for example stresses) comes from the internal force
+assembly of the step, so output modules such as
+<a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a> and <a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>
+write the state at <span class="math notranslate nohighlight">\(t_{n+1}\)</span>.</p></li>
+<li><p><strong>Not updated.</strong> <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code> (it stays zero), <code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code> (it stays
+zero) and <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.lam</span></code>; see
+<a class="reference internal" href="#explicitsolver-limitations">Limitations</a>.</p></li>
+</ul>
+</section>
+<section id="limitations">
+<span id="explicitsolver-limitations"></span><h3>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Incremental material models.</strong> The solver does not set the displacement
+increment <code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code>, so elements pass a zero strain increment to the
+material. Material models that update the stress from the strain increment
+(for example <a class="reference internal" href="../materials/isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a>
+and the other plasticity models) then return the stress of the start of the
+analysis: in the stress wave example with such a material, the stress
+stays zero. Use material models that compute the stress from the total
+strain (for example <a class="reference internal" href="../materials/planestrain.html"><span class="std std-doc">PlaneStrain</span></a>,
+<a class="reference internal" href="../materials/planestress.html"><span class="std std-doc">PlaneStress</span></a>).</p></li>
+<li><p><strong>Lumped mass of the elements.</strong> The result is only as good as the lumped
+mass of the elements. Some elements have a lumped mass that is not valid
+or not computed: <a class="reference internal" href="../elements/beamnl.html"><span class="std std-doc">BeamNL</span></a>,
+<a class="reference internal" href="../elements/reissnermindlinshell.html"><span class="std std-doc">ReissnerMindlinShell</span></a>,
+<a class="reference internal" href="../elements/plate.html"><span class="std std-doc">Plate</span></a>; others stop when the mass is assembled
+(<a class="reference internal" href="../elements/smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>,
+<a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a>). An element without <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> contributes
+no mass; a free degree of freedom with zero lumped mass gives a division
+by zero.</p></li>
+<li><p><strong>Element loads</strong> are not applied (see
+<a class="reference internal" href="#explicitsolver-constraints">Constraints and loads</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ExplicitSolver&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dtime</span></code></p></td>
+<td><p>Time step <span class="math notranslate nohighlight">\(\Delta t\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; a missing value gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the solver is created. Must be smaller than <span class="math notranslate nohighlight">\(\Delta t_{\mathrm{crit}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lam</span></code></p></td>
+<td><p>Load function <span class="math notranslate nohighlight">\(\lambda(t)\)</span>: a number or a Python expression in the time <code class="docutils literal notranslate"><span class="pre">t</span></code>, given as a string. Multiplies the external forces and the prescribed values of the constraints.</p></td>
+<td><p>Expression</p></td>
+<td><p>Required; a missing value gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the solver is created.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxCycle</span></code></p></td>
+<td><p>Number of time steps.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">sys.maxsize</span></code> (no end).</p></td>
+</tr>
+</tbody>
+</table>
+<p>The expression <code class="docutils literal notranslate"><span class="pre">lam</span></code> is evaluated as <code class="docutils literal notranslate"><span class="pre">eval(</span> <span class="pre">&quot;lambda</span> <span class="pre">t</span> <span class="pre">:</span> <span class="pre">&quot;</span> <span class="pre">+</span> <span class="pre">str(lam)</span> <span class="pre">)</span></code> in
+the module <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/ExplicitSolver.py</span></code>. It may use <code class="docutils literal notranslate"><span class="pre">t</span></code>, numbers,
+comparisons (a comparison counts as 0 or 1, as in
+<code class="docutils literal notranslate"><span class="pre">&quot;1.0e8*(t&lt;1.0e-7)&quot;</span></code>) and Python built-in functions such as <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code> and
+<code class="docutils literal notranslate"><span class="pre">abs</span></code>. Mathematical functions such as <code class="docutils literal notranslate"><span class="pre">sin</span></code> or <code class="docutils literal notranslate"><span class="pre">exp</span></code> are not available: an
+expression with these is accepted when the solver is created, but stops with
+a <code class="docutils literal notranslate"><span class="pre">NameError</span></code> in the first step.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-stress-wave-in-a-block">
+<span id="explicitsolver-example-1"></span><h3>Example 1: stress wave in a block<a class="headerlink" href="#example-1-stress-wave-in-a-block" title="Link to this heading"></a></h3>
+<p>The example of Section 5.3 of the book: a square block of <span class="math notranslate nohighlight">\(0.01 \times 0.01\)</span>,
+meshed with 20 × 20 four-node
+<a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a> elements. The
+left edge has <span class="math notranslate nohighlight">\(u = 0\)</span>, and the top edge gets an acceleration in <span class="math notranslate nohighlight">\(y\)</span>-direction
+of <span class="math notranslate nohighlight">\(1.0 \times \lambda(t)\)</span>, with <span class="math notranslate nohighlight">\(\lambda = 10^8\)</span> for <span class="math notranslate nohighlight">\(t &lt; 10^{-7}\)</span> and zero
+afterwards, so that it moves upwards with a velocity of 10 after the first
+ten steps. From
+<a class="reference download internal" download="" href="../_downloads/f6ab7f86dcad7fcad24cea90c9ccc169/StressWave_20x20.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch05/StressWave_20x20.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;FiniteStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrain&quot;;
+
+    E    = 3.24e9;
+    nu   = 0.35;
+    rho  = 1190.0;
+  };
+};
+
+solver =
+{
+  type = &#39;ExplicitSolver&#39;;
+
+  dtime    = 1.0e-8;
+  lam      = &quot;1.0e8*(t&lt;1.0e-7)&quot;;
+
+  maxCycle = 400;
+};
+</pre></div>
+</div>
+<p>The prescribed values are in the mesh file
+<a class="reference download internal" download="" href="../_downloads/c664c1ebe48a7e591fba2b55e5408c1e/StressWave_20x20.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch05/StressWave_20x20.dat</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+  u[21] = 0.0;
+  ...
+  v[420] = 1.0;
+  ...
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>A <a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> writes the displacement <code class="docutils literal notranslate"><span class="pre">v</span></code> and the
+stress <code class="docutils literal notranslate"><span class="pre">S22</span></code> of node 363, 1.5 mm below the top edge, and a
+<a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a> writes the mesh every 10 steps. The
+kinetic energy after ten steps is 0.149, the energy of the top row of nodes
+(lumped mass <span class="math notranslate nohighlight">\(2.98 \cdot 10^{-3}\)</span>) at a velocity of 10. The stress at node
+363 starts to rise when the wave arrives, at about 0.7 µs, reaches a
+maximum of <span class="math notranslate nohighlight">\(2.7 \cdot 10^7\)</span> at 1.3 µs and is <span class="math notranslate nohighlight">\(2.3 \cdot 10^7\)</span> at the end of
+the analysis (<span class="math notranslate nohighlight">\(t = 4\)</span> µs). The 400 steps take about three minutes.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>There are no other input files with <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/</span></code>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<span id="explicitsolver-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/ExplicitSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.ExplicitSolver.ExplicitSolver</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Assembly: <code class="docutils literal notranslate"><span class="pre">assembleMassMatrix</span></code> (constructor) and <code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>
+(every step) from <code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code>.</p></li>
+<li><p>Solve: <code class="docutils literal notranslate"><span class="pre">globdat.dofs.solve(</span> <span class="pre">self.Mlumped</span> <span class="pre">,</span> <span class="pre">lam*fhat-fint</span> <span class="pre">)</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/fem/DofSpace.py</span></code>. For a one-dimensional <code class="docutils literal notranslate"><span class="pre">A</span></code> it computes <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">/</span> <span class="pre">A</span></code> and
+then calls <code class="docutils literal notranslate"><span class="pre">Constrainer.setConstrainedValues</span></code>, which overwrites the
+constrained entries with <code class="docutils literal notranslate"><span class="pre">constrainedFac</span> <span class="pre">*</span> <span class="pre">constrainedVals</span></code>; the factor is
+set to <span class="math notranslate nohighlight">\(\lambda\)</span> by <code class="docutils literal notranslate"><span class="pre">globdat.dofs.setConstrainFactor(lam)</span></code> just before.</p></li>
+</ul>
+</section>
+<section id="data-in-globdat">
+<h3>Data in globdat<a class="headerlink" href="#data-in-globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Read</p></th>
+<th class="head"><p>Written</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solverStatus</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dtime</span></code> set in the constructor; <code class="docutils literal notranslate"><span class="pre">cycle</span></code> and <code class="docutils literal notranslate"><span class="pre">time</span></code> advanced by <code class="docutils literal notranslate"><span class="pre">increaseStep()</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>Updated in place.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">velo</span></code>, <code class="docutils literal notranslate"><span class="pre">acce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>Allocated (zero) by <code class="docutils literal notranslate"><span class="pre">GlobalData</span></code>; updated in place.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fhat</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>no</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fint</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>no</p></td>
+<td><p>Only bound to a local variable, which is then replaced by the result of <code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>; <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code> stays zero.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dstate</span></code></p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>Stays zero.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">active</span></code></p></td>
+<td><p>no</p></td>
+<td><p>yes</p></td>
+<td><p>Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> when <code class="docutils literal notranslate"><span class="pre">cycle</span> <span class="pre">==</span> <span class="pre">maxCycle</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The lumped mass is stored in the solver as <code class="docutils literal notranslate"><span class="pre">self.Mlumped</span></code>; the consistent
+mass matrix returned by <code class="docutils literal notranslate"><span class="pre">assembleMassMatrix</span></code> is not kept.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The start acceleration <span class="math notranslate nohighlight">\(\ddot{\mathbf{a}}_0\)</span> is zero and is not computed
+from the loads at <span class="math notranslate nohighlight">\(t = 0\)</span>. With <span class="math notranslate nohighlight">\(\lambda(0) \ne 0\)</span>, the first half step
+misses the initial acceleration.</p></li>
+<li><p>The mass is assembled in the constructor. In a
+<a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>, all sub-solvers are created before the
+first one runs, so the mass is that of the initial configuration.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">globdat.dofs.solve</span></code> for a diagonal matrix only overwrites the constrained
+entries. Linear constraints (ties between degrees of freedom) are not
+imposed: a tied degree of freedom gets the offset value of the tie as its
+acceleration.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lam</span></code> is evaluated with the globals of the module, which contain <code class="docutils literal notranslate"><span class="pre">zeros</span></code>,
+<code class="docutils literal notranslate"><span class="pre">array</span></code>, <code class="docutils literal notranslate"><span class="pre">dot</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code> (the function from the <code class="docutils literal notranslate"><span class="pre">time</span></code> module) and <code class="docutils literal notranslate"><span class="pre">sys</span></code>
+but no mathematical functions.</p></li>
+</ul>
+</section>
+<section id="deriving-a-solver">
+<h3>Deriving a solver<a class="headerlink" href="#deriving-a-solver" title="Link to this heading"></a></h3>
+<p>A derived explicit solver can override <code class="docutils literal notranslate"><span class="pre">run</span></code> and reuse <code class="docutils literal notranslate"><span class="pre">self.Mlumped</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.loadfunc</span></code>, and <code class="docutils literal notranslate"><span class="pre">printStep</span></code> for the log. To use incremental material
+models, set <code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code> to the displacement increment of the step
+(<span class="math notranslate nohighlight">\(\Delta t\,\dot{\mathbf{a}}_{n+1/2}\)</span>) before <code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>; to
+apply element loads, add <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code> to the right-hand side. See
+<a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">developing solvers</span></a> for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>: natural frequencies and modes.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> and
+<a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>: elements
+with a lumped mass.</p></li>
+<li><p><a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>, <a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>:
+output of time histories and fields.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Solvers overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 5.1, pp. 143–144: semi-discrete equations of motion.</p></li>
+<li><p>Section 5.2, pp. 144–149: explicit time integration, central difference
+scheme.</p></li>
+<li><p>Section 5.3, pp. 149–152: the PyFEM explicit solver and the stress wave
+example.</p></li>
+<li><p>Section 5.4, pp. 152–156: implicit time integration (not available in
+PyFEM).</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="DissipatedEnergySolver.html" class="btn btn-neutral float-left" title="DissipatedEnergySolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="LinearSolver.html" class="btn btn-neutral float-right" title="LinearSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

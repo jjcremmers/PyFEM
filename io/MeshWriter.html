@@ -1,0 +1,661 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshWriter &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="OutputWriter" href="OutputWriter.html" />
+    <link rel="prev" title="InputReader" href="InputReader.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="InputReader.html">InputReader</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MeshWriter</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#cells">Cells</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test">Example 1: patch test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-output-interval-and-prefix">Example 2: output interval and prefix</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-3-continuum-elements-only">Example 3: continuum elements only</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-4-beam-elements">Example 4: beam elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-5-eigenmodes">Example 5: eigenmodes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globdat-attributes">globdat attributes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#extending">Extending</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">MeshWriter</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/MeshWriter.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="meshwriter">
+<h1>MeshWriter<a class="headerlink" href="#meshwriter" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> writes the mesh and the results of an analysis to VTK files
+for visualisation in <a class="reference external" href="https://www.paraview.org">ParaView</a> or another VTK
+viewer. In every output step it writes one VTK XML unstructured grid file
+(<code class="docutils literal notranslate"><span class="pre">.vtu</span></code>) with the nodes, the elements, the displacements and other nodal
+fields, the nodal output of the elements (for example the stresses) and the
+eigenmodes of an eigenvalue analysis. A ParaView collection file (<code class="docutils literal notranslate"><span class="pre">.pvd</span></code>)
+lists all <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> files with their cycle number, so that ParaView can show
+the results as an animation. <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> is the standard module for
+contour plots of a model; for curves use <a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>, for
+numbers along a line of nodes <a class="reference internal" href="ContourWriter.html"><span class="std std-doc">ContourWriter</span></a>, and for
+all results in one file <a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a>.</p>
+<p>How output modules are activated, when they run and which data they can
+use is described in
+<a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a> on the
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> page. The PyFEM finite element library, of
+which the output modules are part, is introduced in Section 1.6
+(pp. 25–29) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition,
+2012).</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>When the module runs in a cycle that is a multiple of <code class="docutils literal notranslate"><span class="pre">interval</span></code>, it:</p>
+<ol class="arabic simple">
+<li><p>writes the file <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_t&lt;cycle&gt;.vtu</span></code>:</p>
+<ul class="simple">
+<li><p>the coordinates of all nodes, in the order of the mesh file (2D
+coordinates get <span class="math notranslate nohighlight">\(z = 0\)</span>);</p></li>
+<li><p>the elements of <code class="docutils literal notranslate"><span class="pre">elementGroup</span></code> as VTK cells (see
+<a class="reference internal" href="#meshwriter-cells">Cells</a>);</p></li>
+<li><p>the nodal fields of <a class="reference internal" href="#meshwriter-output">Output</a>;</p></li>
+</ul>
+</li>
+<li><p>rewrites the file <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.pvd</span></code> with all <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> files written so far.</p></li>
+</ol>
+<p>In other cycles the module does nothing. The node IDs and element IDs of
+the mesh file are not written: VTK numbers the points and cells from 0 in
+the order of the mesh file.</p>
+</section>
+<section id="output">
+<span id="meshwriter-output"></span><h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p><strong>Files.</strong> With the default prefix, the input file <code class="docutils literal notranslate"><span class="pre">PatchTest4.pro</span></code> gives:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PatchTest4_t1.vtu</span></code></p></td>
+<td><p>VTK XML unstructured grid of cycle 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PatchTest4.pvd</span></code></p></td>
+<td><p>ParaView collection with one <code class="docutils literal notranslate"><span class="pre">DataSet</span></code> entry per <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> file, with <code class="docutils literal notranslate"><span class="pre">timestep</span></code> the cycle number.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Open the <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file in ParaView to see all steps. For example, for
+<code class="docutils literal notranslate"><span class="pre">NewtonRaphson.pro</span></code> with <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">=</span> <span class="pre">5</span></code> and 20 steps:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;VTKFile byte_order=&#39;LittleEndian&#39; type=&#39;Collection&#39; version=&#39;0.1&#39;&gt;
+&lt;Collection&gt;
+&lt;DataSet file=&#39;NewtonRaphson_t5.vtu&#39; groups=&#39;&#39; part=&#39;0&#39; timestep=&#39;5&#39;/&gt;
+&lt;DataSet file=&#39;NewtonRaphson_t10.vtu&#39; groups=&#39;&#39; part=&#39;0&#39; timestep=&#39;10&#39;/&gt;
+&lt;DataSet file=&#39;NewtonRaphson_t15.vtu&#39; groups=&#39;&#39; part=&#39;0&#39; timestep=&#39;15&#39;/&gt;
+&lt;DataSet file=&#39;NewtonRaphson_t20.vtu&#39; groups=&#39;&#39; part=&#39;0&#39; timestep=&#39;20&#39;/&gt;
+&lt;/Collection&gt;
+&lt;/VTKFile&gt;
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">timestep</span></code> is the cycle number, not the time of a dynamic analysis.
+The eigenvalue solvers do not increase the cycle number, so their output is
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_t0.vtu</span></code>.</p>
+<p><strong>Point data</strong> (one value or vector per node):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Array</p></th>
+<th class="head"><p>Components</p></th>
+<th class="head"><p>When</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">displacements</span></code></p></td>
+<td><p>3: <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code> (<code class="docutils literal notranslate"><span class="pre">w</span></code> = 0 in 2D)</p></td>
+<td><p>The mesh has the DOF <code class="docutils literal notranslate"><span class="pre">u</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">temperature</span></code></p></td>
+<td><p>1</p></td>
+<td><p>The mesh has the DOF <code class="docutils literal notranslate"><span class="pre">temp</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phase</span></code></p></td>
+<td><p>1</p></td>
+<td><p>The mesh has the DOF <code class="docutils literal notranslate"><span class="pre">phase</span></code>; the values are always zero, see the warning below.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mode0</span></code>, <code class="docutils literal notranslate"><span class="pre">mode1</span></code>, …</p></td>
+<td><p>3: <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">globdat.eigenvecs</span></code> exists (after <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> or <a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p>one array per nodal output label, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">Tn</span></code></p></td>
+<td><p>1</p></td>
+<td><p>The elements write nodal output; the value is the average over the integration points of the elements connected to the node.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Other DOFs, such as the rotations <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code> of beams and shells or
+the pressure <code class="docutils literal notranslate"><span class="pre">pres</span></code>, are not written. The degrees of freedom are those of
+the current state <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>; the coordinates are those of the
+undeformed mesh (use the ParaView filter <em>Warp By Vector</em> with
+<code class="docutils literal notranslate"><span class="pre">displacements</span></code> to show the deformed shape).</p>
+<p><strong>Cell data</strong>: one array per label of the element output
+(<code class="docutils literal notranslate"><span class="pre">globdat.elementData</span></code>). No element in PyFEM writes element output at the
+moment.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">phase</span></code> array is always zero. <code class="docutils literal notranslate"><span class="pre">storeDofField</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/util/vtkUtils.py</span></code> replaces every single DOF type by <code class="docutils literal notranslate"><span class="pre">&quot;temp&quot;</span></code>, so for
+a phase-field model it looks for the DOF <code class="docutils literal notranslate"><span class="pre">temp</span></code>, does not find it and
+writes zeros. The phase field is correct in the table of
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> and in the <code class="docutils literal notranslate"><span class="pre">phase</span></code> data set of
+<a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a>.</p>
+</div>
+<p><strong>Format.</strong> With <code class="docutils literal notranslate"><span class="pre">format</span> <span class="pre">=</span> <span class="pre">&quot;binary&quot;</span></code> (default) the data arrays are
+compressed with zlib and written as base64 text inside the XML file; any
+other value gives ASCII arrays (<code class="docutils literal notranslate"><span class="pre">format=&quot;ascii&quot;</span></code>), which are larger but
+readable.</p>
+</section>
+<section id="cells">
+<span id="meshwriter-cells"></span><h3>Cells<a class="headerlink" href="#cells" title="Link to this heading"></a></h3>
+<p>The VTK cell type follows from the element family (<code class="docutils literal notranslate"><span class="pre">element.family</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;CONTINUUM&quot;</span></code> unless the element sets another value), the dimension of the
+mesh and the number of nodes. Higher-order elements are written as linear
+cells through their corner nodes. The node numbers in the table count
+from 1 in the order of the element line in the mesh file.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Family</p></th>
+<th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>VTK cell</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CONTINUUM</span></code></p></td>
+<td><p>2D</p></td>
+<td><p>2</p></td>
+<td><p>line</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p></p></td>
+<td><p>3, 4</p></td>
+<td><p>triangle, quadrilateral</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p></p></td>
+<td><p>6</p></td>
+<td><p>triangle through nodes 1, 3, 5</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p></p></td>
+<td><p>8, 9</p></td>
+<td><p>quadrilateral through nodes 1, 3, 5, 7</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>3D</p></td>
+<td><p>4, 5, 6, 8</p></td>
+<td><p>tetrahedron, pyramid, wedge, hexahedron</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p></p></td>
+<td><p>16</p></td>
+<td><p>hexahedron through nodes 1, 3, 5, 7, 9, 11, 13, 15</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">INTERFACE</span></code></p></td>
+<td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>two lines: nodes 1–2 and 3–4</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p>two quadrilaterals: nodes 1–4 and 5–8</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SURFACE</span></code></p></td>
+<td><p>2D</p></td>
+<td><p>2</p></td>
+<td><p>line</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>3D</p></td>
+<td><p>3, 4</p></td>
+<td><p>triangle, quadrilateral</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BEAM</span></code></p></td>
+<td><p>any</p></td>
+<td><p>2</p></td>
+<td><p>line</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p></p></td>
+<td><p>3</p></td>
+<td><p>line from node 1 to node 3</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SHELL</span></code></p></td>
+<td><p>any</p></td>
+<td><p>3, 4</p></td>
+<td><p>triangle, quadrilateral</p></td>
+</tr>
+</tbody>
+</table>
+<p>The elements with another family than <code class="docutils literal notranslate"><span class="pre">CONTINUUM</span></code> are
+<a class="reference internal" href="../elements/interface.html"><span class="std std-doc">Interface</span></a> (<code class="docutils literal notranslate"><span class="pre">INTERFACE</span></code>),
+<a class="reference internal" href="../elements/thermalbc.html"><span class="std std-doc">ThermalBC</span></a> (<code class="docutils literal notranslate"><span class="pre">SURFACE</span></code>), the beam and truss
+elements, for example <a class="reference internal" href="../elements/kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a> and
+<a class="reference internal" href="../elements/truss.html"><span class="std std-doc">Truss</span></a> (<code class="docutils literal notranslate"><span class="pre">BEAM</span></code>), and the plate and shell elements
+<code class="docutils literal notranslate"><span class="pre">Plate</span></code> and <code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code> (<code class="docutils literal notranslate"><span class="pre">SHELL</span></code>). All other elements, also
+<a class="reference internal" href="../elements/distributedload.html"><span class="std std-doc">DistributedLoad</span></a> and
+<a class="reference internal" href="../elements/thermosurface.html"><span class="std std-doc">ThermoSurface</span></a>, are written as continuum
+cells: a 2-node edge becomes a line, but a 4-node face in a 3D mesh becomes
+a tetrahedron and a 3-node face in a 3D mesh stops the analysis.</p>
+<p>Other combinations stop the analysis with a <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> (for
+example <code class="docutils literal notranslate"><span class="pre">Only</span> <span class="pre">4,</span> <span class="pre">5,</span> <span class="pre">6,</span> <span class="pre">8</span> <span class="pre">and</span> <span class="pre">16</span> <span class="pre">node</span> <span class="pre">continuum</span> <span class="pre">elements</span> <span class="pre">in</span> <span class="pre">3D.</span></code>). A 6-node
+interface element in 3D stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> (<code class="docutils literal notranslate"><span class="pre">vtkTria</span></code>), and a
+mesh with one coordinate per node cannot be written.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For a 6-node triangle, nodes 1, 3 and 5 are the corner nodes only when the
+nodes of the element alternate between corner and mid-side node, as in the
+8-node quadrilateral. The 6-node triangle of <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>
+has the corner nodes first (nodes 1, 2, 3), so the VTK triangle of such an
+element uses one mid-side node. Check the plot of a mesh with 6-node
+triangles.</p>
+</div>
+<p>To leave out load, boundary or interface elements, write only the
+continuum group with <code class="docutils literal notranslate"><span class="pre">elementGroup</span></code> (see
+<a class="reference internal" href="#meshwriter-example-3">Example 3</a>).</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Module type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;MeshWriter&quot;</span></code> (or the block name).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">interval</span></code></p></td>
+<td><p>Write the files in every cycle that is a multiple of <code class="docutils literal notranslate"><span class="pre">interval</span></code>.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 1.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elementGroup</span></code></p></td>
+<td><p>Element group or groups to write.</p></td>
+<td><p>String or Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;All&quot;</span></code> (all elements). A list of group names is accepted.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">format</span></code></p></td>
+<td><p>Data format of the <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> files.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;binary&quot;</span></code>; any other value gives ASCII.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>First part of the file names.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default the input file name without <code class="docutils literal notranslate"><span class="pre">.pro</span></code>. Relative to the working directory; see <a class="reference internal" href="#meshwriter-example-2">Example 2</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The keys <code class="docutils literal notranslate"><span class="pre">extraFields</span></code>, <code class="docutils literal notranslate"><span class="pre">beam</span></code> and <code class="docutils literal notranslate"><span class="pre">interface</span></code>, which appear in some
+example files, are accepted but have no effect: the fields and cells
+written follow from the DOFs and the element families.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test">
+<h3>Example 1: patch test<a class="headerlink" href="#example-1-patch-test" title="Link to this heading"></a></h3>
+<p>The minimal block, from the patch test of Section 2.6 (pp. 53–62) of the
+book,
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;output&quot;,&quot;h5&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">PatchTest4_t1.vtu</span></code> contains 8 points and 5 quadrilaterals, with the point
+data <code class="docutils literal notranslate"><span class="pre">displacements</span></code>, <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code> and <code class="docutils literal notranslate"><span class="pre">S12</span></code>.</p>
+</section>
+<section id="example-2-output-interval-and-prefix">
+<span id="meshwriter-example-2"></span><h3>Example 2: output interval and prefix<a class="headerlink" href="#example-2-output-interval-and-prefix" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/8157412c5533ae4aa621fba354747146/NewtonRaphson.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/NewtonRaphson.pro</span></code></span></a>,
+a cantilever with <a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> and 20
+load steps:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;mesh&quot; , &quot;graph&quot; ];
+
+mesh =
+{
+  type     = &quot;MeshWriter&quot;;
+  prefix   = &quot;NewtonRaphson&quot;;
+  interval = 5;
+};
+</pre></div>
+</div>
+<p>The module writes <code class="docutils literal notranslate"><span class="pre">NewtonRaphson_t5.vtu</span></code>, <code class="docutils literal notranslate"><span class="pre">NewtonRaphson_t10.vtu</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NewtonRaphson_t15.vtu</span></code>, <code class="docutils literal notranslate"><span class="pre">NewtonRaphson_t20.vtu</span></code> and <code class="docutils literal notranslate"><span class="pre">NewtonRaphson.pvd</span></code>.
+Because of the <code class="docutils literal notranslate"><span class="pre">prefix</span></code> key these files are written in the working
+directory, while the file of the <code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> is written next to the input
+file: <code class="docutils literal notranslate"><span class="pre">pyfem</span> <span class="pre">ch03/NewtonRaphson.pro</span></code> gives <code class="docutils literal notranslate"><span class="pre">NewtonRaphson.pvd</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ch03/NewtonRaphson.out</span></code>.</p>
+</section>
+<section id="example-3-continuum-elements-only">
+<span id="meshwriter-example-3"></span><h3>Example 3: continuum elements only<a class="headerlink" href="#example-3-continuum-elements-only" title="Link to this heading"></a></h3>
+<p>In a peel test with <a class="reference internal" href="../elements/interface.html"><span class="std std-doc">Interface</span></a> elements, only
+the continuum elements are written. From
+<a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;graph&quot;,&quot;contour&quot;,&quot;h5&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+
+  elementGroup = &quot;ContElem&quot;;
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> is the name of the element group in the input
+file and in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the mesh file. The interface
+tractions <code class="docutils literal notranslate"><span class="pre">Tn</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts</span></code> are still written as point data, because the nodal
+output of all elements is written.</p>
+</section>
+<section id="example-4-beam-elements">
+<h3>Example 4: beam elements<a class="headerlink" href="#example-4-beam-elements" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../elements/kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a> elements are written as
+lines. From the beam example of Section 9.2 (pp. 317–321) of the book,
+<a class="reference download internal" download="" href="../_downloads/e5f94ef35a87ec9fcb6272bc047e7769/KirchhoffEuler.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mesh =
+{
+  type = &quot;MeshWriter&quot;;
+  beam = true;
+};
+</pre></div>
+</div>
+<p>The key <code class="docutils literal notranslate"><span class="pre">beam</span></code> has no effect: the elements are lines because the element
+sets its family to <code class="docutils literal notranslate"><span class="pre">&quot;BEAM&quot;</span></code>. The rotations of the beam are not written.</p>
+</section>
+<section id="example-5-eigenmodes">
+<h3>Example 5: eigenmodes<a class="headerlink" href="#example-5-eigenmodes" title="Link to this heading"></a></h3>
+<p>After an eigenvalue analysis the eigenvectors are written as the point data
+<code class="docutils literal notranslate"><span class="pre">mode0</span></code>, <code class="docutils literal notranslate"><span class="pre">mode1</span></code>, …. From
+<a class="reference download internal" download="" href="../_downloads/63a23fa65cd2627f0ffaa7b6e0c7e6bf/beamDyn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dynEigSolver/beamDyn.pro</span></code></span></a>,
+with <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> and five modes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;h5&quot;];
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+
+  interval = 1;
+};
+</pre></div>
+</div>
+<p>This gives <code class="docutils literal notranslate"><span class="pre">beamDyn_t0.vtu</span></code> with the arrays <code class="docutils literal notranslate"><span class="pre">displacements</span></code> (zero) and
+<code class="docutils literal notranslate"><span class="pre">mode0</span></code> to <code class="docutils literal notranslate"><span class="pre">mode4</span></code>, and <code class="docutils literal notranslate"><span class="pre">beamDyn.pvd</span></code>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Explicit dynamics, Section 5.3 (pp. 149–152) of the book:
+<a class="reference download internal" download="" href="../_downloads/f6ab7f86dcad7fcad24cea90c9ccc169/StressWave_20x20.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch05/StressWave_20x20.pro</span></code></span></a>
+(<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">=</span> <span class="pre">10</span></code>).</p></li>
+<li><p>3D continuum:
+<a class="reference download internal" download="" href="../_downloads/6051990224fbad42d444a87d42dcfe8a/PatchTest8_3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/80a313b019a0f8aebda2b574107a9716/contact_test3D_01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/contact/contact_test3D_01.pro</span></code></span></a>.</p></li>
+<li><p>Damage and delamination:
+<a class="reference download internal" download="" href="../_downloads/d069b70362a5dc5422f18b6401c5da42/ContDamExample.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch06/ContDamExample.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/25774b075e93d847a5262784e1738717/delam_buckling100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling100.pro</span></code></span></a>.</p></li>
+<li><p>Plates and shells:
+<a class="reference download internal" download="" href="../_downloads/fd2728cc4daebccb7a879d0a58442770/plate_test_01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/plate/plate_test_01.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/d6a5f14b478795e8b891a7ff4d7f39e7/pinched_hemisphere.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/reissnermindlin/nonlinear/pinched_hemisphere.pro</span></code></span></a>.</p></li>
+<li><p>Phase field (with the ineffective <code class="docutils literal notranslate"><span class="pre">extraFields</span> <span class="pre">=</span> <span class="pre">&quot;phase&quot;</span></code>):
+<a class="reference download internal" download="" href="../_downloads/246986256b6086a58981b32f24d101bf/PhaseFieldPatch4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/PhaseFieldPatch4.pro</span></code></span></a>.</p></li>
+<li><p>Representative volume elements:
+<a class="reference download internal" download="" href="../_downloads/05e5d66433145801d3f8c6566f69004b/rve_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="meshwriter-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/io/MeshWriter.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.MeshWriter.MeshWriter</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>VTK helpers in <code class="docutils literal notranslate"><span class="pre">pyfem/util/vtkUtils.py</span></code> (module
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">pyfem.util.vtkUtils</span></code>): <code class="docutils literal notranslate"><span class="pre">storeNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">storeElements</span></code> and
+<code class="docutils literal notranslate"><span class="pre">insertElement</span></code> (with one <code class="docutils literal notranslate"><span class="pre">insert...</span></code> function per family and dimension),
+<code class="docutils literal notranslate"><span class="pre">storeDofFields</span></code>, <code class="docutils literal notranslate"><span class="pre">storeDofField</span></code>, <code class="docutils literal notranslate"><span class="pre">storeNodeField</span></code>, <code class="docutils literal notranslate"><span class="pre">storeElementField</span></code>.</p></li>
+<li><p>The module needs the Python package <code class="docutils literal notranslate"><span class="pre">vtk</span></code>; without it, importing the
+module raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>.</p></li>
+<li><p><a class="reference internal" href="../materials/micromodel.html"><span class="std std-doc">MicroModel</span></a> uses <code class="docutils literal notranslate"><span class="pre">MeshWriter.writeCycle</span></code> and
+<code class="docutils literal notranslate"><span class="pre">writePvd</span></code> directly to export the micro models.</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">run(</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">)</span></code> checks the interval and calls
+<code class="docutils literal notranslate"><span class="pre">writeCycle(</span> <span class="pre">globdat.state</span> <span class="pre">,</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">)</span></code> and <code class="docutils literal notranslate"><span class="pre">writePvd()</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">globdat.state</span></code> is a 2D array, <code class="docutils literal notranslate"><span class="pre">writeCycle</span></code> is called for every column,
+with the same file name, so only the last column is kept, and the <code class="docutils literal notranslate"><span class="pre">.pvd</span></code>
+file lists that file several times. No solver in PyFEM stores a 2D
+state.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">writeCycle</span></code> builds a <code class="docutils literal notranslate"><span class="pre">vtkUnstructuredGrid</span></code> and writes it with
+<code class="docutils literal notranslate"><span class="pre">vtkXMLUnstructuredGridWriter</span></code>. It appends the file name and the cycle to
+<code class="docutils literal notranslate"><span class="pre">self.vtufiles</span></code> and <code class="docutils literal notranslate"><span class="pre">self.cycles</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">writePvd</span></code> rewrites the whole <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file from these lists.</p></li>
+</ul>
+</section>
+<section id="globdat-attributes">
+<h3>globdat attributes<a class="headerlink" href="#globdat-attributes" title="Link to this heading"></a></h3>
+<p>The module reads <code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code> (constructor), <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.cycle</span></code>,
+<code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.nodes</span></code> (coordinates, order, <code class="docutils literal notranslate"><span class="pre">rank</span></code>),
+<code class="docutils literal notranslate"><span class="pre">globdat.elements</span></code> (<code class="docutils literal notranslate"><span class="pre">iterElementGroup</span></code>, <code class="docutils literal notranslate"><span class="pre">family</span></code>), <code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">globdat.outputNames</span></code> with <code class="docutils literal notranslate"><span class="pre">globdat.getData</span></code>, and, when they exist,
+<code class="docutils literal notranslate"><span class="pre">globdat.eigenvecs</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat.elementData</span></code>. It writes nothing to
+<code class="docutils literal notranslate"><span class="pre">globdat</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file contains the file names with the prefix, which includes
+the directory of the input file. ParaView reads these names relative to
+the <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file. When <code class="docutils literal notranslate"><span class="pre">pyfem</span></code> is started from another directory (for
+example <code class="docutils literal notranslate"><span class="pre">pyfem</span> <span class="pre">ch13/PeelTest60.pro</span></code>), <code class="docutils literal notranslate"><span class="pre">ch13/PeelTest60.pvd</span></code> refers to
+<code class="docutils literal notranslate"><span class="pre">ch13/PeelTest60_t1.vtu</span></code>, which ParaView looks for in <code class="docutils literal notranslate"><span class="pre">ch13/ch13/</span></code>. Start
+<code class="docutils literal notranslate"><span class="pre">pyfem</span></code> in the directory of the input file, or open the <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> files
+directly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storeDofField</span></code> replaces a single DOF type by <code class="docutils literal notranslate"><span class="pre">[&quot;temp&quot;]</span></code> (see the warning
+in <a class="reference internal" href="#meshwriter-output">Output</a>); the <code class="docutils literal notranslate"><span class="pre">phase</span></code> field is therefore zero.</p></li>
+<li><p>Element output is stored per element of the whole mesh
+(<code class="docutils literal notranslate"><span class="pre">len(globdat.elements)</span></code> values), while the grid contains only the cells
+of <code class="docutils literal notranslate"><span class="pre">elementGroup</span></code> and two cells per interface element. With a restricted
+group or with interface elements, the number of cell values does not
+match the number of cells. The element output is also not divided by its
+weights, and <code class="docutils literal notranslate"><span class="pre">globdat.elementData</span></code> is never reset.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">insert3Dinterface</span></code> uses <code class="docutils literal notranslate"><span class="pre">vtk.vtkTria</span></code>, which does not exist.</p></li>
+<li><p>The family is set by <code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;CONTINUUM&quot;</span></code>. An element
+that sets <code class="docutils literal notranslate"><span class="pre">self.family</span></code> <em>before</em> calling <code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code> (as
+<code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code> does) keeps <code class="docutils literal notranslate"><span class="pre">&quot;CONTINUUM&quot;</span></code>; set it after the call.</p></li>
+<li><p>The attributes <code class="docutils literal notranslate"><span class="pre">extraFields</span></code>, <code class="docutils literal notranslate"><span class="pre">beam</span></code> and <code class="docutils literal notranslate"><span class="pre">interface</span></code> are set in the
+constructor but not used.</p></li>
+</ul>
+</section>
+<section id="extending">
+<h3>Extending<a class="headerlink" href="#extending" title="Link to this heading"></a></h3>
+<p>A new cell type is added in <code class="docutils literal notranslate"><span class="pre">insertElement</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/util/vtkUtils.py</span></code>,
+for example a new family or node count. A new nodal field is added in
+<code class="docutils literal notranslate"><span class="pre">storeDofFields</span></code> (DOF fields) or with <code class="docutils literal notranslate"><span class="pre">storeNodeField</span></code> in <code class="docutils literal notranslate"><span class="pre">writeCycle</span></code>. See
+<a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">developing I/O modules</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a>.</p></li>
+<li><p><a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a>: the same data in one HDF5 file.</p></li>
+<li><p><a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a>, <a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>,
+<a class="reference internal" href="ContourWriter.html"><span class="std std-doc">ContourWriter</span></a>.</p></li>
+<li><p><a class="reference internal" href="../elements/overview.html"><span class="std std-doc">Elements overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
+<li><p>Section 2.6, pp. 53–62: the patch test of Example 1.</p></li>
+<li><p>Section 9.2, pp. 317–321: the Kirchhoff beam of Example 4.</p></li>
+<li><p>Section 5.3, pp. 149–152: the stress wave example.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="InputReader.html" class="btn btn-neutral float-left" title="InputReader" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="OutputWriter.html" class="btn btn-neutral float-right" title="OutputWriter" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

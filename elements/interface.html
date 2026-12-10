@@ -1,0 +1,645 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interface &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="PhaseField" href="phasefield.html" />
+    <link rel="prev" title="DistributedLoad" href="distributedload.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">Interface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/interface.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="interface">
+<h1>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">Interface</span></code> element is a zero-thickness, four-node line element that
+connects two faces of a two-dimensional continuum mesh. It computes the
+displacement jump between the two faces, passes it to a cohesive law and
+returns the interface tractions to the neighbouring elements. Use it to model
+delamination, debonding or peeling along a path that is known in advance.</p>
+<p>The element is two-dimensional only: it always has the degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>
+and <code class="docutils literal notranslate"><span class="pre">v</span></code> per node, whatever the dimension of the mesh. The cohesive law is
+given in the <code class="docutils literal notranslate"><span class="pre">material</span></code> block; see the
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a> for the cohesive-zone models
+(<a class="reference internal" href="../materials/xuneedleman.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></span></a>,
+<a class="reference internal" href="../materials/powerlawmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></span></a>,
+<a class="reference internal" href="../materials/thoulessmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThoulessModeI</span></code></span></a> and the linear
+<a class="reference internal" href="../materials/dummy.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></span></a>). For smeared cracking without a predefined
+path, see <a class="reference internal" href="phasefield.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PhaseField</span></code></span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Interface elements are described in Section 13.1 (pp. 428–436) of
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012). The cohesive-zone
+models that supply the traction–separation relation are treated in
+Section 6.5 (pp. 185–190) of the book.</p>
+<section id="kinematics">
+<span id="interface-kinematics"></span><h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element has two faces of two nodes each. Nodes 1 and 2 form the first
+face, nodes 3 and 4 the second face; node 3 lies opposite node 1 and node 4
+opposite node 2, so that in the undeformed state the two faces usually
+coincide. Along the element, the displacements of both faces are
+interpolated with the linear shape functions <span class="math notranslate nohighlight">\(h_1(\xi)\)</span> and <span class="math notranslate nohighlight">\(h_2(\xi)\)</span> of a
+two-node line, and the displacement jump is</p>
+<div class="math notranslate nohighlight">
+\[[\![\mathbf{u}]\!] = \sum_{k=1}^{2} h_k(\xi)
+\left( \mathbf{u}_{k+2} - \mathbf{u}_k \right) ,\]</div>
+<p>the displacement of the second face minus that of the first face. The jump
+is rotated to the local components</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{v} = \begin{bmatrix} v_n \\ v_s \end{bmatrix}
+= \mathbf{R} \, [\![\mathbf{u}]\!] ,
+\qquad
+\mathbf{R} = \begin{bmatrix} n_x &amp; n_y \\ n_y &amp; -n_x \end{bmatrix} ,\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\(v_n\)</span> is passed to the cohesive law as the first (normal) component
+and <span class="math notranslate nohighlight">\(v_s\)</span> as the second (shear) component. The vector <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is
+computed in the current configuration from the midpoints of the node pairs
+(1, 3) and (2, 4):</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{m}_1 = \tfrac{1}{2}\left( \mathbf{x}_1 + \mathbf{u}_1 +
+\mathbf{x}_3 + \mathbf{u}_3 \right) , \quad
+\mathbf{m}_2 = \tfrac{1}{2}\left( \mathbf{x}_2 + \mathbf{u}_2 +
+\mathbf{x}_4 + \mathbf{u}_4 \right) , \quad
+\Delta\mathbf{m} = \mathbf{m}_2 - \mathbf{m}_1 ,\]</div>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{n} = \frac{1}{\| \Delta\mathbf{m} \|}
+\begin{bmatrix} \Delta m_y \\ \Delta m_x \end{bmatrix} .\end{split}\]</div>
+<p>This gives the expected normal and tangential components for interfaces
+parallel to the coordinate axes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Direction of <span class="math notranslate nohighlight">\(\Delta\mathbf{m}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(v_n\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(v_s\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(+x\)</span> (horizontal interface)</p></td>
+<td><p><span class="math notranslate nohighlight">\([\![v]\!]\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\([\![u]\!]\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(+y\)</span> (vertical interface)</p></td>
+<td><p><span class="math notranslate nohighlight">\([\![u]\!]\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(-[\![v]\!]\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The vector <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is the mirror image of the tangent
+<span class="math notranslate nohighlight">\(\Delta\mathbf{m}\)</span> in the line <span class="math notranslate nohighlight">\(x = y\)</span>, not its rotation. It is
+perpendicular to the interface only when the interface is parallel to the
+<span class="math notranslate nohighlight">\(x\)</span>- or <span class="math notranslate nohighlight">\(y\)</span>-axis. For an inclined interface, <span class="math notranslate nohighlight">\(v_n\)</span> and <span class="math notranslate nohighlight">\(v_s\)</span> are not the
+normal and tangential components of the jump; for an interface at 45°, <span class="math notranslate nohighlight">\(v_n\)</span>
+is the tangential jump. Use the element only for interfaces parallel to a
+coordinate axis.</p>
+</div>
+<p>A positive <span class="math notranslate nohighlight">\(v_n\)</span> means opening when the second face (nodes 3 and 4) lies on
+the side of <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>: above the first face for a horizontal interface
+numbered in the <span class="math notranslate nohighlight">\(+x\)</span> direction, to the right of it for a vertical interface
+numbered in the <span class="math notranslate nohighlight">\(+y\)</span> direction.</p>
+<p>The direction of <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is kept from one step to the next: when the
+new vector points against the one of the last converged step, its sign is
+reversed.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The interface contributes the virtual work of the tractions
+<span class="math notranslate nohighlight">\(\mathbf{t} = [t_n, t_s]^{\mathrm{T}}\)</span> on the jump to the internal virtual
+work of the body:</p>
+<div class="math notranslate nohighlight">
+\[\delta W_{\mathrm{int}}^{\Gamma} = \int_{\Gamma} \delta\mathbf{v}^{\mathrm{T}}
+\, \mathbf{t}(\mathbf{v}) \, \mathrm{d}\Gamma ,\]</div>
+<p>where the traction <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> and the tangent
+<span class="math notranslate nohighlight">\(\mathbf{T} = \partial\mathbf{t}/\partial\mathbf{v}\)</span> follow from the cohesive
+law of the <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>With the element displacement vector
+<span class="math notranslate nohighlight">\(\mathbf{a} = [u_1, v_1, u_2, v_2, u_3, v_3, u_4, v_4]^{\mathrm{T}}\)</span>, the
+local jump is <span class="math notranslate nohighlight">\(\mathbf{v} = \mathbf{B}\,\mathbf{a}\)</span> with</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{B} = \mathbf{R}
+\begin{bmatrix}
+-h_1 \mathbf{I} &amp; -h_2 \mathbf{I} &amp; h_1 \mathbf{I} &amp; h_2 \mathbf{I}
+\end{bmatrix} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{I}\)</span> is the <span class="math notranslate nohighlight">\(2 \times 2\)</span> identity matrix. The internal force
+vector and the tangent stiffness matrix are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\mathrm{int}} = \sum_{i} w_i \, \mathbf{B}_i^{\mathrm{T}}
+\mathbf{t}_i ,
+\qquad
+\mathbf{K} = \sum_{i} w_i \, \mathbf{B}_i^{\mathrm{T}} \mathbf{T}_i
+\mathbf{B}_i ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(w_i\)</span> is the integration weight times the Jacobian of the first face.
+The rotation <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> is treated as a constant in the linearisation: the
+stiffness matrix contains no term from the change of <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> with the
+displacements.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Jump components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code></p></td>
+<td><p>2 (<span class="math notranslate nohighlight">\(v_n\)</span>, <span class="math notranslate nohighlight">\(v_s\)</span>)</p></td>
+<td><p>from the material, <code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts</span></code> for all cohesive laws</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>not supported</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The degrees of freedom are fixed to <code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code> (<code class="docutils literal notranslate"><span class="pre">dofTypes</span></code> is a class
+attribute), and the B-matrix and the rotation are two-dimensional, so the
+element cannot be used in a 3D mesh.</p>
+</section>
+<section id="element-shapes-and-integration">
+<span id="interface-shapes"></span><h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>4 (2 + 2)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Line2</span></code> on the first face</p></td>
+<td><p>2 (Gauss)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The shape functions and the integration weights are computed for the
+undeformed first face (nodes 1 and 2) with <code class="docutils literal notranslate"><span class="pre">elemType</span> <span class="pre">=</span> <span class="pre">&quot;Line2&quot;</span></code>, so the
+weight of each point is half the undeformed length of that face. Other node
+counts are not supported.</p>
+<p>The element sets <code class="docutils literal notranslate"><span class="pre">intMethod</span> <span class="pre">=</span> <span class="pre">&quot;NewtonCotes&quot;</span></code> and passes it to
+<code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>, but <code class="docutils literal notranslate"><span class="pre">getIntegrationPoints</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code> does not use the method name and always
+returns Gauss points. The interface is therefore integrated with two Gauss
+points at <span class="math notranslate nohighlight">\(\xi = \pm 1/\sqrt{3}\)</span>; nodal (Newton–Cotes) integration is not
+available.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes
+<span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span>; <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> only
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span>. Both use the total displacements: the
+jump is <span class="math notranslate nohighlight">\(\mathbf{B}\,\mathbf{a}\)</span>, not an increment.</p></li>
+<li><p><strong>External force</strong>: none; the element has no <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>.</p></li>
+<li><p><strong>Mass</strong>: none; the element has no <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and adds no mass in
+dynamic analyses.</p></li>
+<li><p><strong>Dissipation</strong>: <code class="docutils literal notranslate"><span class="pre">getDissipation</span></code> assembles the dissipated energy
+<span class="math notranslate nohighlight">\(g\)</span> and its derivative <span class="math notranslate nohighlight">\(\partial g / \partial \mathbf{v}\)</span> supplied by the
+material, as <span class="math notranslate nohighlight">\(\sum_i w_i\, g_i\)</span> and
+<span class="math notranslate nohighlight">\(\sum_i w_i\, \mathbf{B}_i^{\mathrm{T}} (\partial g / \partial
+\mathbf{v})_i\)</span>. This is used by
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a>. Of the
+cohesive laws, only <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> sets <span class="math notranslate nohighlight">\(g\)</span>; with the others the
+dissipation is zero.</p></li>
+<li><p><strong>Output</strong>: at each integration point, the material output (<code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts</span></code>)
+is added to all four nodes of the element with weight 1, so the nodal
+value is the average over the integration points of the elements at that
+node. Nodes that belong to no interface element get no value (<code class="docutils literal notranslate"><span class="pre">nan</span></code> in
+the <code class="docutils literal notranslate"><span class="pre">OutputWriter</span></code> table).</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;Interface&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Cohesive law, see <a class="reference internal" href="#interface-material">Material</a>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element reads no other keys.</p>
+<section id="material">
+<span id="interface-material"></span><h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">material</span></code> block selects the cohesive law with <code class="docutils literal notranslate"><span class="pre">type</span></code> and contains its
+parameters. The law must accept a jump vector with the normal component
+first and the shear component second, and return the tractions in the same
+order:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Material <code class="docutils literal notranslate"><span class="pre">type</span></code></p></th>
+<th class="head"><p>Parameters</p></th>
+<th class="head"><p>Page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tult</span></code>, <code class="docutils literal notranslate"><span class="pre">Gc</span></code></p></td>
+<td><p><a class="reference internal" href="../materials/xuneedleman.html"><span class="std std-doc">XuNeedleman</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tult</span></code>, <code class="docutils literal notranslate"><span class="pre">Gc</span></code></p></td>
+<td><p><a class="reference internal" href="../materials/powerlawmodei.html"><span class="std std-doc">PowerLawModeI</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ThoulessModeI</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tult</span></code>, <code class="docutils literal notranslate"><span class="pre">Gc</span></code>, <code class="docutils literal notranslate"><span class="pre">d1d3</span></code>, <code class="docutils literal notranslate"><span class="pre">d2d3</span></code></p></td>
+<td><p><a class="reference internal" href="../materials/thoulessmodei.html"><span class="std std-doc">ThoulessModeI</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code></p></td>
+<td><p><a class="reference internal" href="../materials/dummy.html"><span class="std std-doc">Dummy</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>The element reads no keys from the material block itself.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-linear-interface-between-two-blocks">
+<h3>Example 1: linear interface between two blocks<a class="headerlink" href="#example-1-linear-interface-between-two-blocks" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/a687d2db22babe71a35b56371003166f/TractionOscillations.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/TractionOscillations.pro</span></code></span></a>
+connects two plane-stress blocks by sixteen interface elements along the
+vertical line <span class="math notranslate nohighlight">\(x = 0\)</span>, with the linear <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> law (normal and shear
+stiffness <code class="docutils literal notranslate"><span class="pre">D</span></code>), and solves with <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E    = 1.e6;
+    nu   = 0.25;
+  };
+};
+
+InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;Dummy&quot;;
+    D    = 1.0e5;
+  };
+};
+</pre></div>
+</div>
+<p>The group names <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> and <code class="docutils literal notranslate"><span class="pre">InterfaceElem</span></code> must match the names in the
+<code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the mesh file
+<a class="reference download internal" download="" href="../_downloads/dc6961764fd023620dd85e3be6f82982/TractionOscillations.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">TractionOscillations.dat</span></code></span></a>,
+where each interface element lists the two nodes of one face and then the
+two opposite nodes of the other face:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>501 &#39;InterfaceElem&#39; 130 156 651 677  ;
+</pre></div>
+</div>
+<p>Nodes 130 and 651 are both at <span class="math notranslate nohighlight">\((0, 20)\)</span>, nodes 156 and 677 at <span class="math notranslate nohighlight">\((0, 25)\)</span>.</p>
+</section>
+<section id="example-2-peel-test-with-the-xuneedleman-law">
+<h3>Example 2: peel test with the Xu–Needleman law<a class="headerlink" href="#example-2-peel-test-with-the-xuneedleman-law" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a> is a
+peel test with plane-strain continuum elements and 54 interface elements
+along the horizontal line <span class="math notranslate nohighlight">\(y = 0\)</span>. The <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> law gives the
+dissipation that the
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a> uses to
+follow the softening response:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;XuNeedleman&quot;;
+
+    Tult = 0.5;
+    Gc   = 0.1;
+  };
+};
+
+solver =
+{
+  type = &quot;DissipatedEnergySolver&quot;;
+
+  maxCycle   = 60;
+  tol        = 10e-4;
+  maxLam     = 50;
+
+  disstype   = &quot;Local&quot;;
+  switchEnergy = 1.0e-3;
+  maxdTau    = 0.05;
+};
+</pre></div>
+</div>
+<p>The file writes the tractions along the interface with a <code class="docutils literal notranslate"><span class="pre">ContourWriter</span></code>
+and shows the mesh of the continuum only, with <code class="docutils literal notranslate"><span class="pre">elementGroup</span> <span class="pre">=</span> <span class="pre">&quot;ContElem&quot;</span></code>
+in the <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> block.</p>
+</section>
+<section id="example-3-delamination-buckling-with-finite-strains">
+<h3>Example 3: delamination buckling with finite strains<a class="headerlink" href="#example-3-delamination-buckling-with-finite-strains" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/25774b075e93d847a5262784e1738717/delam_buckling100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling100.pro</span></code></span></a>
+combines the interface with <code class="docutils literal notranslate"><span class="pre">FiniteStrainContinuum</span></code> elements for the
+delamination buckling example of Börjesson, Remmers and Fagerström (2022),
+cited in the file header:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;XuNeedleman&quot;;
+
+    Tult = 75.0;
+    Gc   = 0.2;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/7c38006aa6ac34ff11e1edfd9abfb6c9/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/29fdc1f0a860400f2f1bc5d0f65ecb47/PeelTest80.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest80.pro</span></code></span></a> and
+<a class="reference download internal" download="" href="../_downloads/1c2d37cdbaa8a6c5a61e83d3ae697ecb/PeelTest100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest100.pro</span></code></span></a>:
+peel tests with <code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code> and <code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code>. Because
+<code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code> does not set the dissipation, the dissipation assembled by
+the element is zero in these files.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/8a6cfdfa714a5c238b9fbd54cb5a74f3/PeelTest60pres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60pres.pro</span></code></span></a>:
+the peel test with <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> and <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/8fcf80601e4e7f7f82bf420f9163406c/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/interface/PeelTest.pro</span></code></span></a>:
+a peel test with the same input blocks as <code class="docutils literal notranslate"><span class="pre">PeelTest60.pro</span></code>, but its own
+mesh file and no HDF5 output.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/87fca6867e979b44ff33adb05423a844/delam_buckling200.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling200.pro</span></code></span></a>:
+delamination buckling with a finer mesh.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/Interface.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">Interface</span></code>, derived from
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/kinematics.py</span></code>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Interface.Interface</span></code>.</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> and nodal output</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> and nodal output</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>writes <span class="math notranslate nohighlight">\(\partial g/\partial\mathbf{a}\)</span> into <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code> and <span class="math notranslate nohighlight">\(g\)</span> into <code class="docutils literal notranslate"><span class="pre">elemdat.diss</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the no-op of <code class="docutils literal notranslate"><span class="pre">Element</span></code> is used</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kinematics-and-b-matrix">
+<h3>Kinematics and B-matrix<a class="headerlink" href="#kinematics-and-b-matrix" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getRotation(</span> <span class="pre">coords</span> <span class="pre">,</span> <span class="pre">state</span> <span class="pre">)</span></code> computes <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> from the current
+midpoints of the node pairs, as given in
+<a class="reference internal" href="#interface-kinematics">Kinematics</a>. It
+assumes the node order and the DOF order of <code class="docutils literal notranslate"><span class="pre">elemdat.state</span></code>
+(<code class="docutils literal notranslate"><span class="pre">[u1,</span> <span class="pre">v1,</span> <span class="pre">u2,</span> <span class="pre">v2,</span> <span class="pre">u3,</span> <span class="pre">v3,</span> <span class="pre">u4,</span> <span class="pre">v4]</span></code>, node by node, from
+<code class="docutils literal notranslate"><span class="pre">DofSpace.getForTypes</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getBmatrix(</span> <span class="pre">phi</span> <span class="pre">,</span> <span class="pre">rot</span> <span class="pre">)</span></code> builds the <span class="math notranslate nohighlight">\(2 \times 8\)</span> matrix
+<span class="math notranslate nohighlight">\(\mathbf{B}\)</span> from the two shape function values <code class="docutils literal notranslate"><span class="pre">phi</span></code> and <code class="docutils literal notranslate"><span class="pre">rot</span></code>. It
+hard-codes four nodes and two DOFs per node.</p></li>
+<li><p>For each integration point, a new <code class="docutils literal notranslate"><span class="pre">Kinematics(2,2)</span></code> object is filled with
+<code class="docutils literal notranslate"><span class="pre">strain</span></code> <span class="math notranslate nohighlight">\(= \mathbf{B}\,\mathbf{a}\)</span> (the local jump) and passed to
+<code class="docutils literal notranslate"><span class="pre">self.mat.getStress</span></code>. The material returns the traction and the tangent,
+and may set <code class="docutils literal notranslate"><span class="pre">g</span></code> and <code class="docutils literal notranslate"><span class="pre">dgdstrain</span></code> for the dissipation.</p></li>
+</ul>
+</section>
+<section id="history">
+<h3>History<a class="headerlink" href="#history" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Element history: the vector <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is stored with
+<code class="docutils literal notranslate"><span class="pre">setHistoryParameter(</span> <span class="pre">'normal'</span> <span class="pre">,</span> <span class="pre">...</span> <span class="pre">)</span></code> and read with
+<code class="docutils literal notranslate"><span class="pre">getHistoryParameter</span></code>. It is initialised to zero in the constructor (and
+committed), and computed from the geometry the first time <code class="docutils literal notranslate"><span class="pre">getRotation</span></code> is
+called. <code class="docutils literal notranslate"><span class="pre">Element.commitHistory</span></code> stores it at the end of a converged step.</p></li>
+<li><p>Material history (for example the dissipated energy of <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code>) is
+stored per integration point by the <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code>, which keeps one
+material object per point; the counter is reset before each element is
+assembled.</p></li>
+</ul>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The vector <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is only perpendicular to the interface for
+interfaces parallel to the <span class="math notranslate nohighlight">\(x\)</span>- or <span class="math notranslate nohighlight">\(y\)</span>-axis (see the note in
+<a class="reference internal" href="#interface-kinematics">Kinematics</a>). A general 2D interface needs
+<span class="math notranslate nohighlight">\(\mathbf{n} = [-\Delta m_y, \Delta m_x]^{\mathrm{T}} / \|\Delta\mathbf{m}\|\)</span>
+or its opposite.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intMethod</span> <span class="pre">=</span> <span class="pre">&quot;NewtonCotes&quot;</span></code> has no effect; see
+<a class="reference internal" href="#interface-shapes">Element shapes and integration</a>.</p></li>
+<li><p>The integration weight uses the undeformed length of the first face, while
+<span class="math notranslate nohighlight">\(\mathbf{R}\)</span> uses the current configuration.</p></li>
+<li><p>The attribute <code class="docutils literal notranslate"><span class="pre">self.m</span></code> and the entries that the element writes to
+<code class="docutils literal notranslate"><span class="pre">elemdat.outlabel</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.outdata</span></code> are not used anywhere.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;INTERFACE&quot;</span></code> makes <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> insert the element as an
+interface cell.</p></li>
+</ul>
+</section>
+<section id="deriving-a-variant">
+<h3>Deriving a variant<a class="headerlink" href="#deriving-a-variant" title="Link to this heading"></a></h3>
+<p>A 3D or higher-order interface element needs its own <code class="docutils literal notranslate"><span class="pre">dofTypes</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> object with three jump components, a <code class="docutils literal notranslate"><span class="pre">getBmatrix</span></code> for the new
+number of nodes, a rotation built from the surface tangents, and the
+matching shape type in <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>. The cohesive laws already
+distinguish <code class="docutils literal notranslate"><span class="pre">rank</span> <span class="pre">==</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">rank</span> <span class="pre">==</span> <span class="pre">3</span></code> (<code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code>, <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>). See also
+<a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../materials/xuneedleman.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></span></a>,
+<a class="reference internal" href="../materials/powerlawmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></span></a>,
+<a class="reference internal" href="../materials/thoulessmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThoulessModeI</span></code></span></a> and
+<a class="reference internal" href="../materials/dummy.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></span></a>: cohesive laws</p></li>
+<li><p><a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a>: path
+following with the dissipated energy</p></li>
+<li><p><a class="reference internal" href="smallstraincontinuum.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code></span></a> and
+<a class="reference internal" href="finitestraincontinuum.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">FiniteStrainContinuum</span></code></span></a>: the continuum
+elements around the interface</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 13.1, pp. 428–436: interface elements</p></li>
+<li><p>Section 6.5, pp. 185–190: cohesive-zone models</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="distributedload.html" class="btn btn-neutral float-left" title="DistributedLoad" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="phasefield.html" class="btn btn-neutral float-right" title="PhaseField" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

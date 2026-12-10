@@ -1,0 +1,596 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DistributedLoad &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Interface" href="interface.html" />
+    <link rel="prev" title="Truss" href="truss.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Elements</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-elements">Continuum Elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-elements">Structural Elements</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#special-elements">Special Elements</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">DistributedLoad</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-computations">Element computations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#load-factor">Load factor</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-traction-on-the-top-edge-of-a-2d-block">Example 1: traction on the top edge of a 2D block</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-pressure-on-a-hexahedron-face">Example 2: pressure on a hexahedron face</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#assembly-hooks">Assembly hooks</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="interface.html">Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="phasefield.html">PhaseField</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spring.html">Spring</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">DistributedLoad</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/distributedload.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="distributedload">
+<h1>DistributedLoad<a class="headerlink" href="#distributedload" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code> element applies a distributed load (a traction or a
+pressure) on a boundary of a continuum mesh. It is defined on the boundary
+edges (2D) or faces (3D) of the mesh and adds only an external force vector:
+it has no stiffness, no internal force and no material.</p>
+<p>The dimension follows from the mesh. In 2D, the element is a line with the
+degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code> per node; in 3D, a surface with <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> and
+<code class="docutils literal notranslate"><span class="pre">w</span></code>. Loads on single nodes are given in the <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> block of the
+mesh file instead.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The external force vector follows from the virtual work of the boundary
+tractions and the spatial discretisation, Sections 2.1 and 2.2 (pp. 31–38)
+of <em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012).</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element has no strains. It interpolates the virtual displacements on
+the boundary with the shape functions <span class="math notranslate nohighlight">\(h_k\)</span> of the edge or face:
+<span class="math notranslate nohighlight">\(\delta\mathbf{u} = \mathbf{N}\,\delta\mathbf{a}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{N}\)</span> has
+<span class="math notranslate nohighlight">\(h_k\)</span> on the diagonal of the block of node <span class="math notranslate nohighlight">\(k\)</span>.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The distributed load contributes the external virtual work</p>
+<div class="math notranslate nohighlight">
+\[\delta W_{\mathrm{ext}} = \int_{\Gamma} \delta\mathbf{u}^{\mathrm{T}}
+\, \mathbf{t} \, \mathrm{d}\Gamma ,\]</div>
+<p>with the traction</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{t} = \lambda \, \hat{\mathbf{t}}
+\qquad \text{or} \qquad
+\mathbf{t} = \lambda \, p \, \mathbf{n} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\hat{\mathbf{t}}\)</span> is the traction vector <code class="docutils literal notranslate"><span class="pre">trac</span></code>, <span class="math notranslate nohighlight">\(p\)</span> the pressure
+<code class="docutils literal notranslate"><span class="pre">pressure</span></code>, <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> the unit normal of the element and <span class="math notranslate nohighlight">\(\lambda\)</span> the
+load factor of the solver (see
+<a class="reference internal" href="#distributedload-load-factor">Load factor</a>).</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\mathrm{ext}} = \lambda \sum_i w_i \,
+\mathbf{N}_i^{\mathrm{T}} \mathbf{t}_i ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(w_i\)</span> is the Gauss weight times the length (2D) or area (3D) Jacobian
+of the edge or face in the undeformed configuration. The extra factor
+<span class="math notranslate nohighlight">\(\lambda\)</span> is applied by the element after the integration, in addition to
+the <span class="math notranslate nohighlight">\(\lambda\)</span> in <span class="math notranslate nohighlight">\(\mathbf{t}\)</span>.</p>
+<p>The normal is constant over the element. It is the cross product of two
+edge vectors from node 1:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{n} = \frac{\mathbf{a} \times \mathbf{b}}
+{\| \mathbf{a} \times \mathbf{b} \|} ,\]</div>
+<p>with, in 2D, <span class="math notranslate nohighlight">\(\mathbf{a} = \mathbf{x}_2 - \mathbf{x}_1\)</span> (two nodes) or
+<span class="math notranslate nohighlight">\(\mathbf{a} = \mathbf{x}_3 - \mathbf{x}_1\)</span> (three nodes) and
+<span class="math notranslate nohighlight">\(\mathbf{b} = \mathbf{e}_z\)</span>, and in 3D <span class="math notranslate nohighlight">\(\mathbf{a} = \mathbf{x}_2 -
+\mathbf{x}_1\)</span> and <span class="math notranslate nohighlight">\(\mathbf{b} = \mathbf{x}_3 - \mathbf{x}_1\)</span>. When the
+boundary of a 2D domain is numbered counterclockwise, or the face of a 3D
+element counterclockwise seen from outside, <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> points out of the
+body. A positive <code class="docutils literal notranslate"><span class="pre">pressure</span></code> then pulls on the boundary (tension); use a
+negative value for a compressive pressure.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Components of <code class="docutils literal notranslate"><span class="pre">trac</span></code></p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code></p></td>
+<td><p>2</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code></p></td>
+<td><p>3</p></td>
+<td><p>none</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The shape is chosen by <code class="docutils literal notranslate"><span class="pre">getShapeData</span></code> from the dimension and the number of
+nodes; the integration rule is the default Gauss rule of that shape. Not
+every combination accepted by the code works:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Line2</span></code></p></td>
+<td><p>2</p></td>
+<td><p>works with <code class="docutils literal notranslate"><span class="pre">trac</span></code>; fails with <code class="docutils literal notranslate"><span class="pre">pressure</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Line3</span></code></p></td>
+<td><p>3</p></td>
+<td><p>fails</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>3</p></td>
+<td><p>(none)</p></td>
+<td><p>–</p></td>
+<td><p>fails</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2)</p></td>
+<td><p>works</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tria6</span></code></p></td>
+<td><p>3</p></td>
+<td><p>works</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad8</span></code></p></td>
+<td><p>9 (3 × 3)</p></td>
+<td><p>fails</p></td>
+</tr>
+</tbody>
+</table>
+<p>The failures, verified by calling the element:</p>
+<ul class="simple">
+<li><p><strong>2D with <code class="docutils literal notranslate"><span class="pre">pressure</span></code></strong>: the normal is a vector with three components and
+cannot be multiplied with the <span class="math notranslate nohighlight">\(2 \times 4\)</span> matrix <span class="math notranslate nohighlight">\(\mathbf{N}\)</span>
+(<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>). In 2D, only <code class="docutils literal notranslate"><span class="pre">trac</span></code> can be used.</p></li>
+<li><p><strong>2D, three nodes</strong>: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> fails for <code class="docutils literal notranslate"><span class="pre">Line3</span></code> in a 2D mesh
+(<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, shapes not aligned).</p></li>
+<li><p><strong>3D, three nodes</strong>: the shape data are never computed for this case
+(<code class="docutils literal notranslate"><span class="pre">UnboundLocalError</span></code>).</p></li>
+<li><p><strong>3D, eight nodes</strong>: with the <code class="docutils literal notranslate"><span class="pre">Quad8</span></code> node order of PyFEM (corner,
+mid-side, corner, …), nodes 1, 2 and 3 lie on one edge, the cross
+product is zero and the normal cannot be normalised
+(<code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>). This also happens with <code class="docutils literal notranslate"><span class="pre">trac</span></code>.</p></li>
+</ul>
+<p>Other node counts stop with a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>External force</strong>: <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> integrates
+<span class="math notranslate nohighlight">\(\mathbf{N}^{\mathrm{T}}\mathbf{t}\)</span> and multiplies the result by the load
+factor once more. The result is written to <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code>, which
+<code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code> adds to the global external force vector.</p></li>
+<li><p><strong>Stiffness and internal force</strong>: none; the element has no
+<code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> and no <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code>. The load does not follow
+the deformation (a dead load).</p></li>
+<li><p><strong>Mass and dissipation</strong>: none.</p></li>
+<li><p><strong>Output</strong>: none.</p></li>
+</ul>
+</section>
+<section id="load-factor">
+<span id="distributedload-load-factor"></span><h3>Load factor<a class="headerlink" href="#load-factor" title="Link to this heading"></a></h3>
+<p>The element takes <span class="math notranslate nohighlight">\(\lambda\)</span> from the solver status (<code class="docutils literal notranslate"><span class="pre">solverStat.lam</span></code>) and
+applies it twice: once in the traction and once after the integration. The
+applied load is therefore <span class="math notranslate nohighlight">\(\lambda^2\)</span> times the input value:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Solver</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\lambda\)</span> in the element</p></th>
+<th class="head"><p>Applied load</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code>, <code class="docutils literal notranslate"><span class="pre">BuckEigSolver</span></code></p></td>
+<td><p>1 (not changed by the solver)</p></td>
+<td><p>the input value (<code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code> scales it as its reference load)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></p></td>
+<td><p>the load factor of the step</p></td>
+<td><p><span class="math notranslate nohighlight">\(\lambda^2\)</span> times the input value</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code></p></td>
+<td><p>–</p></td>
+<td><p>none; these solvers do not call <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>With <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> and the default <code class="docutils literal notranslate"><span class="pre">loadFunc</span> <span class="pre">=</span> <span class="pre">&quot;t&quot;</span></code>, a traction of 1
+gives a stress of 1, 4 and 9 in the first three steps (checked with the
+illustration of Example 1).</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;DistributedLoad&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trac</span></code></p></td>
+<td><p>Traction vector <span class="math notranslate nohighlight">\(\hat{\mathbf{t}}\)</span>, one component per coordinate direction, in consistent units (force per length in 2D, per area in 3D).</p></td>
+<td><p>Array</p></td>
+<td><p>Required if <code class="docutils literal notranslate"><span class="pre">pressure</span></code> is not given</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pressure</span></code></p></td>
+<td><p>Magnitude <span class="math notranslate nohighlight">\(p\)</span> of a load along the element normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>; positive along <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required if <code class="docutils literal notranslate"><span class="pre">trac</span></code> is not given; 3D only</p></td>
+</tr>
+</tbody>
+</table>
+<p>When both keys are given, <code class="docutils literal notranslate"><span class="pre">pressure</span></code> is used. When neither is given, the
+element stops with <code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">Define</span> <span class="pre">either</span> <span class="pre">pressure</span> <span class="pre">or</span> <span class="pre">trac</span></code> at the
+first assembly of the external force. The element has no <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses <code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code>. The
+examples below are illustrations written for this page; they were run with
+the current code.</p>
+<section id="example-1-traction-on-the-top-edge-of-a-2d-block">
+<h3>Example 1: traction on the top edge of a 2D block<a class="headerlink" href="#example-1-traction-on-the-top-edge-of-a-2d-block" title="Link to this heading"></a></h3>
+<p>This is an illustration; it is not an input file of the repository. A
+<span class="math notranslate nohighlight">\(2 \times 1\)</span> plane-stress block is fixed at the bottom and pulled at the
+top edge with a traction of 1 in the <span class="math notranslate nohighlight">\(y\)</span>-direction. The mesh file contains
+the load element <code class="docutils literal notranslate"><span class="pre">LoadElem</span></code> on the top edge, numbered from right to left
+so that the boundary runs counterclockwise:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
+1 0.0 0.0 ;
+2 2.0 0.0 ;
+3 2.0 1.0 ;
+4 0.0 1.0 ;
+&lt;/Nodes&gt;
+
+&lt;Elements&gt;
+1 &#39;ContElem&#39; 1 2 3 4 ;
+2 &#39;LoadElem&#39; 3 4 ;
+&lt;/Elements&gt;
+
+&lt;NodeConstraints&gt;
+u[1] = 0.0;
+v[1] = 0.0;
+v[2] = 0.0;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>The group names <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> and <code class="docutils literal notranslate"><span class="pre">LoadElem</span></code> in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block must
+match the element groups of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input = &quot;block.dat&quot;;
+
+ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E    = 1000.0;
+    nu   = 0.0;
+  };
+};
+
+LoadElem =
+{
+  type = &quot;DistributedLoad&quot;;
+  trac = [ 0.0 , 1.0 ];
+};
+
+solver =
+{
+  type = &quot;LinearSolver&quot;;
+};
+
+outputModules = [&quot;output&quot;];
+
+output =
+{
+  type = &quot;OutputWriter&quot;;
+  onScreen = true;
+};
+</pre></div>
+</div>
+<p>The nodal forces are 1.0 at nodes 3 and 4 (half the total load of 2 each),
+and the stress is <span class="math notranslate nohighlight">\(\sigma_{yy} = 1\)</span>.</p>
+</section>
+<section id="example-2-pressure-on-a-hexahedron-face">
+<h3>Example 2: pressure on a hexahedron face<a class="headerlink" href="#example-2-pressure-on-a-hexahedron-face" title="Link to this heading"></a></h3>
+<p>This is an illustration; it is not an input file of the repository. In 3D,
+the load element on the top face <span class="math notranslate nohighlight">\(z = 1\)</span> of an eight-node hexahedron lists
+the face nodes counterclockwise seen from above, so that <span class="math notranslate nohighlight">\(\mathbf{n} =
+\mathbf{e}_z\)</span> points out of the body:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+1 &#39;ContElem&#39; 1 2 3 4 5 6 7 8 ;
+2 &#39;LoadElem&#39; 5 6 7 8 ;
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>LoadElem =
+{
+  type     = &quot;DistributedLoad&quot;;
+  pressure = 1.0;
+};
+</pre></div>
+</div>
+<p>With nodes 5 to 8 at <span class="math notranslate nohighlight">\((0,0,1)\)</span>, <span class="math notranslate nohighlight">\((1,0,1)\)</span>, <span class="math notranslate nohighlight">\((1,1,1)\)</span> and <span class="math notranslate nohighlight">\((0,1,1)\)</span>, the face
+is pulled outward with <span class="math notranslate nohighlight">\(\sigma_{zz} = 1\)</span>. Use <code class="docutils literal notranslate"><span class="pre">pressure</span> <span class="pre">=</span> <span class="pre">-1.0</span></code> to push on
+the face.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/DistributedLoad.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code>,
+derived from <code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helper: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.DistributedLoad.DistributedLoad</span></code>.</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>writes the load into <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the assembled <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span></code> stays zero</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the no-op of <code class="docutils literal notranslate"><span class="pre">Element</span></code> is used</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getShapeData(</span> <span class="pre">elemdat</span> <span class="pre">)</span></code> chooses the shape from <code class="docutils literal notranslate"><span class="pre">self.rank</span></code> and the
+number of nodes, computes two direction vectors with
+<code class="docutils literal notranslate"><span class="pre">getDirection(</span> <span class="pre">crd</span> <span class="pre">,</span> <span class="pre">i</span> <span class="pre">,</span> <span class="pre">j</span> <span class="pre">)</span></code> (<span class="math notranslate nohighlight">\(\mathbf{x}_i - \mathbf{x}_j\)</span>, padded to
+three components) and stores the unit normal in every integration point
+as <code class="docutils literal notranslate"><span class="pre">iData.normal</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getNmatrix(</span> <span class="pre">h</span> <span class="pre">)</span></code> builds the <code class="docutils literal notranslate"><span class="pre">rank</span></code> × (<code class="docutils literal notranslate"><span class="pre">rank</span></code> × nodes) matrix
+<span class="math notranslate nohighlight">\(\mathbf{N}\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getTraction(</span> <span class="pre">normal</span> <span class="pre">)</span></code> returns <code class="docutils literal notranslate"><span class="pre">solverStat.lam</span> <span class="pre">*</span> <span class="pre">pressure</span> <span class="pre">*</span> <span class="pre">normal</span></code> or
+<code class="docutils literal notranslate"><span class="pre">solverStat.lam</span> <span class="pre">*</span> <span class="pre">trac</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loadFactor()</span></code> (from <code class="docutils literal notranslate"><span class="pre">Element</span></code>) returns <code class="docutils literal notranslate"><span class="pre">solverStat.lam</span></code> again; it is
+used to scale <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code> at the end of <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>.</p></li>
+</ul>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The load is scaled by <span class="math notranslate nohighlight">\(\lambda^2\)</span>; see
+<a class="reference internal" href="#distributedload-load-factor">Load factor</a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trac</span></code> is converted to a NumPy array in the constructor; its length must
+equal the dimension of the mesh.</p></li>
+<li><p>The constructor sets <code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;SURFACE&quot;</span></code> before calling
+<code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code>, which resets it to <code class="docutils literal notranslate"><span class="pre">&quot;CONTINUUM&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code>
+therefore writes the load elements as continuum cells: a line in 2D, but
+a four-node face in 3D becomes a tetrahedron. Restrict the VTK output to
+the continuum group with <code class="docutils literal notranslate"><span class="pre">elementGroup</span></code> in the <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> block.</p></li>
+<li><p>The normal uses only nodes 1 to 3 and is constant over the element; it is
+exact only for straight edges and flat faces.</p></li>
+<li><p>The load acts on the undeformed geometry; there is no follower-load
+stiffness.</p></li>
+</ul>
+<p>See also <a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="smallstraincontinuum.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code></span></a>: the continuum element
+that carries the load</p></li>
+<li><p><a class="reference internal" href="../solvers/LinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code></span></a> and
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a></p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Sections 2.1 and 2.2, pp. 31–38: virtual work of the external loads and
+the external force vector</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="truss.html" class="btn btn-neutral float-left" title="Truss" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="interface.html" class="btn btn-neutral float-right" title="Interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

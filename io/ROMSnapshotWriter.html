@@ -1,0 +1,457 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROMSnapshotWriter &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="API Reference" href="../api.html" />
+    <link rel="prev" title="OutputWriter" href="OutputWriter.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="InputReader.html">InputReader</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ROMSnapshotWriter</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#reduced-order-workflow">Reduced-order workflow</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hdf5-file">HDF5 file</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-training-run-of-the-clamped-beam">Example 1: training run of the clamped beam</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globdat">globdat</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">ROMSnapshotWriter</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/ROMSnapshotWriter.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="romsnapshotwriter">
+<h1>ROMSnapshotWriter<a class="headerlink" href="#romsnapshotwriter" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code> is an output module that collects snapshots for a
+reduced-order model: after every step of the solver, it appends the
+complete state vector to an HDF5 file. On the first write it also stores the
+mesh (nodal coordinates, element connectivity) and a map from the nodes to
+their displacement degrees of freedom. It is the first, offline stage of the
+reduced-order workflow of PyFEM: the snapshots are turned into a basis by
+<a class="reference internal" href="../solvers/ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a> and used by
+<a class="reference internal" href="../solvers/ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a> (see
+<a class="reference internal" href="#romsnapshotwriter-workflow">Reduced-order workflow</a>).</p>
+<p>The module works with any solver; in the examples it runs next to
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a>. To write results for
+post-processing, use <a class="reference internal" href="HDF5Writer.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code></span></a> or
+<a class="reference internal" href="MeshWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code></span></a> instead.</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="reduced-order-workflow">
+<span id="romsnapshotwriter-workflow"></span><h3>Reduced-order workflow<a class="headerlink" href="#reduced-order-workflow" title="Link to this heading"></a></h3>
+<p>A reduced-order analysis in PyFEM consists of three separate runs, which
+exchange one HDF5 file (<code class="docutils literal notranslate"><span class="pre">clamped.h5</span></code> in the examples in <code class="docutils literal notranslate"><span class="pre">examples/rom/</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Module</p></th>
+<th class="head"><p>Example input files</p></th>
+<th class="head"><p>Reads from the HDF5 file</p></th>
+<th class="head"><p>Writes to the HDF5 file</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1. Collect snapshots</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a>: output module, next to a full-order solver such as <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_training1.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training2.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training3.pro</span></code></p></td>
+<td><p>–</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code> (one row per step), <code class="docutils literal notranslate"><span class="pre">elements</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2. Build the basis</p></td>
+<td><p><a class="reference internal" href="../solvers/ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_prepare.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3. Reduced solve</p></td>
+<td><p><a class="reference internal" href="../solvers/ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_ROM.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_online.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The file is given by the key <code class="docutils literal notranslate"><span class="pre">filename</span></code> in stages 1 and 2 and by <code class="docutils literal notranslate"><span class="pre">modes</span></code> in
+stage 3. All runs must use the same mesh and degree-of-freedom types, so
+that the rows of <code class="docutils literal notranslate"><span class="pre">state</span></code> and <code class="docutils literal notranslate"><span class="pre">modes</span></code> refer to the same degrees of freedom;
+only the loads may differ. The datasets are described in
+<a class="reference internal" href="#romsnapshotwriter-file">HDF5 file</a>. The snapshot writer appends to an
+existing file: delete the file before collecting a new set of snapshots.</p>
+</section>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Construction</strong>: the file is opened in append mode (<code class="docutils literal notranslate"><span class="pre">&quot;a&quot;</span></code>): an existing
+file is kept, a missing one is created. It stays open until the end of
+the run.</p></li>
+<li><p><strong>Every call</strong> (after every step of the solver):</p>
+<ul>
+<li><p>when the file has no dataset <code class="docutils literal notranslate"><span class="pre">state</span></code> yet, the module creates it with
+the current state vector as its first row, and writes the mesh datasets
+(<code class="docutils literal notranslate"><span class="pre">elements</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs</span></code>);</p></li>
+<li><p>otherwise it adds the current state vector as a new row of <code class="docutils literal notranslate"><span class="pre">state</span></code>.</p></li>
+</ul>
+</li>
+</ul>
+<p>A snapshot is the state at the end of a step, <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>: the values of
+<em>all</em> degrees of freedom, in the global numbering, including prescribed
+ones and degrees of freedom of other types than displacements. A run with
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> and its default of five steps adds five snapshots.
+Because the file is appended to, snapshots of several runs (for example
+several load cases) accumulate in one file, as in the examples. Running a
+training file twice stores its snapshots twice.</p>
+</section>
+<section id="hdf5-file">
+<span id="romsnapshotwriter-file"></span><h3>HDF5 file<a class="headerlink" href="#hdf5-file" title="Link to this heading"></a></h3>
+<p>The datasets of the file, with <span class="math notranslate nohighlight">\(m\)</span> the number of snapshots, <span class="math notranslate nohighlight">\(n\)</span> the number
+of degrees of freedom, <span class="math notranslate nohighlight">\(n_{\mathrm{node}}\)</span> the number of nodes and <span class="math notranslate nohighlight">\(d\)</span> the
+number of coordinates per node:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataset</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Written by</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(m \times n\)</span></p></td>
+<td><p>float32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code>, every call</p></td>
+<td><p>One snapshot per row.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodes/coordinates</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(n_{\mathrm{node}} \times d\)</span></p></td>
+<td><p>float32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code>, first call</p></td>
+<td><p>Nodal coordinates, in the order of the nodes in the mesh.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elements/connectivity</span></code></p></td>
+<td><p>total number of element nodes</p></td>
+<td><p>int32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code>, first call</p></td>
+<td><p>Nodes of all elements, one element after the other, as zero-based positions in <code class="docutils literal notranslate"><span class="pre">nodes/coordinates</span></code> (not node IDs).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements/offsets</span></code></p></td>
+<td><p>number of elements</p></td>
+<td><p>int32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code>, first call</p></td>
+<td><p>End of each element in <code class="docutils literal notranslate"><span class="pre">connectivity</span></code> (cumulative number of nodes, as in VTK).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dofs</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(n_{\mathrm{node}} \times d\)</span></p></td>
+<td><p>int32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code>, first call</p></td>
+<td><p>Global index of the degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> (and <code class="docutils literal notranslate"><span class="pre">w</span></code>) of each node, that is the column of <code class="docutils literal notranslate"><span class="pre">state</span></code>; −1 when the type does not exist.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(n \times n\)</span></p></td>
+<td><p>float32</p></td>
+<td><p><a class="reference internal" href="../solvers/ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a></p></td>
+<td><p>Basis vectors, one per column.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eigenvals</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\min(m, n)\)</span></p></td>
+<td><p>float32</p></td>
+<td><p><a class="reference internal" href="../solvers/ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a></p></td>
+<td><p>Singular values of the snapshot matrix.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The mesh datasets and <code class="docutils literal notranslate"><span class="pre">dofs</span></code> are not used by the PyFEM modules; they allow
+other programs to plot snapshots and modes on the mesh.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>The module writes only the HDF5 file; it writes nothing to the log.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The module is activated by a name in <code class="docutils literal notranslate"><span class="pre">outputModules</span></code>, with a block of that
+name:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Module type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ROMSnapshotWriter&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">filename</span></code></p></td>
+<td><p>Name of the HDF5 file, including the extension.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default: the name of the input file with the extension <code class="docutils literal notranslate"><span class="pre">.h5</span></code> (for example <code class="docutils literal notranslate"><span class="pre">clamped_beam_training1.h5</span></code>). Relative to the working directory.</p></td>
+</tr>
+</tbody>
+</table>
+<p>To collect the snapshots of several runs in one file, give all of them the
+same <code class="docutils literal notranslate"><span class="pre">filename</span></code>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-training-run-of-the-clamped-beam">
+<h3>Example 1: training run of the clamped beam<a class="headerlink" href="#example-1-training-run-of-the-clamped-beam" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/80005f8096d568726d441c857b0fc9c4/clamped_beam_training1.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_training1.pro</span></code></span></a>,
+a full-order run of a clamped beam with a vertical force at its free end
+(mesh file <code class="docutils literal notranslate"><span class="pre">clamped_beam1.dat</span></code>; its horizontal force is not read, see
+the examples of
+<a class="reference internal" href="../solvers/ReducedOrderSolver.html#reducedordersolver-examples"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+};
+
+outputModules = [&quot;vtk&quot;,&quot;rom&quot;];
+
+rom =
+{
+  type = &quot;ROMSnapshotWriter&quot;;
+
+  filename = &quot;clamped.h5&quot;;
+};
+
+vtk =
+{
+  type = &quot;MeshWriter&quot;;
+};
+</pre></div>
+</div>
+<p>The name <code class="docutils literal notranslate"><span class="pre">rom</span></code> in <code class="docutils literal notranslate"><span class="pre">outputModules</span></code> refers to the block <code class="docutils literal notranslate"><span class="pre">rom</span></code>. The solver
+makes five steps, so the run adds five rows to <code class="docutils literal notranslate"><span class="pre">state</span></code> in <code class="docutils literal notranslate"><span class="pre">clamped.h5</span></code>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/37109f0f58f26ec3c7a8808cb16ae102/clamped_beam_training2.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_training2.pro</span></code></span></a>
+and
+<a class="reference download internal" download="" href="../_downloads/a3fdef2bdd444b838e143ec0cbc42412/clamped_beam_training3.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_training3.pro</span></code></span></a>:
+the same model with other forces, writing to the same file. After the
+three training runs, <code class="docutils literal notranslate"><span class="pre">state</span></code> has 15 rows of 366 degrees of freedom. See
+<a class="reference internal" href="../solvers/ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a> for the whole
+workflow.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/io/ROMSnapshotWriter.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.ROMSnapshotWriter.ROMSnapshotWriter</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Helper: <code class="docutils literal notranslate"><span class="pre">h5py</span></code>. The module is created by <code class="docutils literal notranslate"><span class="pre">OutputManager</span></code>
+(<code class="docutils literal notranslate"><span class="pre">pyfem/io/OutputManager.py</span></code>) and its <code class="docutils literal notranslate"><span class="pre">run</span></code> is called after every call of
+the solver.</p></li>
+<li><p>Private methods: <code class="docutils literal notranslate"><span class="pre">_write_mesh_data</span></code> (creates the groups <code class="docutils literal notranslate"><span class="pre">elements</span></code> and
+<code class="docutils literal notranslate"><span class="pre">nodes</span></code>), <code class="docutils literal notranslate"><span class="pre">_write_element_data</span></code>, <code class="docutils literal notranslate"><span class="pre">_write_node_data</span></code> and
+<code class="docutils literal notranslate"><span class="pre">_build_dof_map</span></code>.</p></li>
+</ul>
+</section>
+<section id="globdat">
+<h3>globdat<a class="headerlink" href="#globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code></p></td>
+<td><p>Default file name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.state</span></code></p></td>
+<td><p>The snapshot.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.elements</span></code></p></td>
+<td><p>Iterated for the connectivity (all element groups).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.nodes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keys()</span></code>, <code class="docutils literal notranslate"><span class="pre">getNodeCoords</span></code> and <code class="docutils literal notranslate"><span class="pre">getIndices</span></code>, for coordinates and zero-based node positions.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dofTypes</span></code> and <code class="docutils literal notranslate"><span class="pre">getForType</span></code>, for the map <code class="docutils literal notranslate"><span class="pre">dofs</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The module does not change <code class="docutils literal notranslate"><span class="pre">globdat</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The state is stored in single precision (<code class="docutils literal notranslate"><span class="pre">dtype=&quot;f&quot;</span></code>), so a snapshot
+keeps about seven significant digits.</p></li>
+<li><p>The mesh datasets are written only when <code class="docutils literal notranslate"><span class="pre">state</span></code> does not exist. A file
+that has <code class="docutils literal notranslate"><span class="pre">elements</span></code> or <code class="docutils literal notranslate"><span class="pre">nodes</span></code> but no <code class="docutils literal notranslate"><span class="pre">state</span></code> makes <code class="docutils literal notranslate"><span class="pre">create_group</span></code> fail.</p></li>
+<li><p>Appending a snapshot of another length (a run with another mesh) stops
+with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> (<code class="docutils literal notranslate"><span class="pre">Can't</span> <span class="pre">broadcast</span></code>), after <code class="docutils literal notranslate"><span class="pre">state</span></code> has been resized:
+the file is left with an extra row of zeros.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code> uses the same default file name (<code class="docutils literal notranslate"><span class="pre">&lt;input</span> <span class="pre">file&gt;.h5</span></code>) and
+opens it in write mode; give one of the two modules another file name
+when both are used.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">dofs</span></code> map covers only <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> and <code class="docutils literal notranslate"><span class="pre">w</span></code>; the columns of other
+degree-of-freedom types (for example <code class="docutils literal notranslate"><span class="pre">phase</span></code> or <code class="docutils literal notranslate"><span class="pre">temp</span></code>) can be found with
+<code class="docutils literal notranslate"><span class="pre">globdat.dofs.getForType</span></code>.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">developing I/O modules</span></a> for the general
+procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../solvers/ROMBasisBuilder.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>: computes the basis
+from the snapshots (stage 2).</p></li>
+<li><p><a class="reference internal" href="../solvers/ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>: the reduced
+solve (stage 3).</p></li>
+<li><p><a class="reference internal" href="HDF5Writer.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code></span></a>: HDF5 output for post-processing.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="OutputWriter.html" class="btn btn-neutral float-left" title="OutputWriter" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../api.html" class="btn btn-neutral float-right" title="API Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

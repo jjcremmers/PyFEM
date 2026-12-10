@@ -1,0 +1,482 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HDF5Writer &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="InputReader" href="InputReader.html" />
+    <link rel="prev" title="GraphWriter" href="GraphWriter.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">HDF5Writer</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#eigenmodes">Eigenmodes</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test">Example 1: patch test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-history-of-a-non-linear-analysis">Example 2: history of a non-linear analysis</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-3-eigenmodes">Example 3: eigenmodes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globdat-attributes">globdat attributes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#extending">Extending</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="InputReader.html">InputReader</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">HDF5Writer</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/HDF5Writer.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="hdf5writer">
+<h1>HDF5Writer<a class="headerlink" href="#hdf5writer" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code> writes the mesh and the results of an analysis to one
+<a class="reference external" href="https://www.hdfgroup.org/solutions/hdf5/">HDF5</a> file, <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.h5</span></code>. After
+every step of the solver it adds a group <code class="docutils literal notranslate"><span class="pre">cycle&lt;N&gt;</span></code> with the nodes, the
+elements, the node and element groups, the displacements, other degrees of
+freedom and the nodal output of the elements. After an eigenvalue analysis
+it writes the eigenmodes and eigenvalues instead. The file is meant for
+post-processing in Python (for example with <code class="docutils literal notranslate"><span class="pre">h5py</span></code>) or other tools that
+read HDF5; for visualisation in ParaView use <a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>,
+and for a single curve <a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>.</p>
+<p>How output modules are activated, when they run and which data they can
+use is described in
+<a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a> on the
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> page. The PyFEM finite element library, of
+which the output modules are part, is introduced in Section 1.6
+(pp. 25–29) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition,
+2012).</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>When the module is created, it creates the file <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.h5</span></code>, which
+replaces an existing file, with the attribute <code class="docutils literal notranslate"><span class="pre">cycleCount</span> <span class="pre">=</span> <span class="pre">0</span></code>. Each time
+the module runs:</p>
+<ol class="arabic simple">
+<li><p><strong>After an eigenvalue analysis</strong> (when <code class="docutils literal notranslate"><span class="pre">globdat.eigenvecs</span></code> exists, set by
+<a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> and
+<a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a>), it creates the file again
+and writes the mesh, the eigenmodes and the eigenvalues in the root of
+the file; see <a class="reference internal" href="#hdf5writer-modes">Eigenmodes</a>.</p></li>
+<li><p><strong>Otherwise</strong> it opens the file, increases the attribute <code class="docutils literal notranslate"><span class="pre">cycleCount</span></code>
+by one to <span class="math notranslate nohighlight">\(N\)</span>, creates the group <code class="docutils literal notranslate"><span class="pre">cycle&lt;N&gt;</span></code> and writes the mesh and the
+results of the step in it.</p></li>
+</ol>
+<p><span class="math notranslate nohighlight">\(N\)</span> counts the outputs, starting at 1. Because the module runs once after
+every step of the solver, <span class="math notranslate nohighlight">\(N\)</span> is the cycle number of the solver for the
+usual solvers. The file contains the complete mesh in every group.</p>
+</section>
+<section id="output">
+<span id="hdf5writer-output"></span><h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>The file <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.h5</span></code> has the attribute <code class="docutils literal notranslate"><span class="pre">cycleCount</span></code> (the number of
+groups) and one group per output. The structure of a group, for
+<a class="reference internal" href="#hdf5writer-example-1">Example 1</a> (8 nodes, 5 four-node elements, 2D):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Data set</p></th>
+<th class="head"><p>Type, shape</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elements/connectivity</span></code></p></td>
+<td><p>int32, (20,)</p></td>
+<td><p>Nodes of all elements, one element after another, as positions (from 0) in <code class="docutils literal notranslate"><span class="pre">nodes/nodeIDs</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elements/offsets</span></code></p></td>
+<td><p>int32, (5,)</p></td>
+<td><p>For every element, the end of its nodes in <code class="docutils literal notranslate"><span class="pre">connectivity</span></code>: element <span class="math notranslate nohighlight">\(i\)</span> has the entries <code class="docutils literal notranslate"><span class="pre">offsets[i-1]</span></code> to <code class="docutils literal notranslate"><span class="pre">offsets[i]</span> <span class="pre">-</span> <span class="pre">1</span></code> (from 0 for the first element).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elements/elementIDs</span></code></p></td>
+<td><p>int32, (5,)</p></td>
+<td><p>Element IDs of the mesh file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elements/familyIDs</span></code></p></td>
+<td><p>int32, (5,)</p></td>
+<td><p>Element family: 0 <code class="docutils literal notranslate"><span class="pre">CONTINUUM</span></code>, 1 <code class="docutils literal notranslate"><span class="pre">INTERFACE</span></code>, 2 <code class="docutils literal notranslate"><span class="pre">SURFACE</span></code>, 3 <code class="docutils literal notranslate"><span class="pre">BEAM</span></code>, 4 <code class="docutils literal notranslate"><span class="pre">SHELL</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elementGroups/&lt;group&gt;</span></code></p></td>
+<td><p>int32</p></td>
+<td><p>Positions (from 0) of the elements of every element group, for example <code class="docutils literal notranslate"><span class="pre">ContElem</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodes/coordinates</span></code></p></td>
+<td><p>float32, (8, 2)</p></td>
+<td><p>Coordinates of the undeformed mesh, one row per node.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodes/nodeIDs</span></code></p></td>
+<td><p>int32, (8,)</p></td>
+<td><p>Node IDs of the mesh file, in the order of the rows.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodeGroups/&lt;group&gt;</span></code></p></td>
+<td><p>int32</p></td>
+<td><p>Positions (from 0) of the nodes of every node group of the mesh file.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodeData/displacements</span></code></p></td>
+<td><p>float32, (8, 2)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> (and <code class="docutils literal notranslate"><span class="pre">w</span></code> in 3D) per node; 0 for a missing DOF.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodeData/&lt;dof&gt;</span></code></p></td>
+<td><p>float32, (8,)</p></td>
+<td><p>One data set per DOF of <code class="docutils literal notranslate"><span class="pre">extraFields</span></code> that the mesh has, for example <code class="docutils literal notranslate"><span class="pre">temp</span></code> or <code class="docutils literal notranslate"><span class="pre">phase</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/nodeData/&lt;label&gt;</span></code></p></td>
+<td><p>float32, (8,)</p></td>
+<td><p>One data set per nodal output label, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>: the average over the integration points of the elements connected to the node.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cycle1/elemData/&lt;label&gt;</span></code></p></td>
+<td><p>float32</p></td>
+<td><p>Element output, one value per element; only when an element writes element output, which no element in PyFEM does at the moment.</p></td>
+</tr>
+</tbody>
+</table>
+<p>All elements are written, not only one group. The data are stored in single
+precision (float32, about seven significant digits).</p>
+</section>
+<section id="eigenmodes">
+<span id="hdf5writer-modes"></span><h3>Eigenmodes<a class="headerlink" href="#eigenmodes" title="Link to this heading"></a></h3>
+<p>After an eigenvalue analysis the root of the file contains <code class="docutils literal notranslate"><span class="pre">elements</span></code>,
+<code class="docutils literal notranslate"><span class="pre">elementGroups</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">nodeGroups</span></code>, the data set <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code> and the
+data set <code class="docutils literal notranslate"><span class="pre">nodeData/modes</span></code>, but no attribute <code class="docutils literal notranslate"><span class="pre">cycleCount</span></code> and no groups
+<code class="docutils literal notranslate"><span class="pre">cycle&lt;N&gt;</span></code>. <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code> are the values computed by the solver: the
+angular frequencies of <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>, or the
+buckling load factors of <a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><code class="docutils literal notranslate"><span class="pre">nodeData/modes</span></code> does not contain the eigenmodes correctly. For <span class="math notranslate nohighlight">\(m\)</span> modes
+and <span class="math notranslate nohighlight">\(n\)</span> nodes in 2D its shape is <span class="math notranslate nohighlight">\((m, n, 2, m)\)</span> instead of <span class="math notranslate nohighlight">\((m, n, 2)\)</span>:
+every mode contains, per node and DOF, the values of all modes, so all <span class="math notranslate nohighlight">\(m\)</span>
+entries along the first axis are equal. The mode <span class="math notranslate nohighlight">\(j\)</span> is
+<code class="docutils literal notranslate"><span class="pre">modes[0,</span> <span class="pre">:,</span> <span class="pre">:,</span> <span class="pre">j]</span></code>. <a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a> writes the modes
+correctly.</p>
+</div>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Module type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;HDF5Writer&quot;</span></code> (or the block name).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extraFields</span></code></p></td>
+<td><p>DOF types written as separate data sets in <code class="docutils literal notranslate"><span class="pre">nodeData</span></code>, when the mesh has them.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[&quot;rx&quot;,&quot;ry&quot;,&quot;rz&quot;,&quot;temp&quot;,&quot;pres&quot;,&quot;phase&quot;]</span></code>. A single string is read as a list of characters.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>Name of the file without extension.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default the input file name without <code class="docutils literal notranslate"><span class="pre">.pro</span></code>. Relative to the working directory.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extension</span></code></p></td>
+<td><p>Extension of the file.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;.h5&quot;</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The module has no working <code class="docutils literal notranslate"><span class="pre">interval</span></code> key. The constructor sets
+<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">=</span> <span class="pre">1</span></code> unless the input file has a key <code class="docutils literal notranslate"><span class="pre">interval</span></code> at the top level
+(outside all blocks), so an <code class="docutils literal notranslate"><span class="pre">interval</span></code> in the module block is overwritten
+and the module writes after every step. The key <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">false</span></code>
+(one file per output) stops the analysis at the first output with
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">'HDF5Writer'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'cycle'</span></code>.</p>
+</div>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test">
+<span id="hdf5writer-example-1"></span><h3>Example 1: patch test<a class="headerlink" href="#example-1-patch-test" title="Link to this heading"></a></h3>
+<p>From the patch test of Section 2.6 (pp. 53–62) of the book,
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;output&quot;,&quot;h5&quot;];
+
+...
+
+h5 =
+{
+  type = &quot;HDF5Writer&quot;;
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">PatchTest4.h5</span></code> has <code class="docutils literal notranslate"><span class="pre">cycleCount</span> <span class="pre">=</span> <span class="pre">1</span></code> and one group <code class="docutils literal notranslate"><span class="pre">cycle1</span></code>. The node IDs
+of this mesh are not consecutive (<code class="docutils literal notranslate"><span class="pre">nodes/nodeIDs</span></code> is <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1,</span> <span class="pre">22,</span> <span class="pre">3,</span> <span class="pre">14,</span> <span class="pre">5,</span> <span class="pre">6,</span> <span class="pre">99]</span></code>); <code class="docutils literal notranslate"><span class="pre">connectivity</span></code> refers to the rows, so the first element, with the
+nodes 0, 1, 5 and 14, has the entries <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1,</span> <span class="pre">5,</span> <span class="pre">4]</span></code>.</p>
+<p>This is an illustration, not a file of the repository, of how the results
+can be read with <code class="docutils literal notranslate"><span class="pre">h5py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+
+<span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span> <span class="s2">&quot;PatchTest4.h5&quot;</span> <span class="p">,</span> <span class="s2">&quot;r&quot;</span> <span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">nCycles</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;cycleCount&quot;</span><span class="p">]</span>
+    <span class="n">last</span>    <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;cycle</span><span class="si">{</span><span class="n">nCycles</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span>
+    <span class="n">ids</span>     <span class="o">=</span> <span class="n">last</span><span class="p">[</span><span class="s2">&quot;nodes/nodeIDs&quot;</span><span class="p">][:]</span>
+    <span class="n">disp</span>    <span class="o">=</span> <span class="n">last</span><span class="p">[</span><span class="s2">&quot;nodeData/displacements&quot;</span><span class="p">][:]</span>
+    <span class="n">s11</span>     <span class="o">=</span> <span class="n">last</span><span class="p">[</span><span class="s2">&quot;nodeData/S11&quot;</span><span class="p">][:]</span>
+</pre></div>
+</div>
+</section>
+<section id="example-2-history-of-a-non-linear-analysis">
+<h3>Example 2: history of a non-linear analysis<a class="headerlink" href="#example-2-history-of-a-non-linear-analysis" title="Link to this heading"></a></h3>
+<p>From <a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a>,
+a peel test with <a class="reference internal" href="../elements/interface.html"><span class="std std-doc">Interface</span></a> elements and
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;graph&quot;,&quot;contour&quot;,&quot;h5&quot;];
+
+...
+
+h5 =
+{
+  type = &quot;HDF5Writer&quot;
+}
+</pre></div>
+</div>
+<p>The analysis takes 28 steps; <code class="docutils literal notranslate"><span class="pre">PeelTest60.h5</span></code> has the groups <code class="docutils literal notranslate"><span class="pre">cycle1</span></code> to
+<code class="docutils literal notranslate"><span class="pre">cycle28</span></code>, each with the element groups <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> and <code class="docutils literal notranslate"><span class="pre">InterfaceElem</span></code>,
+the nodal data <code class="docutils literal notranslate"><span class="pre">displacements</span></code>, <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code> and the interface
+tractions <code class="docutils literal notranslate"><span class="pre">Tn</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts</span></code>. The family of the interface elements is 1.</p>
+</section>
+<section id="example-3-eigenmodes">
+<h3>Example 3: eigenmodes<a class="headerlink" href="#example-3-eigenmodes" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/63a23fa65cd2627f0ffaa7b6e0c7e6bf/beamDyn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dynEigSolver/beamDyn.pro</span></code></span></a>,
+with <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> and five modes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;h5&quot;];
+
+...
+
+h5     =
+{
+  type = &quot;HDF5Writer&quot;;
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">beamDyn.h5</span></code> contains <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code> with the five angular frequencies and
+<code class="docutils literal notranslate"><span class="pre">nodeData/modes</span></code> with the shape (5, 11, 2, 5) of the warning in
+<a class="reference internal" href="#hdf5writer-modes">Eigenmodes</a>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Buckling analysis:
+<a class="reference download internal" download="" href="../_downloads/8c73f6e695189730bbdc5c2cf88db1d0/eulerBuck.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/buckEigSolver/eulerBuck.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/ad5822473c6e875ab470b10ca4ddadc5/verticalColumn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/verticalColumn.pro</span></code></span></a>.</p></li>
+<li><p>Several solvers in one analysis:
+<a class="reference download internal" download="" href="../_downloads/5ed339b20c94a114a8cc77123621f59d/multisolver_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/multisolver/multisolver_test01.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="hdf5writer-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/io/HDF5Writer.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.HDF5Writer.HDF5Writer</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>The module needs the Python package <code class="docutils literal notranslate"><span class="pre">h5py</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">writeCycle(</span> <span class="pre">cdat</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">,</span> <span class="pre">method</span> <span class="pre">)</span></code> writes into an HDF5 file or
+group <code class="docutils literal notranslate"><span class="pre">cdat</span></code>; <code class="docutils literal notranslate"><span class="pre">method</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> (results) or <code class="docutils literal notranslate"><span class="pre">&quot;modes&quot;</span></code>.
+<a class="reference internal" href="../materials/micromodel.html"><span class="std std-doc">MicroModel</span></a> creates an <code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code> and calls
+<code class="docutils literal notranslate"><span class="pre">writeCycle</span></code> directly to export the micro models.</p></li>
+</ul>
+</section>
+<section id="globdat-attributes">
+<h3>globdat attributes<a class="headerlink" href="#globdat-attributes" title="Link to this heading"></a></h3>
+<p>The module reads <code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code> (constructor),
+<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.cycle</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.elements</span></code> (iteration, <code class="docutils literal notranslate"><span class="pre">groups</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getIndices</span></code>, <code class="docutils literal notranslate"><span class="pre">getFamilyIDs</span></code>), <code class="docutils literal notranslate"><span class="pre">globdat.nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.outputNames</span></code> with <code class="docutils literal notranslate"><span class="pre">globdat.getData</span></code>, and, when
+they exist, <code class="docutils literal notranslate"><span class="pre">globdat.elementData</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.eigenvecs</span></code> and
+<code class="docutils literal notranslate"><span class="pre">globdat.eigenvals</span></code>. It writes nothing to <code class="docutils literal notranslate"><span class="pre">globdat</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">not</span> <span class="pre">hasattr(</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">&quot;interval&quot;</span> <span class="pre">)</span></code> tests the global properties
+instead of the module (<code class="docutils literal notranslate"><span class="pre">self</span></code>), so the <code class="docutils literal notranslate"><span class="pre">interval</span></code> of the module block is
+overwritten with 1; with a global <code class="docutils literal notranslate"><span class="pre">interval</span></code> key and none in the block,
+<code class="docutils literal notranslate"><span class="pre">self.interval</span></code> does not exist.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">False</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code> uses <code class="docutils literal notranslate"><span class="pre">self.cycle</span></code> before it is set.</p></li>
+<li><p>In the <code class="docutils literal notranslate"><span class="pre">&quot;modes&quot;</span></code> branch, <code class="docutils literal notranslate"><span class="pre">globdat.eigenvecs[</span> <span class="pre">dofIndex</span> <span class="pre">]</span></code> takes a row of
+the matrix of all eigenvectors instead of an entry of the loop variable
+<code class="docutils literal notranslate"><span class="pre">eigenvecs</span></code>, which gives the extra axis of <code class="docutils literal notranslate"><span class="pre">modes</span></code>.</p></li>
+<li><p>The files opened in <code class="docutils literal notranslate"><span class="pre">run</span></code> are not closed explicitly; they are closed when
+the <code class="docutils literal notranslate"><span class="pre">h5py.File</span></code> object is deleted at the end of <code class="docutils literal notranslate"><span class="pre">run</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dofs</span> <span class="pre">=</span> <span class="pre">self.dispDofs[:coordinates.shape[1]]</span></code> makes the displacement
+columns follow the number of coordinates; <code class="docutils literal notranslate"><span class="pre">dispDofs</span></code> can be overwritten
+from the input file, like <code class="docutils literal notranslate"><span class="pre">extraFields</span></code>.</p></li>
+<li><p>The data sets use the HDF5 types <code class="docutils literal notranslate"><span class="pre">'f'</span></code> (float32) and <code class="docutils literal notranslate"><span class="pre">'i'</span></code> (int32).</p></li>
+</ul>
+</section>
+<section id="extending">
+<h3>Extending<a class="headerlink" href="#extending" title="Link to this heading"></a></h3>
+<p>New data sets are added in <code class="docutils literal notranslate"><span class="pre">writeCycle</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dtype=float</span></code> or <code class="docutils literal notranslate"><span class="pre">'f8'</span></code> for
+double precision. See <a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">developing I/O modules</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a>.</p></li>
+<li><p><a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>: the same data as VTK files for ParaView.</p></li>
+<li><p><a class="reference internal" href="ROMSnapshotWriter.html"><span class="std std-doc">ROMSnapshotWriter</span></a>: an HDF5 file with state
+snapshots for reduced-order models.</p></li>
+<li><p><a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a>, <a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>,
+<a class="reference internal" href="ContourWriter.html"><span class="std std-doc">ContourWriter</span></a>.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
+<li><p>Section 2.6, pp. 53–62: the patch test of Example 1.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="GraphWriter.html" class="btn btn-neutral float-left" title="GraphWriter" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="InputReader.html" class="btn btn-neutral float-right" title="InputReader" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

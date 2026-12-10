@@ -1,0 +1,382 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeamLin &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="BeamNL" href="beamnl.html" />
+    <link rel="prev" title="Beam3D" href="beam3d.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">BeamLin</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/beamlin.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="beamlin">
+<h1>BeamLin<a class="headerlink" href="#beamlin" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">BeamLin</span></code> is a two-node beam element class that is not finished: <strong>in the
+current version of PyFEM it cannot be used in an analysis.</strong> The class has the
+layout of a linear (small-displacement) beam element for frames, with
+stiffness terms for axial deformation, bending about two axes and torsion,
+but the stiffness computation stops with an error, and other parts are copies
+of the two-dimensional element <a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a> that do not match its
+degrees of freedom. This page documents the state of the code, so that users
+can choose another element and developers can complete it.</p>
+<p>For beam analyses use <a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>, <a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>
+or <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a> in 2D, and <a class="reference internal" href="beam3d.html"><span class="std std-doc">Beam3D</span></a> in 3D.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The book does not treat a linear three-dimensional frame element as such;
+general beam theory is the subject of Chapter 9 of <em>Non-Linear Finite Element
+Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012).</p>
+<p>The constructor computes the section stiffnesses</p>
+<div class="math notranslate nohighlight">
+\[EA , \quad EI_3 , \quad EI_2 , \quad GA , \quad GJ ,\]</div>
+<p>from the keys <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">I3</span></code>, <code class="docutils literal notranslate"><span class="pre">I2</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code>, with <span class="math notranslate nohighlight">\(I_3\)</span> and <span class="math notranslate nohighlight">\(I_2\)</span> the
+second moments of area for bending about the local 3- and 2-axes and <span class="math notranslate nohighlight">\(J\)</span> the
+torsion constant. The stiffness matrix that <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> tries to
+assemble is a <span class="math notranslate nohighlight">\(12\times 12\)</span> matrix in the order
+<span class="math notranslate nohighlight">\([u, v, w, \theta_x, \theta_y, \theta_z]\)</span> per node, with axial terms
+<span class="math notranslate nohighlight">\(EA/L\)</span>, bending terms of the form <span class="math notranslate nohighlight">\(12EI/L^3\)</span>, <span class="math notranslate nohighlight">\(6EI/L^2\)</span>, <span class="math notranslate nohighlight">\(4EI/L\)</span> and torsion
+terms <span class="math notranslate nohighlight">\(GJ/L\)</span>. Shear deformation (<span class="math notranslate nohighlight">\(GA\)</span>) is computed but not used. Because the
+method fails before the matrix is complete, and several entries contain
+errors (see <em>Developer notes</em>), the matrix is not given here.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D or 3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code> (as listed in <code class="docutils literal notranslate"><span class="pre">dofTypes</span></code>)</p></td>
+<td><p>not usable</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">dofTypes</span></code> lists <code class="docutils literal notranslate"><span class="pre">rz</span></code> twice and has no <code class="docutils literal notranslate"><span class="pre">rx</span></code>. The element vector therefore has
+12 entries, but the third and the sixth entry of each node refer to the same
+global degree of freedom.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D or 3D</p></td>
+<td><p>2</p></td>
+<td><p>straight line</p></td>
+<td><p>none (closed-form matrices)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>What happens when the element is used, verified with a small model:</p>
+<ul class="simple">
+<li><p><strong>Constructor</strong>: needs <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">I3</span></code>, <code class="docutils literal notranslate"><span class="pre">I2</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code>; a missing key
+gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the mesh is read.</p></li>
+<li><p><strong>Stiffness</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> uses the attributes <code class="docutils literal notranslate"><span class="pre">self.EJ3</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.EJ2</span></code>, but the constructor defines <code class="docutils literal notranslate"><span class="pre">self.EI3</span></code> and <code class="docutils literal notranslate"><span class="pre">self.EI2</span></code>. The first
+assembly therefore stops with
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">'BeamLin'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'EJ3'</span></code>. Every solver
+assembles the stiffness matrix, so no analysis can run.</p></li>
+<li><p><strong>Internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> calls <code class="docutils literal notranslate"><span class="pre">getF</span></code>, <code class="docutils literal notranslate"><span class="pre">getFvar</span></code> and
+<code class="docutils literal notranslate"><span class="pre">getTransformation</span></code>, which <code class="docutils literal notranslate"><span class="pre">BeamLin</span></code> does not have (they exist in
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>).</p></li>
+<li><p><strong>External force and mass</strong>: <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> (self-weight with
+<code class="docutils literal notranslate"><span class="pre">bodyForce</span></code> and <code class="docutils literal notranslate"><span class="pre">rho</span></code>) and <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> are copies of the 2D versions of
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>: they work with 6 entries per element (three per node),
+while <code class="docutils literal notranslate"><span class="pre">BeamLin</span></code> has 12.</p></li>
+<li><p><strong>Rotation</strong>: <code class="docutils literal notranslate"><span class="pre">getT</span></code>, <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code> and <code class="docutils literal notranslate"><span class="pre">loc2glob</span></code> are also the 2D versions
+of <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code> (a <span class="math notranslate nohighlight">\(2\times 2\)</span> rotation in the plane of the first two
+coordinates).</p></li>
+<li><p><strong>Output</strong>: none.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>These are the keys the code reads. Since the element cannot run, the table
+only shows what a model needs to get past the constructor.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;BeamLin&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G</span></code></p></td>
+<td><p>Shear modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
+<td><p>Cross-sectional area.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">I3</span></code></p></td>
+<td><p>Second moment of area about the local 3-axis.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">I2</span></code></p></td>
+<td><p>Second moment of area about the local 2-axis.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">J</span></code></p></td>
+<td><p>Torsion constant.</p></td>
+<td><p>Float</p></td>
+<td><p>Required (constructor)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Read by <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and by <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> with <code class="docutils literal notranslate"><span class="pre">bodyForce</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bodyForce</span></code></p></td>
+<td><p>Add the self-weight as an external load.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses <code class="docutils literal notranslate"><span class="pre">BeamLin</span></code>.</p>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source file: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/BeamLin.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">BeamLin</span></code>, derived from
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BeamLin</span></code> does not import <code class="docutils literal notranslate"><span class="pre">pyfem/elements/BeamUtil.py</span></code>. That module
+(<code class="docutils literal notranslate"><span class="pre">BeamRotation</span></code>, <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code>, <code class="docutils literal notranslate"><span class="pre">loc2glob</span></code> for <span class="math notranslate nohighlight">\(12\)</span>-entry vectors) is used by
+<a class="reference internal" href="beam3d.html"><span class="std std-doc">Beam3D</span></a> only.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.BeamLin.BeamLin</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;BEAM&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="hooks">
+<h3>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>fails: <code class="docutils literal notranslate"><span class="pre">self.EJ3</span></code>, <code class="docutils literal notranslate"><span class="pre">self.EJ2</span></code> are not defined</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>fails: calls methods that do not exist</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>2D copy of <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code>, wrong size</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>2D copy of <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code>, <span class="math notranslate nohighlight">\(6\times 6\)</span> instead of <span class="math notranslate nohighlight">\(12\times 12\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="defects-to-fix">
+<h3>Defects to fix<a class="headerlink" href="#defects-to-fix" title="Link to this heading"></a></h3>
+<p>A developer who completes the element should at least:</p>
+<ol class="arabic simple">
+<li><p>Correct <code class="docutils literal notranslate"><span class="pre">dofTypes</span></code>, for example to
+<code class="docutils literal notranslate"><span class="pre">[</span> <span class="pre">'u'</span> <span class="pre">,</span> <span class="pre">'v'</span> <span class="pre">,</span> <span class="pre">'w'</span> <span class="pre">,</span> <span class="pre">'rx'</span> <span class="pre">,</span> <span class="pre">'ry'</span> <span class="pre">,</span> <span class="pre">'rz'</span> <span class="pre">]</span></code> for a 3D element.</p></li>
+<li><p>Use one name for the bending stiffnesses (<code class="docutils literal notranslate"><span class="pre">EI3</span></code>/<code class="docutils literal notranslate"><span class="pre">EI2</span></code> in the constructor,
+<code class="docutils literal notranslate"><span class="pre">EJ3</span></code>/<code class="docutils literal notranslate"><span class="pre">EJ2</span></code> in <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>).</p></li>
+<li><p>Correct rows 8–11 of the stiffness matrix (rows 0–7 have the entries of
+the standard linear frame element):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stiff[8,4]</span></code> is <code class="docutils literal notranslate"><span class="pre">-6*EJ2/l3</span></code>, where <span class="math notranslate nohighlight">\(+6EI_2/L^2\)</span> is expected, and
+<code class="docutils literal notranslate"><span class="pre">stiff[8,10]</span></code> copies it;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiff[9,3]</span></code> and <code class="docutils literal notranslate"><span class="pre">stiff[9,9]</span></code> have the wrong sign;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiff[10,2]</span></code> and <code class="docutils literal notranslate"><span class="pre">stiff[10,4]</span></code> are <code class="docutils literal notranslate"><span class="pre">12*EJ2/l3</span></code> and <code class="docutils literal notranslate"><span class="pre">-6*EJ2/l3</span></code>, where
+<span class="math notranslate nohighlight">\(-6EI_2/L^2\)</span> and <span class="math notranslate nohighlight">\(2EI_2/L\)</span> are expected;</p></li>
+<li><p>row 11 (rotation about the 3-axis at the second node) has entries in the
+columns of <code class="docutils literal notranslate"><span class="pre">w</span></code> and the rotation about the 2-axis, computed with <code class="docutils literal notranslate"><span class="pre">EJ2</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">stiff[11,8]</span> <span class="pre">=</span> <span class="pre">-stiff[5,2]</span></code> and <code class="docutils literal notranslate"><span class="pre">stiff[11,10]</span> <span class="pre">=</span> <span class="pre">stiff[5,4]</span></code> copy
+entries that are zero.</p></li>
+</ul>
+</li>
+<li><p>Replace <code class="docutils literal notranslate"><span class="pre">getT</span></code>, <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code> and <code class="docutils literal notranslate"><span class="pre">loc2glob</span></code> by a 3D rotation, for example
+with the helpers in <code class="docutils literal notranslate"><span class="pre">BeamUtil.py</span></code>, and write <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> as
+<span class="math notranslate nohighlight">\(\mathbf{K}\mathbf{a}\)</span> for a linear element.</p></li>
+<li><p>Extend <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> to 12 entries.</p></li>
+</ol>
+<p><a class="reference internal" href="beam3d.html"><span class="std std-doc">Beam3D</span></a> is a working three-dimensional beam element and can serve
+as a reference for the rotations.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>, <a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>,
+<a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>: working 2D beam elements</p></li>
+<li><p><a class="reference internal" href="beam3d.html"><span class="std std-doc">Beam3D</span></a>: working 3D beam element</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Chapter 9: beams and arches (general background; no section on this
+element)</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="beam3d.html" class="btn btn-neutral float-left" title="Beam3D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="beamnl.html" class="btn btn-neutral float-right" title="BeamNL" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

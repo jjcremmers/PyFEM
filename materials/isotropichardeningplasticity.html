@@ -1,0 +1,564 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IsotropicHardeningPlasticity &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MicroModel" href="micromodel.html" />
+    <link rel="prev" title="Isotropic" href="isotropic.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IsotropicHardeningPlasticity</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#yield-function-and-hardening">Yield function and hardening</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#known-defects">Known defects</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-power-law-hardening">Example 1: power-law hardening</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#repairing-the-model">Repairing the model</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">IsotropicHardeningPlasticity</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/isotropichardeningplasticity.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="isotropichardeningplasticity">
+<h1>IsotropicHardeningPlasticity<a class="headerlink" href="#isotropichardeningplasticity" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">IsotropicHardeningPlasticity</span></code> is meant as a small-strain elasto-plastic
+material with a von Mises (J2) yield surface and isotropic hardening: the
+yield stress grows with the equivalent plastic strain according to a
+piecewise-linear hardening curve, given as a table or generated from a power
+law. The model is 3D only (six strain components).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code this material cannot be used: every call of <code class="docutils literal notranslate"><span class="pre">getStress</span></code>
+stops with an error, and the code has further defects behind the first error
+(see <a class="reference internal" href="#isotropichardeningplasticity-defects">Known defects</a>). The page
+documents the implemented algorithm and the input keys so that the model can
+be repaired. For J2 plasticity that works, use
+<a class="reference internal" href="isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a> (linear kinematic
+hardening) or <a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a> (rate-dependent, linear
+isotropic hardening; with a large fluidity <code class="docutils literal notranslate"><span class="pre">gamma</span></code> it approaches
+rate-independent plasticity).</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The flow theory of plasticity, the integration of the stress-strain relation
+and the consistent tangent stiffness are described in Sections 7.2 (pp.
+223–239), 7.3 (pp. 239–249) and 7.4 (pp. 249–252) of <em>Non-Linear Finite
+Element Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012).</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Strains are small, and the strain is split additively into an elastic and a
+plastic part, $\boldsymbol{\varepsilon} = \boldsymbol{\varepsilon}^{\mathrm{e}}</p>
+<ul class="simple">
+<li><p>\boldsymbol{\varepsilon}^{\mathrm{p}}$. The model works with six components
+in the Voigt order</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{xx},\ \varepsilon_{yy},\ \varepsilon_{zz},\
+\gamma_{yz},\ \gamma_{xz},\ \gamma_{xy} \right]^{\mathrm{T}} ,\]</div>
+<p>with engineering shear strains; the stress vector has the same order. There
+is no 2D version (no plane strain or plane stress conversion).</p>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The elastic part is isotropic linear elasticity with Young’s modulus <span class="math notranslate nohighlight">\(E\)</span> and
+Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>, bulk modulus <span class="math notranslate nohighlight">\(K = E/(3(1-2\nu))\)</span> and shear modulus
+<span class="math notranslate nohighlight">\(G = E/(2(1+\nu))\)</span>:
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}^{\mathrm{e}}(\boldsymbol{\varepsilon} -
+\boldsymbol{\varepsilon}^{\mathrm{p}})\)</span>.</p>
+</section>
+<section id="yield-function-and-hardening">
+<h3>Yield function and hardening<a class="headerlink" href="#yield-function-and-hardening" title="Link to this heading"></a></h3>
+<p>The yield function is</p>
+<div class="math notranslate nohighlight">
+\[f = \sigma_{\mathrm{eq}}(\boldsymbol{\sigma}) - \bar{\sigma}(\kappa) ,
+\qquad
+\sigma_{\mathrm{eq}} = \sqrt{\tfrac{3}{2}\, \mathbf{s} : \mathbf{s}} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{s}\)</span> the deviatoric stress and <span class="math notranslate nohighlight">\(\kappa\)</span> the equivalent plastic
+strain. The flow rule is associated,
+<span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}}^{\mathrm{p}} = \tfrac{3}{2}\dot\kappa\,
+\mathbf{s}/\sigma_{\mathrm{eq}}\)</span>.</p>
+<p>The hardening curve <span class="math notranslate nohighlight">\(\bar{\sigma}(\kappa)\)</span> is piecewise linear between points
+<span class="math notranslate nohighlight">\((\kappa_i, \bar{\sigma}_i)\)</span>, <span class="math notranslate nohighlight">\(i = 0, \ldots, n\)</span>, and the hardening modulus
+<span class="math notranslate nohighlight">\(h = \mathrm{d}\bar{\sigma}/\mathrm{d}\kappa\)</span> is the slope of the segment that
+contains <span class="math notranslate nohighlight">\(\kappa\)</span>. The points are either</p>
+<ul>
+<li><p>a <strong>table</strong>, given with <code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code> (<span class="math notranslate nohighlight">\(\kappa_i\)</span>) and <code class="docutils literal notranslate"><span class="pre">Stresses</span></code>
+(<span class="math notranslate nohighlight">\(\bar\sigma_i\)</span>); or</p></li>
+<li><p>a <strong>power law</strong>, when the key <code class="docutils literal notranslate"><span class="pre">q</span></code> is given:</p>
+<div class="math notranslate nohighlight">
+\[\bar{\sigma}(\kappa) = K_{\mathrm{h}} \left( \kappa + \frac{\sigma_{\mathrm{y}}}{E} \right)^{q} ,
+\qquad
+K_{\mathrm{h}} = \sigma_{\mathrm{y}} \left( \frac{E}{\sigma_{\mathrm{y}}} \right)^{q}
+\ \text{(default)} ,\]</div>
+<p>sampled at <span class="math notranslate nohighlight">\(\kappa_i = i\,\kappa_{\max}/n\)</span>, with <span class="math notranslate nohighlight">\(\bar{\sigma}_0 =
+\sigma_{\mathrm{y}}\)</span> (<code class="docutils literal notranslate"><span class="pre">syield</span></code>). With the default <span class="math notranslate nohighlight">\(K_{\mathrm{h}}\)</span> the curve
+starts at <span class="math notranslate nohighlight">\(\bar\sigma(0) = \sigma_{\mathrm{y}}\)</span>.</p>
+</li>
+</ul>
+<p>When both <code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code> and <code class="docutils literal notranslate"><span class="pre">q</span></code> are given, the table is used. When neither
+is given, there is no hardening curve and the model stops (see
+<a class="reference internal" href="#isotropichardeningplasticity-defects">Known defects</a>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The model is incremental: it uses the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code> since the
+last converged step. Starting from the converged history, <code class="docutils literal notranslate"><span class="pre">getStress</span></code></p>
+<ol class="arabic">
+<li><p>computes the trial stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}^{\mathrm{tr}} =
+\boldsymbol{\sigma}_n + \mathbf{D}^{\mathrm{e}}\Delta\boldsymbol{\varepsilon}\)</span>
+and <span class="math notranslate nohighlight">\(q^{\mathrm{tr}} = \sigma_{\mathrm{eq}}(\boldsymbol{\sigma}^{\mathrm{tr}})\)</span>;</p></li>
+<li><p>if <span class="math notranslate nohighlight">\(q^{\mathrm{tr}} \le (1 + \mathrm{tol})\,\bar\sigma(\kappa_n)\)</span>, the step
+is elastic;</p></li>
+<li><p>otherwise it solves the radial-return equation</p>
+<div class="math notranslate nohighlight">
+\[r(\Delta\kappa) = q^{\mathrm{tr}} - 3G\,\Delta\kappa - \bar{\sigma}(\kappa_n + \Delta\kappa) = 0\]</div>
+<p>with the iteration <span class="math notranslate nohighlight">\(\Delta\kappa \leftarrow \Delta\kappa + r/(3G + h)\)</span>,
+until <span class="math notranslate nohighlight">\(|r| \le \mathrm{tol}\cdot\sigma_{\mathrm{y}}\)</span>, and sets
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_{n+1} = \bar{\sigma}(\kappa_{n+1})\,\mathbf{n} +
+p^{\mathrm{tr}}\mathbf{1}\)</span>, with <span class="math notranslate nohighlight">\(\mathbf{n} =
+\mathbf{s}^{\mathrm{tr}}/q^{\mathrm{tr}}\)</span> and <span class="math notranslate nohighlight">\(p^{\mathrm{tr}}\)</span> the
+hydrostatic trial stress. The first iterate uses <span class="math notranslate nohighlight">\(\sigma_{\mathrm{y}}\)</span>
+instead of <span class="math notranslate nohighlight">\(\bar\sigma(\kappa_n)\)</span>; the iteration still converges to the
+root. There is no maximum number of iterations.</p>
+</li>
+<li><p>In a plastic step the code builds the tangent</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D} = K\, \mathbf{1}\mathbf{1}^{\mathrm{T}} + 2G^{*} \mathbf{I}_{\mathrm{dev}}
++ \left( \frac{3G H}{3G + H} - 3G^{*} \right) \mathbf{n}\mathbf{n}^{\mathrm{T}} ,
+\qquad
+G^{*} = G\, \frac{\bar{\sigma}(\kappa_{n+1})}{q^{\mathrm{tr}}} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(H\)</span> the input key <code class="docutils literal notranslate"><span class="pre">hard</span></code>. This has the form of the consistent tangent
+of the radial return (the same form is used, and verified, in
+<a class="reference internal" href="isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a>), but the code
+does not produce it: see the defects below.</p>
+</li>
+</ol>
+</section>
+<section id="known-defects">
+<span id="isotropichardeningplasticity-defects"></span><h3>Known defects<a class="headerlink" href="#known-defects" title="Link to this heading"></a></h3>
+<p>Found by running the class in a scratch script (NumPy 2.4), with a patched
+copy for the defects after the first error:</p>
+<ul class="simple">
+<li><p><strong>Every call fails.</strong> The history variable <code class="docutils literal notranslate"><span class="pre">eqplas</span></code> is a one-element array;
+<code class="docutils literal notranslate"><span class="pre">self.outData[6]</span> <span class="pre">=</span> <span class="pre">eqplas</span></code> at the end of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">setting</span> <span class="pre">an</span> <span class="pre">array</span> <span class="pre">element</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">sequence</span></code>, in elastic and plastic steps.</p></li>
+<li><p><strong>No hardening curve.</strong> Without <code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code> or <code class="docutils literal notranslate"><span class="pre">q</span></code>, the first call
+stops with <code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">'Hardening'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'EqPlasStrains'</span></code>.</p></li>
+<li><p><strong>No 2D.</strong> With three strain components, the first call stops with a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (shapes (6,) and (3,)).</p></li>
+<li><p><strong>Elastic matrix overwritten.</strong> The tangent <code class="docutils literal notranslate"><span class="pre">tang</span></code> is the array
+<code class="docutils literal notranslate"><span class="pre">self.ctang</span></code> itself, and the plastic branch changes it in place. After the
+first plastic step, the elastic matrix of that integration point is the
+elasto-plastic tangent, also for later trial stresses and unloading.</p></li>
+<li><p><strong>Tangent not consistent.</strong> The shear diagonal becomes <span class="math notranslate nohighlight">\(G + G^{*}\)</span> instead
+of <span class="math notranslate nohighlight">\(G^{*}\)</span> (the shear entries are added to the old elastic values), and
+<span class="math notranslate nohighlight">\(H\)</span> is the input key <code class="docutils literal notranslate"><span class="pre">hard</span></code> instead of the slope <span class="math notranslate nohighlight">\(h\)</span> of the hardening
+curve. A finite-difference check gives a relative error of about 0.5.
+When <code class="docutils literal notranslate"><span class="pre">hard</span></code> is not given, the first plastic step stops with an
+<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></li>
+<li><p><strong>Plastic shear strains.</strong> The shear components of the plastic strain are
+incremented with the normal components of <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>
+(<code class="docutils literal notranslate"><span class="pre">eplas[3:]</span> <span class="pre">+=</span> <span class="pre">3.0</span> <span class="pre">*</span> <span class="pre">flow[:3]</span> <span class="pre">*</span> <span class="pre">deqpl</span></code>); in pure shear the stored plastic
+strain stays zero. This history variable is not used for the stress.</p></li>
+<li><p><strong>Hardening table.</strong> The code tries to put <span class="math notranslate nohighlight">\((0, \sigma_{\mathrm{y}})\)</span> in
+front of the table with <code class="docutils literal notranslate"><span class="pre">numpy.insert</span></code>, but discards the result; the table
+must therefore start with <span class="math notranslate nohighlight">\(\kappa_0 = 0\)</span> and <span class="math notranslate nohighlight">\(\bar\sigma_0 = \sigma_{\mathrm{y}}\)</span>
+itself. The number of segments <code class="docutils literal notranslate"><span class="pre">n</span></code> is not taken from the table (default
+20): with a shorter table, <span class="math notranslate nohighlight">\(\kappa\)</span> beyond the last point gives an
+<code class="docutils literal notranslate"><span class="pre">IndexError</span></code>. Beyond the last point of the curve, also with the right <code class="docutils literal notranslate"><span class="pre">n</span></code>
+or with the power law beyond <code class="docutils literal notranslate"><span class="pre">maxStrain</span></code>, the evaluation fails with a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (shapes that cannot be broadcast).</p></li>
+<li><p><strong>Screen output.</strong> <code class="docutils literal notranslate"><span class="pre">getStress</span></code> prints the yield stress and <span class="math notranslate nohighlight">\(\kappa\)</span> at
+every call, and <code class="docutils literal notranslate"><span class="pre">rrrr</span></code> in every local iteration after the tenth.</p></li>
+</ul>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Components returned</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>6: <span class="math notranslate nohighlight">\(xx\)</span>, <span class="math notranslate nohighlight">\(yy\)</span>, <span class="math notranslate nohighlight">\(zz\)</span>, <span class="math notranslate nohighlight">\(yz\)</span>, <span class="math notranslate nohighlight">\(xz\)</span>, <span class="math notranslate nohighlight">\(xy\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">Epl</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Epl</span></code> is meant to be the equivalent plastic strain <span class="math notranslate nohighlight">\(\kappa\)</span> (this is the
+assignment that fails, see above).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>3D only.</p></li>
+<li><p>The element must provide the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>, as
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> does.</p></li>
+<li><p>Not rate dependent; the time step is not used.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;IsotropicHardeningPlasticity&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">syield</span></code></p></td>
+<td><p>Initial yield stress <span class="math notranslate nohighlight">\(\sigma_{\mathrm{y}}\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; also the start of the power law.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hard</span></code></p></td>
+<td><p>Hardening modulus <span class="math notranslate nohighlight">\(H\)</span> used in the tangent.</p></td>
+<td><p>Float</p></td>
+<td><p>Required at the first plastic step (see <a class="reference internal" href="#isotropichardeningplasticity-defects">Known defects</a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
+<td><p>Relative tolerance of the yield check and of the local iteration.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0e-6</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code></p></td>
+<td><p>Equivalent plastic strains <span class="math notranslate nohighlight">\(\kappa_i\)</span> of the hardening table, starting with 0.</p></td>
+<td><p>Array</p></td>
+<td><p>Table; together with <code class="docutils literal notranslate"><span class="pre">Stresses</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Stresses</span></code></p></td>
+<td><p>Yield stresses <span class="math notranslate nohighlight">\(\bar\sigma_i\)</span> of the hardening table, starting with <code class="docutils literal notranslate"><span class="pre">syield</span></code>.</p></td>
+<td><p>Array</p></td>
+<td><p>Table; together with <code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Exponent of the power law.</p></td>
+<td><p>Float</p></td>
+<td><p>Power law; ignored when <code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span></code> is given.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">K</span></code></p></td>
+<td><p>Coefficient <span class="math notranslate nohighlight">\(K_{\mathrm{h}}\)</span> of the power law.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(\sigma_{\mathrm{y}}(E/\sigma_{\mathrm{y}})^q\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxStrain</span></code></p></td>
+<td><p>Largest <span class="math notranslate nohighlight">\(\kappa\)</span> of the sampled power law.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n</span></code></p></td>
+<td><p>Number of segments of the hardening curve.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 20. For a table, set it to the number of points minus one.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses this material.</p>
+<section id="example-1-power-law-hardening">
+<h3>Example 1: power-law hardening<a class="headerlink" href="#example-1-power-law-hardening" title="Link to this heading"></a></h3>
+<p>This is an illustration, not a file from the repository, and it does not
+run with the current code (see the warning at the top of the page):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type   = &quot;IsotropicHardeningPlasticity&quot;;
+    E      = 200000.0;
+    nu     = 0.3;
+    syield = 250.0;
+    hard   = 1000.0;
+    q      = 0.2;
+  };
+};
+</pre></div>
+</div>
+<p>A tabulated curve would replace <code class="docutils literal notranslate"><span class="pre">q</span></code> by, for example,
+<code class="docutils literal notranslate"><span class="pre">EqPlasStrains</span> <span class="pre">=</span> <span class="pre">[0.0,</span> <span class="pre">0.01,</span> <span class="pre">0.1];</span></code>, <code class="docutils literal notranslate"><span class="pre">Stresses</span> <span class="pre">=</span> <span class="pre">[250.0,</span> <span class="pre">300.0,</span> <span class="pre">350.0];</span></code> and
+<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">2;</span></code>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/IsotropicHardeningPlasticity.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.IsotropicHardeningPlasticity.IsotropicHardeningPlasticity</span></code>,
+derived from <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>Hardening curve: class <code class="docutils literal notranslate"><span class="pre">Hardening</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/materials/MatUtils.py</span></code>
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MatUtils.Hardening</span></code>). It copies all keys of the
+material block to attributes, like <code class="docutils literal notranslate"><span class="pre">BaseMaterial</span></code>, sets <code class="docutils literal notranslate"><span class="pre">htype</span></code> (1 for a
+table, 2 for the power law, 0 otherwise) and returns
+<code class="docutils literal notranslate"><span class="pre">(</span> <span class="pre">syield</span> <span class="pre">,</span> <span class="pre">hard</span> <span class="pre">)</span></code> from <code class="docutils literal notranslate"><span class="pre">getHardening(</span> <span class="pre">eqplas</span> <span class="pre">)</span></code>.</p></li>
+<li><p>Other helpers from <code class="docutils literal notranslate"><span class="pre">MatUtils.py</span></code>: <code class="docutils literal notranslate"><span class="pre">vonMisesStress</span></code>, <code class="docutils literal notranslate"><span class="pre">hydrostaticStress</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code></p></td>
+<td><p>Sets <code class="docutils literal notranslate"><span class="pre">self.tolerance</span></code> before <code class="docutils literal notranslate"><span class="pre">BaseMaterial.__init__</span></code> (so the input can override it), stores <code class="docutils literal notranslate"><span class="pre">self.syield0</span></code>, computes the elastic constants and <code class="docutils literal notranslate"><span class="pre">self.ctang</span></code>, creates <code class="docutils literal notranslate"><span class="pre">self.hardLaw</span> <span class="pre">=</span> <span class="pre">Hardening(</span> <span class="pre">props</span> <span class="pre">)</span></code>, initialises the history.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">kinematics</span> <span class="pre">)</span></code></p></td>
+<td><p>Return mapping and tangent; reads only <code class="docutils literal notranslate"><span class="pre">kinematics.dstrain</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Initial value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code></p></td>
+<td><p>(6,)</p></td>
+<td><p>zeros</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eelas</span></code></p></td>
+<td><p>(6,)</p></td>
+<td><p>zeros; elastic strain, not used for the stress</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eplas</span></code></p></td>
+<td><p>(6,)</p></td>
+<td><p>zeros; plastic strain, not used for the stress</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eqplas</span></code></p></td>
+<td><p>(1,)</p></td>
+<td><p>zeros; equivalent plastic strain <span class="math notranslate nohighlight">\(\kappa\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>The shape (1,) of <code class="docutils literal notranslate"><span class="pre">eqplas</span></code> is the cause of the first error: <code class="docutils literal notranslate"><span class="pre">getHardening</span></code>
+then returns one-element arrays, and the assignments to scalar entries of
+<code class="docutils literal notranslate"><span class="pre">outData</span></code> and <code class="docutils literal notranslate"><span class="pre">tang</span></code> fail.</p>
+</section>
+<section id="repairing-the-model">
+<h3>Repairing the model<a class="headerlink" href="#repairing-the-model" title="Link to this heading"></a></h3>
+<p>A working version needs at least: a scalar <code class="docutils literal notranslate"><span class="pre">eqplas</span></code>; a copy of <code class="docutils literal notranslate"><span class="pre">self.ctang</span></code>
+for the tangent and a new zero matrix in the plastic branch (as in
+<code class="docutils literal notranslate"><span class="pre">IsotropicKinematicHardening.getStress</span></code>); the slope returned by
+<code class="docutils literal notranslate"><span class="pre">getHardening</span></code> instead of <code class="docutils literal notranslate"><span class="pre">self.hard</span></code> in the tangent; <code class="docutils literal notranslate"><span class="pre">flow[3:]</span></code> for the
+plastic shear strains; the result of <code class="docutils literal notranslate"><span class="pre">numpy.insert</span></code> assigned, <code class="docutils literal notranslate"><span class="pre">n</span></code> taken from
+the length of the table and a rule beyond the last point of the curve;
+<code class="docutils literal notranslate"><span class="pre">transform2To3</span></code> and <code class="docutils literal notranslate"><span class="pre">transform3To2</span></code> for 2D; and no <code class="docutils literal notranslate"><span class="pre">print</span></code> calls. After the
+repair, check the tangent with finite differences. See
+<a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a> for the general
+procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a>: J2 plasticity
+with linear kinematic hardening; the same algorithm, working.</p></li>
+<li><p><a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>: rate-dependent J2 plasticity with
+linear isotropic hardening.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 7.2, pp. 223–239: flow theory of plasticity.</p></li>
+<li><p>Section 7.3, pp. 239–249: integration of the stress-strain relation.</p></li>
+<li><p>Section 7.4, pp. 249–252: tangent stiffness operators.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="isotropic.html" class="btn btn-neutral float-left" title="Isotropic" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="micromodel.html" class="btn btn-neutral float-right" title="MicroModel" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

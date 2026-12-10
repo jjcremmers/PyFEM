@@ -1,0 +1,510 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KirchhoffBeam &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Plate" href="plate.html" />
+    <link rel="prev" title="BeamNL" href="beamnl.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">KirchhoffBeam</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/kirchhoffbeam.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="kirchhoffbeam">
+<h1>KirchhoffBeam<a class="headerlink" href="#kirchhoffbeam" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">KirchhoffBeam</span></code> element is a three-node beam element for two-dimensional,
+geometrically non-linear analyses of slender beams, arches and frames. It
+follows Kirchhoff (Euler–Bernoulli) beam theory, so transverse shear
+deformation is neglected, and it uses the strain of a shallow arch: the axial
+strain contains the quadratic term of the transverse displacement. This makes
+the element suitable for moderate rotations, for example buckling and
+post-buckling of columns and frames; it is not exact for large rigid-body
+rotations.</p>
+<p>The element works in 2D meshes only and has the degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>
+and <code class="docutils literal notranslate"><span class="pre">rz</span></code> at every node. The cross-section properties are element keys; the
+element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block. For shear deformation see
+<a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>; for a two-node non-linear beam see
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>This element is described in Section 9.2 (pp. 317–321) of <em>Non-Linear Finite
+Element Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012). The shallow-arch kinematics are treated in
+Section 9.1 (pp. 307–317) of the book.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>All quantities are expressed in an element coordinate system with the
+<span class="math notranslate nohighlight">\(x\)</span>-axis along the straight line from the first to the third node, in the
+undeformed configuration. With <span class="math notranslate nohighlight">\(u(x)\)</span> the axial and <span class="math notranslate nohighlight">\(w(x)\)</span> the transverse
+displacement of the beam axis, the axial strain and the curvature are</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon = \frac{\mathrm{d}u}{\mathrm{d}x}
+  + \frac{1}{2}\left(\frac{\mathrm{d}w}{\mathrm{d}x}\right)^2 ,
+\qquad
+\chi = \frac{\mathrm{d}^2 w}{\mathrm{d}x^2} .\]</div>
+<p>The rotation of the cross-section is <span class="math notranslate nohighlight">\(\theta = \mathrm{d}w/\mathrm{d}x\)</span>
+(Kirchhoff assumption). The stress resultants are linear elastic:</p>
+<div class="math notranslate nohighlight">
+\[N = EA\,\varepsilon , \qquad M = EI\,\chi .\]</div>
+<p>Because the strain is that of a shallow arch, a rigid-body rotation of the
+element gives a non-zero strain (checked numerically: a rigid rotation of
+0.3 rad gives large internal forces). Use enough elements so that the
+rotation within each element, relative to its undeformed axis, stays
+moderate.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The internal virtual work of an element of undeformed length <span class="math notranslate nohighlight">\(l_0\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\delta W_\mathrm{int} = \int_0^{l_0}
+  \left( N\,\delta\varepsilon + M\,\delta\chi \right) \mathrm{d}x .\]</div>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The element has a local coordinate <span class="math notranslate nohighlight">\(\xi \in [-1, 1]\)</span>, with
+<span class="math notranslate nohighlight">\(\mathrm{d}x = \tfrac{1}{2} l_0\,\mathrm{d}\xi\)</span>. The interpolations are:</p>
+<ul>
+<li><p>axial displacement: linear between the end nodes plus a quadratic bubble
+whose amplitude is the <code class="docutils literal notranslate"><span class="pre">u</span></code> degree of freedom <span class="math notranslate nohighlight">\(u_m\)</span> of the middle node,</p>
+<div class="math notranslate nohighlight">
+\[u = \tfrac{1}{2}(1-\xi)\,u_1 + (1-\xi^2)\,u_m + \tfrac{1}{2}(1+\xi)\,u_2 ;\]</div>
+</li>
+<li><p>transverse displacement: cubic Hermite interpolation of the end
+displacements <span class="math notranslate nohighlight">\(w_1\)</span>, <span class="math notranslate nohighlight">\(w_2\)</span> and rotations <span class="math notranslate nohighlight">\(\theta_1\)</span>, <span class="math notranslate nohighlight">\(\theta_2\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[w = \tfrac{1}{4}(1-\xi)^2(2+\xi)\,w_1
+  + \tfrac{l_0}{8}(1-\xi)^2(1+\xi)\,\theta_1
+  + \tfrac{1}{4}(1+\xi)^2(2-\xi)\,w_2
+  - \tfrac{l_0}{8}(1+\xi)^2(1-\xi)\,\theta_2 .\]</div>
+</li>
+</ul>
+<p>With the element vector <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> (nine entries, see the table below) and
+the row vectors <span class="math notranslate nohighlight">\(\mathbf{b}_u = \mathrm{d}\mathbf{N}_u/\mathrm{d}x\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{b}_w = \mathrm{d}\mathbf{N}_w/\mathrm{d}x\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{c} = \mathrm{d}^2\mathbf{N}_w/\mathrm{d}x^2\)</span>, the strain becomes
+<span class="math notranslate nohighlight">\(\varepsilon = \mathbf{b}_u\mathbf{a} + \tfrac{1}{2}(\mathbf{b}_w\mathbf{a})^2\)</span>
+and the curvature <span class="math notranslate nohighlight">\(\chi = \mathbf{c}\,\mathbf{a}\)</span>. The internal force vector
+and the tangent stiffness matrix are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_\mathrm{int} = \int_0^{l_0}
+  \left[ N \left(\mathbf{b}_u + w'\,\mathbf{b}_w\right)^\mathrm{T}
+  + M\,\mathbf{c}^\mathrm{T} \right] \mathrm{d}x ,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{K} = \int_0^{l_0}
+  \left[ EA \left(\mathbf{b}_u + w'\,\mathbf{b}_w\right)^\mathrm{T}
+              \left(\mathbf{b}_u + w'\,\mathbf{b}_w\right)
+  + EI\,\mathbf{c}^\mathrm{T}\mathbf{c}
+  + N\,\mathbf{b}_w^\mathrm{T}\mathbf{b}_w \right] \mathrm{d}x ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(w' = \mathbf{b}_w\mathbf{a}\)</span>. The last term is the geometric stiffness.
+The tangent is the exact derivative of the internal force (checked
+numerically).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strains and stress resultants</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\varepsilon\)</span>, <span class="math notranslate nohighlight">\(\chi\)</span>; <span class="math notranslate nohighlight">\(N\)</span>, <span class="math notranslate nohighlight">\(M\)</span></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>not available</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element vector is ordered per node: <span class="math notranslate nohighlight">\([u_1, v_1, \theta_1, u_m, v_m,
+\theta_m, u_2, v_2, \theta_2]\)</span> (index 0 to 8). The degrees of freedom have
+different meanings at the end nodes and at the middle node:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">u</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">v</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">rz</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>first and third (ends)</p></td>
+<td><p>global displacement</p></td>
+<td><p>global displacement</p></td>
+<td><p>rotation <span class="math notranslate nohighlight">\(\theta = \mathrm{d}w/\mathrm{d}x\)</span>, counter-clockwise positive</p></td>
+</tr>
+<tr class="row-odd"><td><p>second (middle)</p></td>
+<td><p>amplitude <span class="math notranslate nohighlight">\(u_m\)</span> of the axial bubble, along the element axis</p></td>
+<td><p>not used</p></td>
+<td><p>not used</p></td>
+</tr>
+</tbody>
+</table>
+<p>The middle-node <code class="docutils literal notranslate"><span class="pre">u</span></code> is not rotated to the global system: for an inclined
+element it is still the displacement along the element axis, relative to the
+linear interpolation of the end nodes. The unused <code class="docutils literal notranslate"><span class="pre">v</span></code> and <code class="docutils literal notranslate"><span class="pre">rz</span></code> of the middle
+node get a stiffness of <code class="docutils literal notranslate"><span class="pre">1.0</span></code> on the diagonal and no internal force, so that
+the system matrix is not singular; they remain zero unless a load or a
+prescribed value is put on them. Do not load the middle node and do not
+interpret its output as a displacement.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3 (end, middle, end)</p></td>
+<td><p>straight line from the first to the third node</p></td>
+<td><p>3 (Gauss)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The coordinates of the middle node are not used: the geometry and the length
+<span class="math notranslate nohighlight">\(l_0\)</span> follow from the end nodes only. The element defines its own three-point
+Gauss rule (<span class="math notranslate nohighlight">\(\xi = 0, \pm\sqrt{3/5}\)</span>, weights <span class="math notranslate nohighlight">\(8/9\)</span>, <span class="math notranslate nohighlight">\(5/9\)</span>); it does not use
+<code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes
+<span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_\mathrm{int}\)</span> in the element system and rotates
+them to the global system. This is what the
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> and the
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a> use.</p></li>
+<li><p><strong>Internal force only</strong>: <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> is called by the
+<a class="reference internal" href="../solvers/LinearSolver.html"><span class="std std-doc">LinearSolver</span></a> (to compute <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code> after
+the solution) and by the explicit and staggered solvers. It does <em>not</em>
+rotate the displacements and forces, so it is correct only for elements
+along the global <span class="math notranslate nohighlight">\(x\)</span>-axis.</p></li>
+<li><p><strong>External force</strong>: none; loads are applied at the end nodes.</p></li>
+<li><p><strong>Mass</strong>: none. The element has no <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code>; it cannot be used in
+dynamic analyses.</p></li>
+<li><p><strong>Dissipation</strong>: none.</p></li>
+<li><p><strong>Output</strong>: the element writes no nodal or element output. Displacements,
+rotations and nodal internal forces (<code class="docutils literal notranslate"><span class="pre">fint</span></code>) are available in the output
+modules.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;KirchhoffBeam&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
+<td><p>Cross-sectional area.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">I</span></code></p></td>
+<td><p>Second moment of area for bending in the plane of the mesh.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The constructor computes <code class="docutils literal notranslate"><span class="pre">EA</span> <span class="pre">=</span> <span class="pre">E</span> <span class="pre">*</span> <span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">EI</span> <span class="pre">=</span> <span class="pre">E</span> <span class="pre">*</span> <span class="pre">I</span></code>, so a missing key gives
+an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the mesh is read. The key <code class="docutils literal notranslate"><span class="pre">G</span></code> that appears in the
+example files is not used by this element; any other key is accepted and
+ignored.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-buckling-of-an-imperfect-column-book-example">
+<h3>Example 1: buckling of an imperfect column (book example)<a class="headerlink" href="#example-1-buckling-of-an-imperfect-column-book-example" title="Link to this heading"></a></h3>
+<p>A simply supported column of length 200 with a small sinusoidal imperfection
+(amplitude 0.001) is loaded by an axial compressive force at its end; the
+load–deflection response is traced with the
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;KirchhoffBeam&quot;;
+  E    = 7.2e6;
+  A    = 6.0;
+  I    = 2.0;
+  G    = 5e6;
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">BeamElem</span></code> must match the group name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block
+of the mesh file <code class="docutils literal notranslate"><span class="pre">KirchhoffEuler.dat</span></code>. Each element lists its nodes in the
+order end, middle, end:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  1 &#39;BeamElem&#39; 1 2 3 ;
+  2 &#39;BeamElem&#39; 3 4 5 ;
+  ...
+</pre></div>
+</div>
+<p>The key <code class="docutils literal notranslate"><span class="pre">G</span></code> is not read by this element. The <code class="docutils literal notranslate"><span class="pre">mesh</span></code> output module in this file
+contains a key <code class="docutils literal notranslate"><span class="pre">beam</span> <span class="pre">=</span> <span class="pre">true</span></code>, which <a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a> sets
+but does not use. Source:
+<a class="reference download internal" download="" href="../_downloads/e5f94ef35a87ec9fcb6272bc047e7769/KirchhoffEuler.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler.pro</span></code></span></a>
+(Section 9.2 of the book).</p>
+</section>
+<section id="example-2-hinged-frame">
+<h3>Example 2: hinged frame<a class="headerlink" href="#example-2-hinged-frame" title="Link to this heading"></a></h3>
+<p>A frame of two members (a column and a beam of length 120, connected at a
+rigid corner) is loaded at the beam by a vertical point load. The element
+group is the same as in Example 1; the mesh <code class="docutils literal notranslate"><span class="pre">Frame.dat</span></code> contains ten
+three-node elements. Source:
+<a class="reference download internal" download="" href="../_downloads/fa160e981175139bdbb94cf521b2f106/FrameKirchhoff.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/FrameKirchhoff.pro</span></code></span></a>.
+The same frame with the <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a> and the
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a> element is in <code class="docutils literal notranslate"><span class="pre">FrameTimoshenko.pro</span></code> and <code class="docutils literal notranslate"><span class="pre">Frame.pro</span></code>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/6c7f72de5a6abd38bc04e5b61c190fc0/KirchhoffEuler_01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler_01.pro</span></code></span></a>
+and <a class="reference download internal" download="" href="../_downloads/b5ed26e6514c3fef8b1fde18d4784ccd/KirchhoffEuler_1.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler_1.pro</span></code></span></a>:
+the column of Example 1 with imperfection amplitudes 0.01 and 0.1 (Section
+9.2 of the book).</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source file: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/KirchhoffBeam.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">KirchhoffBeam</span></code>,
+derived from <code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helper function: <code class="docutils literal notranslate"><span class="pre">getRotationMatrix</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/transformations.py</span></code>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.KirchhoffBeam.KirchhoffBeam</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;BEAM&quot;</span></code>; the VTK output draws a line between the end nodes.</p></li>
+</ul>
+</section>
+<section id="hooks">
+<h3>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>stiffness and internal force, rotated</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>internal force, <em>not</em> rotated (see below)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the assembled mass contribution is zero</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="b-matrices-and-kinematics">
+<h3>B-matrices and kinematics<a class="headerlink" href="#b-matrices-and-kinematics" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getBu(</span> <span class="pre">l0</span> <span class="pre">,</span> <span class="pre">xi</span> <span class="pre">)</span></code>, <code class="docutils literal notranslate"><span class="pre">getBw(</span> <span class="pre">l0</span> <span class="pre">,</span> <span class="pre">xi</span> <span class="pre">)</span></code> and <code class="docutils literal notranslate"><span class="pre">getC(</span> <span class="pre">l0</span> <span class="pre">,</span> <span class="pre">xi</span> <span class="pre">)</span></code> return the
+vectors <span class="math notranslate nohighlight">\(\mathbf{b}_u\)</span>, <span class="math notranslate nohighlight">\(\mathbf{b}_w\)</span> and <span class="math notranslate nohighlight">\(\mathbf{c}\)</span> of length 9; the
+derivatives with respect to <span class="math notranslate nohighlight">\(x\)</span> are already included.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">glob2Elem</span></code> and <code class="docutils literal notranslate"><span class="pre">elem2Glob</span></code> build a <span class="math notranslate nohighlight">\(9\times 9\)</span> rotation matrix with the
+<span class="math notranslate nohighlight">\(2\times 2\)</span> rotation of the line from node 1 to node 3 in the blocks of the
+end-node translations (indices 0–1 and 6–7); the middle-node entries are
+left unrotated.</p></li>
+<li><p>After the integration loop the diagonal entries 4 and 5 (middle-node <code class="docutils literal notranslate"><span class="pre">v</span></code>
+and <code class="docutils literal notranslate"><span class="pre">rz</span></code>) are set to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></li>
+</ul>
+</section>
+<section id="history">
+<h3>History<a class="headerlink" href="#history" title="Link to this heading"></a></h3>
+<p>The element is elastic and stores no history; it implements no <code class="docutils literal notranslate"><span class="pre">commit</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> uses <code class="docutils literal notranslate"><span class="pre">elemdat.state</span></code> directly, without <code class="docutils literal notranslate"><span class="pre">glob2Elem</span></code>, and
+adds the forces to <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code> without <code class="docutils literal notranslate"><span class="pre">elem2Glob</span></code>. For inclined
+elements the result differs from the internal force of
+<code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> (checked numerically). This affects <code class="docutils literal notranslate"><span class="pre">globdat.fint</span></code>
+after a <a class="reference internal" href="../solvers/LinearSolver.html"><span class="std std-doc">LinearSolver</span></a> step and the
+explicit and staggered solvers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> reads <code class="docutils literal notranslate"><span class="pre">elemdat.props.E</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">I</span></code> and repeats the
+integration rule instead of using <code class="docutils literal notranslate"><span class="pre">self.EA</span></code>, <code class="docutils literal notranslate"><span class="pre">self.EI</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.intpoints</span></code>.</p></li>
+<li><p>A new beam element with other interpolations can reuse the structure of
+<code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>: only the three B-vectors and the treatment of unused
+degrees of freedom change. <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a> is built in
+this way.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>: three-node beam with shear deformation</p></li>
+<li><p><a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>: two-node non-linear beam</p></li>
+<li><p><a class="reference internal" href="truss.html"><span class="std std-doc">Truss</span></a>: bar element without bending stiffness</p></li>
+<li><p><a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a></p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 9.1, pp. 307–317: shallow arch, kinematics</p></li>
+<li><p>Section 9.2, pp. 317–321: PyFEM implementation of the Kirchhoff beam element
+and the column example</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="beamnl.html" class="btn btn-neutral float-left" title="BeamNL" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="plate.html" class="btn btn-neutral float-right" title="Plate" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

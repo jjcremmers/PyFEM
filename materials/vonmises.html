@@ -1,0 +1,396 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VonMises &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Models" href="../models/overview.html" />
+    <link rel="prev" title="TsaiWu" href="TsaiWu.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#failure-models">Failure Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="larc03.html">Larc03</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MaxStrain.html">MaxStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MaxStress.html">MaxStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="TsaiWu.html">TsaiWu</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">VonMises</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#failure-index">Failure index</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#evaluation-and-output">Evaluation and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components">Stress components</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test-in-plane-stress">Example 1: patch test in plane stress</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods-and-data-flow">Methods and data flow</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#literature">Literature</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">VonMises</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/vonmises.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="vonmises">
+<h1>VonMises<a class="headerlink" href="#vonmises" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">VonMises</span></code> is a failure criterion that compares the von Mises equivalent
+stress with an allowable stress <code class="docutils literal notranslate"><span class="pre">smax</span></code>. It is suited to isotropic, ductile
+materials, for example to check where an elastic analysis exceeds the yield
+stress.</p>
+<p><code class="docutils literal notranslate"><span class="pre">VonMises</span></code> is not a material model: it is a failure criterion that is
+attached to a material model with the key <code class="docutils literal notranslate"><span class="pre">failureType</span></code> in the <code class="docutils literal notranslate"><span class="pre">material</span></code>
+block. To model plastic flow with a von Mises yield surface, use a
+plasticity model such as
+<a class="reference internal" href="isotropichardeningplasticity.html"><span class="std std-doc">IsotropicHardeningPlasticity</span></a> instead.
+Criteria for orthotropic composites are <a class="reference internal" href="MaxStress.html"><span class="std std-doc">MaxStress</span></a>,
+<a class="reference internal" href="MaxStrain.html"><span class="std std-doc">MaxStrain</span></a>, <a class="reference internal" href="TsaiWu.html"><span class="std std-doc">TsaiWu</span></a> and <a class="reference internal" href="larc03.html"><span class="std std-doc">Larc03</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In the current version of PyFEM, the failure index is computed but not used:
+it is not written to any output file and does not change the stresses, the
+stiffness or the course of the analysis. See
+<a class="reference internal" href="#vonmises-evaluation">Evaluation and output</a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The von Mises equivalent stress is the basis of the <span class="math notranslate nohighlight">\(J_2\)</span> plasticity models
+treated in Section 7.2 (pp. 223–239) of <em>Non-Linear Finite Element Analysis
+of Solids and Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd
+edition, 2012). The criterion goes back to von Mises (1913); see
+<a class="reference internal" href="#vonmises-literature">Literature</a>.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>The criterion is isotropic: it does not depend on the orientation of the
+axes, and it does not distinguish tension and compression. The stress
+vector uses the Voigt order of the element, with the shear stresses last.</p>
+</section>
+<section id="failure-index">
+<h3>Failure index<a class="headerlink" href="#failure-index" title="Link to this heading"></a></h3>
+<p>For a stress vector with six components, the equivalent stress is</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{\mathrm{eq}} = \sqrt{ \tfrac{1}{2} \left[
+(\sigma_{xx} - \sigma_{yy})^2 + (\sigma_{yy} - \sigma_{zz})^2
++ (\sigma_{zz} - \sigma_{xx})^2 \right]
++ 3 \left( \tau_{yz}^2 + \tau_{xz}^2 + \tau_{xy}^2 \right) } ,\]</div>
+<p>and for a stress vector with three components <span class="math notranslate nohighlight">\([\sigma_{xx}, \sigma_{yy},
+\tau_{xy}]\)</span> it is the plane-stress form</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{\mathrm{eq}} = \sqrt{ \sigma_{xx}^2 + \sigma_{yy}^2
+- \sigma_{xx} \sigma_{yy} + 3 \tau_{xy}^2 } .\]</div>
+<p>The failure index is</p>
+<div class="math notranslate nohighlight">
+\[FI = \frac{\sigma_{\mathrm{eq}}}{s_{\max}} ,\]</div>
+<p>and <span class="math notranslate nohighlight">\(FI \geq 1\)</span> indicates failure. The index is proportional to the stress,
+so under proportional loading <span class="math notranslate nohighlight">\(1/FI\)</span> is the load factor at failure.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="evaluation-and-output">
+<span id="vonmises-evaluation"></span><h3>Evaluation and output<a class="headerlink" href="#evaluation-and-output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>When.</strong> The criterion is created once per element (more precisely, per
+material manager) when the input is read, and evaluated by
+<code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> right after every stress evaluation of the
+material: in every integration point, in every assembly of the stiffness
+matrix or the internal force vector, so in every iteration. With a
+numerical material tangent, it is evaluated once, with the unperturbed
+stress.</p></li>
+<li><p><strong>Input.</strong> The stress vector returned by the material. The <code class="docutils literal notranslate"><span class="pre">deformation</span></code>
+argument is not used.</p></li>
+<li><p><strong>Result.</strong> <code class="docutils literal notranslate"><span class="pre">check</span></code> returns the failure index <span class="math notranslate nohighlight">\(FI\)</span> as a float.</p></li>
+<li><p><strong>Output and effect.</strong> <code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> discards the returned
+value. The index is not stored, not written by any output module and has
+no effect on the stress, the tangent or the solver. Input errors do stop
+the analysis: a missing <code class="docutils literal notranslate"><span class="pre">smax</span></code> raises an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the
+elements are created.</p></li>
+</ul>
+</section>
+<section id="stress-components">
+<h3>Stress components<a class="headerlink" href="#stress-components" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stress vector</p></th>
+<th class="head"><p>Components</p></th>
+<th class="head"><p>Equivalent stress</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3 components</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sigma_{xx}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{yy}\)</span>, <span class="math notranslate nohighlight">\(\tau_{xy}\)</span></p></td>
+<td><p>plane-stress form</p></td>
+</tr>
+<tr class="row-odd"><td><p>6 components</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sigma_{xx}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{yy}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> and three shear stresses</p></td>
+<td><p>full form; the order of the shear stresses does not matter</p></td>
+</tr>
+</tbody>
+</table>
+<p>With <code class="docutils literal notranslate"><span class="pre">smax</span> <span class="pre">=</span> <span class="pre">100</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code> gives 1 for uniaxial stress <span class="math notranslate nohighlight">\(\sigma_{xx} = 100\)</span>,
+for equibiaxial stress <span class="math notranslate nohighlight">\(\sigma_{xx} = \sigma_{yy} = 100\)</span> and for pure shear
+<span class="math notranslate nohighlight">\(\tau_{xy} = 100/\sqrt{3}\)</span>, with both three and six components.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>With three components, <span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> is taken as zero. This is correct
+for <a class="reference internal" href="planestress.html"><span class="std std-doc">PlaneStress</span></a>, but <a class="reference internal" href="planestrain.html"><span class="std std-doc">PlaneStrain</span></a> also
+returns three components, so in plane strain the out-of-plane stress
+<span class="math notranslate nohighlight">\(\sigma_{zz} = \nu(\sigma_{xx} + \sigma_{yy})\)</span> is ignored and the index is
+not the plane-strain von Mises stress.</p></li>
+<li><p>A stress vector with another number of components (not 3 or 6) stops the
+analysis with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smax</span></code> must be positive. There is no check.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The key is given in the <code class="docutils literal notranslate"><span class="pre">material</span></code> block, together with <code class="docutils literal notranslate"><span class="pre">failureType</span></code> and
+the keys of the material model. The criterion has no block of its own.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failureType</span></code></p></td>
+<td><p>Failure criterion.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;VonMises&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">smax</span></code></p></td>
+<td><p>Allowable von Mises stress <span class="math notranslate nohighlight">\(s_{\max}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Use consistent units for stresses and <code class="docutils literal notranslate"><span class="pre">smax</span></code>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses a failure criterion yet.</p>
+<section id="example-1-patch-test-in-plane-stress">
+<h3>Example 1: patch test in plane stress<a class="headerlink" href="#example-1-patch-test-in-plane-stress" title="Link to this heading"></a></h3>
+<p>This is an illustration: the element group of
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>, the
+patch test of Section 2.6 of the book, with the criterion added. It runs:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    failureType = &quot;VonMises&quot;;
+    smax = 1.0;
+    E    = 1.e6;
+    nu   = 0.25;
+  };
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/VonMises.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.VonMises.VonMises</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseFailure.BaseFailure</span></code>. The equivalent
+stress is computed by <code class="docutils literal notranslate"><span class="pre">vonMisesStress</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/materials/MatUtils.py</span></code>,
+which the plasticity models also use.</p></li>
+<li><p>Loaded by <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MaterialManager.MaterialManager</span></code>
+when the material block has <code class="docutils literal notranslate"><span class="pre">failureType</span></code>:
+<code class="docutils literal notranslate"><span class="pre">import_module(f&quot;pyfem.materials.{failureType}&quot;)</span></code>, and created with the
+whole material block, <code class="docutils literal notranslate"><span class="pre">failure_cls(matProps)</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods-and-data-flow">
+<h3>Methods and data flow<a class="headerlink" href="#methods-and-data-flow" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> copies all keys of the material block (<code class="docutils literal notranslate"><span class="pre">BaseFailure</span></code>) and
+reads <code class="docutils literal notranslate"><span class="pre">props.smax</span></code>.</p></li>
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">check()</span></code> takes
+<code class="docutils literal notranslate"><span class="pre">(stress,</span> <span class="pre">deformation)</span></code> and returns <code class="docutils literal notranslate"><span class="pre">vonMisesStress(stress)</span> <span class="pre">/</span> <span class="pre">smax</span></code>.
+<code class="docutils literal notranslate"><span class="pre">vonMisesStress</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for a vector that does not have 3 or 6
+components, hence the <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p>The class has no history variables and no output of its own. One instance
+is shared by all integration points of an element.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> calls <code class="docutils literal notranslate"><span class="pre">self.failure.check(result[0],kinematic)</span></code>
+after the material and ignores the return value. To use the index, for
+example as nodal output, <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> (or a derived failure class)
+has to store it; this is not implemented.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager.getStressPiezo</span></code> calls <code class="docutils literal notranslate"><span class="pre">check</span></code> with a third argument,
+which this class does not accept; no element in PyFEM calls
+<code class="docutils literal notranslate"><span class="pre">getStressPiezo</span></code>.</p></li>
+<li><p>In a <a class="reference internal" href="multimaterial.html"><span class="std std-doc">MultiMaterial</span></a> block, every sub-material has its
+own <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code>, so <code class="docutils literal notranslate"><span class="pre">failureType</span></code> can be given per sub-material.</p></li>
+</ul>
+<p>A new criterion is a file <code class="docutils literal notranslate"><span class="pre">pyfem/materials/&lt;Name&gt;.py</span></code> with a class <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;</span></code>
+derived from <code class="docutils literal notranslate"><span class="pre">BaseFailure</span></code> that implements <code class="docutils literal notranslate"><span class="pre">check(self,</span> <span class="pre">stress,</span> <span class="pre">deformation)</span></code>; see <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="MaxStress.html"><span class="std std-doc">MaxStress</span></a>, <a class="reference internal" href="MaxStrain.html"><span class="std std-doc">MaxStrain</span></a>,
+<a class="reference internal" href="TsaiWu.html"><span class="std std-doc">TsaiWu</span></a>, <a class="reference internal" href="larc03.html"><span class="std std-doc">Larc03</span></a>: the other failure criteria.</p></li>
+<li><p><a class="reference internal" href="isotropichardeningplasticity.html"><span class="std std-doc">IsotropicHardeningPlasticity</span></a>: plasticity
+with a von Mises yield surface.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.6, pp. 53–62: the patch test of Example 1.</p></li>
+<li><p>Section 7.2, pp. 223–239: flow theory of plasticity and the von Mises
+yield function.</p></li>
+</ul>
+</section>
+<section id="literature">
+<span id="vonmises-literature"></span><h3>Literature<a class="headerlink" href="#literature" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>R. von Mises, Mechanik der festen Körper im plastisch-deformablen
+Zustand, <em>Nachrichten von der Gesellschaft der Wissenschaften zu
+Göttingen, Mathematisch-Physikalische Klasse</em>, 582–592, 1913.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="TsaiWu.html" class="btn btn-neutral float-left" title="TsaiWu" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../models/overview.html" class="btn btn-neutral float-right" title="Models" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

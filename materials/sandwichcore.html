@@ -1,0 +1,379 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SandwichCore &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="TransverseIsotropic" href="transverseisotropic.html" />
+    <link rel="prev" title="PlaneStrainDamage" href="PlaneStrainDamage.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SandwichCore</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#making-the-model-usable">Making the model usable</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">SandwichCore</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/sandwichcore.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sandwichcore">
+<h1>SandwichCore<a class="headerlink" href="#sandwichcore" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SandwichCore</span></code> is a three-dimensional linear-elastic material model for the
+core of a sandwich panel, such as a foam or honeycomb. The core is stiff in
+the thickness direction 3 and in transverse shear, and almost without
+stiffness in the plane of the panel. The model has a diagonal stiffness
+matrix: there is no Poisson coupling between the normal components.</p>
+<p><strong>In the current code no element in PyFEM can use this model</strong>, because it
+reads the strain from an attribute <code class="docutils literal notranslate"><span class="pre">eps</span></code> that none of the elements provides
+(see <a class="reference internal" href="#sandwichcore-restrictions">Restrictions</a>). For a core material in an
+analysis, use <a class="reference internal" href="transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a> or
+<a class="reference internal" href="isotropic.html"><span class="std std-doc">Isotropic</span></a> instead.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Linear elasticity is treated in Section 1.5 (pp. 23–25) of <em>Non-Linear
+Finite Element Analysis of Solids and Structures</em> (de Borst, Crisfield,
+Remmers and Verhoosel, 2nd edition, 2012). Sandwich cores have no section in
+the table of contents of the book, and the code does not name a source for
+this model.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>The material is linear elastic and orthotropic, with axis 3 normal to the
+faces of the panel. The in-plane stiffness of the core is neglected, as in
+the antiplane core idealisation of sandwich theory, but not set to zero:
+it is scaled down by a small <code class="docutils literal notranslate"><span class="pre">factor</span></code> <span class="math notranslate nohighlight">\(f\)</span>, so that the stiffness matrix
+stays regular. The strain is a six-component vector with engineering shear
+strains.</p>
+</section>
+<section id="constitutive-relation">
+<span id="sandwichcore-constitutive-relation"></span><h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The stress is <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}\)</span>
+with the diagonal matrix</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D} = \operatorname{diag}\left(
+f E_3,\ f E_3,\ E_3,\ \tfrac{1}{2} f \left(G_{13} + G_{23}\right),\
+G_{23},\ G_{13} \right) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(E_3\)</span> is the Young’s modulus in the thickness direction, <span class="math notranslate nohighlight">\(G_{13}\)</span> and
+<span class="math notranslate nohighlight">\(G_{23}\)</span> are the transverse shear moduli and <span class="math notranslate nohighlight">\(f\)</span> is <code class="docutils literal notranslate"><span class="pre">factor</span></code>. The components
+are uncoupled; the tangent is <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>.</p>
+<p>The positions of the shear moduli correspond to the component order
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 12,\ 23,\ 13\,]\)</span>, which is the order of the
+<a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a> element (see <a class="reference internal" href="../elements/sls.html#sls-output"><span class="std std-ref">Output</span></a> of <code class="docutils literal notranslate"><span class="pre">SLS</span></code>): the
+in-plane shear stiffness (position 4) is reduced, and the transverse shear
+components <span class="math notranslate nohighlight">\(23\)</span> and <span class="math notranslate nohighlight">\(13\)</span> get <span class="math notranslate nohighlight">\(G_{23}\)</span> and <span class="math notranslate nohighlight">\(G_{13}\)</span>. In the order
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 23,\ 13,\ 12\,]\)</span> of the continuum elements and of the
+output labels, the reduced term would act on <span class="math notranslate nohighlight">\(\gamma_{23}\)</span> and the in-plane
+shear <span class="math notranslate nohighlight">\(\gamma_{12}\)</span> would get <span class="math notranslate nohighlight">\(G_{13}\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> computes <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}\)</span>
+from the <strong>total</strong> strain <code class="docutils literal notranslate"><span class="pre">deformation.eps</span></code> (not <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code>)
+and returns <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> as the tangent.</p></li>
+<li><p>There are no history variables and no dissipation.</p></li>
+</ul>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<p>The output labels are <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, for the six
+stress components in the order in which the element passes the strain; see
+the remark on the shear order in
+<a class="reference internal" href="#sandwichcore-constitutive-relation">Constitutive relation</a>.</p>
+</section>
+<section id="restrictions">
+<span id="sandwichcore-restrictions"></span><h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>No element provides <code class="docutils literal notranslate"><span class="pre">eps</span></code>.</strong> All elements pass a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.kinematics.Kinematics</span></code> object, which has the
+attribute <code class="docutils literal notranslate"><span class="pre">strain</span></code> but no attribute <code class="docutils literal notranslate"><span class="pre">eps</span></code>. With <code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code> in
+3D and with <code class="docutils literal notranslate"><span class="pre">SLS</span></code>, the first call of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> stops with
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">'Kinematics'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'eps'</span></code> (checked with
+copies of <code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code> and
+<code class="docutils literal notranslate"><span class="pre">examples/elements/sls/sls_cantilever01.pro</span></code>).</p></li>
+<li><p><strong>Six components.</strong> The matrix is <span class="math notranslate nohighlight">\(6 \times 6\)</span>; the model is meant for 3D
+elements.</p></li>
+<li><p><strong>Parameters.</strong> There is no check. <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is positive definite when
+<span class="math notranslate nohighlight">\(E_3\)</span>, <span class="math notranslate nohighlight">\(G_{13}\)</span>, <span class="math notranslate nohighlight">\(G_{23}\)</span> and <span class="math notranslate nohighlight">\(f\)</span> are positive.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;SandwichCore&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E3</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_3\)</span> in the thickness direction, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G</span></code></p></td>
+<td><p>Default for the transverse shear moduli.</p></td>
+<td><p>Float</p></td>
+<td><p>Required unless both <code class="docutils literal notranslate"><span class="pre">G13</span></code> and <code class="docutils literal notranslate"><span class="pre">G23</span></code> are given; a missing <code class="docutils literal notranslate"><span class="pre">G</span></code> gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> in the constructor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G13</span></code></p></td>
+<td><p>Transverse shear modulus <span class="math notranslate nohighlight">\(G_{13}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">G</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G23</span></code></p></td>
+<td><p>Transverse shear modulus <span class="math notranslate nohighlight">\(G_{23}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">G</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">factor</span></code></p></td>
+<td><p>Reduction factor <span class="math notranslate nohighlight">\(f\)</span> of the in-plane normal and shear stiffness.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 0.001.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Other keys in the block are accepted without a message and are not used by
+the material.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses <code class="docutils literal notranslate"><span class="pre">SandwichCore</span></code>. This is an
+illustration of the material block; as explained above, it cannot be used
+with the elements of PyFEM in the current code:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type   = &quot;SandwichCore&quot;;
+  E3     = 100.0;
+  G13    = 20.0;
+  G23    = 10.0;
+  factor = 0.001;
+};
+</pre></div>
+</div>
+<p>For these values, the diagonal of <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is
+<span class="math notranslate nohighlight">\([0.1,\ 0.1,\ 100,\ 0.015,\ 10,\ 20]\)</span>.</p>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/SandwichCore.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.SandwichCore.SandwichCore</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code></p></td>
+<td><p>Calls <code class="docutils literal notranslate"><span class="pre">BaseMaterial.__init__</span></code>; sets the defaults of <code class="docutils literal notranslate"><span class="pre">factor</span></code>, <code class="docutils literal notranslate"><span class="pre">G13</span></code> and <code class="docutils literal notranslate"><span class="pre">G23</span></code> with <code class="docutils literal notranslate"><span class="pre">hasattr(</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">...</span> <span class="pre">)</span></code> after it; builds the diagonal <code class="docutils literal notranslate"><span class="pre">self.H</span></code> and <code class="docutils literal notranslate"><span class="pre">self.outLabels</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">deformation</span> <span class="pre">)</span></code></p></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(</span> <span class="pre">dot(</span> <span class="pre">self.H</span> <span class="pre">,</span> <span class="pre">deformation.eps</span> <span class="pre">)</span> <span class="pre">,</span> <span class="pre">self.H</span> <span class="pre">)</span></code> and stores the stress in <code class="docutils literal notranslate"><span class="pre">self.outData</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangent()</span></code></p></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">self.H</span></code>; not called by the elements or <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model has no history variables. The tangent is exact.</p>
+</section>
+<section id="making-the-model-usable">
+<h3>Making the model usable<a class="headerlink" href="#making-the-model-usable" title="Link to this heading"></a></h3>
+<p>Reading <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code> instead of <code class="docutils literal notranslate"><span class="pre">deformation.eps</span></code> in <code class="docutils literal notranslate"><span class="pre">getStress</span></code>
+would make the model work with the elements that pass six strain components
+(this is a change of the code and is not done in the current version). The
+positions of the shear moduli then fit the order of <code class="docutils literal notranslate"><span class="pre">SLS</span></code>; for the 3D
+continuum elements, positions 4 and 6 of <code class="docutils literal notranslate"><span class="pre">self.H</span></code> would have to be
+exchanged. See <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>
+for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>,
+<a class="reference internal" href="isotropic.html"><span class="std std-doc">Isotropic</span></a>: 3D linear-elastic models that work with the
+elements.</p></li>
+<li><p><a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a>: solid-like shell element with layers, and
+<a class="reference internal" href="multimaterial.html"><span class="std std-doc">MultiMaterial</span></a> for different materials per layer.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.5, pp. 23–25: elasticity.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="PlaneStrainDamage.html" class="btn btn-neutral float-left" title="PlaneStrainDamage" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="transverseisotropic.html" class="btn btn-neutral float-right" title="TransverseIsotropic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

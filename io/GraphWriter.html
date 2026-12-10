@@ -1,0 +1,655 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraphWriter &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="HDF5Writer" href="HDF5Writer.html" />
+    <link rel="prev" title="DataDump" href="DataDump.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">GraphWriter</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#columns">Columns</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#column-block">Column block</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-load-displacement-curve">Example 1: load-displacement curve</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-displacement-and-load-factor">Example 2: displacement and load factor</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-3-columns-without-a-block-scale-factor">Example 3: columns without a block, scale factor</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-4-nodal-stress-solver-status">Example 4: nodal stress, solver status</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-5-components-of-a-vector">Example 5: components of a vector</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constructor-and-run">Constructor and run</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globdat-attributes">globdat attributes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#extending">Extending</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="InputReader.html">InputReader</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">GraphWriter</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/GraphWriter.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="graphwriter">
+<h1>GraphWriter<a class="headerlink" href="#graphwriter" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> writes one line of numbers per step of the solver to a text
+file, for example the displacement and the force at a node, the load factor
+and the cycle number. The columns are chosen in the input file. The file is
+the basis for a load-displacement curve or a time history; with
+<code class="docutils literal notranslate"><span class="pre">onScreen</span> <span class="pre">=</span> <span class="pre">true</span></code> the module also plots the first two columns and saves
+the plot as a PNG file after every step. For the results at all nodes use
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> or <a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>, for the
+results along a line of nodes <a class="reference internal" href="ContourWriter.html"><span class="std std-doc">ContourWriter</span></a>.</p>
+<p>How output modules are activated, when they run and which data they can
+use is described in
+<a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a> on the
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> page. The PyFEM finite element library, of
+which the output modules are part, is introduced in Section 1.6
+(pp. 25–29) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition,
+2012).</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="columns">
+<span id="graphwriter-columns"></span><h3>Columns<a class="headerlink" href="#columns" title="Link to this heading"></a></h3>
+<p>The key <code class="docutils literal notranslate"><span class="pre">columns</span></code> lists the names of the columns. For every name, an
+optional block with the same name describes the quantity; without a block,
+the name itself is the quantity (<code class="docutils literal notranslate"><span class="pre">columns</span> <span class="pre">=</span> <span class="pre">[</span> <span class="pre">&quot;disp&quot;</span> <span class="pre">,</span> <span class="pre">&quot;load&quot;</span> <span class="pre">,</span> <span class="pre">&quot;cycle&quot;</span> <span class="pre">,</span> <span class="pre">&quot;lam&quot;</span> <span class="pre">];</span></code> with blocks for <code class="docutils literal notranslate"><span class="pre">disp</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code> only). The <code class="docutils literal notranslate"><span class="pre">type</span></code> in the block
+is the name of the quantity, the other keys select a value. For each column
+the module looks for the quantity in this order:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity (<code class="docutils literal notranslate"><span class="pre">type</span></code>)</p></th>
+<th class="head"><p>Keys</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A nodal output label, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">Tn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">node</span></code></p></td>
+<td><p>The nodal output at node <code class="docutils literal notranslate"><span class="pre">node</span></code>: the average over the integration points of the elements connected to the node.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A vector of <code class="docutils literal notranslate"><span class="pre">globdat</span></code>, for example <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">fint</span></code>, <code class="docutils literal notranslate"><span class="pre">fhat</span></code>, <code class="docutils literal notranslate"><span class="pre">Dstate</span></code>, <code class="docutils literal notranslate"><span class="pre">velo</span></code>, <code class="docutils literal notranslate"><span class="pre">acce</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">node</span></code>, <code class="docutils literal notranslate"><span class="pre">dof</span></code></p></td>
+<td><p>The value of DOF <code class="docutils literal notranslate"><span class="pre">dof</span></code> (for example <code class="docutils literal notranslate"><span class="pre">&quot;v&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rx&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;temp&quot;</span></code>) at node <code class="docutils literal notranslate"><span class="pre">node</span></code>. When <code class="docutils literal notranslate"><span class="pre">node</span></code> is a list of node IDs or the name of a node group, the sum over these nodes.</p></td>
+</tr>
+<tr class="row-even"><td><p>A vector of <code class="docutils literal notranslate"><span class="pre">globdat</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">comp</span></code></p></td>
+<td><p>Component <code class="docutils literal notranslate"><span class="pre">comp</span></code> (counted from 0) of the vector, for example of <code class="docutils literal notranslate"><span class="pre">equivStress</span></code> of the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE model</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Another attribute of <code class="docutils literal notranslate"><span class="pre">globdat</span></code>, for example <code class="docutils literal notranslate"><span class="pre">lam</span></code></p></td>
+<td><p></p></td>
+<td><p>The value of the attribute.</p></td>
+</tr>
+<tr class="row-even"><td><p>An attribute of <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code>: <code class="docutils literal notranslate"><span class="pre">cycle</span></code>, <code class="docutils literal notranslate"><span class="pre">iiter</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">dtime</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code></p></td>
+<td><p></p></td>
+<td><p>The value; <code class="docutils literal notranslate"><span class="pre">iiter</span></code> is the number of iterations of the step.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anything else</p></td>
+<td><p></p></td>
+<td><p>0.0, without a warning.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Every value is multiplied by <code class="docutils literal notranslate"><span class="pre">factor</span></code> (default 1.0), for example
+<code class="docutils literal notranslate"><span class="pre">factor</span> <span class="pre">=</span> <span class="pre">-1.0</span></code> to plot a downward displacement as positive. <code class="docutils literal notranslate"><span class="pre">state</span></code> is the
+displacement (or other DOF), and <code class="docutils literal notranslate"><span class="pre">fint</span></code> the internal force; at a node with
+a prescribed displacement <code class="docutils literal notranslate"><span class="pre">fint</span></code> is the reaction force, which is the usual
+choice for the load in a displacement-controlled analysis.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lam</span></code> is the load factor <code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code> of the solvers that set it
+(<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>,
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>,
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>,
+<a class="reference internal" href="../solvers/ReducedOrderSolver.html"><span class="std std-doc">ReducedOrderSolver</span></a>); with other solvers
+it is <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.lam</span></code>, which is 1.0.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<ul class="simple">
+<li><p>A nodal output label needs <code class="docutils literal notranslate"><span class="pre">node</span></code> with a single node ID; a list or a
+node group stops the analysis with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, and a column without
+<code class="docutils literal notranslate"><span class="pre">node</span></code> with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></li>
+<li><p>A vector of <code class="docutils literal notranslate"><span class="pre">globdat</span></code> without <code class="docutils literal notranslate"><span class="pre">node</span></code> or <code class="docutils literal notranslate"><span class="pre">comp</span></code> gives no new value: the
+column repeats the value of the previous column, or the analysis stops
+when it is the first column.</p></li>
+<li><p>A misspelled quantity gives a column of zeros.</p></li>
+</ul>
+</div>
+</section>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>The module writes a line:</p>
+<ol class="arabic simple">
+<li><p>once when it is created, before the first step of the solver, with the
+initial values (usually zeros; nodal output labels are 0.0 because no
+nodal output exists yet);</p></li>
+<li><p>after every step of the solver, including the last one.</p></li>
+</ol>
+<p>There is no <code class="docutils literal notranslate"><span class="pre">interval</span></code> key. For each line the module computes the value of
+every column as described in <a class="reference internal" href="#graphwriter-columns">Columns</a>, writes the
+values separated by spaces and flushes the file, so that it can be read
+during the analysis. With <code class="docutils literal notranslate"><span class="pre">onScreen</span> <span class="pre">=</span> <span class="pre">true</span></code> it then plots the second column
+against the first one in a matplotlib figure (red line with circles, axes
+labelled with the column names), updates the window and saves the figure.</p>
+</section>
+<section id="output">
+<span id="graphwriter-output"></span><h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.out</span></code>, or <code class="docutils literal notranslate"><span class="pre">filename</span></code></p></td>
+<td><p>One line per step plus the initial line. The values are written with full precision (Python <code class="docutils literal notranslate"><span class="pre">str</span></code>), separated by a space; there is no header line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.png</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">onScreen</span> <span class="pre">=</span> <span class="pre">true</span></code> only: the plot of the second column against the first, rewritten after every step. The name does not change with <code class="docutils literal notranslate"><span class="pre">filename</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code> is the name of the input file without <code class="docutils literal notranslate"><span class="pre">.pro</span></code>. For
+<a class="reference internal" href="#graphwriter-example-2">Example 2</a>, <code class="docutils literal notranslate"><span class="pre">NewtonRaphson.out</span></code> starts with:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0.0 0.0
+6.264172429025498 1.0
+7.4964076213365605 2.0
+7.9901441660134696 3.0
+8.275385211759987 4.0
+</pre></div>
+</div>
+<p>The file can be read with <code class="docutils literal notranslate"><span class="pre">numpy.loadtxt</span></code>. Two <code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> modules in one
+analysis need different <code class="docutils literal notranslate"><span class="pre">filename</span></code> keys, otherwise they write to the same
+file.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Module type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;GraphWriter&quot;</span></code> (or the block name).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">columns</span></code></p></td>
+<td><p>Names of the columns.</p></td>
+<td><p>Array</p></td>
+<td><p>Required; a missing key gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the module is created.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">onScreen</span></code></p></td>
+<td><p>Plot the first two columns and save the plot as <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.png</span></code>.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code>. Needs at least two columns.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">filename</span></code></p></td>
+<td><p>Name of the output file.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.out</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>First part of the file names.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default the input file name without <code class="docutils literal notranslate"><span class="pre">.pro</span></code>. Relative to the working directory.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extension</span></code></p></td>
+<td><p>Extension of the output file.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;.out&quot;</span></code>. Used only when <code class="docutils literal notranslate"><span class="pre">filename</span></code> is not given.</p></td>
+</tr>
+<tr class="row-even"><td><p><em>column name</em></p></td>
+<td><p>Description of one column.</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; see <a class="reference internal" href="#graphwriter-column-block">Column block</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="column-block">
+<span id="graphwriter-column-block"></span><h3>Column block<a class="headerlink" href="#column-block" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Quantity; see <a class="reference internal" href="#graphwriter-columns">Columns</a>.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default the column name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">node</span></code></p></td>
+<td><p>Node ID, list of node IDs, or name of a node group.</p></td>
+<td><p>Integer, Array or String</p></td>
+<td><p>Required for nodal output labels (a single ID) and for DOF values of a <code class="docutils literal notranslate"><span class="pre">globdat</span></code> vector.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dof</span></code></p></td>
+<td><p>DOF type, for example <code class="docutils literal notranslate"><span class="pre">&quot;u&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;v&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;w&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rx&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;temp&quot;</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">node</span></code> for a <code class="docutils literal notranslate"><span class="pre">globdat</span></code> vector.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">comp</span></code></p></td>
+<td><p>Component of a <code class="docutils literal notranslate"><span class="pre">globdat</span></code> vector, counted from 0.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; used when <code class="docutils literal notranslate"><span class="pre">node</span></code> is not given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">factor</span></code></p></td>
+<td><p>Scale factor.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-load-displacement-curve">
+<h3>Example 1: load-displacement curve<a class="headerlink" href="#example-1-load-displacement-curve" title="Link to this heading"></a></h3>
+<p>The cantilever beam of Section 3.6 (pp. 103–105) of the book records the
+displacement and the reaction force at node 48. The block is called
+<code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> and has no <code class="docutils literal notranslate"><span class="pre">type</span></code> key, so its name is the type. From
+<a class="reference download internal" download="" href="../_downloads/243ad5f1cddaffe3cbf3ced6546cbb88/cantilever8.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/cantilever8.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [ &quot;GraphWriter&quot; ];
+
+GraphWriter =
+{
+  columns = [ &quot;disp&quot; , &quot;load&quot; ];
+
+  disp =
+  {
+    type = &quot;state&quot;;
+    node = 48;
+    dof  = &#39;v&#39;;
+  };
+
+  load =
+  {
+    type = &quot;fint&quot;;
+    node = 48;
+    dof  = &#39;v&#39;;
+  };
+};
+</pre></div>
+</div>
+<p>The file is <code class="docutils literal notranslate"><span class="pre">cantilever8.out</span></code>.</p>
+</section>
+<section id="example-2-displacement-and-load-factor">
+<span id="graphwriter-example-2"></span><h3>Example 2: displacement and load factor<a class="headerlink" href="#example-2-displacement-and-load-factor" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/8157412c5533ae4aa621fba354747146/NewtonRaphson.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/NewtonRaphson.pro</span></code></span></a>,
+with <a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> and 20 load steps:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>graph =
+{
+  type = &quot;GraphWriter&quot;;
+
+  columns = [ &quot;disp&quot; , &quot;load&quot; ];
+
+  disp =
+  {
+    type = &quot;state&quot;;
+    node = 21;
+    dof  = &quot;v&quot;;
+  };
+
+  load =
+  {
+    type = &quot;lam&quot;;
+  };
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">NewtonRaphson.out</span></code> has 21 lines: the initial line and one line per load
+step (see <a class="reference internal" href="#graphwriter-output">Output</a>).</p>
+</section>
+<section id="example-3-columns-without-a-block-scale-factor">
+<h3>Example 3: columns without a block, scale factor<a class="headerlink" href="#example-3-columns-without-a-block-scale-factor" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/21bf6669798043870a1b3eb2636492b4/ShallowtrussRiks.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch04/ShallowtrussRiks.pro</span></code></span></a>,
+a shallow truss with <a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>; <code class="docutils literal notranslate"><span class="pre">cycle</span></code> and
+<code class="docutils literal notranslate"><span class="pre">lam</span></code> need no block:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>graph =
+{
+  type = &quot;GraphWriter&quot;;
+
+  columns = [ &quot;disp&quot; , &quot;load&quot; , &quot;cycle&quot; , &quot;lam&quot; ];
+
+  disp =
+  {
+    type = &quot;state&quot;;
+    node = 4;
+    dof  = &#39;v&#39;;
+    factor = -1.0;
+  };
+
+  load =
+  {
+    type = &quot;fint&quot;;
+    node = 4;
+    dof  = &#39;v&#39;;
+    factor = -1.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-4-nodal-stress-solver-status">
+<h3>Example 4: nodal stress, solver status<a class="headerlink" href="#example-4-nodal-stress-solver-status" title="Link to this heading"></a></h3>
+<p>From <a class="reference download internal" download="" href="../_downloads/7c38006aa6ac34ff11e1edfd9abfb6c9/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest.pro</span></code></span></a>, a peel
+test with <a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>graph =
+{
+  type = &quot;GraphWriter&quot;;
+
+  onScreen = False;
+
+  columns = [&quot;disp&quot;,&quot;load&quot;,&quot;stress&quot;,&quot;lam&quot;,&quot;cycle&quot;,&quot;iiter&quot;];
+
+  disp =
+  {
+    type = &quot;state&quot;;
+    node = 246;
+    dof  = &quot;v&quot;;
+  };
+
+  load =
+  {
+    type = &quot;fint&quot;;
+    node = 246;
+    dof  = &quot;v&quot;;
+  };
+
+  stress =
+  {
+    type = &quot;S22&quot;;
+    node = 159;
+  }
+};
+</pre></div>
+</div>
+<p>The column <code class="docutils literal notranslate"><span class="pre">stress</span></code> is the nodal stress <span class="math notranslate nohighlight">\(\sigma_{yy}\)</span> at node 159, <code class="docutils literal notranslate"><span class="pre">iiter</span></code>
+the number of iterations of the step. The first lines of <code class="docutils literal notranslate"><span class="pre">PeelTest.out</span></code>
+are:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0.0 0.0 0.0 1.0 0.0 0.0
+0.008582516849402418 0.009919461364320814 0.027254118355334 0.9919461364320802 1.0 1.0
+0.025696361008890074 0.029252121655406978 0.08167745957105538 2.9252121655407 2.0 1.0
+</pre></div>
+</div>
+</section>
+<section id="example-5-components-of-a-vector">
+<h3>Example 5: components of a vector<a class="headerlink" href="#example-5-components-of-a-vector" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE model</span></a> stores the homogenised stress and strain
+in <code class="docutils literal notranslate"><span class="pre">globdat.equivStress</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat.equivStrain</span></code>; <code class="docutils literal notranslate"><span class="pre">comp</span></code> selects a
+component. From
+<a class="reference download internal" download="" href="../_downloads/99c18ac4bdc34f7822752dd4bc7c7754/rve_test_periodic.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test_periodic.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>graph =
+{
+  type = &quot;GraphWriter&quot;;
+
+  columns = [ &quot;sxx&quot; , &quot;exx&quot; ];
+
+  sxx =
+  {
+    type = &quot;equivStress&quot;;
+    comp = 0;
+  };
+
+  exx =
+  {
+    type = &quot;equivStrain&quot;;
+    comp = 0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Explicit dynamics, Section 5.3 (pp. 149–152) of the book:
+<a class="reference download internal" download="" href="../_downloads/f6ab7f86dcad7fcad24cea90c9ccc169/StressWave_20x20.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch05/StressWave_20x20.pro</span></code></span></a>,
+with the nodal stress <code class="docutils literal notranslate"><span class="pre">S22</span></code> and the time <code class="docutils literal notranslate"><span class="pre">time</span></code>. The file has
+<code class="docutils literal notranslate"><span class="pre">onscreen</span> <span class="pre">=</span> <span class="pre">true</span></code>, which is ignored (the key is <code class="docutils literal notranslate"><span class="pre">onScreen</span></code>).</p></li>
+<li><p>Beams, Section 9.2 (pp. 317–321) of the book:
+<a class="reference download internal" download="" href="../_downloads/e5f94ef35a87ec9fcb6272bc047e7769/KirchhoffEuler.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/KirchhoffEuler.pro</span></code></span></a>;
+frames:
+<a class="reference download internal" download="" href="../_downloads/91aaa4eb69f04750aadf7ec1779437bf/Frame.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/Frame.pro</span></code></span></a>.</p></li>
+<li><p>Rotational DOFs:
+<a class="reference download internal" download="" href="../_downloads/c2899fcde44453d46ebf6d49b65d8c4c/cantilever_torsion.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/beam3D/cantilever_torsion.pro</span></code></span></a>.</p></li>
+<li><p>Peel tests and delamination:
+<a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/25774b075e93d847a5262784e1738717/delam_buckling100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling100.pro</span></code></span></a>.</p></li>
+<li><p>Crystal plasticity with the time as a column:
+<a class="reference download internal" download="" href="../_downloads/717009a8d8f82e3d8873a880062f16e7/simple_tension.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/simple_tension.pro</span></code></span></a>.
+<a class="reference download internal" download="" href="../_downloads/8f2d4d85bdb0add6312fb0eddd74d8e5/oriented_shear.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/oriented_shear.pro</span></code></span></a>
+also has a column of type <code class="docutils literal notranslate"><span class="pre">&quot;material&quot;</span></code> with the keys <code class="docutils literal notranslate"><span class="pre">label</span></code>, <code class="docutils literal notranslate"><span class="pre">elem</span></code> and
+<code class="docutils literal notranslate"><span class="pre">point</span></code>; this is not supported and gives zeros.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="graphwriter-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/io/GraphWriter.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.GraphWriter.GraphWriter</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Plotting with <code class="docutils literal notranslate"><span class="pre">matplotlib.pyplot</span></code>.</p></li>
+</ul>
+</section>
+<section id="constructor-and-run">
+<h3>Constructor and run<a class="headerlink" href="#constructor-and-run" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The constructor sets the defaults <code class="docutils literal notranslate"><span class="pre">prefix</span></code>, <code class="docutils literal notranslate"><span class="pre">extension</span></code> and <code class="docutils literal notranslate"><span class="pre">onScreen</span></code>
+before <code class="docutils literal notranslate"><span class="pre">BaseModule.__init__</span></code>, then builds <code class="docutils literal notranslate"><span class="pre">self.columndata</span></code>: one
+<code class="docutils literal notranslate"><span class="pre">Properties</span></code> object per column, from the block of that name or empty,
+with defaults for <code class="docutils literal notranslate"><span class="pre">type</span></code> (the column name) and <code class="docutils literal notranslate"><span class="pre">factor</span></code> (1.0). A string
+<code class="docutils literal notranslate"><span class="pre">node</span></code> is replaced by the list of node IDs of that node group.</p></li>
+<li><p>It opens the output file (twice; the first handle is not closed), creates
+the figure when <code class="docutils literal notranslate"><span class="pre">onScreen</span></code> is set, and calls <code class="docutils literal notranslate"><span class="pre">run</span></code> once, which writes the
+initial line.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run</span></code> evaluates the columns in the order of the table in
+<a class="reference internal" href="#graphwriter-columns">Columns</a>, writes the line and flushes the file.</p></li>
+</ul>
+</section>
+<section id="globdat-attributes">
+<h3>globdat attributes<a class="headerlink" href="#globdat-attributes" title="Link to this heading"></a></h3>
+<p>The module reads <code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.nodes.groups</span></code> (constructor),
+<code class="docutils literal notranslate"><span class="pre">globdat.outputNames</span></code> with <code class="docutils literal notranslate"><span class="pre">globdat.getData</span></code>, any attribute named by a
+column, <code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat.active</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">onScreen</span></code> it sets <code class="docutils literal notranslate"><span class="pre">globdat.onScreen</span> <span class="pre">=</span> <span class="pre">True</span></code>, which no other code reads.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The test <code class="docutils literal notranslate"><span class="pre">col.type</span> <span class="pre">in</span> <span class="pre">globdat.outputNames</span></code> is done twice; the second
+branch can never be reached.</p></li>
+<li><p>For a nodal output label, <code class="docutils literal notranslate"><span class="pre">getData(</span> <span class="pre">col.type</span> <span class="pre">,</span> <span class="pre">col.node</span> <span class="pre">)</span></code> works for a
+single node ID. For a list, <code class="docutils literal notranslate"><span class="pre">getData</span></code> treats the entries as positions in
+the node list, not as node IDs, and returns a list, which cannot be
+multiplied by <code class="docutils literal notranslate"><span class="pre">factor</span></code>.</p></li>
+<li><p>A vector without <code class="docutils literal notranslate"><span class="pre">node</span></code> and <code class="docutils literal notranslate"><span class="pre">comp</span></code> leaves the local variable <code class="docutils literal notranslate"><span class="pre">data</span></code>
+unchanged.</p></li>
+<li><p>At the end of the analysis <code class="docutils literal notranslate"><span class="pre">self.outfile.close</span></code> is referenced without
+parentheses, so the file is not closed explicitly; it is flushed after
+every line.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">onScreen</span></code>, <code class="docutils literal notranslate"><span class="pre">plt.pause</span></code> opens a window when the matplotlib backend is
+interactive. Set <code class="docutils literal notranslate"><span class="pre">MPLBACKEND=Agg</span></code> to only write the PNG file, for example
+on a server.</p></li>
+</ul>
+</section>
+<section id="extending">
+<h3>Extending<a class="headerlink" href="#extending" title="Link to this heading"></a></h3>
+<p>A new kind of column is a new branch in <code class="docutils literal notranslate"><span class="pre">run</span></code>; the keys of the column block
+are available as attributes of <code class="docutils literal notranslate"><span class="pre">col</span></code>. See
+<a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">developing I/O modules</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a>.</p></li>
+<li><p><a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a>, <a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>,
+<a class="reference internal" href="ContourWriter.html"><span class="std std-doc">ContourWriter</span></a>, <a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a>.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>,
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>: solvers whose load factor <code class="docutils literal notranslate"><span class="pre">lam</span></code>
+is usually plotted.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
+<li><p>Section 3.6, pp. 103–105: the cantilever beam of Example 1.</p></li>
+<li><p>Section 5.3, pp. 149–152: the stress wave example.</p></li>
+<li><p>Section 9.2, pp. 317–321: the Kirchhoff beam examples.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="DataDump.html" class="btn btn-neutral float-left" title="DataDump" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="HDF5Writer.html" class="btn btn-neutral float-right" title="HDF5Writer" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

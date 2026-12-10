@@ -1,0 +1,439 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinearSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ModalSolver" href="ModalSolver.html" />
+    <link rel="prev" title="ExplicitSolver" href="ExplicitSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">LinearSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/LinearSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="linearsolver">
+<h1>LinearSolver<a class="headerlink" href="#linearsolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> solves a linear problem in one step: it assembles the
+stiffness matrix and the external force vector once, solves the system of
+equations with the prescribed displacements, and ends the analysis. It is
+the solver for linear-elastic analyses with small displacements, such as the
+patch tests, plate and shell benchmarks and the homogenisation of a
+representative volume element.</p>
+<p>The solver does not iterate and does not check equilibrium. For non-linear
+material models or geometrically non-linear elements, use
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>; its page also describes how
+<a class="reference internal" href="NonlinearSolver.html#nonlinearsolver-selection"><span class="std std-ref">solvers are selected</span></a> and how
+<a class="reference internal" href="NonlinearSolver.html#nonlinearsolver-loads"><span class="std std-ref">loads and prescribed displacements</span></a>
+are given in the mesh file.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>A linear finite element code with prescribed displacements is described in
+Section 2.6 (pp. 53–62) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012).</p>
+<p><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> solves</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}\,\mathbf{a} = \lambda\,\hat{\mathbf{f}} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is the stiffness matrix, <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> the vector of
+nodal displacements, <span class="math notranslate nohighlight">\(\hat{\mathbf{f}}\)</span> the vector of external forces of the
+mesh file and <span class="math notranslate nohighlight">\(\lambda\)</span> the load factor, which is 1 in a stand-alone
+analysis. With the prescribed displacements <span class="math notranslate nohighlight">\(\mathbf{a}_\mathrm{p}\)</span> and the
+free degrees of freedom <span class="math notranslate nohighlight">\(\mathbf{a}_\mathrm{f}\)</span>, the system is solved for the
+free degrees of freedom only:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{\mathrm{ff}}\,\mathbf{a}_{\mathrm{f}} =
+\hat{\mathbf{f}}_{\mathrm{f}} - \mathbf{K}_{\mathrm{fp}}\,\mathbf{a}_{\mathrm{p}} .\]</div>
+<p>The internal force vector <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}} = \mathbf{K}\mathbf{a}\)</span>
+is then computed again from the solution. At the free degrees of freedom it
+equals the external forces; at the prescribed degrees of freedom it contains
+the reaction forces.</p>
+<p>The solution is the total displacement vector, computed with the stiffness
+matrix of the initial state. It is the exact solution of a linear problem
+that starts from a stress-free state; a non-linear problem is linearised once
+and not corrected. The incremental-iterative methods of Section 2.4
+(pp. 41–50) of the book are implemented in
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>One call of <code class="docutils literal notranslate"><span class="pre">run</span></code>:</p>
+<ol class="arabic simple">
+<li><p>Increase the step number by one.</p></li>
+<li><p>Call the <code class="docutils literal notranslate"><span class="pre">prepare</span></code> action of the models (see the
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">models overview</span></a>).</p></li>
+<li><p>Assemble the stiffness matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> at the current state and the
+external force vector <span class="math notranslate nohighlight">\(\lambda\hat{\mathbf{f}}\)</span> (plus the contributions of
+elements that compute an external force, such as
+<a class="reference internal" href="../elements/distributedload.html"><span class="std std-doc">DistributedLoad</span></a>).</p></li>
+<li><p>Solve <span class="math notranslate nohighlight">\(\mathbf{K}\,\mathbf{a} = \mathbf{f}_{\mathrm{ext}}\)</span> with the
+prescribed displacements; the solution replaces the displacements
+<code class="docutils literal notranslate"><span class="pre">globdat.state</span></code>, and the difference with the previous displacements is
+stored in <code class="docutils literal notranslate"><span class="pre">globdat.Dstate</span></code>.</p></li>
+<li><p>Assemble the internal force vector at the new displacements.</p></li>
+<li><p>Call the <code class="docutils literal notranslate"><span class="pre">commit</span></code> method of the elements and models, and commit the
+history of the material models.</p></li>
+<li><p>End the analysis.</p></li>
+</ol>
+<p>The prescribed displacements are the values of <code class="docutils literal notranslate"><span class="pre">&lt;NodeConstraints&gt;</span></code> in the
+mesh file, times their factor, which is 1 in a stand-alone analysis.</p>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<p>There is no convergence check: the solver performs one step and sets
+<code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>. The output modules then write the results of this
+step, and the analysis ends. In a <a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>, the next
+solver continues from this state.</p>
+<p>The solver does not set a time step: the time increment is 0 unless another
+solver of a <a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a> has set it. Elements that divide
+by the time increment, such as the thermal elements, therefore stop with a
+<code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code> under <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>The solver writes no files; the output modules in <code class="docutils literal notranslate"><span class="pre">outputModules</span></code> write the
+results once. The log contains only a header and the elapsed time:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>    LinearSolver
+  ...
+    Elapsed time (this step).. : 1.2e-02 sec.
+</pre></div>
+</div>
+<p>After the step, <code class="docutils literal notranslate"><span class="pre">globdat</span></code> contains the displacements (<code class="docutils literal notranslate"><span class="pre">state</span></code>), the internal
+force vector (<code class="docutils literal notranslate"><span class="pre">fint</span></code>, with the reaction forces) and the stiffness matrix
+(<code class="docutils literal notranslate"><span class="pre">K</span></code>). The load factor <code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code> is not set; a
+<a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> column with <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;lam&quot;</span></code> then writes
+the load factor of the solver status, 1.0.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;LinearSolver&quot;</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The solver has no other parameters; any other key in the block is ignored.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test-with-prescribed-displacements">
+<h3>Example 1: patch test with prescribed displacements<a class="headerlink" href="#example-1-patch-test-with-prescribed-displacements" title="Link to this heading"></a></h3>
+<p>The patch tests of Section 2.6 of the book. From
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;LinearSolver&quot;;
+};
+</pre></div>
+</div>
+<p>The mesh file
+<a class="reference download internal" download="" href="../_downloads/ac6126acf1969a464e10c30061bc4594/PatchTest4.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">PatchTest4.dat</span></code></span></a> prescribes the
+displacements of the four corner nodes and has no external forces:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+ u[0] = 0.0;
+ v[0] = 0.0;
+ u[1]    = 2.4e-4;
+ v[1] = 1.2e-4;
+ u[22] = 3.0e-4;
+ v[22] = 2.4e-4;
+ u[3] = 6.0e-5;
+ v[3] = 1.2e-4;
+&lt;/NodeConstraints&gt;
+
+&lt;ExternalForces&gt;
+
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+<p>The solution is a state of constant strain: the
+<a class="reference internal" href="../io/OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> of the file prints the same stresses
+in all nodes, and the internal forces <code class="docutils literal notranslate"><span class="pre">fint-u</span></code> and <code class="docutils literal notranslate"><span class="pre">fint-v</span></code> are zero at the
+interior nodes and equal to the reaction forces at the corner nodes. The
+same solver block is used with three-node triangles
+(<a class="reference download internal" download="" href="../_downloads/16022e7f1d9cad88b09c13d6cdec5b20/PatchTest3.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest3.pro</span></code></span></a>),
+eight- and nine-node quadrilaterals
+(<a class="reference download internal" download="" href="../_downloads/e579b2171305dde15eda52fed7079f6b/PatchTest8.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/dc09252a69ea11440e6f60601dcacba1/PatchTest9.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest9.pro</span></code></span></a>) and
+in 3D
+(<a class="reference download internal" download="" href="../_downloads/6051990224fbad42d444a87d42dcfe8a/PatchTest8_3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code></span></a>).</p>
+</section>
+<section id="example-2-external-forces">
+<h3>Example 2: external forces<a class="headerlink" href="#example-2-external-forces" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/cf0d4c81228e2ede82e4d1f46078c866/plate_cantilever01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/plate/plate_cantilever01.pro</span></code></span></a>,
+a cantilever of <a class="reference internal" href="../elements/plate.html"><span class="std std-doc">Plate</span></a> elements. The solver block is
+the same; the mesh file clamps nodes 0 and 5 and loads nodes 4 and 9:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;ExternalForces&gt;
+  w[4] = 0.1;
+  w[9] = 0.1;
+&lt;/ExternalForces&gt;
+</pre></div>
+</div>
+</section>
+<section id="example-3-a-representative-volume-element">
+<h3>Example 3: a representative volume element<a class="headerlink" href="#example-3-a-representative-volume-element" title="Link to this heading"></a></h3>
+<p>Models can take part in a linear analysis. From
+<a class="reference download internal" download="" href="../_downloads/05e5d66433145801d3f8c6566f69004b/rve_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.pro</span></code></span></a>,
+where the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model applies a macroscopic strain that is
+scaled by the load factor, here 1:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>models = [&quot;rve&quot;];
+
+rve =
+{
+  type = &quot;RVE&quot;;
+  unitStrain = [0.034,0.15,0.01];
+};
+
+solver =
+{
+  type = &quot;LinearSolver&quot;;
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Elements:
+<a class="reference download internal" download="" href="../_downloads/a4d6885de0b5ad7feda1ef0b3deb4ae0/axisymmetric_smallstrain4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/axisymmetric/axisymmetric_smallstrain4.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/c6ee3138f86b045680f24fece90d3410/plate_cantilever02.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/plate/plate_cantilever02.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/511484ed89fa2633c8269162c2fa18b7/clamped_bending.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/reissnermindlin/linear/clamped_bending.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8ca5184e0c94b59b636264d6208e6019/sls_cantilever02.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/sls/sls_cantilever02.pro</span></code></span></a>.</p></li>
+<li><p>3D meshes from Gmsh:
+<a class="reference download internal" download="" href="../_downloads/b8a4895a94b4327f8f1211bfd6ad6b09/twist.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/twist.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/95f6a9971f28843a57374e1cac371c27/two_fibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/two_fibres.pro</span></code></span></a>.</p></li>
+<li><p>Representative volume elements:
+<a class="reference download internal" download="" href="../_downloads/99c18ac4bdc34f7822752dd4bc7c7754/rve_test_periodic.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test_periodic.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/15bb6f96b6484bb87d0dde09d33629e9/rve_test_prescribed.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test_prescribed.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/c515d5e7ab95d5957fef463489af5a8c/twofibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/composite/twofibres.pro</span></code></span></a>.</p></li>
+<li><p>Two linear solves in sequence:
+<a class="reference download internal" download="" href="../_downloads/5ed339b20c94a114a8cc77123621f59d/multisolver_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/multisolver/multisolver_test01.pro</span></code></span></a>;
+see <a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/LinearSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.LinearSolver.LinearSolver</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Assembly: <code class="docutils literal notranslate"><span class="pre">prepare</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>,
+<code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code> and <code class="docutils literal notranslate"><span class="pre">commit</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/fem/Assembly.py</span></code>.</p></li>
+<li><p>The constrained solve is <code class="docutils literal notranslate"><span class="pre">globdat.dofs.solve(</span> <span class="pre">K</span> <span class="pre">,</span> <span class="pre">fext</span> <span class="pre">)</span></code>
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">pyfem.fem.DofSpace.DofSpace.solve()</span></code>); see the
+<a class="reference internal" href="NonlinearSolver.html#nonlinearsolver-developer-notes"><span class="std std-ref">developer notes of NonlinearSolver</span></a>
+for the <code class="docutils literal notranslate"><span class="pre">Constrainer</span></code> and the selection of the solver.</p></li>
+</ul>
+</section>
+<section id="order-of-calls">
+<h3>Order of calls<a class="headerlink" href="#order-of-calls" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">writeHeader</span></code>, <code class="docutils literal notranslate"><span class="pre">solverStatus.increaseStep</span></code>, <code class="docutils literal notranslate"><span class="pre">prepare</span></code> (models),
+<code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs.solve</span></code>,
+<code class="docutils literal notranslate"><span class="pre">assembleInternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">commit</span></code> (elements and models),
+<code class="docutils literal notranslate"><span class="pre">globdat.elements.commitHistory</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>, <code class="docutils literal notranslate"><span class="pre">writeFooter</span></code>.
+Unlike <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, the material history is committed <em>after</em> the
+<code class="docutils literal notranslate"><span class="pre">commit</span></code> hooks.</p>
+</section>
+<section id="data-in-globdat">
+<h3>Data in globdat<a class="headerlink" href="#data-in-globdat" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Read</p></th>
+<th class="head"><p>Written</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solverStatus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lam</span></code> (through <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code>), <code class="docutils literal notranslate"><span class="pre">dtime</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">increaseStep()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p>as the initial state for the assembly</p></td>
+<td><p>replaced by a new array with the solution</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dstate</span></code></p></td>
+<td><p></p></td>
+<td><p>replaced by <code class="docutils literal notranslate"><span class="pre">state</span> <span class="pre">-</span> <span class="pre">state0</span></code> (not reset to zero)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fhat</span></code></p></td>
+<td><p>through <code class="docutils literal notranslate"><span class="pre">assembleExternalForce</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">K</span></code>, <code class="docutils literal notranslate"><span class="pre">fint</span></code></p></td>
+<td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K</span></code> of the initial state, <code class="docutils literal notranslate"><span class="pre">fint</span></code> of the solution</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">active</span></code></p></td>
+<td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dofs.solve</span></code> returns the <em>total</em> solution of <span class="math notranslate nohighlight">\(\mathbf{K}\mathbf{a} =
+\mathbf{f}_{\mathrm{ext}}\)</span>; the internal force of the current state is not
+subtracted. After another solver in a <a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>, the
+result is not an increment on top of the current state.</p></li>
+<li><p>The prescribed values are multiplied by the constraint factor of the
+<code class="docutils literal notranslate"><span class="pre">Constrainer</span></code>, which is 1.0 after reading the input. A
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> sets this factor to zero after each
+iteration, so a <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> that follows it in a <code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> solves
+with zero prescribed displacements.</p></li>
+<li><p>The load factor is <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.lam</span></code>, initially 1.0. A preceding
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> changes it.</p></li>
+<li><p>The attribute <code class="docutils literal notranslate"><span class="pre">self.fext</span></code>, set in the constructor, is not used.</p></li>
+</ul>
+</section>
+<section id="deriving">
+<h3>Deriving<a class="headerlink" href="#deriving" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> is the simplest solver and a starting point for a new one; see
+<a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">developing solvers</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: incremental-iterative analysis,
+loads and prescribed displacements.</p></li>
+<li><p><a class="reference internal" href="MultiSolver.html"><span class="std std-doc">MultiSolver</span></a>: several solvers in sequence.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>: the element
+of the patch tests.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>: all solvers.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.4, pp. 41–50: incremental-iterative analysis (not used by this
+solver).</p></li>
+<li><p>Section 2.6, pp. 53–62: a linear finite element code with displacement
+control and the patch tests.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ExplicitSolver.html" class="btn btn-neutral float-left" title="ExplicitSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ModalSolver.html" class="btn btn-neutral float-right" title="ModalSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

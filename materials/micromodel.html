@@ -1,0 +1,684 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroModel &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MultiMaterial" href="multimaterial.html" />
+    <link rel="prev" title="IsotropicHardeningPlasticity" href="isotropichardeningplasticity.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MicroModel</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#micro-boundary-conditions">Micro boundary conditions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#homogenised-stress-and-tangent">Homogenised stress and tangent</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#export-of-micro-problems">Export of micro problems</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#micro-problem">Micro problem</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-one-macro-element-with-a-damaging-rve">Example 1: one macro element with a damaging RVE</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-bending-with-a-fibre-microstructure">Example 2: bending with a fibre microstructure</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#data-exchange-with-the-rve-model">Data exchange with the RVE model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deformation-object">Deformation object</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deriving-a-variant">Deriving a variant</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">MicroModel</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/micromodel.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="micromodel">
+<h1>MicroModel<a class="headerlink" href="#micromodel" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">MicroModel</span></code> is a multiscale (FE²) material model: the stress at every
+integration point of the macro-scale model follows from a complete
+finite element analysis of a micro-scale representative volume element
+(RVE). The micro problem is an ordinary PyFEM input file with the
+<a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model, which applies the macro-scale strain to the
+RVE with periodic (or prescribed) boundary conditions and returns the
+homogenised stress and tangent. Any element groups and material models can
+be used in the micro problem, for example fibres and matrix with different
+elastic properties, or a damage model.</p>
+<p>The model is 2D only: it is used with
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> elements in a 2D
+mesh and returns three stress components. Every macro integration point
+holds its own copy of the micro problem, so the model is expensive; use it
+for small macro meshes.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Multiscale analysis by computational homogenisation is not treated in
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012). The FE² approach was
+introduced by F. Feyel and J.-L. Chaboche, “FE² multiscale approach for
+modelling the elastoviscoplastic behaviour of long fibre SiC/Ti composite
+materials”, <em>Computer Methods in Applied Mechanics and Engineering</em> 183
+(2000) 309–330.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Strains are small. The macro strain and stress vectors are
+<span class="math notranslate nohighlight">\(\bar{\boldsymbol{\varepsilon}} = [\bar{\varepsilon}_{xx},\
+\bar{\varepsilon}_{yy},\ \bar{\gamma}_{xy}]^{\mathrm{T}}\)</span> and
+<span class="math notranslate nohighlight">\(\bar{\boldsymbol{\sigma}} = [\bar{\sigma}_{xx},\ \bar{\sigma}_{yy},\
+\bar{\sigma}_{xy}]^{\mathrm{T}}\)</span>. The RVE is a rectangle of width <span class="math notranslate nohighlight">\(L_x\)</span> and
+height <span class="math notranslate nohighlight">\(L_y\)</span>, meshed with matching nodes on opposite sides. Whether the
+analysis is plane stress or plane strain follows from the materials of the
+micro problem.</p>
+</section>
+<section id="micro-boundary-conditions">
+<h3>Micro boundary conditions<a class="headerlink" href="#micro-boundary-conditions" title="Link to this heading"></a></h3>
+<p>The macro strain increment <span class="math notranslate nohighlight">\(\Delta\bar{\boldsymbol{\varepsilon}}\)</span> of the
+integration point (the increment since the last converged macro step) is
+applied to the micro problem in its last converged state. With periodic
+boundary conditions, the bottom-left corner node is fixed, and with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\Delta\mathbf{u}_{12} =
+\begin{bmatrix} L_x\,\Delta\bar{\varepsilon}_{xx} \\
+                \tfrac{1}{2} L_x\,\Delta\bar{\gamma}_{xy} \end{bmatrix} ,
+\qquad
+\Delta\mathbf{u}_{14} =
+\begin{bmatrix} \tfrac{1}{2} L_y\,\Delta\bar{\gamma}_{xy} \\
+                L_y\,\Delta\bar{\varepsilon}_{yy} \end{bmatrix} ,\end{split}\]</div>
+<p>the other three corners get the displacement increments
+<span class="math notranslate nohighlight">\(\Delta\mathbf{u}_{12}\)</span> (bottom right), <span class="math notranslate nohighlight">\(\Delta\mathbf{u}_{14}\)</span> (top left)
+and <span class="math notranslate nohighlight">\(\Delta\mathbf{u}_{12} + \Delta\mathbf{u}_{14}\)</span> (top right), and the
+other boundary nodes are coupled to the node on the opposite side:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u}_{\mathrm{right}} = \mathbf{u}_{\mathrm{left}} + \Delta\mathbf{u}_{12} ,
+\qquad
+\mathbf{u}_{\mathrm{top}} = \mathbf{u}_{\mathrm{bottom}} + \Delta\mathbf{u}_{14}\]</div>
+<p>(in incremental form). With <code class="docutils literal notranslate"><span class="pre">boundaryType</span> <span class="pre">=</span> <span class="pre">&quot;Prescribed&quot;</span></code> in the <code class="docutils literal notranslate"><span class="pre">rve</span></code>
+block, all boundary nodes instead follow the linear displacement field of
+the strain. See <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a>.</p>
+</section>
+<section id="homogenised-stress-and-tangent">
+<h3>Homogenised stress and tangent<a class="headerlink" href="#homogenised-stress-and-tangent" title="Link to this heading"></a></h3>
+<p>After the micro problem has converged, the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model
+computes the macro stress from the internal forces <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> of the
+boundary nodes:</p>
+<div class="math notranslate nohighlight">
+\[\bar{\sigma}_{xx} = \frac{1}{L_y} \sum_{\mathrm{right}} f_x ,
+\qquad
+\bar{\sigma}_{yy} = \frac{1}{L_x} \sum_{\mathrm{top}} f_y ,
+\qquad
+\bar{\sigma}_{xy} = \frac{1}{L_y} \sum_{\mathrm{top}} f_x .\]</div>
+<p>The sums include the corner nodes of the groups. For <span class="math notranslate nohighlight">\(\bar{\sigma}_{xy}\)</span> the
+code divides the force on the top side (length <span class="math notranslate nohighlight">\(L_x\)</span>) by <span class="math notranslate nohighlight">\(L_y\)</span>; this is
+correct only for a square RVE.</p>
+<p>The macro tangent <span class="math notranslate nohighlight">\(\bar{\mathbf{D}} = \partial\bar{\boldsymbol{\sigma}} /
+\partial\bar{\boldsymbol{\varepsilon}}\)</span> follows from the micro stiffness
+matrix <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> of the converged state: for each unit strain
+<span class="math notranslate nohighlight">\(\bar{\boldsymbol{\varepsilon}} = \mathbf{e}_j\)</span>, the model solves
+<span class="math notranslate nohighlight">\(\mathbf{K}\,\mathbf{u} = \mathbf{0}\)</span> with the boundary conditions of that
+strain, and column <span class="math notranslate nohighlight">\(j\)</span> of <span class="math notranslate nohighlight">\(\bar{\mathbf{D}}\)</span> is the stress computed from
+<span class="math notranslate nohighlight">\(\mathbf{K}\,\mathbf{u}\)</span> with the formulas above. This tangent is as
+consistent as the tangents of the micro materials.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Set-up.</strong> For every integration point the constructor reads the micro
+input file <code class="docutils literal notranslate"><span class="pre">rveFile</span></code> (mesh, element groups, models) and keeps it as the
+<em>committed</em> micro state.</p></li>
+<li><p><strong>Stress.</strong> <code class="docutils literal notranslate"><span class="pre">getStress</span></code> uses the strain increment <code class="docutils literal notranslate"><span class="pre">deformation.dstrain</span></code>.
+It copies the committed micro state, sets <code class="docutils literal notranslate"><span class="pre">unitStrain</span></code> of the RVE model to
+the increment and runs one step of a
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> on the copy
+(<code class="docutils literal notranslate"><span class="pre">loadTable</span> <span class="pre">=</span> <span class="pre">[1.0]</span></code>). It returns the homogenised stress <code class="docutils literal notranslate"><span class="pre">equivStress</span></code> of
+the RVE model and, as tangent, <code class="docutils literal notranslate"><span class="pre">equivTangent</span></code>. The result is kept as the
+<em>trial</em> micro state.</p></li>
+<li><p><strong>Finite-difference tangent.</strong> Only when the micro problem provides no
+<code class="docutils literal notranslate"><span class="pre">equivTangent</span></code>, the tangent is computed by three more micro solves, each
+with one strain component increased by <code class="docutils literal notranslate"><span class="pre">perturbation</span></code>. The RVE model
+always provides <code class="docutils literal notranslate"><span class="pre">equivTangent</span></code>, so this branch is not used with the micro
+problems of the examples.</p></li>
+<li><p><strong>History.</strong> The complete micro problem (displacements, material history
+of all micro integration points) is the history. <code class="docutils literal notranslate"><span class="pre">commitHistory</span></code>, called
+after convergence of the macro step, makes the trial state the committed
+state. Every macro iteration restarts from the committed state.</p></li>
+<li><p><strong>Micro solver.</strong> The <code class="docutils literal notranslate"><span class="pre">solver</span></code> block of the micro file is replaced: the
+micro problem is always solved with <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, with <code class="docutils literal notranslate"><span class="pre">tol</span></code> and
+<code class="docutils literal notranslate"><span class="pre">iterMax</span></code> from the micro <code class="docutils literal notranslate"><span class="pre">solver</span></code> block (defaults <code class="docutils literal notranslate"><span class="pre">1.0e-6</span></code> and 20). When a
+micro problem does not converge, <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> raises
+<code class="docutils literal notranslate"><span class="pre">Newton-Raphson</span> <span class="pre">iterations</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">converge!</span></code> and the macro analysis
+stops.</p></li>
+<li><p><strong>Cost.</strong> Every call of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> is one micro analysis, so each
+assembly of the macro model costs one micro analysis per macro integration
+point. In addition, every macro element reads the micro file once more
+(see <a class="reference internal" href="#micromodel-developer-notes">Developer notes</a>). A run of
+<code class="docutils literal notranslate"><span class="pre">macro_bending.pro</span></code> (4 macro elements, 16 integration points) read the
+micro file 21 times and solved 32 micro problems.</p></li>
+<li><p><strong>Dissipation.</strong> Not computed.</p></li>
+</ul>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Output label</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar{\sigma}_{xx}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar{\sigma}_{yy}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S22</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar{\sigma}_{xy}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Quantities of the micro problem (for example the damage of a
+<a class="reference internal" href="PlaneStrainDamage.html"><span class="std std-doc">PlaneStrainDamage</span></a> micro material) are not passed to
+the macro output. They can be inspected by exporting selected micro
+problems.</p>
+</section>
+<section id="export-of-micro-problems">
+<span id="micromodel-export"></span><h3>Export of micro problems<a class="headerlink" href="#export-of-micro-problems" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">exportSamples</span></code>, selected micro problems are written after every
+converged macro step (in <code class="docutils literal notranslate"><span class="pre">commitHistory</span></code>). A <em>sample</em> is an integration
+point, numbered from 0 within each macro element, in the order of the
+element’s integration loop. <code class="docutils literal notranslate"><span class="pre">exportSamples</span> <span class="pre">=</span> <span class="pre">[0]</span></code> therefore selects the
+first integration point of <em>every</em> macro element.</p>
+<p>The file names start with <code class="docutils literal notranslate"><span class="pre">exportPrefix</span></code> when it is given. Otherwise the
+prefix is</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;directory of rveFile&gt;/&lt;stem of rveFile&gt;_gp&lt;sample&gt;_macro_t&lt;macro step&gt;
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">exportFormat</span> <span class="pre">=</span> <span class="pre">&quot;vtu&quot;</span></code> the <a class="reference internal" href="../io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a> writes
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_t&lt;step&gt;.vtu</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.pvd</span></code>; with <code class="docutils literal notranslate"><span class="pre">&quot;h5&quot;</span></code> the
+<a class="reference internal" href="../io/HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a> writes <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.h5</span></code>. For sample 0 of
+<code class="docutils literal notranslate"><span class="pre">micro_rve.pro</span></code> after macro step 1, the files are
+<code class="docutils literal notranslate"><span class="pre">micro_rve_gp0_macro_t1.pvd</span></code> and <code class="docutils literal notranslate"><span class="pre">micro_rve_gp0_macro_t1_t1.vtu</span></code>. The
+prefix contains neither the element number nor, with <code class="docutils literal notranslate"><span class="pre">exportPrefix</span></code>, the
+sample or the step: in a mesh with more than one element, the exports of
+the same sample number in different elements overwrite each other.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>2D only: the element must pass three strain components and the dimension
+(<code class="docutils literal notranslate"><span class="pre">rank</span></code>) must be 2, otherwise the constructor raises
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> or <code class="docutils literal notranslate"><span class="pre">getStress</span></code> a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+<li><p>The element must provide the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>, as
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> does.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rveFile</span></code> is resolved relative to the current working directory, not
+relative to the macro input file: run the analysis from the directory for
+which the path is written (see the examples).</p></li>
+<li><p>The micro problem must define the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model; see
+<a class="reference internal" href="#micromodel-micro-problem">Micro problem</a>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">outputModules</span></code> of the micro file are not used; output of the micro
+problems is written only through <code class="docutils literal notranslate"><span class="pre">exportSamples</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;MicroModel&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rveFile</span></code></p></td>
+<td><p>Path of the micro-scale input file (<code class="docutils literal notranslate"><span class="pre">.pro</span></code>), relative to the working directory.</p></td>
+<td><p>String</p></td>
+<td><p>Required; checked in the constructor.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perturbation</span></code></p></td>
+<td><p>Strain perturbation of the finite-difference tangent.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0e-7</span></code>. Used only when the micro problem provides no <code class="docutils literal notranslate"><span class="pre">equivTangent</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exportSamples</span></code></p></td>
+<td><p>Samples (integration points) whose micro problem is exported: a list of sample numbers, one number, or <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default: no export. See <a class="reference internal" href="#micromodel-export">Export</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exportFormat</span></code></p></td>
+<td><p>Export format: <code class="docutils literal notranslate"><span class="pre">&quot;vtu&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;vtk&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;h5&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;hdf5&quot;</span></code>), or a list such as <code class="docutils literal notranslate"><span class="pre">[&quot;vtu&quot;,&quot;h5&quot;]</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;vtu&quot;</span></code>. Other values raise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> at the first export.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exportPrefix</span></code></p></td>
+<td><p>Prefix of the exported file names.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default: generated from <code class="docutils literal notranslate"><span class="pre">rveFile</span></code>, see <a class="reference internal" href="#micromodel-export">Export</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="micro-problem">
+<span id="micromodel-micro-problem"></span><h3>Micro problem<a class="headerlink" href="#micro-problem" title="Link to this heading"></a></h3>
+<p>The file <code class="docutils literal notranslate"><span class="pre">rveFile</span></code> is a complete PyFEM input file with an <code class="docutils literal notranslate"><span class="pre">input</span></code> mesh file
+and element groups with their materials. In addition:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">models</span></code></p></td>
+<td><p>Must contain <code class="docutils literal notranslate"><span class="pre">&quot;rve&quot;</span></code>.</p></td>
+<td><p>Required; otherwise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rve</span></code></p></td>
+<td><p>Block with <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;RVE&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">boundaryType</span></code> and <code class="docutils literal notranslate"><span class="pre">unitStrain</span></code>.</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">unitStrain</span></code> must be present with three values (the RVE model checks this), but its value is replaced by the macro strain increment.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solver</span></code></p></td>
+<td><p>Only <code class="docutils literal notranslate"><span class="pre">tol</span></code> and <code class="docutils literal notranslate"><span class="pre">iterMax</span></code> are read.</p></td>
+<td><p>Optional; defaults <code class="docutils literal notranslate"><span class="pre">1.0e-6</span></code> and 20.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The mesh must contain the node groups <code class="docutils literal notranslate"><span class="pre">Left</span></code>, <code class="docutils literal notranslate"><span class="pre">Right</span></code>, <code class="docutils literal notranslate"><span class="pre">Top</span></code> and <code class="docutils literal notranslate"><span class="pre">Bottom</span></code>,
+read by the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model. Opposite groups must have nodes at
+matching positions.</p>
+</section>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> reads the mass
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code> from the material block, only for analyses that need the mass
+matrix. <code class="docutils literal notranslate"><span class="pre">MicroModel</span></code> does not homogenise a density.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>Both examples are in <code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/</span></code>. They are solved in
+one macro step.</p>
+<section id="example-1-one-macro-element-with-a-damaging-rve">
+<h3>Example 1: one macro element with a damaging RVE<a class="headerlink" href="#example-1-one-macro-element-with-a-damaging-rve" title="Link to this heading"></a></h3>
+<p>The macro problem
+<a class="reference download internal" download="" href="../_downloads/d2766ed27efb0f54e21e7ecbc257dfd0/macro_fe2.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/macro_fe2.pro</span></code></span></a>
+is a single four-node element, the unit square, stretched in the
+<span class="math notranslate nohighlight">\(x\)</span>-direction by a prescribed displacement of <span class="math notranslate nohighlight">\(2\times10^{-3}\)</span>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MacroElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;MicroModel&quot;;
+    rveFile = &quot;examples/materials/micromodel/micro_rve.pro&quot;;
+    perturbation = 1.0e-7;
+    exportSamples = [0];
+  };
+};
+
+solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+  tol = 1.0e-6;
+  iterMax = 12;
+  maxCycle = 1;
+  loadTable = [1.0];
+};
+</pre></div>
+</div>
+<p>The micro problem
+<a class="reference download internal" download="" href="../_downloads/0a1380a80488a310f7ba0508045c2fe4/micro_rve.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/micro_rve.pro</span></code></span></a>
+is a square RVE of four elements of
+<a class="reference internal" href="PlaneStrainDamage.html"><span class="std std-doc">PlaneStrainDamage</span></a> material with periodic boundary
+conditions:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>models = [&quot;rve&quot;];
+
+rve =
+{
+  type = &quot;RVE&quot;;
+  boundaryType = &quot;Periodic&quot;;
+  unitStrain = [0.0,0.0,0.0];
+};
+
+solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+  tol = 1.0e-8;
+  iterMax = 30;
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">rveFile</span></code> is written relative to the root of the repository, so the
+analysis must be run from there:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>examples/materials/micromodel/macro_fe2.pro
+</pre></div>
+</div>
+<p>A run gives a homogenised stress <span class="math notranslate nohighlight">\(\bar{\sigma}_{xx} \approx 0.20\)</span>, about a
+tenth of the elastic value, because the micro material is damaged. The
+micro problem of sample 0 is exported next to <code class="docutils literal notranslate"><span class="pre">micro_rve.pro</span></code>, as
+<code class="docutils literal notranslate"><span class="pre">micro_rve_gp0_macro_t1.pvd</span></code> and <code class="docutils literal notranslate"><span class="pre">micro_rve_gp0_macro_t1_t1.vtu</span></code>.</p>
+</section>
+<section id="example-2-bending-with-a-fibre-microstructure">
+<h3>Example 2: bending with a fibre microstructure<a class="headerlink" href="#example-2-bending-with-a-fibre-microstructure" title="Link to this heading"></a></h3>
+<p>The macro problem
+<a class="reference download internal" download="" href="../_downloads/ef863201b140219b66851f55f3de6333/macro_bending.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/macro_bending.pro</span></code></span></a>
+is a cantilever of four elements, clamped on the left and loaded by
+opposite horizontal forces at the top and bottom of the free end:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MacroElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;MicroModel&quot;;
+    rveFile = &quot;micro_rve_fibres.pro&quot;;
+    perturbation = 1.0e-7;
+  };
+};
+</pre></div>
+</div>
+<p>The micro problem
+<a class="reference download internal" download="" href="../_downloads/42c1a5e11f601d999bae52777b20995a/micro_rve_fibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/micro_rve_fibres.pro</span></code></span></a>
+is a square RVE with fibres in an epoxy matrix, both
+<a class="reference internal" href="planestress.html"><span class="std std-doc">PlaneStress</span></a>, with the Gmsh mesh
+<code class="docutils literal notranslate"><span class="pre">examples/models/rve/composite/fibre.msh</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Fibre =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E = 1.0e5;
+    nu = 0.22;
+  };
+};
+
+Epoxy =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E = 1.0e4;
+    nu = 0.30;
+  };
+};
+
+models = [&quot;rve&quot;];
+
+rve =
+{
+  type = &quot;RVE&quot;;
+  boundaryType = &quot;Periodic&quot;;
+  unitStrain = [0.0,0.0,0.0];
+};
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">rveFile</span></code> is relative to the example directory, so the analysis must
+be run from there:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/materials/micromodel
+pyfem<span class="w"> </span>macro_bending.pro
+</pre></div>
+</div>
+<p>A run took about 35 seconds. Because the micro materials are linear, the
+macro step converges in one iteration.</p>
+</section>
+</section>
+<section id="developer-notes">
+<span id="micromodel-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/MicroModel.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MicroModel.MicroModel</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>Uses <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.models.RVE.RVE</span></code> in the micro problem,
+<code class="docutils literal notranslate"><span class="pre">InputRead</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.io.InputReader.InputRead()</span></code>) to read it,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.Solver.Solver</span></code> to solve it, and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.MeshWriter.MeshWriter</span></code> and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.HDF5Writer.HDF5Writer</span></code> for the export.</p></li>
+<li><p>Overrides the constructor, <code class="docutils literal notranslate"><span class="pre">getStress</span></code> and <code class="docutils literal notranslate"><span class="pre">commitHistory</span></code>. Other methods:
+<code class="docutils literal notranslate"><span class="pre">_readMicroProblem</span></code>, <code class="docutils literal notranslate"><span class="pre">_buildSolverProps</span></code>, <code class="docutils literal notranslate"><span class="pre">_solveMicroProblem</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_computeTangent</span></code>, <code class="docutils literal notranslate"><span class="pre">storeMicroModel</span></code> and helpers for the export.</p></li>
+</ul>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MicroModel</span></code> does not use <code class="docutils literal notranslate"><span class="pre">setHistoryParameter</span></code>. Its history is the micro
+problem itself:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Content</p></th>
+<th class="head"><p>Initial value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_committed_state</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;props&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;globdat&quot;:</span> <span class="pre">...}</span></code> of the micro problem after the last converged macro step.</p></td>
+<td><p>As read from <code class="docutils literal notranslate"><span class="pre">rveFile</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_trial_state</span></code></p></td>
+<td><p>The same, after the last call of <code class="docutils literal notranslate"><span class="pre">getStress</span></code>.</p></td>
+<td><p>A deep copy of <code class="docutils literal notranslate"><span class="pre">_committed_state</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Every call of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> deep-copies <code class="docutils literal notranslate"><span class="pre">_committed_state</span></code>, so the cost of a
+call includes copying the complete micro problem.</p>
+</section>
+<section id="data-exchange-with-the-rve-model">
+<h3>Data exchange with the RVE model<a class="headerlink" href="#data-exchange-with-the-rve-model" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">_solveMicroProblem</span></code> sets <code class="docutils literal notranslate"><span class="pre">props.rve.unitStrain</span></code> and the attribute
+<code class="docutils literal notranslate"><span class="pre">unitStrain</span></code> of every model in <code class="docutils literal notranslate"><span class="pre">globdat.models.modelss</span></code> that has one, resets
+<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code> (cycle, time, load factor, iteration counter) and
+creates a new constrainer. The RVE model applies the constraints in its
+<code class="docutils literal notranslate"><span class="pre">prepare</span></code> hook with <code class="docutils literal notranslate"><span class="pre">strain</span> <span class="pre">=</span> <span class="pre">unitStrain</span> <span class="pre">*</span> <span class="pre">lam</span></code>, where the micro solver sets
+<code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">=</span> <span class="pre">1</span></code> and the constraint factor to 1 in the single step. In its
+<code class="docutils literal notranslate"><span class="pre">commit</span></code> hook the RVE model stores <code class="docutils literal notranslate"><span class="pre">equivStress</span></code>, <code class="docutils literal notranslate"><span class="pre">equivStrain</span></code> and
+<code class="docutils literal notranslate"><span class="pre">equivTangent</span></code> in the micro <code class="docutils literal notranslate"><span class="pre">globdat</span></code>, which <code class="docutils literal notranslate"><span class="pre">getStress</span></code> reads.</p>
+</section>
+<section id="deformation-object">
+<h3>Deformation object<a class="headerlink" href="#deformation-object" title="Link to this heading"></a></h3>
+<p>The element must provide <code class="docutils literal notranslate"><span class="pre">deformation.dstrain</span></code> with three components; the
+total strain is not used.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager.__init__</span></code> creates one material instance
+(<code class="docutils literal notranslate"><span class="pre">self.material</span></code>) that is never used for a stress evaluation. For
+<code class="docutils literal notranslate"><span class="pre">MicroModel</span></code> this instance reads the micro file, so every macro element
+reads it once more than it has integration points.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sampleID</span></code> comes from <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> and is the index of the
+integration point within one element, so it does not identify an
+integration point in the mesh; see
+<a class="reference internal" href="#micromodel-export">Export</a>. A key <code class="docutils literal notranslate"><span class="pre">sampleID</span></code> in the input is
+overwritten.</p></li>
+<li><p>Every <code class="docutils literal notranslate"><span class="pre">InputRead</span></code> of the micro file writes the log header of a new PyFEM
+analysis, so the log of a macro analysis contains one header per micro
+problem that is read.</p></li>
+<li><p>The finite-difference tangent of <code class="docutils literal notranslate"><span class="pre">_computeTangent</span></code> is a forward
+difference that is reached only when the micro <code class="docutils literal notranslate"><span class="pre">globdat</span></code> has no
+<code class="docutils literal notranslate"><span class="pre">equivTangent</span></code>.</p></li>
+</ul>
+</section>
+<section id="deriving-a-variant">
+<h3>Deriving a variant<a class="headerlink" href="#deriving-a-variant" title="Link to this heading"></a></h3>
+<p>A 3D version needs an RVE model for three-dimensional periodic boundary
+conditions and six strain components; the structure of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> and
+<code class="docutils literal notranslate"><span class="pre">commitHistory</span></code> can stay. See
+<a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a>: the model that applies the macro strain to the
+micro problem.</p></li>
+<li><p><a class="reference internal" href="PlaneStrainDamage.html"><span class="std std-doc">PlaneStrainDamage</span></a> and
+<a class="reference internal" href="planestress.html"><span class="std std-doc">PlaneStress</span></a>: the micro materials of the examples.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>: the macro
+and micro element of the examples.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: the solver of the
+macro and micro problems.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="isotropichardeningplasticity.html" class="btn btn-neutral float-left" title="IsotropicHardeningPlasticity" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="multimaterial.html" class="btn btn-neutral float-right" title="MultiMaterial" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,718 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beam3D &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="BeamLin" href="beamlin.html" />
+    <link rel="prev" title="ThermoSurface" href="thermosurface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">Beam3D</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/beam3d.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="beam3d">
+<h1>Beam3D<a class="headerlink" href="#beam3d" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">Beam3D</span></code> element is a straight two-node beam element in three
+dimensions for large displacements and large rotations. It accounts for
+axial deformation, transverse shear, bending about two axes and torsion. The
+mesh must be three-dimensional (three coordinates per node), and every node
+has six degrees of freedom: the displacements <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code> and the rotations
+<code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, all in global axes. The section is described by six
+stiffnesses (or a <span class="math notranslate nohighlight">\(6 \times 6\)</span> section matrix) and the material is linear
+elastic: the element has no <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+<p>For beams in a plane, see <a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>,
+<a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>, <a class="reference internal" href="beamlin.html"><span class="std std-doc">BeamLin</span></a> and
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>. All structural elements are listed in the
+<a class="reference internal" href="overview.html"><span class="std std-doc">elements overview</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Beams are the subject of Chapter 9 of <em>Non-Linear Finite Element Analysis of
+Solids and Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd
+edition, 2012). Section 9.5 (pp. 333–341) of the book treats a
+three-dimensional beam element, but as an isoparametric degenerate continuum
+element. <code class="docutils literal notranslate"><span class="pre">Beam3D</span></code> uses a different formulation: the geometrically exact rod
+model of Simo, with the rotation of the cross-section updated by the
+exponential map at every integration point (Simo, 1985; Simo and Vu-Quoc,
+1986). The equations below are those of the code.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element has a local triad <span class="math notranslate nohighlight">\((\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)\)</span>
+that is built once from the initial coordinates and then kept fixed. The axis
+<span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span> points from node 1 to node 2; <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> (the local <span class="math notranslate nohighlight">\(x\)</span>
+axis) and <span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_3 \times \mathbf{e}_1\)</span> (the local <span class="math notranslate nohighlight">\(y\)</span>
+axis) span the cross-section (see <a class="reference internal" href="#beam3d-local-axes">Local axes</a>). All
+quantities below are components in this triad.</p>
+<p>Let <span class="math notranslate nohighlight">\(s \in [0, L]\)</span> be the arc length along the initial axis. The position of
+the axis is <span class="math notranslate nohighlight">\(\boldsymbol{\varphi}(s) = \boldsymbol{\varphi}_0(s) +
+\mathbf{u}(s)\)</span>, with <span class="math notranslate nohighlight">\(\boldsymbol{\varphi}_0' = \mathbf{e}_3\)</span>, so that</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varphi}' = \mathbf{e}_3 + \mathbf{u}' .\]</div>
+<p>The orientation of the cross-section is the rotation matrix
+<span class="math notranslate nohighlight">\(\boldsymbol{\Lambda}\)</span>, which maps the initial triad to the current one.
+Within a load step, it is updated with the incremental rotation vector
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Lambda} = \exp(\hat{\boldsymbol{\theta}})\,\boldsymbol{\Lambda}_n ,
+\qquad
+\exp(\hat{\boldsymbol{\theta}}) = \mathbf{I}
+  + \frac{\sin\theta}{\theta}\,\hat{\boldsymbol{\theta}}
+  + \frac{1-\cos\theta}{\theta^2}\,\hat{\boldsymbol{\theta}}^2 ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\theta = |\boldsymbol{\theta}|\)</span>, <span class="math notranslate nohighlight">\(\hat{\boldsymbol{\theta}}\)</span> is the
+skew-symmetric matrix with <span class="math notranslate nohighlight">\(\hat{\boldsymbol{\theta}}\,\mathbf{a} =
+\boldsymbol{\theta} \times \mathbf{a}\)</span>, and <span class="math notranslate nohighlight">\(\boldsymbol{\Lambda}_n\)</span> is the
+rotation at the end of the previous step. The spatial curvature
+<span class="math notranslate nohighlight">\(\boldsymbol{\omega}\)</span> is updated in the same way,</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\omega} = \exp(\hat{\boldsymbol{\theta}})
+  \left( \boldsymbol{\omega}_n + \frac{\sin\theta}{\theta}\,\boldsymbol{\theta}'
+  + \frac{1-\cos\theta}{\theta^2}\,\boldsymbol{\theta}' \times \boldsymbol{\theta}
+  + \frac{\theta-\sin\theta}{\theta^3}\,
+    (\boldsymbol{\theta}\cdot\boldsymbol{\theta}')\,\boldsymbol{\theta} \right) .\]</div>
+<p>The material strain measures are the axial and shear strains
+<span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> and the curvatures <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Gamma} = \boldsymbol{\Lambda}^{\mathrm{T}}\boldsymbol{\varphi}'
+  - \mathbf{e}_3 ,
+\qquad
+\mathbf{K} = \boldsymbol{\Lambda}^{\mathrm{T}}\boldsymbol{\omega} .\]</div>
+<p><span class="math notranslate nohighlight">\(\Gamma_1\)</span> and <span class="math notranslate nohighlight">\(\Gamma_2\)</span> are the shear strains in the local <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span>
+directions and <span class="math notranslate nohighlight">\(\Gamma_3\)</span> is the axial strain; <span class="math notranslate nohighlight">\(K_1\)</span> and <span class="math notranslate nohighlight">\(K_2\)</span> are the
+bending curvatures about the local <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span> axes and <span class="math notranslate nohighlight">\(K_3\)</span> is the twist.</p>
+</section>
+<section id="section-law">
+<h3>Section law<a class="headerlink" href="#section-law" title="Link to this heading"></a></h3>
+<p>The section resultants follow from a constant section stiffness matrix
+<span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, ordered as <span class="math notranslate nohighlight">\([\Gamma_1, \Gamma_2, \Gamma_3, K_1, K_2, K_3]\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{bmatrix} \mathbf{N} \\ \mathbf{M} \end{bmatrix}
+= \begin{bmatrix} \mathbf{C}_{\Gamma} &amp; \mathbf{0} \\
+                  \mathbf{0} &amp; \mathbf{C}_{K} \end{bmatrix}
+\begin{bmatrix} \boldsymbol{\Gamma} \\ \mathbf{K} \end{bmatrix},
+\qquad
+\mathbf{C} = \mathrm{diag}\left( GA_y,\, GA_z,\, EA,\, EI_y,\, EI_z,\, GJ
+\right)\end{split}\]</div>
+<p>for the scalar input. The spatial resultants are <span class="math notranslate nohighlight">\(\mathbf{n} =
+\boldsymbol{\Lambda}\mathbf{N}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{m} =
+\boldsymbol{\Lambda}\mathbf{M}\)</span>. With <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>, the two
+<span class="math notranslate nohighlight">\(3 \times 3\)</span> blocks <span class="math notranslate nohighlight">\(\mathbf{C}_{\Gamma}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{C}_{K}\)</span> may be full,
+but the blocks that couple <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> must be
+zero (see
+<a class="reference internal" href="#beam3d-element-shapes-and-integration">Element shapes and integration</a>).</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The internal virtual work of the beam is</p>
+<div class="math notranslate nohighlight">
+\[\delta W_{\mathrm{int}} = \int_0^L \left[ \mathbf{n} \cdot
+  \left( \delta\mathbf{u}' - \delta\boldsymbol{\theta} \times
+  \boldsymbol{\varphi}' \right)
+  + \mathbf{m} \cdot \delta\boldsymbol{\theta}' \right] \mathrm{d}s ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\delta\boldsymbol{\theta}\)</span> the variation of the rotation, and it must
+equal the virtual work of the nodal forces and moments.</p>
+</section>
+<section id="discretisation">
+<span id="beam3d-discretisation"></span><h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The displacements and the incremental rotations are interpolated linearly,
+<span class="math notranslate nohighlight">\(\mathbf{u} = \sum_a N_a \mathbf{u}_a\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\theta} = \sum_a N_a
+\Delta\boldsymbol{\theta}_a\)</span>, with <span class="math notranslate nohighlight">\(N_{1,2} = \frac{1}{2}(1 \mp \xi)\)</span> and
+<span class="math notranslate nohighlight">\(N_a' = \mp 1/L\)</span>. The nodal internal force vector (forces and moments) is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{f}_a = \int_0^L \boldsymbol{\Xi}_a
+  \begin{bmatrix} \mathbf{n} \\ \mathbf{m} \end{bmatrix} \mathrm{d}s ,
+\qquad
+\boldsymbol{\Xi}_a = \begin{bmatrix} N_a'\,\mathbf{I} &amp; \mathbf{0} \\
+  -N_a\,\hat{\boldsymbol{\varphi}}' &amp; N_a'\,\mathbf{I} \end{bmatrix} .\end{split}\]</div>
+<p>The tangent stiffness matrix is the sum of a material and a geometric part:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{K}_{ab} = \int_0^L \boldsymbol{\Xi}_a\,\mathbf{c}\,
+  \boldsymbol{\Xi}_b^{\mathrm{T}}\,\mathrm{d}s
+  + \int_0^L \boldsymbol{\Psi}_a\,\mathbf{B}\,
+  \boldsymbol{\Psi}_b^{\mathrm{T}}\,\mathrm{d}s ,
+\qquad
+\mathbf{c} = \boldsymbol{\Pi}\,\mathbf{C}\,\boldsymbol{\Pi}^{\mathrm{T}},
+\quad
+\boldsymbol{\Pi} = \begin{bmatrix} \boldsymbol{\Lambda} &amp; \mathbf{0} \\
+  \mathbf{0} &amp; \boldsymbol{\Lambda} \end{bmatrix},\end{split}\]</div>
+<p>with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\Psi}_a = \begin{bmatrix}
+  N_a'\,\mathbf{I} &amp; \mathbf{0} &amp; \mathbf{0} \\
+  \mathbf{0} &amp; N_a'\,\mathbf{I} &amp; N_a\,\mathbf{I} \end{bmatrix},
+\qquad
+\mathbf{B} = \begin{bmatrix}
+  \mathbf{0} &amp; \mathbf{0} &amp; -\hat{\mathbf{n}} \\
+  \mathbf{0} &amp; \mathbf{0} &amp; -\hat{\mathbf{m}} \\
+  \hat{\mathbf{n}} &amp; \mathbf{0} &amp;
+  \mathbf{n} \otimes \boldsymbol{\varphi}'
+  - (\mathbf{n}\cdot\boldsymbol{\varphi}')\,\mathbf{I} \end{bmatrix} .\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(\mathbf{B}\)</span> is not symmetric, so the tangent stiffness matrix is in general
+not symmetric. It is the linearisation with respect to superposed rotation
+increments, not with respect to the additive rotation degrees of freedom; at
+finite rotations it differs slightly from the derivative of the internal
+force with respect to <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">rz</span></code>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D, 2 nodes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Gamma_1, \Gamma_2, \Gamma_3, K_1, K_2, K_3\)</span></p></td>
+<td><p>none</p></td>
+</tr>
+</tbody>
+</table>
+<p>The degrees of freedom are global components. The element transforms them
+to the local triad, computes the local force vector and stiffness matrix, and
+transforms these back. The rotational degrees of freedom are the sums of the
+rotation increments of all steps; for finite rotations about more than one
+axis this sum is not the rotation vector of the total rotation, which is
+stored inside the element.</p>
+</section>
+<section id="local-axes">
+<span id="beam3d-local-axes"></span><h3>Local axes<a class="headerlink" href="#local-axes" title="Link to this heading"></a></h3>
+<p>The local triad is built from the initial coordinates at the first call of
+the element:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span> is the unit vector from node 1 to node 2;</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> is the vector <code class="docutils literal notranslate"><span class="pre">orientation</span></code>, normalised, minus its
+component along <span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span>;</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_3 \times \mathbf{e}_1\)</span>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">orientation</span></code> must have three components, must be non-zero and must not be
+parallel to the beam axis; otherwise the element stops with an error.
+Without <code class="docutils literal notranslate"><span class="pre">orientation</span></code>, the global <span class="math notranslate nohighlight">\(z\)</span> axis is used, or the global <span class="math notranslate nohighlight">\(x\)</span> axis
+when <span class="math notranslate nohighlight">\(|\mathbf{e}_3 \cdot \mathbf{e}_z| &gt; 0.99\)</span>. For example, a beam along
+the global <span class="math notranslate nohighlight">\(x\)</span> axis without <code class="docutils literal notranslate"><span class="pre">orientation</span></code> has <span class="math notranslate nohighlight">\(\mathbf{e}_1 = \mathbf{e}_z\)</span>
+and <span class="math notranslate nohighlight">\(\mathbf{e}_2 = -\mathbf{e}_y\)</span>.</p>
+<p>The element stops with an error when the element length is zero or when the
+nodal coordinates change after the triad has been built.</p>
+</section>
+<section id="element-shapes-and-integration">
+<span id="beam3d-element-shapes-and-integration"></span><h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>2</p></td>
+<td><p>straight line</p></td>
+<td><p>3: 1 for <span class="math notranslate nohighlight">\(\mathbf{C}_{\Gamma}\)</span>, 2 for <span class="math notranslate nohighlight">\(\mathbf{C}_{K}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>The element does its own integration and does not use
+<code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>. It has three integration points:</p>
+<ul class="simple">
+<li><p>two Gauss points at <span class="math notranslate nohighlight">\(\xi = \pm 1/\sqrt{3}\)</span>, each with weight <span class="math notranslate nohighlight">\(L/2\)</span>, where
+only the curvature block <span class="math notranslate nohighlight">\(\mathbf{C}_{K}\)</span> is evaluated (bending and
+torsion);</p></li>
+<li><p>one point at <span class="math notranslate nohighlight">\(\xi = 0\)</span> with weight <span class="math notranslate nohighlight">\(L\)</span>, where only the block
+<span class="math notranslate nohighlight">\(\mathbf{C}_{\Gamma}\)</span> is evaluated (shear and axial force). This reduced
+integration of the shear terms avoids shear locking.</p></li>
+</ul>
+<p>Because each block is evaluated at different points, a coupling between
+<span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> in <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code> cannot be
+represented; the element stops with an error when one of the off-diagonal
+<span class="math notranslate nohighlight">\(3 \times 3\)</span> blocks has a norm larger than <span class="math notranslate nohighlight">\(10^{-12}\)</span>.</p>
+</section>
+<section id="element-computations">
+<span id="beam3d-element-computations"></span><h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force.</strong> <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes the
+internal force vector and the tangent stiffness matrix of
+<a class="reference internal" href="#beam3d-discretisation">Discretisation</a>; <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> computes only
+the internal force. The total displacements (<code class="docutils literal notranslate"><span class="pre">state</span></code>) give
+<span class="math notranslate nohighlight">\(\boldsymbol{\varphi}'\)</span>, the step increment of the rotations (<code class="docutils literal notranslate"><span class="pre">Dstate</span></code>)
+gives <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span>.</p></li>
+<li><p><strong>Rotation update.</strong> The rotation <span class="math notranslate nohighlight">\(\boldsymbol{\Lambda}\)</span> and the curvature
+<span class="math notranslate nohighlight">\(\boldsymbol{\omega}\)</span> of each integration point are stored in the element.
+They are made the new reference <span class="math notranslate nohighlight">\(\boldsymbol{\Lambda}_n\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\omega}_n\)</span> in <code class="docutils literal notranslate"><span class="pre">commit</span></code>, at the end of a converged step.</p></li>
+<li><p><strong>External force.</strong> The element has no <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>; loads are nodal
+forces and moments in global axes, given in the mesh file.</p></li>
+<li><p><strong>Mass.</strong> <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> gives a consistent mass matrix (see below) and,
+as lumped mass, the row sums of that matrix.</p></li>
+<li><p><strong>Dissipation.</strong> Not available.</p></li>
+<li><p><strong>Output.</strong> The element writes no stresses or section forces. The nodal
+internal forces (<code class="docutils literal notranslate"><span class="pre">fint</span></code>) and the reactions are available through the
+output modules.</p></li>
+</ul>
+<p>The consistent mass matrix is the <span class="math notranslate nohighlight">\(12 \times 12\)</span> matrix of a two-node
+Euler–Bernoulli beam with rotary inertia: cubic interpolation for the
+transverse displacements and bending rotations, linear interpolation for the
+axial displacement and the twist, with mass per length <span class="math notranslate nohighlight">\(\mu\)</span>
+(<code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>) and the rotary inertias <code class="docutils literal notranslate"><span class="pre">rotaryInertia1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rotaryInertia2</span></code> and <code class="docutils literal notranslate"><span class="pre">polarRotaryInertia</span></code>. The matrix is written for a local
+frame whose <em>first</em> axis is the beam axis, but it is transformed with the
+element triad, whose <em>third</em> axis is the beam axis. The linear “axial”
+pattern is therefore applied to the local <span class="math notranslate nohighlight">\(x\)</span> direction and the “torsion”
+pattern to the rotation about the local <span class="math notranslate nohighlight">\(x\)</span> axis. The total translational
+mass <span class="math notranslate nohighlight">\(\mu L\)</span> is correct, but the mass distribution is not consistent with
+the stiffness of the element; check dynamic results with care. The row sums
+used as lumped mass contain the coupling terms between displacements and
+rotations, and can be negative for the rotational degrees of freedom.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>All keys are element-level keys in the element group. The stiffness of the
+section is given in one of three ways: with <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">Ix</span></code>, <code class="docutils literal notranslate"><span class="pre">Iy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">J</span></code>; with the stiffnesses <code class="docutils literal notranslate"><span class="pre">EA</span></code>, <code class="docutils literal notranslate"><span class="pre">GAy</span></code>, <code class="docutils literal notranslate"><span class="pre">GAz</span></code>, <code class="docutils literal notranslate"><span class="pre">EIy</span></code>, <code class="docutils literal notranslate"><span class="pre">EIz</span></code>, <code class="docutils literal notranslate"><span class="pre">GJ</span></code>; or with
+<code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>. Use consistent units.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;Beam3D&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">orientation</span></code></p></td>
+<td><p>Vector that defines the local <span class="math notranslate nohighlight">\(x\)</span> axis.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; three components; default global <span class="math notranslate nohighlight">\(z\)</span> (global <span class="math notranslate nohighlight">\(x\)</span> for beams nearly parallel to <span class="math notranslate nohighlight">\(z\)</span>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>, also when <code class="docutils literal notranslate"><span class="pre">EA</span></code> is given.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G</span></code></p></td>
+<td><p>Shear modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>, also when <code class="docutils literal notranslate"><span class="pre">GJ</span></code> is given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
+<td><p>Cross-sectional area.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>; also for the mass, see <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Ix</span></code></p></td>
+<td><p>Second moment of area for bending about the local <span class="math notranslate nohighlight">\(y\)</span> axis (<span class="math notranslate nohighlight">\(K_2\)</span>).</p></td>
+<td><p>Float</p></td>
+<td><p>Required unless <code class="docutils literal notranslate"><span class="pre">EIz</span></code> or <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code> is given; also for the mass, see <code class="docutils literal notranslate"><span class="pre">rotaryInertia1</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Iy</span></code></p></td>
+<td><p>Second moment of area for bending about the local <span class="math notranslate nohighlight">\(x\)</span> axis (<span class="math notranslate nohighlight">\(K_1\)</span>).</p></td>
+<td><p>Float</p></td>
+<td><p>Required unless <code class="docutils literal notranslate"><span class="pre">EIy</span></code> or <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code> is given; also for the mass, see <code class="docutils literal notranslate"><span class="pre">rotaryInertia2</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">J</span></code></p></td>
+<td><p>Torsion constant.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>, also when <code class="docutils literal notranslate"><span class="pre">GJ</span></code> is given; also for the mass, see <code class="docutils literal notranslate"><span class="pre">polarRotaryInertia</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EA</span></code></p></td>
+<td><p>Axial stiffness, <span class="math notranslate nohighlight">\(C_{33}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">E*A</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GAy</span></code></p></td>
+<td><p>Shear stiffness for <span class="math notranslate nohighlight">\(\Gamma_1\)</span> (local <span class="math notranslate nohighlight">\(x\)</span>), <span class="math notranslate nohighlight">\(C_{11}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">ky*G*A</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GAz</span></code></p></td>
+<td><p>Shear stiffness for <span class="math notranslate nohighlight">\(\Gamma_2\)</span> (local <span class="math notranslate nohighlight">\(y\)</span>), <span class="math notranslate nohighlight">\(C_{22}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">kz*G*A</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ky</span></code>, <code class="docutils literal notranslate"><span class="pre">kz</span></code></p></td>
+<td><p>Shear correction factors for <code class="docutils literal notranslate"><span class="pre">GAy</span></code> and <code class="docutils literal notranslate"><span class="pre">GAz</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 5/6; not used when <code class="docutils literal notranslate"><span class="pre">GAy</span></code> or <code class="docutils literal notranslate"><span class="pre">GAz</span></code> is given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EIy</span></code></p></td>
+<td><p>Bending stiffness about the local <span class="math notranslate nohighlight">\(x\)</span> axis, <span class="math notranslate nohighlight">\(C_{44}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">E*Iy</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EIz</span></code></p></td>
+<td><p>Bending stiffness about the local <span class="math notranslate nohighlight">\(y\)</span> axis, <span class="math notranslate nohighlight">\(C_{55}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">E*Ix</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GJ</span></code></p></td>
+<td><p>Torsional stiffness, <span class="math notranslate nohighlight">\(C_{66}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">G*J</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code></p></td>
+<td><p>Section matrix <span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, ordered <span class="math notranslate nohighlight">\([\Gamma_1, \Gamma_2, \Gamma_3, K_1, K_2, K_3]\)</span>: 36 values row by row, or a list of six rows of six values.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; when given, all stiffness keys above are ignored; the blocks that couple <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> must be zero.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required unless all four inertia keys below are given.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoA</span></code></p></td>
+<td><p>Mass per unit length <span class="math notranslate nohighlight">\(\mu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">rho*A</span></code>; <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code> wins; <code class="docutils literal notranslate"><span class="pre">rhoA</span></code> is used only when <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">A</span></code> are also given; must be positive.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rotaryInertia1</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoIx</span></code></p></td>
+<td><p>Rotary inertia used with <code class="docutils literal notranslate"><span class="pre">Ix</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">rho*Ix</span></code>; <code class="docutils literal notranslate"><span class="pre">rotaryInertia1</span></code> wins; <code class="docutils literal notranslate"><span class="pre">rhoIx</span></code> is used only when <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">Ix</span></code> are also given; must be non-negative.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rotaryInertia2</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoIy</span></code></p></td>
+<td><p>Rotary inertia used with <code class="docutils literal notranslate"><span class="pre">Iy</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">rho*Iy</span></code>; <code class="docutils literal notranslate"><span class="pre">rotaryInertia2</span></code> wins; <code class="docutils literal notranslate"><span class="pre">rhoIy</span></code> is used only when <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">Iy</span></code> are also given; must be non-negative.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">polarRotaryInertia</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoJ</span></code></p></td>
+<td><p>Polar rotary inertia.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">rho*J</span></code>; <code class="docutils literal notranslate"><span class="pre">polarRotaryInertia</span></code> wins; <code class="docutils literal notranslate"><span class="pre">rhoJ</span></code> is used only when <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code> are also given; must be non-negative.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The mass properties are computed in the constructor, also in a static
+analysis. Therefore <code class="docutils literal notranslate"><span class="pre">rho</span></code> (or the four keys <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rotaryInertia1</span></code>, <code class="docutils literal notranslate"><span class="pre">rotaryInertia2</span></code> and <code class="docutils literal notranslate"><span class="pre">polarRotaryInertia</span></code>) is always
+required, and <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code> (or <code class="docutils literal notranslate"><span class="pre">rho*A</span></code>) must be positive.</p>
+<p>The defaults of <code class="docutils literal notranslate"><span class="pre">EA</span></code> and <code class="docutils literal notranslate"><span class="pre">GJ</span></code> are evaluated also when these keys are given,
+so <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code> are required whenever <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code> is absent.
+In the same way, <code class="docutils literal notranslate"><span class="pre">rhoA</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoIx</span></code>, <code class="docutils literal notranslate"><span class="pre">rhoIy</span></code> and <code class="docutils literal notranslate"><span class="pre">rhoJ</span></code> do not replace <code class="docutils literal notranslate"><span class="pre">rho</span></code>
+and the section properties.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>All examples are in <code class="docutils literal notranslate"><span class="pre">examples/elements/beam/beam3D/</span></code>, with a <code class="docutils literal notranslate"><span class="pre">README.md</span></code>
+that describes them. They use the scalar section input. No example uses <code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>, the
+explicit stiffnesses or the explicit mass keys.</p>
+<section id="example-1-cantilever-under-a-tip-force">
+<h3>Example 1: cantilever under a tip force<a class="headerlink" href="#example-1-cantilever-under-a-tip-force" title="Link to this heading"></a></h3>
+<p>A cantilever of length 5 along the global <span class="math notranslate nohighlight">\(x\)</span> axis, with five elements, is
+clamped at node 0 and loaded by a force in the <span class="math notranslate nohighlight">\(y\)</span> direction at node 5.
+With ten load steps of the <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, the tip rotates about 1.3 rad,
+so the example shows the large-rotation behaviour. The element group
+<code class="docutils literal notranslate"><span class="pre">BeamElem</span></code> must have the same name as the group in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of
+the mesh file <code class="docutils literal notranslate"><span class="pre">cantilever_bending.dat</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;Beam3D&quot;;
+
+  E   = 2.10e5;
+  G   = 8.00e4;
+  A   = 1.00e-2;
+  Ix  = 1.00e-4;
+  Iy  = 1.00e-4;
+  J   = 2.00e-4;
+  rho = 7.85e-9;
+};
+</pre></div>
+</div>
+<p>Source:
+<a class="reference download internal" download="" href="../_downloads/60640054fdb6d58c4bdf2c2560a8f147/cantilever_bending.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/beam3D/cantilever_bending.pro</span></code></span></a>.</p>
+</section>
+<section id="example-2-torsion-with-a-given-orientation">
+<h3>Example 2: torsion with a given orientation<a class="headerlink" href="#example-2-torsion-with-a-given-orientation" title="Link to this heading"></a></h3>
+<p>A two-element cantilever along the global <span class="math notranslate nohighlight">\(x\)</span> axis is twisted by a
+prescribed rotation <code class="docutils literal notranslate"><span class="pre">rx</span></code> at the free end. The local <span class="math notranslate nohighlight">\(x\)</span> axis is set with
+<code class="docutils literal notranslate"><span class="pre">orientation</span></code>; here it equals the default.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;Beam3D&quot;;
+
+  E   = 2.10e5;
+  G   = 8.00e4;
+  A   = 1.00e-2;
+  Ix  = 1.00e-4;
+  Iy  = 1.00e-4;
+  J   = 2.00e-4;
+  rho = 7.85e-9;
+  orientation = [ 0.0 , 0.0 , 1.0 ];
+};
+</pre></div>
+</div>
+<p>The reaction moment at the clamped node is <span class="math notranslate nohighlight">\(GJ\,\varphi/L\)</span>, with <span class="math notranslate nohighlight">\(\varphi\)</span>
+the total twist and <span class="math notranslate nohighlight">\(L = 2\)</span> the length of the cantilever.</p>
+<p>Source:
+<a class="reference download internal" download="" href="../_downloads/c2899fcde44453d46ebf6d49b65d8c4c/cantilever_torsion.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/beam3D/cantilever_torsion.pro</span></code></span></a>.</p>
+</section>
+<section id="example-3-section-stiffness-matrix">
+<h3>Example 3: section stiffness matrix<a class="headerlink" href="#example-3-section-stiffness-matrix" title="Link to this heading"></a></h3>
+<p>This is an illustration; no input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">sectionStiffness</span></code>. It gives the same section as Example 1
+(<span class="math notranslate nohighlight">\(GA_y = GA_z = \frac{5}{6}GA\)</span>, <span class="math notranslate nohighlight">\(EA\)</span>, <span class="math notranslate nohighlight">\(EI_y = EI_z\)</span>, <span class="math notranslate nohighlight">\(GJ\)</span>) as a matrix, and
+the mass properties explicitly, so that <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">Ix</span></code>, <code class="docutils literal notranslate"><span class="pre">Iy</span></code>, <code class="docutils literal notranslate"><span class="pre">J</span></code> and
+<code class="docutils literal notranslate"><span class="pre">rho</span></code> are not needed. With the mesh of Example 1 it gives the same results.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;Beam3D&quot;;
+
+  orientation      = [ 0.0, 0.0, 1.0 ];
+  sectionStiffness = [ 6.67e2, 0.0,    0.0,    0.0,  0.0,  0.0,
+                       0.0,    6.67e2, 0.0,    0.0,  0.0,  0.0,
+                       0.0,    0.0,    2.10e3, 0.0,  0.0,  0.0,
+                       0.0,    0.0,    0.0,    21.0, 0.0,  0.0,
+                       0.0,    0.0,    0.0,    0.0,  21.0, 0.0,
+                       0.0,    0.0,    0.0,    0.0,  0.0,  16.0 ];
+
+  massPerLength      = 7.85e-11;
+  rotaryInertia1     = 7.85e-13;
+  rotaryInertia2     = 7.85e-13;
+  polarRotaryInertia = 1.57e-12;
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/5b59c0a3005612faafe393c5cff0a549/cantilever_axial.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">cantilever_axial.pro</span></code></span></a>:
+two-element cantilever along <span class="math notranslate nohighlight">\(x\)</span> with a prescribed axial displacement.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/3edd2e4012776b8f8e011e86c5f53230/vertical_member.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">vertical_member.pro</span></code></span></a>:
+two-element member along the global <span class="math notranslate nohighlight">\(z\)</span> axis with a prescribed axial
+shortening; without <code class="docutils literal notranslate"><span class="pre">orientation</span></code>, the local <span class="math notranslate nohighlight">\(x\)</span> axis is the global <span class="math notranslate nohighlight">\(x\)</span>
+axis.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/9e66b584c80fa9dd4ea2271b453088f3/deployable_ring.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">deployable_ring.pro</span></code></span></a>:
+a closed ring of 48 elements loaded by a nodal moment, solved with the
+<code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code>; inspired by Goto et al. (1992). See the remark on
+<code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code> in <a class="reference internal" href="#beam3d-rotation-update">Rotation update</a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/Beam3D.py</span></code>: class <code class="docutils literal notranslate"><span class="pre">Beam3D</span></code>, derived from <code class="docutils literal notranslate"><span class="pre">Element</span></code>
+(<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>), and the helper classes <code class="docutils literal notranslate"><span class="pre">ShapeFunc</span></code> (shape
+functions, derivatives and weight of one integration point) and
+<code class="docutils literal notranslate"><span class="pre">Kinematic</span></code> (a plain container for the kinematic quantities).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/BeamUtil.py</span></code>: class <code class="docutils literal notranslate"><span class="pre">BeamRotation</span></code> (rotation and curvature
+update and storage per integration point) and the functions <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code> and
+<code class="docutils literal notranslate"><span class="pre">loc2glob</span></code>, which transform 12-vectors and <span class="math notranslate nohighlight">\(12 \times 12\)</span> matrices between
+the global axes and the element triad.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/util/utilFunctions.py</span></code>: <code class="docutils literal notranslate"><span class="pre">array2tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">tensor2array</span></code> and the
+series expansions <code class="docutils literal notranslate"><span class="pre">sintot</span></code>, <code class="docutils literal notranslate"><span class="pre">costot2</span></code>, <code class="docutils literal notranslate"><span class="pre">sintot3</span></code> of <span class="math notranslate nohighlight">\(\sin\theta/\theta\)</span>,
+<span class="math notranslate nohighlight">\((1-\cos\theta)/\theta^2\)</span> and <span class="math notranslate nohighlight">\((\theta-\sin\theta)/\theta^3\)</span>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Beam3D.Beam3D</span></code>,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.BeamUtil.BeamRotation</span></code>.</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Beam3D</span></code> implements <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">commit</span></code>. It has no <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> and no
+<code class="docutils literal notranslate"><span class="pre">getDissipation</span></code>, and no <code class="docutils literal notranslate"><span class="pre">material</span></code> block, so <code class="docutils literal notranslate"><span class="pre">self.mat</span></code> does not exist.
+<code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;BEAM&quot;</span></code> makes <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> write the element as a line.</p>
+</section>
+<section id="construction-and-reference-geometry">
+<h3>Construction and reference geometry<a class="headerlink" href="#construction-and-reference-geometry" title="Link to this heading"></a></h3>
+<p>The constructor reads the keys (<code class="docutils literal notranslate"><span class="pre">buildSectionStiffness</span></code>,
+<code class="docutils literal notranslate"><span class="pre">buildMassProperties</span></code>), stores the blocks <code class="docutils literal notranslate"><span class="pre">sectionStiffnessReduced</span></code>
+(<span class="math notranslate nohighlight">\(\mathbf{C}_{\Gamma}\)</span>) and <code class="docutils literal notranslate"><span class="pre">sectionStiffnessCurvature</span></code> (<span class="math notranslate nohighlight">\(\mathbf{C}_{K}\)</span>),
+creates the three <code class="docutils literal notranslate"><span class="pre">ShapeFunc</span></code> objects and a <code class="docutils literal notranslate"><span class="pre">BeamRotation(3)</span></code>. The nodal
+coordinates are not known in the constructor: <code class="docutils literal notranslate"><span class="pre">ensureReferenceGeometry</span></code> is
+called at the start of every hook; the first call builds the triad
+<code class="docutils literal notranslate"><span class="pre">self.trans</span></code> (rows <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_3\)</span>), the
+length, the shape-function derivatives and the weights; later calls check
+that the coordinates have not changed.</p>
+</section>
+<section id="kinematics-per-integration-point">
+<h3>Kinematics per integration point<a class="headerlink" href="#kinematics-per-integration-point" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">glob2loc</span></code> returns a <code class="docutils literal notranslate"><span class="pre">Kinematic</span></code> object with the local total displacements
+<code class="docutils literal notranslate"><span class="pre">kin.disp</span></code> (from <code class="docutils literal notranslate"><span class="pre">elemdat.state</span></code>) and the local step increments <code class="docutils literal notranslate"><span class="pre">kin.ddis</span></code>
+(from <code class="docutils literal notranslate"><span class="pre">elemdat.Dstate</span></code>). <code class="docutils literal notranslate"><span class="pre">updateKinematics</span></code> computes <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta}'\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\varphi}'\)</span> (<code class="docutils literal notranslate"><span class="pre">kin.dphi</span></code>), calls
+<code class="docutils literal notranslate"><span class="pre">BeamRotation.update</span></code>, which sets <code class="docutils literal notranslate"><span class="pre">kin.lambda_</span></code> and <code class="docutils literal notranslate"><span class="pre">kin.kappa</span></code>
+(<span class="math notranslate nohighlight">\(\mathbf{K}\)</span>), and computes <code class="docutils literal notranslate"><span class="pre">kin.gamma</span></code> (<span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span>).
+<code class="docutils literal notranslate"><span class="pre">getNMspat</span></code> and <code class="docutils literal notranslate"><span class="pre">getCspat</span></code> give the spatial resultants and section matrix
+for the block that belongs to the point (<code class="docutils literal notranslate"><span class="pre">shp.reduced</span></code>); <code class="docutils literal notranslate"><span class="pre">getXi</span></code>, <code class="docutils literal notranslate"><span class="pre">getPsi</span></code>
+and <code class="docutils literal notranslate"><span class="pre">getGeomStiff</span></code> give <span class="math notranslate nohighlight">\(\boldsymbol{\Xi}_a\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}_a\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{B}\)</span>.</p>
+</section>
+<section id="rotation-update">
+<span id="beam3d-rotation-update"></span><h3>Rotation update<a class="headerlink" href="#rotation-update" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">BeamRotation</span></code> stores <code class="docutils literal notranslate"><span class="pre">lamOld</span></code>, <code class="docutils literal notranslate"><span class="pre">lamNew</span></code> (<span class="math notranslate nohighlight">\(3 \times 3\)</span> per point) and
+<code class="docutils literal notranslate"><span class="pre">omeOld</span></code>, <code class="docutils literal notranslate"><span class="pre">omeNew</span></code> (spatial curvature per point). <code class="docutils literal notranslate"><span class="pre">update</span></code> computes the new
+values from <code class="docutils literal notranslate"><span class="pre">lamOld</span></code> and <code class="docutils literal notranslate"><span class="pre">omeOld</span></code>; <code class="docutils literal notranslate"><span class="pre">commit</span></code> copies the new values to the old
+ones. <code class="docutils literal notranslate"><span class="pre">Beam3D.commit</span></code> calls it; it is called by <code class="docutils literal notranslate"><span class="pre">Assembly.commit</span></code>, which
+<code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> and <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code> call after a
+converged step. Two consequences:</p>
+<ul class="simple">
+<li><p>the rotation increment is taken from <code class="docutils literal notranslate"><span class="pre">Dstate</span></code>, so a solver must reset
+<code class="docutils literal notranslate"><span class="pre">Dstate</span></code> at the start of every step, as <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> does;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RiksSolver</span></code> does not call <code class="docutils literal notranslate"><span class="pre">Assembly.commit</span></code>. With this solver
+<code class="docutils literal notranslate"><span class="pre">lamOld</span></code> stays the identity, and from the second step on the rotation is
+computed from the increment of the current step only. This affects
+<code class="docutils literal notranslate"><span class="pre">deployable_ring.pro</span></code>.</p></li>
+</ul>
+</section>
+<section id="pitfalls-and-extension">
+<h3>Pitfalls and extension<a class="headerlink" href="#pitfalls-and-extension" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The element has no stress or section-force output. Section forces could
+be written with <code class="docutils literal notranslate"><span class="pre">appendElementOutput</span></code> from <code class="docutils literal notranslate"><span class="pre">nmspat</span></code> in
+<code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code>.</p></li>
+<li><p>The consistent mass matrix is written for a frame with the beam axis
+first, while the triad has the beam axis third (see
+<a class="reference internal" href="#beam3d-element-computations">Element computations</a>).</p></li>
+<li><p>Coupling between <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> requires that
+both blocks are evaluated at the same integration points.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>, <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>,
+<a class="reference internal" href="beamlin.html"><span class="std std-doc">BeamLin</span></a>, <a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>: beam elements in a plane</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+<li><p>J.C. Simo, A finite strain beam formulation. The three-dimensional dynamic
+problem. Part I, <em>Computer Methods in Applied Mechanics and Engineering</em>
+49 (1985) 55–70.</p></li>
+<li><p>J.C. Simo and L. Vu-Quoc, A three-dimensional finite-strain rod model.
+Part II: Computational aspects, <em>Computer Methods in Applied Mechanics and
+Engineering</em> 58 (1986) 79–116.</p></li>
+<li><p>Y. Goto, Y. Watanabe, T. Kasugai and M. Obata, Elastic buckling phenomenon
+applicable to deployable rings, <em>International Journal of Solids and
+Structures</em> 29 (1992) 893–909.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Chapter 9: beams and arches</p></li>
+<li><p>Section 9.5, pp. 333–341: three-dimensional degenerate continuum beam
+element (a different formulation)</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="thermosurface.html" class="btn btn-neutral float-left" title="ThermoSurface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="beamlin.html" class="btn btn-neutral float-right" title="BeamLin" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

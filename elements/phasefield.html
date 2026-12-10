@@ -1,0 +1,645 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhaseField &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Spring" href="spring.html" />
+    <link rel="prev" title="Interface" href="interface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">PhaseField</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/phasefield.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="phasefield">
+<h1>PhaseField<a class="headerlink" href="#phasefield" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">PhaseField</span></code> element models brittle fracture with a phase field: a
+continuous damage-like variable <span class="math notranslate nohighlight">\(d\)</span> that is 0 in intact material and tends to
+1 in a fully broken zone. The crack is smeared over a band whose width is
+set by the length scale <code class="docutils literal notranslate"><span class="pre">l0</span></code>. The element couples the small-strain
+displacement field with the phase field, and degrades the stress of an
+arbitrary continuum material with the factor <span class="math notranslate nohighlight">\((1-d)^2 + k\)</span>.</p>
+<p>The dimension follows from the mesh. In 2D, each node has the degrees of
+freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> and <code class="docutils literal notranslate"><span class="pre">phase</span></code>; in 3D, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code> and <code class="docutils literal notranslate"><span class="pre">phase</span></code>. The phase
+field is usually solved in a staggered way with
+<a class="reference internal" href="../solvers/StaggeredSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code></span></a>. For cracks along a
+predefined path, see <a class="reference internal" href="interface.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Interface</span></code></span></a>; for continuum damage
+without a phase field, see
+<a class="reference internal" href="../materials/PlaneStrainDamage.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStrainDamage</span></code></span></a> with
+<a class="reference internal" href="smallstraincontinuum.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code></span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Phase-field models of fracture are not treated in <em>Non-Linear Finite Element
+Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012). The related regularised damage models are
+the subject of Section 6.9 (pp. 210–215) of the book. The code does not cite
+the source of its formulation.</p>
+<section id="kinematics">
+<span id="phasefield-kinematics"></span><h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element uses small strains, <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{B}\,
+\mathbf{a}_u\)</span>, in Voigt notation with engineering shear strains:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Strain components</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><span class="math notranslate nohighlight">\(\varepsilon_{xx}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{yy}\)</span>, <span class="math notranslate nohighlight">\(\gamma_{xy}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><span class="math notranslate nohighlight">\(\varepsilon_{xx}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{yy}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span>, <span class="math notranslate nohighlight">\(\gamma_{yz}\)</span>, <span class="math notranslate nohighlight">\(\gamma_{xz}\)</span>, <span class="math notranslate nohighlight">\(\gamma_{xy}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>In 2D, the strain is passed to the material model, which decides between
+plane stress and plane strain.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}\)</span> and the tangent <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> come from the
+material block. The element degrades the full stress with</p>
+<div class="math notranslate nohighlight">
+\[g(d) = (1-d)^2 + k , \qquad k = 10^{-6} ,\]</div>
+<p>so the momentum balance reads</p>
+<div class="math notranslate nohighlight">
+\[\int_{\Omega} \delta\boldsymbol{\varepsilon}^{\mathrm{T}} \, g(d) \,
+\boldsymbol{\sigma} \, \mathrm{d}\Omega = \delta W_{\mathrm{ext}} .\]</div>
+<p>The phase field follows from</p>
+<div class="math notranslate nohighlight">
+\[\int_{\Omega} \left[ G_c \, l_0 \, \nabla\delta d \cdot \nabla d
++ \frac{G_c}{l_0} \, \delta d \, d
+- 2 (1-d) \, \delta d \, \mathcal{H} \right] \mathrm{d}\Omega = 0 ,\]</div>
+<p>which is the stationarity condition of
+<span class="math notranslate nohighlight">\(\int_{\Omega} \left[ (1-d)^2 \mathcal{H} + G_c \left( d^2 / (2 l_0) +
+l_0 |\nabla d|^2 / 2 \right) \right] \mathrm{d}\Omega\)</span> with respect to <span class="math notranslate nohighlight">\(d\)</span>.
+Here <span class="math notranslate nohighlight">\(G_c\)</span> is the fracture energy (<code class="docutils literal notranslate"><span class="pre">Gc</span></code>), <span class="math notranslate nohighlight">\(l_0\)</span> the length scale (<code class="docutils literal notranslate"><span class="pre">l0</span></code>), and
+<span class="math notranslate nohighlight">\(\mathcal{H}\)</span> the history field: the largest value of the tensile strain
+energy density <span class="math notranslate nohighlight">\(\psi^{+}\)</span> reached so far at the integration point,</p>
+<div class="math notranslate nohighlight">
+\[\mathcal{H} = \max_{\tau \le t} \psi^{+}\!\left( \boldsymbol{\varepsilon}(\tau)
+\right) .\]</div>
+<p>The irreversibility of the crack is enforced only through <span class="math notranslate nohighlight">\(\mathcal{H}\)</span>;
+there is no bound on <span class="math notranslate nohighlight">\(d\)</span> itself.</p>
+</section>
+<section id="tensile-strain-energy">
+<span id="phasefield-energy"></span><h3>Tensile strain energy<a class="headerlink" href="#tensile-strain-energy" title="Link to this heading"></a></h3>
+<p><span class="math notranslate nohighlight">\(\psi^{+}\)</span> is computed with the spectral split of the strain tensor into a
+tensile and a compressive part,
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_{\pm} = \sum_a \langle \varepsilon_a \rangle_{\pm}
+\, \mathbf{n}_a \otimes \mathbf{n}_a\)</span>, with the eigenvalues
+<span class="math notranslate nohighlight">\(\varepsilon_a\)</span> and eigenvectors <span class="math notranslate nohighlight">\(\mathbf{n}_a\)</span>, and
+<span class="math notranslate nohighlight">\(\langle x \rangle_{\pm} = (x \pm |x|)/2\)</span>. The intended energy is</p>
+<div class="math notranslate nohighlight">
+\[\psi^{+} = \tfrac{1}{2} \lambda \langle \operatorname{tr}
+\boldsymbol{\varepsilon} \rangle_{+}^{2}
++ \mu \operatorname{tr}\left( \boldsymbol{\varepsilon}_{+}^{2} \right) ,
+\qquad
+\lambda = \frac{E \nu}{(1+\nu)(1-2\nu)} , \quad
+\mu = \frac{E}{2(1+\nu)} ,\]</div>
+<p>with <code class="docutils literal notranslate"><span class="pre">E</span></code> and <code class="docutils literal notranslate"><span class="pre">nu</span></code> read from the material block. In 2D, the <span class="math notranslate nohighlight">\(2 \times 2\)</span>
+in-plane tensor is used, so the out-of-plane strain is taken as zero, also
+when the material is <code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code>.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The code differs from this formula when the strain has shear components
+in the global axes:</p>
+<ul class="simple">
+<li><p>the tensor is built from the Voigt vector with the engineering shear
+strain <span class="math notranslate nohighlight">\(\gamma\)</span> on the off-diagonal, instead of <span class="math notranslate nohighlight">\(\gamma/2\)</span>;</p></li>
+<li><p><span class="math notranslate nohighlight">\(\operatorname{tr}(\boldsymbol{\varepsilon}_{+}^{2})\)</span> is computed as the
+trace of the element-wise product, <span class="math notranslate nohighlight">\(\sum_i (\varepsilon_{+})_{ii}^{2}\)</span>,
+which leaves out the off-diagonal entries.</p></li>
+</ul>
+<p>The result is exact for strains without shear in the global axes. For pure
+shear, the computed <span class="math notranslate nohighlight">\(\psi^{+}\)</span> is twice the value of the formula; for
+uniaxial tension at an angle of about 29° to the <span class="math notranslate nohighlight">\(x\)</span>-axis, it is 3 % too
+large (<span class="math notranslate nohighlight">\(\nu = 0.25\)</span>).</p>
+</div>
+<p>The other part, <span class="math notranslate nohighlight">\(\psi^{-}\)</span>, is computed but not used.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The displacements and the phase field are interpolated with the same shape
+functions <span class="math notranslate nohighlight">\(\mathbf{h}\)</span>: <span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{N}\,\mathbf{a}_u\)</span>,
+<span class="math notranslate nohighlight">\(d = \mathbf{h}^{\mathrm{T}} \mathbf{a}_d\)</span>. At each integration point <span class="math notranslate nohighlight">\(i\)</span>
+with weight <span class="math notranslate nohighlight">\(w_i\)</span>, the element adds</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_u = \sum_i w_i \, g(d) \, \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma} ,
+\qquad
+\mathbf{f}_d = \sum_i w_i \left[ G_c l_0 \, \frac{\partial
+\mathbf{h}}{\partial \mathbf{x}} \nabla d + \frac{G_c}{l_0} \, \mathbf{h}
+\, d + 2 (d-1) \, \mathbf{h} \, \mathcal{H} \right] ,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{uu} = \sum_i w_i \, g(d) \, \mathbf{B}^{\mathrm{T}} \mathbf{D}
+\mathbf{B} ,
+\qquad
+\mathbf{K}_{dd} = \sum_i w_i \left[ \left( \frac{G_c}{l_0} + 2 \mathcal{H}
+\right) \mathbf{h} \mathbf{h}^{\mathrm{T}} + G_c l_0 \, \frac{\partial
+\mathbf{h}}{\partial \mathbf{x}} \left( \frac{\partial \mathbf{h}}{\partial
+\mathbf{x}} \right)^{\mathrm{T}} \right] ,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{ud} = - \sum_i w_i \, 2 (1-d) \, \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma} \, \mathbf{h}^{\mathrm{T}} ,
+\qquad
+\mathbf{K}_{du} = \mathbf{K}_{ud}^{\mathrm{T}} .\]</div>
+<p><span class="math notranslate nohighlight">\(\mathbf{K}_{uu}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{K}_{dd}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}_{ud}\)</span> are the
+derivatives of the force vectors. <span class="math notranslate nohighlight">\(\mathbf{K}_{du}\)</span> is not: the derivative
+of <span class="math notranslate nohighlight">\(\mathbf{f}_d\)</span> with respect to <span class="math notranslate nohighlight">\(\mathbf{a}_u\)</span> would contain
+<span class="math notranslate nohighlight">\(\partial\mathcal{H}/\partial\boldsymbol{\varepsilon}\)</span>, which is zero when
+<span class="math notranslate nohighlight">\(\mathcal{H}\)</span> does not grow and <span class="math notranslate nohighlight">\(\partial\psi^{+}/\partial
+\boldsymbol{\varepsilon}\)</span> when it does. The coupling blocks only matter
+when both fields are solved together, as with <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code></p></td>
+<td><p>3</p></td>
+<td><p>from the material, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code></p></td>
+<td><p>6</p></td>
+<td><p>from the material, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The element uses the default shape and Gauss rule of <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>. It
+supports only the node counts for which <code class="docutils literal notranslate"><span class="pre">splitDofIDs</span></code> returns the DOF
+indices, and at most 8 integration points (the size of the history arrays):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tria3</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tetra4</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Hexa8</span></code></p></td>
+<td><p>8 (2 × 2 × 2)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Other shapes stop with an error: 6-, 8- and 9-node elements in 2D and the
+5-node pyramid in 3D are not in <code class="docutils literal notranslate"><span class="pre">splitDofIDs</span></code>, and the 6-node prism has 14
+integration points.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> assembles all
+blocks of <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and both force vectors; <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> only the
+force vectors. Both use the total displacements and phase field and update
+the history field <span class="math notranslate nohighlight">\(\mathcal{H}\)</span>.</p></li>
+<li><p><strong>External force</strong>: none; loads come from the mesh file (prescribed
+displacements or <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code>).</p></li>
+<li><p><strong>Mass</strong>: none; the element has no <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code>.</p></li>
+<li><p><strong>Dissipation</strong>: none; the element has no <code class="docutils literal notranslate"><span class="pre">getDissipation</span></code>.</p></li>
+<li><p><strong>Output</strong>: the material output at each integration point, for example
+the stresses <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, is added to the nodes. This is the stress
+of the material, <strong>not</strong> the degraded stress <span class="math notranslate nohighlight">\(g(d)\,\boldsymbol{\sigma}\)</span>.
+The phase field is the DOF <code class="docutils literal notranslate"><span class="pre">phase</span></code>; it appears in the <code class="docutils literal notranslate"><span class="pre">OutputWriter</span></code>
+table and can be written to VTK files with <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;PhaseField&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Gc</span></code></p></td>
+<td><p>Fracture energy <span class="math notranslate nohighlight">\(G_c\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">l0</span></code></p></td>
+<td><p>Length scale <span class="math notranslate nohighlight">\(l_0\)</span> of the phase field.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Continuum material, see <a class="reference internal" href="#phasefield-material">Material</a>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Gc</span></code> and <code class="docutils literal notranslate"><span class="pre">l0</span></code> are read at the first assembly. The residual stiffness
+<span class="math notranslate nohighlight">\(k = 10^{-6}\)</span> is fixed in the constructor, after the input keys have been
+read; a key <code class="docutils literal notranslate"><span class="pre">k</span></code> in the input has no effect.</p>
+<section id="material">
+<span id="phasefield-material"></span><h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>Any continuum material with the strain components of the table in
+<a class="reference internal" href="#phasefield-kinematics">Kinematics</a> can be used, for example
+<a class="reference internal" href="../materials/planestress.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code></span></a> or
+<a class="reference internal" href="../materials/planestrain.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code></span></a> in 2D and
+<a class="reference internal" href="../materials/isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a> in 3D. Besides the keys of the
+material model, the element reads these keys from the material block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus for <span class="math notranslate nohighlight">\(\psi^{+}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio for <span class="math notranslate nohighlight">\(\psi^{+}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element needs <code class="docutils literal notranslate"><span class="pre">E</span></code> and <code class="docutils literal notranslate"><span class="pre">nu</span></code> also when the material model uses other
+names for its elastic constants.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test-with-a-staggered-solver">
+<h3>Example 1: patch test with a staggered solver<a class="headerlink" href="#example-1-patch-test-with-a-staggered-solver" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/246986256b6086a58981b32f24d101bf/PhaseFieldPatch4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/PhaseFieldPatch4.pro</span></code></span></a>
+pulls a single four-node element in the <span class="math notranslate nohighlight">\(y\)</span>-direction. The element group
+<code class="docutils literal notranslate"><span class="pre">ContElem</span></code> must match the group name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the mesh
+file
+<a class="reference download internal" download="" href="../_downloads/ac1e207a3cb0b545ba00155514d7e485/PhaseFieldPatch4.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">PhaseFieldPatch4.dat</span></code></span></a>.
+<code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code> first solves the phase field (<code class="docutils literal notranslate"><span class="pre">dofTypes</span> <span class="pre">=</span> <span class="pre">[&quot;phase&quot;]</span></code>) and
+then the displacements (<code class="docutils literal notranslate"><span class="pre">dofTypes</span> <span class="pre">=</span> <span class="pre">[&quot;u&quot;,&quot;v&quot;]</span></code>) in each cycle:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;PhaseField&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E    = 2.e6;
+    nu   = 0.3;
+  };
+
+  Gc = 1.0;
+  l0 = 1.0;
+};
+
+solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+
+  solver1 =
+  {
+    name     = &quot;PhaseField&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;phase&quot;];
+  };
+
+  solver2 =
+  {
+    name     = &quot;Displacement&quot;;
+    type     = &quot;Linear&quot;;
+    dofTypes = [&quot;u&quot;,&quot;v&quot;];
+  };
+
+  maxCycle = 50;
+};
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">MeshWriter</span></code> block of the file contains <code class="docutils literal notranslate"><span class="pre">extraFields</span> <span class="pre">=</span> <span class="pre">&quot;phase&quot;</span></code>.</p>
+</section>
+<section id="example-2-dogbone-with-newton-iterations-per-field">
+<h3>Example 2: dogbone with Newton iterations per field<a class="headerlink" href="#example-2-dogbone-with-newton-iterations-per-field" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/74c53d69f33d35932e480a0e5d1c50fc/Dogbone9.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9.pro</span></code></span></a>
+uses the same element group on a strip of four-node elements and solves both
+fields with Newton–Raphson iterations (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;Nonlinear&quot;</span></code>):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;StaggeredSolver&quot;;
+
+  solver1 =
+  {
+    name     = &quot;PhaseField&quot;;
+    type     = &quot;Nonlinear&quot;;
+    dofTypes = [&quot;phase&quot;];
+  };
+
+  solver2 =
+  {
+    name     = &quot;Displacement&quot;;
+    type     = &quot;Nonlinear&quot;;
+    dofTypes = [&quot;u&quot;,&quot;v&quot;];
+  };
+
+  maxCycle = 4;
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-3d-dogbone">
+<h3>Example 3: 3D dogbone<a class="headerlink" href="#example-3-3d-dogbone" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/fe292b4bd78c316409ecd13f92acd1e1/dogbone3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/dogbone3D.pro</span></code></span></a>
+uses eight-node hexahedra with the <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code> material:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;PhaseField&quot;;
+
+  material =
+  {
+    type = &quot;Isotropic&quot;;
+    E    = 2.e6;
+    nu   = 0.3;
+  };
+
+  Gc = 1.0;
+  l0 = 1.0;
+};
+</pre></div>
+</div>
+<p>This file uses <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, which solves both fields together; it
+does not read the blocks <code class="docutils literal notranslate"><span class="pre">solver1</span></code> and <code class="docutils literal notranslate"><span class="pre">solver2</span></code> that the file also
+contains.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/1de7ea09b4a82a4db5da5fcc5c2f5697/Dogbone9new.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9new.pro</span></code></span></a>:
+the dogbone with linear sub-solvers and a load case
+(<code class="docutils literal notranslate"><span class="pre">loadCases</span></code>, <code class="docutils literal notranslate"><span class="pre">loadFunc</span> <span class="pre">=</span> <span class="pre">&quot;0.25*t&quot;</span></code>).</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/PhaseField.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">PhaseField</span></code>, derived from
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> from <code class="docutils literal notranslate"><span class="pre">pyfem/util/kinematics.py</span></code>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.PhaseField.PhaseField</span></code>.</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>all four blocks, both force vectors, nodal output</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>both force vectors, nodal output</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>stores the history field</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dofs-and-b-matrix">
+<h3>DOFs and B-matrix<a class="headerlink" href="#dofs-and-b-matrix" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dofTypes</span></code> is set in the constructor from <code class="docutils literal notranslate"><span class="pre">props.rank</span></code>. Because
+<code class="docutils literal notranslate"><span class="pre">DofSpace.getForTypes</span></code> orders the element DOFs node by node, the
+displacement and phase DOFs alternate; <code class="docutils literal notranslate"><span class="pre">splitDofIDs(</span> <span class="pre">n</span> <span class="pre">)</span></code> returns the two
+index lists for <span class="math notranslate nohighlight">\(n\)</span> nodes. The lists are written out for 3 and 4 nodes in
+2D and 4, 6 and 8 nodes in 3D; for other node counts it returns <code class="docutils literal notranslate"><span class="pre">None</span></code>
+and the element fails at the first assembly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getBmatrix(</span> <span class="pre">dphi</span> <span class="pre">)</span></code> builds the strain-displacement matrix with the Voigt
+order of <a class="reference internal" href="#phasefield-kinematics">Kinematics</a> (<code class="docutils literal notranslate"><span class="pre">nstr</span></code> = 3 or 6).</p></li>
+<li><p>One <code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> object, <code class="docutils literal notranslate"><span class="pre">self.kin</span></code>, is reused for all integration points;
+<code class="docutils literal notranslate"><span class="pre">strain</span></code> and <code class="docutils literal notranslate"><span class="pre">dstrain</span></code> are set before <code class="docutils literal notranslate"><span class="pre">self.mat.getStress</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">strain2matrix</span></code> turns the Voigt vector into a tensor (with <span class="math notranslate nohighlight">\(\gamma\)</span> on the
+off-diagonal) and <code class="docutils literal notranslate"><span class="pre">getDecompEnergy</span></code> returns <span class="math notranslate nohighlight">\(\psi^{+}\)</span> and <span class="math notranslate nohighlight">\(\psi^{-}\)</span>; see
+the note in <a class="reference internal" href="#phasefield-energy">Tensile strain energy</a>.</p></li>
+</ul>
+</section>
+<section id="history">
+<h3>History<a class="headerlink" href="#history" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The history field is stored in the element, not in the material:
+<code class="docutils literal notranslate"><span class="pre">self.hisOld</span></code> and <code class="docutils literal notranslate"><span class="pre">self.hisNew</span></code>, NumPy arrays of length 8 (one entry per
+integration point), initialised to zero.</p></li>
+<li><p>Each assembly sets <code class="docutils literal notranslate"><span class="pre">hisNew[i]</span> <span class="pre">=</span> <span class="pre">max(</span> <span class="pre">psi+</span> <span class="pre">,</span> <span class="pre">hisOld[i]</span> <span class="pre">)</span></code>; <code class="docutils literal notranslate"><span class="pre">commit</span></code> sets
+<code class="docutils literal notranslate"><span class="pre">self.hisOld</span> <span class="pre">=</span> <span class="pre">self.hisNew</span></code>. This binds both names to the same array, so
+after the first commit, every assembly, also in iterations that are later
+rejected, raises the stored history directly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">commit</span></code> is called by <code class="docutils literal notranslate"><span class="pre">Assembly.commit</span></code> at the end of each step of
+<code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> and <code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code>. The material
+history is committed separately through <code class="docutils literal notranslate"><span class="pre">Element.commitHistory</span></code>.</p></li>
+</ul>
+</section>
+<section id="other-remarks">
+<h3>Other remarks<a class="headerlink" href="#other-remarks" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">energyNeg</span></code> and the total energy <code class="docutils literal notranslate"><span class="pre">energy</span></code> are computed but not used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.k</span></code> is set after <code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code>, so it cannot be changed from
+the input file.</p></li>
+<li><p>The energy split uses <code class="docutils literal notranslate"><span class="pre">E</span></code> and <code class="docutils literal notranslate"><span class="pre">nu</span></code> from <code class="docutils literal notranslate"><span class="pre">self.matProps</span></code> directly, not
+the tangent of the material, so it assumes isotropic elasticity whatever
+the material model is.</p></li>
+</ul>
+<p>See also <a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../solvers/StaggeredSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">StaggeredSolver</span></code></span></a>: solves the phase
+field and the displacements one after the other</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></span></a></p></li>
+<li><p><a class="reference internal" href="../materials/planestress.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code></span></a>,
+<a class="reference internal" href="../materials/planestrain.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code></span></a>,
+<a class="reference internal" href="../materials/isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a></p></li>
+<li><p><a class="reference internal" href="interface.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Interface</span></code></span></a>: cohesive cracks along a predefined path</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 6.9, pp. 210–215: regularised damage models (phase-field fracture
+itself is not treated in the book)</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="interface.html" class="btn btn-neutral float-left" title="Interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="spring.html" class="btn btn-neutral float-right" title="Spring" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

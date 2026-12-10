@@ -1,0 +1,385 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROMBasisBuilder &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ReducedOrderSolver" href="ReducedOrderSolver.html" />
+    <link rel="prev" title="NonlinearSolver" href="NonlinearSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">ROMBasisBuilder</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/ROMBasisBuilder.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="rombasisbuilder">
+<h1>ROMBasisBuilder<a class="headerlink" href="#rombasisbuilder" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code> computes a reduced basis from a set of full-order
+solutions (snapshots) by proper orthogonal decomposition (POD), and stores
+the basis in the HDF5 file that holds the snapshots. It is the offline stage
+between the collection of the snapshots with
+<a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a> and the reduced solve with
+<a class="reference internal" href="ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a> (see
+<a class="reference internal" href="#rombasisbuilder-workflow">Reduced-order workflow</a>).</p>
+<p>It is used as the solver of an analysis, but it does not solve the model: it
+runs once and then ends the analysis. The input file must still contain the
+model (the mesh file and the element groups), because PyFEM reads the model
+before the solver starts.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The book does not treat reduced-order models or proper orthogonal
+decomposition.</p>
+<p>The <span class="math notranslate nohighlight">\(m\)</span> snapshots <span class="math notranslate nohighlight">\(\mathbf{a}_1, \ldots, \mathbf{a}_m\)</span>, each a full vector of
+<span class="math notranslate nohighlight">\(n\)</span> nodal degrees of freedom, form the columns of the snapshot matrix
+<span class="math notranslate nohighlight">\(\mathbf{X}\)</span> (<span class="math notranslate nohighlight">\(n \times m\)</span>). Its singular value decomposition is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{X} = \mathbf{U}\,\boldsymbol{\Sigma}\,\mathbf{W}^{\mathrm{T}} ,\]</div>
+<p>with the orthonormal left singular vectors <span class="math notranslate nohighlight">\(\mathbf{u}_i\)</span> (the columns of
+<span class="math notranslate nohighlight">\(\mathbf{U}\)</span>, <span class="math notranslate nohighlight">\(n \times n\)</span>) and the singular values <span class="math notranslate nohighlight">\(\sigma_1 \ge \sigma_2
+\ge \ldots \ge 0\)</span>. The POD basis of size <span class="math notranslate nohighlight">\(k\)</span> is <span class="math notranslate nohighlight">\(\mathbf{V} =
+[\mathbf{u}_1, \ldots, \mathbf{u}_k]\)</span>. Among all orthonormal bases of <span class="math notranslate nohighlight">\(k\)</span>
+vectors, it gives the smallest sum of squared projection errors of the
+snapshots, and this sum is</p>
+<div class="math notranslate nohighlight">
+\[\sum_{j=1}^{m} \left| \mathbf{a}_j - \mathbf{V}\mathbf{V}^{\mathrm{T}}
+\mathbf{a}_j \right|^2 = \sum_{i &gt; k} \sigma_i^2 .\]</div>
+<p>The fraction of the snapshot “energy” that the first <span class="math notranslate nohighlight">\(k\)</span> modes capture is</p>
+<div class="math notranslate nohighlight">
+\[E(k) = \frac{\sum_{i=1}^{k} \sigma_i^2}{\sum_{i} \sigma_i^2} .\]</div>
+<p>The snapshots are used as they are: the mean is not subtracted, and all
+degrees of freedom have the same weight (the Euclidean inner product, also
+when the model has degrees of freedom of different types).</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="reduced-order-workflow">
+<span id="rombasisbuilder-workflow"></span><h3>Reduced-order workflow<a class="headerlink" href="#reduced-order-workflow" title="Link to this heading"></a></h3>
+<p>A reduced-order analysis in PyFEM consists of three separate runs, which
+exchange one HDF5 file (<code class="docutils literal notranslate"><span class="pre">clamped.h5</span></code> in the examples in <code class="docutils literal notranslate"><span class="pre">examples/rom/</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Module</p></th>
+<th class="head"><p>Example input files</p></th>
+<th class="head"><p>Reads from the HDF5 file</p></th>
+<th class="head"><p>Writes to the HDF5 file</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1. Collect snapshots</p></td>
+<td><p><a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a>: output module, next to a full-order solver such as <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_training1.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training2.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_training3.pro</span></code></p></td>
+<td><p>–</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code> (one row per step), <code class="docutils literal notranslate"><span class="pre">elements</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2. Build the basis</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMBasisBuilder</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_prepare.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3. Reduced solve</p></td>
+<td><p><a class="reference internal" href="ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>: solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clamped_beam_ROM.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">clamped_beam_online.pro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The file is given by the key <code class="docutils literal notranslate"><span class="pre">filename</span></code> in stages 1 and 2 and by <code class="docutils literal notranslate"><span class="pre">modes</span></code> in
+stage 3. All runs must use the same mesh and degree-of-freedom types, so
+that the rows of <code class="docutils literal notranslate"><span class="pre">state</span></code> and <code class="docutils literal notranslate"><span class="pre">modes</span></code> refer to the same degrees of freedom;
+only the loads may differ. The datasets are described in
+<a class="reference internal" href="../io/ROMSnapshotWriter.html#romsnapshotwriter-file"><span class="std std-ref">HDF5 file</span></a>. The snapshot writer appends to an
+existing file: delete the file before collecting a new set of snapshots.</p>
+</section>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>In its single step, the solver:</p>
+<ol class="arabic simple">
+<li><p>opens the file <code class="docutils literal notranslate"><span class="pre">filename</span></code> for reading and writing;</p></li>
+<li><p>reads the dataset <code class="docutils literal notranslate"><span class="pre">state</span></code> (<span class="math notranslate nohighlight">\(m \times n\)</span>, one snapshot per row) and
+computes the singular value decomposition of its transpose,
+<span class="math notranslate nohighlight">\(\mathbf{X}\)</span> (<code class="docutils literal notranslate"><span class="pre">scipy.linalg.svd</span></code>, full matrices);</p></li>
+<li><p>replaces the datasets <code class="docutils literal notranslate"><span class="pre">modes</span></code> (<span class="math notranslate nohighlight">\(\mathbf{U}\)</span>, <span class="math notranslate nohighlight">\(n \times n\)</span>) and
+<code class="docutils literal notranslate"><span class="pre">eigenvals</span></code> (the <span class="math notranslate nohighlight">\(\min(m, n)\)</span> singular values, in decreasing order) when
+they exist, and writes them otherwise;</p></li>
+<li><p>ends the analysis.</p></li>
+</ol>
+<p>Note that <code class="docutils literal notranslate"><span class="pre">modes</span></code> is square: only the first <span class="math notranslate nohighlight">\(\min(m, n)\)</span> columns have a
+singular value, and only the columns with <span class="math notranslate nohighlight">\(\sigma_i &gt; 0\)</span> are determined by
+the snapshots. The remaining columns are an arbitrary orthonormal
+completion; do not use more modes than snapshots in
+<a class="reference internal" href="ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>. Despite its name,
+<code class="docutils literal notranslate"><span class="pre">eigenvals</span></code> contains the singular values <span class="math notranslate nohighlight">\(\sigma_i\)</span>, not their squares.</p>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<p>There is no iteration. The analysis ends after the first step
+(<code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>); the output modules run once more after it.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>HDF5 file</strong>: the datasets <code class="docutils literal notranslate"><span class="pre">modes</span></code> and <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code>, in single precision;
+see <a class="reference internal" href="../io/ROMSnapshotWriter.html#romsnapshotwriter-file"><span class="std std-ref">HDF5 file</span></a>.</p></li>
+<li><p><strong>Log</strong>: the file name, the method, the number of snapshots <span class="math notranslate nohighlight">\(m\)</span>, the
+state dimension <span class="math notranslate nohighlight">\(n\)</span>, the number of modes (the number of columns of
+<code class="docutils literal notranslate"><span class="pre">modes</span></code>, <span class="math notranslate nohighlight">\(n\)</span>), <span class="math notranslate nohighlight">\(\sigma_1\)</span>, <span class="math notranslate nohighlight">\(\sigma_2\)</span>, <span class="math notranslate nohighlight">\(E(1)\)</span> and <span class="math notranslate nohighlight">\(E(2)\)</span>, and the shapes
+of the stored datasets.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ROMBasisBuilder&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">filename</span></code></p></td>
+<td><p>Name of the HDF5 file with the dataset <code class="docutils literal notranslate"><span class="pre">state</span></code>; the basis is written to the same file.</p></td>
+<td><p>String</p></td>
+<td><p>Required; without it, the solver stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>. Relative to the working directory.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">method</span></code></p></td>
+<td><p>Method to compute the basis.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;POD&quot;</span></code>, the only method available. Other values stop with a <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-pod-basis-of-the-clamped-beam">
+<h3>Example 1: POD basis of the clamped beam<a class="headerlink" href="#example-1-pod-basis-of-the-clamped-beam" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/4b952631b1ed91bf82ebee8d6080cd10/clamped_beam_prepare.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_prepare.pro</span></code></span></a>
+computes the basis from the snapshots of the three training runs
+<code class="docutils literal notranslate"><span class="pre">clamped_beam_training1.pro</span></code> to <code class="docutils literal notranslate"><span class="pre">clamped_beam_training3.pro</span></code> (see
+<a class="reference internal" href="ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a> for the whole workflow and
+the model). The file contains the model of the training runs and this
+solver block:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;ROMBasisBuilder&quot;;
+
+  filename = &quot;clamped.h5&quot;;
+};
+</pre></div>
+</div>
+<p>It has no output modules. With the 15 snapshots of the training runs, the
+log shows:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Preparing reduced-order basis ........
+    snapshot file    : clamped.h5
+    method           : POD
+    snapshot count   : 15
+    state dimension  : 366
+    mode count       : 366
+    leading sigma    : 1.4373e+01
+    second sigma     : 3.6224e-01
+    energy(1 mode)   : 0.9993
+    energy(2 modes)  : 1.0000
+    stored dataset   : modes (366, 366)
+    stored dataset   : eigenvals (15,)
+</pre></div>
+</div>
+<p>The first mode captures 99.93 % of the energy, and the first two 99.998 %
+(rounded to 1.0000 in the log). The third singular value is 6.6e-2, the
+fourth 8.8e-7: the snapshots span three independent load patterns (the
+problem is linear and the training runs use three independent loads), so
+three modes represent them up to round-off. This agrees with the accuracy
+of <code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code> for 1, 2 and 3 modes in its
+<a class="reference internal" href="ReducedOrderSolver.html#reducedordersolver-example1"><span class="std std-ref">Example 1</span></a>.</p>
+</section>
+<section id="choosing-the-number-of-modes">
+<h3>Choosing the number of modes<a class="headerlink" href="#choosing-the-number-of-modes" title="Link to this heading"></a></h3>
+<p>The log gives <span class="math notranslate nohighlight">\(E(k)\)</span> only for <span class="math notranslate nohighlight">\(k = 1, 2\)</span>. The full list of singular values
+is in the dataset <code class="docutils literal notranslate"><span class="pre">eigenvals</span></code>. This is an illustration, not a file in
+<code class="docutils literal notranslate"><span class="pre">examples/</span></code>: a short Python script that prints <span class="math notranslate nohighlight">\(E(k)\)</span>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">&quot;clamped.h5&quot;</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">&quot;eigenvals&quot;</span><span class="p">][:],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+<span class="n">energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">  sigma = </span><span class="si">{</span><span class="n">sigma</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">10.4e</span><span class="si">}</span><span class="s2">  E = </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">.8f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Choose <code class="docutils literal notranslate"><span class="pre">modeCount</span></code> of <code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code> where <span class="math notranslate nohighlight">\(\sigma_k\)</span> has dropped by
+several orders of magnitude, and at most the number of snapshots.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/ROMBasisBuilder.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.ROMBasisBuilder.ROMBasisBuilder</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">h5py</span></code> for the file and <code class="docutils literal notranslate"><span class="pre">scipy.linalg.svd</span></code> for the
+decomposition.</p></li>
+<li><p>Methods: <code class="docutils literal notranslate"><span class="pre">run</span></code> dispatches on <code class="docutils literal notranslate"><span class="pre">method</span></code> to <code class="docutils literal notranslate"><span class="pre">runPOD</span></code>; <code class="docutils literal notranslate"><span class="pre">runLinMan</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;LinearManifold&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">runQuadMan</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;QuadraticManifold&quot;</span></code>) are
+placeholders that raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.</p></li>
+</ul>
+</section>
+<section id="globdat">
+<h3>globdat<a class="headerlink" href="#globdat" title="Link to this heading"></a></h3>
+<p>The solver uses only <code class="docutils literal notranslate"><span class="pre">globdat.active</span></code> (set to <code class="docutils literal notranslate"><span class="pre">False</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">globdat.startTime</span></code> (for the log). It makes no assembly calls and does not
+change the state; the model of the input file is read but not used.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">svd</span></code> is called with full matrices, so <code class="docutils literal notranslate"><span class="pre">modes</span></code> has <span class="math notranslate nohighlight">\(n \times n\)</span> entries
+even when there are only a few snapshots. For a model with <span class="math notranslate nohighlight">\(10^5\)</span> degrees
+of freedom, this is <span class="math notranslate nohighlight">\(10^{10}\)</span> numbers (40 GB in single precision).
+<code class="docutils literal notranslate"><span class="pre">full_matrices=False</span></code> would store only the <span class="math notranslate nohighlight">\(\min(m,n)\)</span> columns that
+belong to the data.</p></li>
+<li><p>The datasets are stored in single precision (<code class="docutils literal notranslate"><span class="pre">dtype=&quot;f&quot;</span></code>), also when the
+snapshots were computed in double precision; see
+<a class="reference internal" href="ReducedOrderSolver.html#reducedordersolver-loads"><span class="std std-ref">Loads and constraints</span></a> for the effect on
+constrained degrees of freedom.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code> is opened in append mode in <code class="docutils literal notranslate"><span class="pre">run</span></code> only, so a wrong name gives
+a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> (no dataset <code class="docutils literal notranslate"><span class="pre">state</span></code>) after an empty file is created.</p></li>
+</ul>
+</section>
+<section id="adding-a-method">
+<h3>Adding a method<a class="headerlink" href="#adding-a-method" title="Link to this heading"></a></h3>
+<p>A new method is a branch in <code class="docutils literal notranslate"><span class="pre">run</span></code> and a method <code class="docutils literal notranslate"><span class="pre">runXxx(</span> <span class="pre">data</span> <span class="pre">,</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">)</span></code> that reads <code class="docutils literal notranslate"><span class="pre">data[&quot;state&quot;]</span></code> and writes a dataset <code class="docutils literal notranslate"><span class="pre">modes</span></code> with one
+row per degree of freedom and one column per mode, the only dataset that
+<code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code> reads. See
+<a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">developing solvers</span></a> for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../io/ROMSnapshotWriter.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ROMSnapshotWriter</span></code></span></a>: collects the
+snapshots (stage 1).</p></li>
+<li><p><a class="reference internal" href="ReducedOrderSolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ReducedOrderSolver</span></code></span></a>: uses the modes (stage 3).</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="NonlinearSolver.html" class="btn btn-neutral float-left" title="NonlinearSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ReducedOrderSolver.html" class="btn btn-neutral float-right" title="ReducedOrderSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,849 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLS &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="SolidLikeShell" href="solidlikeshell.html" />
+    <link rel="prev" title="ReissnerMindlinShell" href="reissnermindlinshell.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">SLS</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/sls.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sls">
+<h1>SLS<a class="headerlink" href="#sls" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">SLS</span></code> element is a solid-like shell formulation for layered and laminated
+structures. It is intended for composite plates, sandwich panels, and other
+shells for which the through-thickness material response is important.</p>
+<p>Unlike conventional shell elements, the SLS formulation uses only the three
+translational degrees of freedom at the external nodes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>u, v, w
+</pre></div>
+</div>
+<p>The element has nodes on the bottom and on the top surface of the shell, so
+the thickness follows from the mesh. Additional kinematic variables are
+introduced internally and statically condensed at element level. The
+resulting global system therefore contains only the translational degrees of
+freedom, while still representing bending, transverse shear, and
+through-thickness behavior. The element is used in 3D meshes only, with 8
+nodes (4 on each surface) or 16 nodes (8 on each surface), and with any
+three-dimensional material model that returns six stress components.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SLS</span></code> is a backward-compatible name for the <code class="docutils literal notranslate"><span class="pre">SolidLikeShell</span></code> implementation:
+<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;SLS&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;SolidLikeShell&quot;</span></code> give the same element (see
+<a class="reference internal" href="solidlikeshell.html"><span class="std std-doc">SolidLikeShell</span></a>). For shells with rotational degrees of
+freedom, use <a class="reference internal" href="reissnermindlinshell.html"><span class="std std-doc">ReissnerMindlinShell</span></a>; for flat
+laminated plates, <a class="reference internal" href="plate.html"><span class="std std-doc">Plate</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The current implementation supports only 8-node and 16-node SLS elements.
+The 8-node formulation uses an assumed-natural-strain treatment; the 16-node
+formulation uses the higher-order interpolation without that treatment.</p>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The formulation is geometrically non-linear, but in the current code only
+single-step analyses with the <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> run to the end. A
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> analysis stops in the second load step, and analyses that
+need a mass matrix (<code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code>) stop when the mass
+matrix is assembled. See <a class="reference internal" href="#sls-analysis-types">Analysis types</a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Solid-like shell elements are described in Section 10.3 (pp. 356–357) of
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012). The Green–Lagrange
+strain and the geometrically non-linear formulation of continuum elements,
+on which the element is built, are treated in Sections 3.3 and 3.4 of the
+book.</p>
+<section id="kinematics">
+<span id="sls-kinematics"></span><h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element nodes are split into a bottom and a top set: the first half of
+the node list lies on the bottom surface, the second half on the top surface,
+in the same in-plane order, so that node <span class="math notranslate nohighlight">\(k + n/2\)</span> lies above node <span class="math notranslate nohighlight">\(k\)</span>. With
+the in-plane shape functions <span class="math notranslate nohighlight">\(h_k(\xi,\eta)\)</span> of a <code class="docutils literal notranslate"><span class="pre">Quad4</span></code> (8 nodes) or <code class="docutils literal notranslate"><span class="pre">Quad8</span></code>
+(16 nodes) surface, the element defines a midsurface position and a thickness
+director</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{x}_0 = \tfrac{1}{2}\sum_k h_k \left( \mathbf{x}_k^{\mathrm{bot}} +
+\mathbf{x}_k^{\mathrm{top}} \right) ,
+\qquad
+\mathbf{d} = \tfrac{1}{2}\sum_k h_k \left( \mathbf{x}_k^{\mathrm{top}} -
+\mathbf{x}_k^{\mathrm{bot}} \right) ,\]</div>
+<p>and the position in the shell is
+<span class="math notranslate nohighlight">\(\mathbf{x}(\xi,\eta,\zeta) = \mathbf{x}_0 + \zeta\,\mathbf{d}\)</span> with
+<span class="math notranslate nohighlight">\(-1 \le \zeta \le 1\)</span> from the bottom to the top surface. The displacements
+<span class="math notranslate nohighlight">\(\mathbf{u}_0\)</span> and <span class="math notranslate nohighlight">\(\mathbf{u}_1\)</span> of the midsurface and of the director are
+interpolated in the same way from the nodal displacements. In addition, the
+element has an internal stretch parameter</p>
+<div class="math notranslate nohighlight">
+\[w(\xi,\eta) = \sum_{k=1}^{4} \phi_k(\xi,\eta)\, w_k ,\]</div>
+<p>with the bilinear <code class="docutils literal notranslate"><span class="pre">Quad4</span></code> functions <span class="math notranslate nohighlight">\(\phi_k\)</span> and four parameters <span class="math notranslate nohighlight">\(w_k\)</span> per
+element (for both the 8-node and the 16-node element). It adds a term linear
+in <span class="math notranslate nohighlight">\(\zeta\)</span> to the thickness strain.</p>
+<p>With the reference base vectors <span class="math notranslate nohighlight">\(\mathbf{e}_1 = \mathbf{x}_{0,\xi}\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{x}_{0,\eta}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>, the covariant
+Green–Lagrange strains are written as a constant and a linear part in
+<span class="math notranslate nohighlight">\(\zeta\)</span>, <span class="math notranslate nohighlight">\(\mathbf{E} = \boldsymbol{\varepsilon} + \zeta\,\boldsymbol{\rho}\)</span>,
+with engineering shear components in the order
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 12,\ 23,\ 13\,]\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\varepsilon_{11} &amp;= \mathbf{e}_1 \cdot \mathbf{u}_{0,1}
+  + \tfrac{1}{2}\, \mathbf{u}_{0,1} \cdot \mathbf{u}_{0,1} , &amp;
+\rho_{11} &amp;= \mathbf{d}_{,1} \cdot \mathbf{u}_{0,1}
+  + \mathbf{u}_{1,1} \cdot \mathbf{e}_1
+  + \mathbf{u}_{1,1} \cdot \mathbf{u}_{0,1} , \\
+\varepsilon_{33} &amp;= \mathbf{d} \cdot \mathbf{u}_1
+  + \tfrac{1}{2}\, \mathbf{u}_1 \cdot \mathbf{u}_1 , &amp;
+\rho_{33} &amp;= -2\, w\, \mathbf{d}^{\mathrm{c}} \cdot \mathbf{d}^{\mathrm{c}} , \\
+\gamma_{12} &amp;= \mathbf{e}_2 \cdot \mathbf{u}_{0,1}
+  + \mathbf{e}_1 \cdot \mathbf{u}_{0,2}
+  + \mathbf{u}_{0,1} \cdot \mathbf{u}_{0,2} , &amp;
+\gamma_{13} &amp;= \mathbf{e}_1 \cdot \mathbf{u}_1
+  + \mathbf{d} \cdot \mathbf{u}_{0,1}
+  + \mathbf{u}_{0,1} \cdot \mathbf{u}_1 ,
+\end{aligned}\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\((\cdot)_{,\alpha}\)</span> is the derivative to <span class="math notranslate nohighlight">\(\xi\)</span> or <span class="math notranslate nohighlight">\(\eta\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{d}^{\mathrm{c}} = \mathbf{d} + \mathbf{u}_1\)</span> is the current
+director. The components 22 and 23 follow from 11 and 13 by exchanging the
+indices 1 and 2, and <span class="math notranslate nohighlight">\(\rho_{12}\)</span>, <span class="math notranslate nohighlight">\(\rho_{13}\)</span> are the corresponding
+first-order terms in <span class="math notranslate nohighlight">\(\zeta\)</span> (see <code class="docutils literal notranslate"><span class="pre">getEps</span></code> and <code class="docutils literal notranslate"><span class="pre">getRho</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLSkinematic.py</span></code>).</p>
+<p>The covariant strains are transformed to the material frame of the layer
+before they are passed to the material. At each in-plane integration point
+the element builds a local frame <span class="math notranslate nohighlight">\(\mathbf{t}_1, \mathbf{t}_2, \mathbf{t}_3\)</span>:
+<span class="math notranslate nohighlight">\(\mathbf{t}_3\)</span> is the unit thickness director, <span class="math notranslate nohighlight">\(\mathbf{t}_1\)</span> is the
+projection of the global <span class="math notranslate nohighlight">\(x\)</span> axis on the plane normal to <span class="math notranslate nohighlight">\(\mathbf{t}_3\)</span>, and
+<span class="math notranslate nohighlight">\(\mathbf{t}_2 = \mathbf{t}_3 \times \mathbf{t}_1\)</span>. The layer axes are
+rotated by the layer angle <span class="math notranslate nohighlight">\(\theta\)</span> about <span class="math notranslate nohighlight">\(\mathbf{t}_3\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{a}_1 = \cos\theta\,\mathbf{t}_1 + \sin\theta\,\mathbf{t}_2 ,
+\qquad
+\mathbf{a}_2 = -\sin\theta\,\mathbf{t}_1 + \cos\theta\,\mathbf{t}_2 ,
+\qquad
+\mathbf{a}_3 = \mathbf{t}_3 ,\]</div>
+<p>and the strain components in the layer frame are
+<span class="math notranslate nohighlight">\(E_{kl}^{\mathrm{loc}} = E_{ij}\,\lambda_{ik}\,\lambda_{jl}\)</span> with
+<span class="math notranslate nohighlight">\(\lambda_{ij} = \mathbf{g}^i \cdot \mathbf{a}_j\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{g}^i\)</span> are the
+contravariant base vectors of the reference midsurface. The material thus
+works in the fibre frame of the layer; the order of the components stays
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 12,\ 23,\ 13\,]\)</span>.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The element discretises the principle of virtual work in the total
+Lagrangian form of Section 3.4 of the book: the virtual Green–Lagrange
+strains <span class="math notranslate nohighlight">\(\delta\mathbf{E}\)</span> work with the stresses <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}\)</span>
+returned by the material,</p>
+<div class="math notranslate nohighlight">
+\[\int_{V_0} \delta\mathbf{E}^{\mathrm{T}} \boldsymbol{\sigma}\, \mathrm{d}V
+= \delta\mathbf{a}^{\mathrm{T}} \mathbf{f}_{\mathrm{ext}} ,\]</div>
+<p>where the integral runs over the reference volume of the shell and
+<span class="math notranslate nohighlight">\(\mathbf{a}\)</span> contains the nodal displacements and the internal parameters
+<span class="math notranslate nohighlight">\(w_k\)</span>.</p>
+</section>
+<section id="discretisation">
+<span id="sls-discretisation"></span><h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The variation of the strains gives the matrix <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> of six rows and
+<span class="math notranslate nohighlight">\(3n + 4\)</span> columns (the nodal displacements followed by the four internal
+parameters), evaluated with the current base vectors. The element stiffness
+matrix and internal force vector are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K} = \int_{V_0} \mathbf{B}^{\mathrm{T}} \mathbf{D}\, \mathbf{B}\,
+\mathrm{d}V + \mathbf{K}_{\mathrm{geo}} ,
+\qquad
+\mathbf{f}_{\mathrm{int}} = \int_{V_0} \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma}\, \mathrm{d}V ,\]</div>
+<p>with the material tangent <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> and the geometric stiffness
+<span class="math notranslate nohighlight">\(\mathbf{K}_{\mathrm{geo}}\)</span>, which contains the stresses transformed back
+from the layer frame to the covariant frame. The rows of <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> are
+transformed to the layer frame in the same way as the strains.</p>
+<p>For the 8-node element, the transverse shear rows of <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> (23 and
+13) are replaced by an assumed natural strain interpolation: <span class="math notranslate nohighlight">\(\gamma_{13}\)</span> is
+sampled at the midpoints of the edges <span class="math notranslate nohighlight">\(\eta = \pm 1\)</span> and interpolated
+linearly in <span class="math notranslate nohighlight">\(\eta\)</span>, <span class="math notranslate nohighlight">\(\gamma_{23}\)</span> is sampled at the midpoints of the edges
+<span class="math notranslate nohighlight">\(\xi = \pm 1\)</span> and interpolated linearly in <span class="math notranslate nohighlight">\(\xi\)</span>. This avoids transverse
+shear locking.</p>
+<p>The internal parameters are condensed at element level. With the partitions
+<span class="math notranslate nohighlight">\(u\)</span> (nodal displacements) and <span class="math notranslate nohighlight">\(w\)</span> (internal parameters),</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}^{*} = \mathbf{K}_{uu} - \mathbf{K}_{uw}\mathbf{K}_{ww}^{-1}
+\mathbf{K}_{wu} ,
+\qquad
+\mathbf{f}^{*} = \mathbf{f}_{u} - \mathbf{K}_{uw}\mathbf{K}_{ww}^{-1}
+\mathbf{f}_{w} ,\]</div>
+<p>In the first step, before anything has been committed, the condensation is
+not active: the internal parameters are zero and only <span class="math notranslate nohighlight">\(\mathbf{K}_{uu}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{u}\)</span> are used. From the second step on, the code is meant to
+recover the internal parameters from the displacement increment
+<span class="math notranslate nohighlight">\(\Delta\mathbf{a}\)</span> of the step as
+<span class="math notranslate nohighlight">\(\Delta\mathbf{w} = -\mathbf{K}_{ww}^{-1}(\mathbf{K}_{wu}\Delta\mathbf{a} +
+\mathbf{f}_{w})\)</span>, with the matrices stored at the last converged step; in the
+current code this recovery stops with an error (see
+<a class="reference internal" href="#sls-analysis-types">Analysis types</a>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<p>The compatibility class is defined in <code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLS.py</span></code>; the element
+implementation is in <code class="docutils literal notranslate"><span class="pre">pyfem/elements/SolidLikeShell.py</span></code>. The element performs
+the following operations at each integration point:</p>
+<ol class="arabic simple">
+<li><p>Construct the shell kinematics from the current nodal translations.</p></li>
+<li><p>Evaluate the material response at each through-thickness layer point.</p></li>
+<li><p>Assemble material and geometric stiffness contributions.</p></li>
+<li><p>Condense the internal element degrees of freedom before returning the
+element stiffness and internal force.</p></li>
+</ol>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Internal parameters</p></th>
+<th class="head"><p>Strain components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>8 or 16</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code></p></td>
+<td><p>4 per element (condensed)</p></td>
+<td><p>6</p></td>
+<td><p>from the material, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nodes</p></th>
+<th class="head"><p>In-plane shape</p></th>
+<th class="head"><p>In-plane points</p></th>
+<th class="head"><p>Points through the thickness</p></th>
+<th class="head"><p>Transverse shear</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>8 (4 bottom, 4 top)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2 Gauss)</p></td>
+<td><p>2 Gauss points per layer</p></td>
+<td><p>assumed natural strain</p></td>
+</tr>
+<tr class="row-odd"><td><p>16 (8 bottom, 8 top)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad8</span></code></p></td>
+<td><p>4 (2 × 2 Gauss, reduced)</p></td>
+<td><p>2 Gauss points per layer</p></td>
+<td><p>compatible</p></td>
+</tr>
+</tbody>
+</table>
+<p>Another number of nodes stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the element is
+created. The volume weight of a point is the product of the Gauss weights,
+the layer fraction of the thickness and <span class="math notranslate nohighlight">\(\sqrt{\det(\mathbf{G}_0 +
+\zeta\,\mathbf{G}_1)}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{G}_0\)</span> is the metric of the midsurface
+and <span class="math notranslate nohighlight">\(\mathbf{G}_1\)</span> its first-order change in <span class="math notranslate nohighlight">\(\zeta\)</span>; the term in <span class="math notranslate nohighlight">\(\zeta^2\)</span>
+is neglected.</p>
+</section>
+<section id="layers-and-thickness">
+<h3>Layers and thickness<a class="headerlink" href="#layers-and-thickness" title="Link to this heading"></a></h3>
+<p>The physical thickness of the shell is the distance between the bottom and
+the top nodes. The layer thicknesses <span class="math notranslate nohighlight">\(t_i\)</span> in the input only define the
+fraction of this thickness that each layer occupies: layer <span class="math notranslate nohighlight">\(i\)</span> spans
+<span class="math notranslate nohighlight">\(2\,t_i / t\)</span> of the range <span class="math notranslate nohighlight">\(-1 \le \zeta \le 1\)</span>, with</p>
+<div class="math notranslate nohighlight">
+\[t = \sum_{i=1}^{n} t_i ,\]</div>
+<p>starting at the bottom surface. The values may therefore be given in any
+unit; <code class="docutils literal notranslate"><span class="pre">thickness</span> <span class="pre">=</span> <span class="pre">1.0</span></code> for each of three layers gives three layers of equal
+thickness. Without <code class="docutils literal notranslate"><span class="pre">layers</span></code>, the element has one layer that fills the whole
+thickness.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong> (<code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>): for each in-plane
+point, layer and thickness point, the element computes <span class="math notranslate nohighlight">\(\mathbf{B}\)</span>, the
+strain and the strain increment of the step, calls the material, and adds
+<span class="math notranslate nohighlight">\(\mathbf{B}^{\mathrm{T}}\mathbf{D}\mathbf{B}\)</span>, the geometric stiffness and
+<span class="math notranslate nohighlight">\(\mathbf{B}^{\mathrm{T}}\boldsymbol{\sigma}\)</span>. The internal parameters are
+then condensed. <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> calls <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>.</p></li>
+<li><p><strong>External force</strong>: the element has no <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>; loads are nodal
+forces.</p></li>
+<li><p><strong>Mass</strong>: <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> exists, but stops with
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">'layData'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'rho'</span></code> (see
+<a class="reference internal" href="#sls-analysis-types">Analysis types</a>).</p></li>
+<li><p><strong>Dissipation</strong>: not implemented.</p></li>
+<li><p><strong>Output</strong>: see <a class="reference internal" href="#sls-output">Output</a>.</p></li>
+</ul>
+</section>
+<section id="analysis-types">
+<span id="sls-analysis-types"></span><h3>Analysis types<a class="headerlink" href="#analysis-types" title="Link to this heading"></a></h3>
+<p>The following was verified with the examples of this page:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Solver</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code></p></td>
+<td><p>Runs. The condensation is not yet active in the single step, so the internal parameters are zero (see <a class="reference internal" href="#sls-discretisation">Discretisation</a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code></p></td>
+<td><p>The first load step runs; the second stops with <code class="docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">shapes</span> <span class="pre">(24,4)</span> <span class="pre">and</span> <span class="pre">(24,)</span> <span class="pre">not</span> <span class="pre">aligned</span></code> in <code class="docutils literal notranslate"><span class="pre">CondensationManager.decondensate</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code></p></td>
+<td><p>Stop in <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> (<code class="docutils literal notranslate"><span class="pre">rho</span></code> missing).</p></td>
+</tr>
+</tbody>
+</table>
+<p>The strains passed to the material are always the Green–Lagrange strains,
+also in a <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code> analysis. The output stresses of a linear analysis
+with large displacements therefore contain the quadratic terms of the strain.</p>
+</section>
+<section id="output">
+<span id="sls-output"></span><h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>Stress output is generated by the selected material model. For the standard
+six-component solid stress state, the labels are typically:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>S11, S22, S33, S23, S13, S12
+</pre></div>
+</div>
+<p>The values are written as nodal output and are averaged over the elements
+that share a node:</p>
+<ul class="simple">
+<li><p>With one layer, the bottom nodes get the average over the four in-plane
+points of the lower thickness point, the top nodes that of the upper
+thickness point.</p></li>
+<li><p>With more than one layer, each layer is averaged over all its integration
+points, but only the values of the first (bottom) layer are written.</p></li>
+</ul>
+<p>The stresses are the components in the material frame of the layer, in the
+element order <span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 12,\ 23,\ 13\,]\)</span>. The labels of the
+<code class="docutils literal notranslate"><span class="pre">Isotropic</span></code> and <code class="docutils literal notranslate"><span class="pre">TransverseIsotropic</span></code> materials assume the order
+<span class="math notranslate nohighlight">\([\,11,\ 22,\ 33,\ 23,\ 13,\ 12\,]\)</span>: the column <code class="docutils literal notranslate"><span class="pre">S23</span></code> contains
+<span class="math notranslate nohighlight">\(\sigma_{12}\)</span>, <code class="docutils literal notranslate"><span class="pre">S13</span></code> contains <span class="math notranslate nohighlight">\(\sigma_{23}\)</span> and <code class="docutils literal notranslate"><span class="pre">S12</span></code> contains
+<span class="math notranslate nohighlight">\(\sigma_{13}\)</span>. With a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> block, no stress output is written,
+because <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> defines no output labels.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The element block must contain <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;SLS&quot;</span></code> and a required <code class="docutils literal notranslate"><span class="pre">material</span></code>
+block. The block identifies the continuum material formulation used by the
+element. A single material can be used for all layers, or a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code>
+block can be used when different layers refer to different material
+definitions.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element formulation, <code class="docutils literal notranslate"><span class="pre">&quot;SLS&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;SolidLikeShell&quot;</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Continuum material formulation, or a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> block.</p></td>
+<td><p>Block</p></td>
+<td><p>Required; see <a class="reference internal" href="#sls-material">Material</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p>Ordered list of layer-block names, from the bottom to the top surface.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; without it the element has one layer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Orientation of the single layer.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 0. Only without <code class="docutils literal notranslate"><span class="pre">layers</span></code>. In <strong>radians</strong>, unlike the layer angle.</p></td>
+</tr>
+<tr class="row-even"><td><p><em>layer name</em></p></td>
+<td><p>One block for each name in <code class="docutils literal notranslate"><span class="pre">layers</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for each name in <code class="docutils literal notranslate"><span class="pre">layers</span></code>; see <a class="reference internal" href="#sls-layer-blocks">Layer blocks</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A name may appear more than once in <code class="docutils literal notranslate"><span class="pre">layers</span></code>; the same block then defines
+several layers. A top-level <code class="docutils literal notranslate"><span class="pre">thickness</span></code> is not read: the thickness follows
+from the nodes.</p>
+<section id="layer-blocks">
+<span id="sls-layer-blocks"></span><h3>Layer blocks<a class="headerlink" href="#layer-blocks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code></p></td>
+<td><p>Layer thickness, relative to the sum over all layers.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Layer orientation in degrees, about the thickness direction (see <a class="reference internal" href="#sls-kinematics">Kinematics</a>).</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Name of a material in the <code class="docutils literal notranslate"><span class="pre">materials</span></code> list of a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> block.</p></td>
+<td><p>String</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code>; not read otherwise.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="material">
+<span id="sls-material"></span><h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>Material model descriptions can be found in the
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>. The material must work with
+six strain components in 3D, for example
+<a class="reference internal" href="../materials/isotropic.html"><span class="std std-doc">Isotropic</span></a> or
+<a class="reference internal" href="../materials/transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>; with
+<code class="docutils literal notranslate"><span class="pre">incremental</span> <span class="pre">=</span> <span class="pre">true</span></code> these models use the strain increment of the step
+instead of the total strain. Note the order of the shear components given in
+<a class="reference internal" href="#sls-output">Output</a>: a material with different shear moduli receives
+<span class="math notranslate nohighlight">\([\gamma_{12}, \gamma_{23}, \gamma_{13}]\)</span> in the positions where it expects
+<span class="math notranslate nohighlight">\([\gamma_{23}, \gamma_{13}, \gamma_{12}]\)</span>.</p>
+<p>The element reads one key from the material block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required when <code class="docutils literal notranslate"><span class="pre">layers</span></code> is given (read when the element is created, also in a static analysis); optional otherwise. With <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> and <code class="docutils literal notranslate"><span class="pre">layers</span></code>, required in every material block that a layer uses.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="multiple-materials">
+<span id="sls-multiple-materials"></span><h3>Multiple materials<a class="headerlink" href="#multiple-materials" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;MultiMaterial&quot;</span></code> when different layers use different material
+blocks. The layer’s <code class="docutils literal notranslate"><span class="pre">material</span></code> value must match one of the names in the
+<code class="docutils literal notranslate"><span class="pre">materials</span></code> list. Each named material block must define a supported
+continuum material formulation. The layer identifier is resolved through
+<code class="docutils literal notranslate"><span class="pre">materials</span></code>; it is not the material model’s <code class="docutils literal notranslate"><span class="pre">type</span></code> value. See
+<a class="reference internal" href="../materials/multimaterial.html"><span class="std std-doc">MultiMaterial</span></a>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type      = &quot;MultiMaterial&quot;;
+  materials = [&quot;AA&quot;, &quot;BB&quot;];
+
+  AA = { type = &quot;TransverseIsotropic&quot;; E1 = 1.0e6; E2 = 1.0e5;
+         nu12 = 0.25; G12 = 1.0e5; rho = 1.23e4; };
+  BB = { type = &quot;TransverseIsotropic&quot;; E1 = 1.0e6; E2 = 1.0e5;
+         nu12 = 0.25; G12 = 1.0e5; rho = 2.23e4; };
+};
+</pre></div>
+</div>
+<p>This block is a condensed form of the one in
+<a class="reference download internal" download="" href="../_downloads/48f9cd4f325c5bb98db5a153e4573204/sls_cantilever04.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever04.pro</span></code></span></a>.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>The examples in <code class="docutils literal notranslate"><span class="pre">examples/elements/sls</span></code> model a cantilever of length 10,
+width 2 and thickness 0.1 (<code class="docutils literal notranslate"><span class="pre">sls_cantilever02.dat</span></code>: three elements of 0.05
+through the thickness), meshed with 8-node elements. There is no example with 16-node elements.</p>
+<section id="example-1-single-material">
+<h3>Example 1: single material<a class="headerlink" href="#example-1-single-material" title="Link to this heading"></a></h3>
+<p>This is the compact form used by
+<a class="reference download internal" download="" href="../_downloads/50f54d7dd9273123362b2b4473b2e282/sls_cantilever01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever01.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>SLSElem =
+{
+  type = &quot;SLS&quot;;
+
+  material =
+  {
+    type = &quot;Isotropic&quot;;
+    E    = 1.e6;
+    nu   = 0.0;
+    rho  = 1.11e3;
+  };
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">SLSElem</span></code> must match the name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the
+mesh file
+<a class="reference download internal" download="" href="../_downloads/9a1fe679edae09f207b1205807c13f58/sls_cantilever01.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever01.dat</span></code></span></a>,
+where each element lists its four bottom nodes followed by the four top
+nodes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  1 &quot;SLSElem&quot;  0  1  6  5 10 11 16 15 ;
+  ...
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<p>The file uses the <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, and therefore stops in the second load
+step (see <a class="reference internal" href="#sls-analysis-types">Analysis types</a>).
+<a class="reference download internal" download="" href="../_downloads/2e6e0bdc8285e6ab9272b27061ac5446/cantilever_sls_alu.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">exercises/composites/cantilever_sls_alu.pro</span></code></span></a>
+has the same element group with a <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>.</p>
+</section>
+<section id="example-2-layered-shell-with-one-material">
+<h3>Example 2: layered shell with one material<a class="headerlink" href="#example-2-layered-shell-with-one-material" title="Link to this heading"></a></h3>
+<p>Define the layer names in <code class="docutils literal notranslate"><span class="pre">layers</span></code>. Each layer specifies its thickness and
+orientation. This pattern is used by
+<a class="reference download internal" download="" href="../_downloads/76c9acc4f2bc28d25471c1f9d3daf659/sls_cantilever03.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever03.pro</span></code></span></a>,
+a 0/90/0 laminate of three layers of equal thickness:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>SLSElem =
+{
+  type = &quot;SLS&quot;;
+
+  layers = [ &quot;c0&quot; , &quot;c90&quot; , &quot;c0&quot; ];
+
+  c0 =
+  {
+    thickness = 1.0;
+    theta = 0.0;
+    material = 0;
+  };
+
+  c90 =
+  {
+    thickness = 1.0;
+    theta = 90.0;
+    material = 0;
+  };
+
+  material =
+  {
+    type = &quot;TransverseIsotropic&quot;;
+    incremental = true;
+    E1   = 1.e6;
+    E2   = 1.e5;
+    nu12 = 0.25;
+    G12  = 1.e5;
+    rho  = 1.23e4;
+  };
+};
+</pre></div>
+</div>
+<p>The layer key <code class="docutils literal notranslate"><span class="pre">material</span> <span class="pre">=</span> <span class="pre">0</span></code> is not read, because the material block is not
+a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code>.</p>
+</section>
+<section id="example-3-layers-with-different-materials">
+<h3>Example 3: layers with different materials<a class="headerlink" href="#example-3-layers-with-different-materials" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/48f9cd4f325c5bb98db5a153e4573204/sls_cantilever04.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever04.pro</span></code></span></a>
+uses the same layers, with the <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> block shown in
+<a class="reference internal" href="#sls-multiple-materials">Multiple materials</a>; the layers <code class="docutils literal notranslate"><span class="pre">c0</span></code> refer to <code class="docutils literal notranslate"><span class="pre">&quot;AA&quot;</span></code>
+and <code class="docutils literal notranslate"><span class="pre">c90</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;BB&quot;</span></code>. Both files use the <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/8ca5184e0c94b59b636264d6208e6019/sls_cantilever02.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever02.pro</span></code></span></a>:
+three element groups <code class="docutils literal notranslate"><span class="pre">SLSElem0</span></code>, <code class="docutils literal notranslate"><span class="pre">SLSElem1</span></code>, <code class="docutils literal notranslate"><span class="pre">SLSElem2</span></code>, stacked in the
+thickness direction, each with one layer, its own density and a top-level
+<code class="docutils literal notranslate"><span class="pre">theta</span></code>. The group <code class="docutils literal notranslate"><span class="pre">SLSElem1</span></code> has <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">90.0</span></code>, which the element reads
+as 90 radians, not degrees.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/98a03a44dd584c25ee8c07df2f26bd55/sls_cantilever_dyn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">sls_cantilever_dyn.pro</span></code></span></a>:
+eigenvalue analysis with the <code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>; it stops in <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code>
+(see <a class="reference internal" href="#sls-analysis-types">Analysis types</a>).</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/4429a31b41cf16d5787e8e2bb49a9bdb/cantilever_sls_carb.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">exercises/composites/cantilever_sls_carb.pro</span></code></span></a>:
+a 0/90/90/0 carbon laminate.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/41fa2302e038c94ac65b79bf67646498/cantilever_sls_multiple.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">exercises/composites/cantilever_sls_multiple.pro</span></code></span></a>:
+element groups with a top-level <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">90.0</span></code> (read in radians).</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/3efbfb25de4b0e14bd13ecf96e3768a2/sls_cantilever03.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">exercises/composites/sls_cantilever03.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="sls-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLS.py</span></code>: class <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SLS.SLS</span></code>, derived
+from <code class="docutils literal notranslate"><span class="pre">SolidLikeShell</span></code> without changes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/SolidLikeShell.py</span></code>: class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SolidLikeShell.SolidLikeShell</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Element.Element</span></code>. It contains the assembly
+hooks.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLSutils.py</span></code>: <code class="docutils literal notranslate"><span class="pre">SLSparameters</span></code> (sizes per node count),
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SLSutils.LayerData</span></code> (the layers from the input),
+<code class="docutils literal notranslate"><span class="pre">StressContainer</span></code> (nodal output), and the transformations <code class="docutils literal notranslate"><span class="pre">iso2loc</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sigma2omega</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLSgeomdata.py</span></code>:
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SLSgeomdata.SLSgeomdata</span></code>, the shape functions,
+the layer points in <span class="math notranslate nohighlight">\(\zeta\)</span>, the metric terms and the transformation
+matrix <code class="docutils literal notranslate"><span class="pre">lamb</span></code> per in-plane point and layer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/SLSkinematic.py</span></code>:
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SLSkinematic.SLSkinematic</span></code>, the strains, the
+<span class="math notranslate nohighlight">\(\mathbf{B}\)</span> matrix, the assumed natural strains, the geometric stiffness
+and the <span class="math notranslate nohighlight">\(\mathbf{H}\)</span> matrix for the mass.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/CondensationManager.py</span></code>:
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.CondensationManager.CondensationManager</span></code>, the
+static condensation of the internal parameters.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/Composite.py</span></code> is not used by this element.</p>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code> (condensed); writes nodal output.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Calls <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fails; see <a class="reference internal" href="#sls-pitfalls">Pitfalls</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Calls <code class="docutils literal notranslate"><span class="pre">self.condman.commit()</span></code> only.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kinematics-and-b-matrix">
+<h3>Kinematics and B-matrix<a class="headerlink" href="#kinematics-and-b-matrix" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">SLSparameters</span></code> sets the sizes: for 8 nodes <code class="docutils literal notranslate"><span class="pre">totDOF</span> <span class="pre">=</span> <span class="pre">28</span></code>, <code class="docutils literal notranslate"><span class="pre">condDOF</span> <span class="pre">=</span> <span class="pre">24</span></code>,
+<code class="docutils literal notranslate"><span class="pre">midNodes</span> <span class="pre">=</span> <span class="pre">4</span></code>, <code class="docutils literal notranslate"><span class="pre">ansFlag</span> <span class="pre">=</span> <span class="pre">True</span></code>; for 16 nodes <code class="docutils literal notranslate"><span class="pre">totDOF</span> <span class="pre">=</span> <span class="pre">52</span></code>,
+<code class="docutils literal notranslate"><span class="pre">condDOF</span> <span class="pre">=</span> <span class="pre">48</span></code>, <code class="docutils literal notranslate"><span class="pre">midNodes</span> <span class="pre">=</span> <span class="pre">8</span></code>, <code class="docutils literal notranslate"><span class="pre">ansFlag</span> <span class="pre">=</span> <span class="pre">False</span></code>. The last
+<code class="docutils literal notranslate"><span class="pre">totDOF</span> <span class="pre">-</span> <span class="pre">condDOF</span> <span class="pre">=</span> <span class="pre">4</span></code> entries of the full element vectors belong to the
+internal parameters.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SLSgeomdata</span></code> takes the in-plane shape functions from <code class="docutils literal notranslate"><span class="pre">getShapeData</span></code> (with
+the parent-domain derivatives in <code class="docutils literal notranslate"><span class="pre">dhdx</span></code>) and multiplies <code class="docutils literal notranslate"><span class="pre">h</span></code> and <code class="docutils literal notranslate"><span class="pre">dhdx</span></code> by
+0.5, so that sums over the bottom and top nodes give the midsurface and the
+half-thickness director directly. <code class="docutils literal notranslate"><span class="pre">sdat.psi</span></code> holds the <code class="docutils literal notranslate"><span class="pre">Quad4</span></code> functions of
+the internal parameters. Per point, <code class="docutils literal notranslate"><span class="pre">sdat.gbar</span></code> is
+<span class="math notranslate nohighlight">\((\mathbf{G}_0^{-1}\mathbf{G}_1)\)</span> restricted to the in-plane block, and
+<code class="docutils literal notranslate"><span class="pre">ldat.lamb</span></code> the matrix <span class="math notranslate nohighlight">\(\lambda_{ij}\)</span> of the layer.</p>
+<p>Per in-plane point, <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> calls <code class="docutils literal notranslate"><span class="pre">getDefVecs</span></code> once (the
+original, previous and current base vectors and the displacement
+derivatives; for <code class="docutils literal notranslate"><span class="pre">ansFlag</span></code> also <code class="docutils literal notranslate"><span class="pre">getAns</span></code>). Per layer and thickness point it
+calls <code class="docutils literal notranslate"><span class="pre">getBmat</span></code>, <code class="docutils literal notranslate"><span class="pre">getStrains</span></code> (which sets <code class="docutils literal notranslate"><span class="pre">self.kin.strain</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.kin.dstrain</span></code>, both transformed with <code class="docutils literal notranslate"><span class="pre">iso2loc</span></code>), the material, and
+<code class="docutils literal notranslate"><span class="pre">addGeomStiff</span></code>. The geometric stiffness of the internal parameters is added
+by <code class="docutils literal notranslate"><span class="pre">geom04</span></code>. The <code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> object <code class="docutils literal notranslate"><span class="pre">self.kin</span></code> is created as
+<code class="docutils literal notranslate"><span class="pre">Kinematics(3,6)</span></code>; its <code class="docutils literal notranslate"><span class="pre">F</span></code> and <code class="docutils literal notranslate"><span class="pre">E</span></code> are not set.</p>
+<p>The increments use <code class="docutils literal notranslate"><span class="pre">elemdat.state0</span></code>, which <code class="docutils literal notranslate"><span class="pre">CondensationManager.decondensate</span></code>
+sets to <code class="docutils literal notranslate"><span class="pre">state</span> <span class="pre">-</span> <span class="pre">Dstate</span></code>.</p>
+</section>
+<section id="static-condensation">
+<h3>Static condensation<a class="headerlink" href="#static-condensation" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">CondensationManager</span></code> stores <code class="docutils literal notranslate"><span class="pre">Kwu</span></code>, <code class="docutils literal notranslate"><span class="pre">inv(Kww)</span></code>, <code class="docutils literal notranslate"><span class="pre">fw</span></code> and <code class="docutils literal notranslate"><span class="pre">w</span></code> of the last
+call as “new” values; <code class="docutils literal notranslate"><span class="pre">commit</span></code> swaps them with the “old” values and sets
+<code class="docutils literal notranslate"><span class="pre">activeFlag</span> <span class="pre">=</span> <span class="pre">True</span></code>. <code class="docutils literal notranslate"><span class="pre">decondensate</span></code> computes <code class="docutils literal notranslate"><span class="pre">elemdat.dw</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.w</span></code>
+from the old values; <code class="docutils literal notranslate"><span class="pre">condensate</span></code> fills <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code>
+from <code class="docutils literal notranslate"><span class="pre">elemdat.fullstiff</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.fullfint</span></code>. As long as <code class="docutils literal notranslate"><span class="pre">activeFlag</span></code> is
+false (the first step), the internal parameters are zero and the coupling
+terms are dropped.</p>
+</section>
+<section id="material-history">
+<h3>Material history<a class="headerlink" href="#material-history" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> keeps one material object per call of <code class="docutils literal notranslate"><span class="pre">self.mat.getStress</span></code>
+in an element: 4 in-plane points × number of layers × 2 thickness points, in
+this loop order. For a <code class="docutils literal notranslate"><span class="pre">MultiMaterial</span></code> block, the element sets
+<code class="docutils literal notranslate"><span class="pre">self.kin.iMat</span></code> to the index of the layer material in <code class="docutils literal notranslate"><span class="pre">materials</span></code>.
+History is committed by the solver through <code class="docutils literal notranslate"><span class="pre">Element.commitHistory</span></code>.</p>
+</section>
+<section id="pitfalls">
+<span id="sls-pitfalls"></span><h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CondensationManager.decondensate</span></code> computes
+<code class="docutils literal notranslate"><span class="pre">dot(</span> <span class="pre">self.getKwu().T</span> <span class="pre">,</span> <span class="pre">elemdat.Dstate</span> <span class="pre">)</span></code>, but <code class="docutils literal notranslate"><span class="pre">Kwu</span></code> is stored with shape
+<code class="docutils literal notranslate"><span class="pre">(intDOF,</span> <span class="pre">condDOF)</span></code>, so the transpose has the wrong shape. This is the
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> of the second step of a non-linear analysis.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SLSgeomdata.initElement</span></code> copies <code class="docutils literal notranslate"><span class="pre">theta</span></code> and <code class="docutils literal notranslate"><span class="pre">matID</span></code> of each layer to the
+point data, but not <code class="docutils literal notranslate"><span class="pre">rho</span></code>, so <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> stops. In addition,
+<code class="docutils literal notranslate"><span class="pre">getHmat</span></code> uses the halved shape functions: a check with a single element
+gives a total mass of 1/4 of <span class="math notranslate nohighlight">\(\rho V\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LayerData</span></code> converts the layer angle from degrees to radians, but not the
+top-level <code class="docutils literal notranslate"><span class="pre">theta</span></code> of the single-layer form.</p></li>
+<li><p>The strain order of the element, <span class="math notranslate nohighlight">\([11, 22, 33, 12, 23, 13]\)</span>, differs from
+the order assumed by the output labels of the 3D materials.</p></li>
+<li><p>With more than one layer, <code class="docutils literal notranslate"><span class="pre">StressContainer.getData</span></code> returns all layers,
+but <code class="docutils literal notranslate"><span class="pre">appendNodalOutput</span></code> only uses as many columns as there are labels, so
+only the bottom layer is written. <code class="docutils literal notranslate"><span class="pre">StressContainer.getLabels</span></code>, which would
+give per-layer labels, is not used.</p></li>
+<li><p>The assumed natural strains replace only the rows of <span class="math notranslate nohighlight">\(\mathbf{B}\)</span>;
+<code class="docutils literal notranslate"><span class="pre">getEps</span></code> still computes the compatible transverse shear strains, which
+are used for the stresses.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getRho</span></code> does not use its argument <code class="docutils literal notranslate"><span class="pre">gbar</span></code>, while <code class="docutils literal notranslate"><span class="pre">getBmat</span></code> and <code class="docutils literal notranslate"><span class="pre">getDRho</span></code>
+contain the <code class="docutils literal notranslate"><span class="pre">gbar</span></code> terms. The total strain and its linearisation differ
+for elements with a varying thickness or a curved midsurface. In
+<code class="docutils literal notranslate"><span class="pre">getRho</span></code>, the term <span class="math notranslate nohighlight">\(\mathbf{u}_{1,2}\cdot\mathbf{u}_{0,2}\)</span> of <code class="docutils literal notranslate"><span class="pre">rho[1]</span></code>
+appears once where <code class="docutils literal notranslate"><span class="pre">rho[0]</span></code> has the corresponding term twice.</p></li>
+<li><p>The local frame uses the global <span class="math notranslate nohighlight">\(x\)</span> axis; when the thickness direction is
+parallel to <span class="math notranslate nohighlight">\(x\)</span>, the frame cannot be built (division by zero).</p></li>
+</ul>
+</section>
+<section id="using-the-element-as-a-base-class">
+<h3>Using the element as a base class<a class="headerlink" href="#using-the-element-as-a-base-class" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">SLS</span></code> is the only class derived from <code class="docutils literal notranslate"><span class="pre">SolidLikeShell</span></code>. A derived element can
+reuse the helper classes; see
+<a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a> for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="solidlikeshell.html"><span class="std std-doc">SolidLikeShell</span></a>: the same element under its new name.</p></li>
+<li><p><a class="reference internal" href="reissnermindlinshell.html"><span class="std std-doc">ReissnerMindlinShell</span></a>: shell element with
+rotational degrees of freedom.</p></li>
+<li><p><a class="reference internal" href="plate.html"><span class="std std-doc">Plate</span></a>: laminated plate element.</p></li>
+<li><p><a class="reference internal" href="../materials/multimaterial.html"><span class="std std-doc">MultiMaterial</span></a>,
+<a class="reference internal" href="../materials/transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a> and the
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 3.3, pp. 85–91: Green–Lagrange strain.</p></li>
+<li><p>Section 3.4, pp. 91–100: geometrically non-linear formulation of continuum
+elements.</p></li>
+<li><p>Section 10.3, pp. 356–357: solid-like shell elements.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reissnermindlinshell.html" class="btn btn-neutral float-left" title="ReissnerMindlinShell" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solidlikeshell.html" class="btn btn-neutral float-right" title="SolidLikeShell" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

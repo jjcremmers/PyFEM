@@ -1,0 +1,421 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaxStrain &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MaxStress" href="MaxStress.html" />
+    <link rel="prev" title="Larc03" href="larc03.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#failure-models">Failure Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="larc03.html">Larc03</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MaxStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#failure-index">Failure index</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#evaluation-and-output">Evaluation and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#strain-components">Strain components</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-a-transversely-isotropic-solid">Example 1: a transversely isotropic solid</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-a-laminated-shell">Example 2: a laminated shell</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods-and-data-flow">Methods and data flow</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#literature">Literature</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="MaxStress.html">MaxStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="TsaiWu.html">TsaiWu</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vonmises.html">VonMises</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">MaxStrain</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/MaxStrain.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="maxstrain">
+<h1>MaxStrain<a class="headerlink" href="#maxstrain" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">MaxStrain</span></code> is the maximum strain failure criterion for orthotropic
+materials such as unidirectional composite plies. It compares the normal and
+shear strains in the material directions with allowable tensile,
+compressive, and shear strains, without interaction between the
+components.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MaxStrain</span></code> is not a material model: it is a failure criterion that is
+attached to a material model with the key <code class="docutils literal notranslate"><span class="pre">failureType</span></code> in the <code class="docutils literal notranslate"><span class="pre">material</span></code>
+block, for example a <a class="reference internal" href="transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>
+material. The stress-based counterpart is <a class="reference internal" href="MaxStress.html"><span class="std std-doc">MaxStress</span></a>;
+criteria with interaction are <a class="reference internal" href="TsaiWu.html"><span class="std std-doc">TsaiWu</span></a> and <a class="reference internal" href="larc03.html"><span class="std std-doc">Larc03</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In the current version of PyFEM, the failure index is computed but not used:
+it is not written to any output file and does not change the stresses, the
+stiffness or the course of the analysis. See
+<a class="reference internal" href="#maxstrain-evaluation">Evaluation and output</a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The book does not treat this criterion.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>The criterion works on the strains in the material axes of an orthotropic
+ply, with axis 1 in the fiber direction and axis 2 transverse to it, in the
+plane of the ply. The shear strain is the engineering shear strain
+<span class="math notranslate nohighlight">\(\gamma_{12} = 2\varepsilon_{12}\)</span>. Only <span class="math notranslate nohighlight">\(\varepsilon_{11}\)</span>,
+<span class="math notranslate nohighlight">\(\varepsilon_{22}\)</span> and <span class="math notranslate nohighlight">\(\gamma_{12}\)</span> are used; in a 3D strain state
+<span class="math notranslate nohighlight">\(\varepsilon_{33}\)</span>, <span class="math notranslate nohighlight">\(\gamma_{23}\)</span> and <span class="math notranslate nohighlight">\(\gamma_{13}\)</span> are ignored. The
+stress is not used.</p>
+</section>
+<section id="failure-index">
+<h3>Failure index<a class="headerlink" href="#failure-index" title="Link to this heading"></a></h3>
+<p>Each component is divided by the allowable strain for its sign, and the
+failure index is the largest ratio:</p>
+<div class="math notranslate nohighlight">
+\[FI = \max\left(
+\frac{\varepsilon_{11}}{\varepsilon_{1t}} \ \text{or}\ \frac{-\varepsilon_{11}}{\varepsilon_{1c}} ,\
+\frac{\varepsilon_{22}}{\varepsilon_{2t}} \ \text{or}\ \frac{-\varepsilon_{22}}{\varepsilon_{2c}} ,\
+\frac{|\gamma_{12}|}{\gamma_{12u}} \right) ,\]</div>
+<p>where the tensile limit is used for a positive normal strain and the
+compressive limit for a zero or negative one. <span class="math notranslate nohighlight">\(FI \geq 1\)</span> indicates
+failure.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="evaluation-and-output">
+<span id="maxstrain-evaluation"></span><h3>Evaluation and output<a class="headerlink" href="#evaluation-and-output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>When.</strong> The criterion is created once per element (more precisely, per
+material manager) when the input is read, and evaluated by
+<code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> right after every stress evaluation of the
+material: in every integration point, in every assembly of the stiffness
+matrix or the internal force vector, so in every iteration.</p></li>
+<li><p><strong>Input.</strong> The total strain vector <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code> that the element
+passes to the material (or <code class="docutils literal notranslate"><span class="pre">deformation.eps</span></code> when there is no <code class="docutils literal notranslate"><span class="pre">strain</span></code>),
+in the axes of the element: the global axes for continuum elements such
+as <a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>, the fiber
+frame of the layer for <a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a>. The criterion also uses
+the total strain when the material is incremental.</p></li>
+<li><p><strong>Result.</strong> <code class="docutils literal notranslate"><span class="pre">check</span></code> returns the failure index <span class="math notranslate nohighlight">\(FI\)</span> as a float.</p></li>
+<li><p><strong>Output and effect.</strong> <code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> discards the returned
+value. The index is not stored, not written by any output module and has
+no effect on the stress, the tangent or the solver. Input errors do stop
+the analysis: a missing key raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the elements are
+created.</p></li>
+</ul>
+</section>
+<section id="strain-components">
+<h3>Strain components<a class="headerlink" href="#strain-components" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain vector</p></th>
+<th class="head"><p>Components used</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3 components</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">strain[0]</span></code> = <span class="math notranslate nohighlight">\(\varepsilon_{11}\)</span>, <code class="docutils literal notranslate"><span class="pre">strain[1]</span></code> = <span class="math notranslate nohighlight">\(\varepsilon_{22}\)</span>, <code class="docutils literal notranslate"><span class="pre">strain[2]</span></code> = <span class="math notranslate nohighlight">\(\gamma_{12}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>6 components</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">strain[0]</span></code> = <span class="math notranslate nohighlight">\(\varepsilon_{11}\)</span>, <code class="docutils literal notranslate"><span class="pre">strain[1]</span></code> = <span class="math notranslate nohighlight">\(\varepsilon_{22}\)</span>, <code class="docutils literal notranslate"><span class="pre">strain[5]</span></code> = <span class="math notranslate nohighlight">\(\gamma_{12}\)</span>; the others are ignored</p></td>
+</tr>
+</tbody>
+</table>
+<p>With the limits of <a class="reference internal" href="#maxstrain-example">Example 1</a>, <code class="docutils literal notranslate"><span class="pre">check</span></code> gives 1 for each
+of <span class="math notranslate nohighlight">\(\varepsilon_{11} = 0.015\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{11} = -0.012\)</span>,
+<span class="math notranslate nohighlight">\(\varepsilon_{22} = 0.005\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{22} = -0.010\)</span> and
+<span class="math notranslate nohighlight">\(\gamma_{12} = \pm 0.020\)</span>.</p>
+</section>
+<section id="restrictions">
+<span id="maxstrain-restrictions"></span><h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The strain must be given in the material axes, with direction 1 the fiber
+direction. <a class="reference internal" href="transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a> has no
+orientation parameter, so in continuum elements direction 1 is the global
+<span class="math notranslate nohighlight">\(x\)</span> axis. In the <a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a> element, the strain is in the
+fiber frame of the layer, but in the order <span class="math notranslate nohighlight">\([11, 22, 33, 12, 23, 13]\)</span>
+(see <a class="reference internal" href="../elements/sls.html#sls-output"><span class="std std-ref">SLS output</span></a>): there <code class="docutils literal notranslate"><span class="pre">strain[5]</span></code> is <span class="math notranslate nohighlight">\(\gamma_{13}\)</span>, and
+the criterion uses <span class="math notranslate nohighlight">\(\gamma_{13}\)</span> instead of <span class="math notranslate nohighlight">\(\gamma_{12}\)</span>.</p></li>
+<li><p>The strain vector must have 3 or 6 components.</p></li>
+<li><p>The limits must be positive; <code class="docutils literal notranslate"><span class="pre">eps1c</span></code> and <code class="docutils literal notranslate"><span class="pre">eps2c</span></code> are magnitudes. There is
+no check.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The keys are given in the <code class="docutils literal notranslate"><span class="pre">material</span></code> block, together with <code class="docutils literal notranslate"><span class="pre">failureType</span></code> and
+the keys of the material model. The criterion has no block of its own.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failureType</span></code></p></td>
+<td><p>Failure criterion.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;MaxStrain&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eps1t</span></code></p></td>
+<td><p>Allowable tensile strain in direction 1.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eps1c</span></code></p></td>
+<td><p>Allowable compressive strain in direction 1 (positive).</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eps2t</span></code></p></td>
+<td><p>Allowable tensile strain in direction 2.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eps2c</span></code></p></td>
+<td><p>Allowable compressive strain in direction 2 (positive).</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gamma12u</span></code></p></td>
+<td><p>Allowable engineering shear strain <span class="math notranslate nohighlight">\(\gamma_{12}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses a failure criterion yet.
+The examples below are illustrations.</p>
+<section id="example-1-a-transversely-isotropic-solid">
+<span id="maxstrain-example"></span><h3>Example 1: a transversely isotropic solid<a class="headerlink" href="#example-1-a-transversely-isotropic-solid" title="Link to this heading"></a></h3>
+<p>This is an illustration: the element group of
+<a class="reference download internal" download="" href="../_downloads/6051990224fbad42d444a87d42dcfe8a/PatchTest8_3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code></span></a>
+with a transversely isotropic material and the maximum strain criterion.
+The fibers are along the global <span class="math notranslate nohighlight">\(x\)</span> axis:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type        = &quot;TransverseIsotropic&quot;;
+    failureType = &quot;MaxStrain&quot;;
+
+    E1   = 135000.0;
+    E2   = 10000.0;
+    G12  = 5000.0;
+    nu12 = 0.30;
+
+    eps1t    = 0.015;
+    eps1c    = 0.012;
+    eps2t    = 0.005;
+    eps2c    = 0.010;
+    gamma12u = 0.020;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-a-laminated-shell">
+<h3>Example 2: a laminated shell<a class="headerlink" href="#example-2-a-laminated-shell" title="Link to this heading"></a></h3>
+<p>This is an illustration: in the material block of
+<a class="reference download internal" download="" href="../_downloads/3efbfb25de4b0e14bd13ecf96e3768a2/sls_cantilever03.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">exercises/composites/sls_cantilever03.pro</span></code></span></a>,
+a <span class="math notranslate nohighlight">\(0/90/0\)</span> laminate of <a class="reference internal" href="../elements/sls.html"><span class="std std-doc">SLS</span></a> elements, the criterion is
+added with</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>    failureType = &quot;MaxStrain&quot;;
+    eps1t = 0.015; eps1c = 0.012; eps2t = 0.005; eps2c = 0.01; gamma12u = 0.02;
+</pre></div>
+</div>
+<p>The analysis runs; see <a class="reference internal" href="#maxstrain-restrictions">Restrictions</a> for the shear
+component that is used.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/MaxStrain.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MaxStrain.MaxStrain</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseFailure.BaseFailure</span></code>.</p></li>
+<li><p>Loaded by <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MaterialManager.MaterialManager</span></code>
+when the material block has <code class="docutils literal notranslate"><span class="pre">failureType</span></code>:
+<code class="docutils literal notranslate"><span class="pre">import_module(f&quot;pyfem.materials.{failureType}&quot;)</span></code>, and created with the
+whole material block, <code class="docutils literal notranslate"><span class="pre">failure_cls(matProps)</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods-and-data-flow">
+<h3>Methods and data flow<a class="headerlink" href="#methods-and-data-flow" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> copies all keys of the material block (<code class="docutils literal notranslate"><span class="pre">BaseFailure</span></code>) and
+raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when one of <code class="docutils literal notranslate"><span class="pre">eps1t</span></code>, <code class="docutils literal notranslate"><span class="pre">eps1c</span></code>, <code class="docutils literal notranslate"><span class="pre">eps2t</span></code>, <code class="docutils literal notranslate"><span class="pre">eps2c</span></code>,
+<code class="docutils literal notranslate"><span class="pre">gamma12u</span></code> is missing.</p></li>
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">check()</span></code> takes
+<code class="docutils literal notranslate"><span class="pre">(stress,</span> <span class="pre">deformation)</span></code>, ignores <code class="docutils literal notranslate"><span class="pre">stress</span></code>, reads <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code>
+(else <code class="docutils literal notranslate"><span class="pre">deformation.eps</span></code>, else an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>) and returns <span class="math notranslate nohighlight">\(FI\)</span>.
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.kinematics.Kinematics</span></code> always has <code class="docutils literal notranslate"><span class="pre">strain</span></code>.</p></li>
+<li><p>The class has no history variables and no output of its own. One instance
+is shared by all integration points of an element.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager.getStress</span></code> calls <code class="docutils literal notranslate"><span class="pre">self.failure.check(result[0],kinematic)</span></code>
+after the material and ignores the return value. To use the index, for
+example as nodal output, <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> (or a derived failure class)
+has to store it; this is not implemented.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager.getStressPiezo</span></code> calls <code class="docutils literal notranslate"><span class="pre">check</span></code> with a third argument,
+which this class does not accept; no element in PyFEM calls
+<code class="docutils literal notranslate"><span class="pre">getStressPiezo</span></code>.</p></li>
+<li><p>In a <a class="reference internal" href="multimaterial.html"><span class="std std-doc">MultiMaterial</span></a> block, every sub-material has its
+own <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code>, so <code class="docutils literal notranslate"><span class="pre">failureType</span></code> can be given per sub-material.</p></li>
+</ul>
+<p>A new criterion is a file <code class="docutils literal notranslate"><span class="pre">pyfem/materials/&lt;Name&gt;.py</span></code> with a class <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;</span></code>
+derived from <code class="docutils literal notranslate"><span class="pre">BaseFailure</span></code> that implements <code class="docutils literal notranslate"><span class="pre">check(self,</span> <span class="pre">stress,</span> <span class="pre">deformation)</span></code>; see <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="MaxStress.html"><span class="std std-doc">MaxStress</span></a>, <a class="reference internal" href="TsaiWu.html"><span class="std std-doc">TsaiWu</span></a>, <a class="reference internal" href="larc03.html"><span class="std std-doc">Larc03</span></a>,
+<a class="reference internal" href="vonmises.html"><span class="std std-doc">VonMises</span></a>: the other failure criteria.</p></li>
+<li><p><a class="reference internal" href="transverseisotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>: the material for
+unidirectional plies.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="literature">
+<h3>Literature<a class="headerlink" href="#literature" title="Link to this heading"></a></h3>
+<p>The book (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012)
+does not treat this criterion.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="larc03.html" class="btn btn-neutral float-left" title="Larc03" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MaxStress.html" class="btn btn-neutral float-right" title="MaxStress" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

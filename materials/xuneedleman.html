@@ -1,0 +1,544 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XuNeedleman &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Larc03" href="larc03.html" />
+    <link rel="prev" title="ThoulessModeI" href="thoulessmodei.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="dummy.html">Dummy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="powerlawmodei.html">PowerLawModeI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thoulessmodei.html">ThoulessModeI</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">XuNeedleman</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#dissipation">Dissipation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-peel-test-with-dissipation-control">Example 1: peel test with dissipation control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-delamination-buckling-with-finite-strains">Example 2: delamination buckling with finite strains</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods-and-attributes">Methods and attributes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-and-tangent">History and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deriving-a-variant">Deriving a variant</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">XuNeedleman</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/xuneedleman.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="xuneedleman">
+<h1>XuNeedleman<a class="headerlink" href="#xuneedleman" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> is an exponential cohesive law for the
+<a class="reference internal" href="../elements/interface.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Interface</span></code></span></a> element, derived from the potential
+of Xu and Needleman. It couples the normal opening and the shear jump: the
+normal traction reaches the peak traction <code class="docutils literal notranslate"><span class="pre">Tult</span></code> in pure opening, the shear
+traction (almost exactly) <code class="docutils literal notranslate"><span class="pre">Tult</span></code> in pure shear, and the fracture energy is
+<code class="docutils literal notranslate"><span class="pre">Gc</span></code> in both modes. It is the only cohesive law in PyFEM that computes the
+dissipated energy, which
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a> needs to
+follow snap-back and other unstable failure paths. Use it for
+delamination, debonding and peeling along a known path. For mode-I laws
+without shear, see <a class="reference internal" href="powerlawmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></span></a> (the same normal law)
+and <a class="reference internal" href="thoulessmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThoulessModeI</span></code></span></a>; for a linear interface without
+failure, see <a class="reference internal" href="dummy.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Cohesive-zone models are described in Section 6.5 (pp. 185–190) of
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012), and interface elements
+in Section 13.1 (pp. 428–436) of the book. The potential is that of X.-P. Xu
+and A. Needleman, Void nucleation by inclusion debonding in a crystal
+matrix, <em>Modelling and Simulation in Materials Science and Engineering</em> 1
+(1993) 111–132.</p>
+<section id="assumptions">
+<span id="xuneedleman-assumptions"></span><h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>The material works on the displacement jump
+<span class="math notranslate nohighlight">\(\mathbf{v} = [v_n, v_s]^{\mathrm{T}}\)</span> that the <code class="docutils literal notranslate"><span class="pre">Interface</span></code> element passes
+in <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code>, with the normal opening <span class="math notranslate nohighlight">\(v_n\)</span> first and the shear
+jump <span class="math notranslate nohighlight">\(v_s\)</span> second (see <a class="reference internal" href="../elements/interface.html#interface-kinematics"><span class="std std-ref">Kinematics</span></a> on the element
+page). It returns the traction <span class="math notranslate nohighlight">\(\mathbf{t} = [t_n, t_s]^{\mathrm{T}}\)</span> in the
+same order.</p>
+<p>The traction is derived from a potential and depends on the current jump
+only: there is no damage variable, so unloading follows the same curve back
+to the origin, and a fully opened interface regains its strength when it
+closes again. Only the dissipated energy is stored as a history variable
+(see <a class="reference internal" href="#xuneedleman-dissipation">Dissipation</a>).</p>
+</section>
+<section id="constitutive-relation">
+<span id="xuneedleman-law"></span><h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The potential of Xu and Needleman, as implemented, is</p>
+<div class="math notranslate nohighlight">
+\[\Phi(\mathbf{v}) = G_c + G_c \exp\!\left( -\frac{v_n}{\delta_n} \right)
+\left[ \left( 1 - r + \frac{v_n}{\delta_n} \right) \frac{1 - q}{r - 1}
+- \left( q + \frac{r - q}{r - 1} \frac{v_n}{\delta_n} \right)
+\exp\!\left( -\frac{v_s^2}{\delta_s^2} \right) \right] ,\]</div>
+<p>with the shape parameters fixed in the code to <span class="math notranslate nohighlight">\(r = 0\)</span> and <span class="math notranslate nohighlight">\(q = 1\)</span>. With
+these values, and with <span class="math notranslate nohighlight">\(a = v_n/\delta_n\)</span> and <span class="math notranslate nohighlight">\(b = v_s/\delta_s\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\Phi = G_c \left[ 1 - (1 + a)\, e^{-a}\, e^{-b^2} \right] ,\]</div>
+<p>and the tractions <span class="math notranslate nohighlight">\(\mathbf{t} = \partial\Phi/\partial\mathbf{v}\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[t_n = \frac{G_c}{\delta_n}\, a\, e^{-a}\, e^{-b^2} , \qquad
+t_s = \frac{2\,G_c}{\delta_s}\, b\, (1 + a)\, e^{-a}\, e^{-b^2} .\]</div>
+<p>The characteristic openings follow from <code class="docutils literal notranslate"><span class="pre">Gc</span></code> and <code class="docutils literal notranslate"><span class="pre">Tult</span></code>:</p>
+<div class="math notranslate nohighlight">
+\[\delta_n = \frac{G_c}{e\,T_{\mathrm{ult}}} , \qquad
+\delta_s = \frac{q\,G_c}{1.16580058\,T_{\mathrm{ult}}}
+\approx \sqrt{\frac{2}{e}}\,\frac{G_c}{T_{\mathrm{ult}}} .\]</div>
+<p>The tangent <span class="math notranslate nohighlight">\(\mathbf{T} = \partial\mathbf{t}/\partial\mathbf{v}\)</span> is
+symmetric:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{T} = e^{-a}\, e^{-b^2}
+\begin{bmatrix}
+\dfrac{G_c}{\delta_n^2} (1 - a) &amp;
+-\dfrac{2\,G_c}{\delta_n \delta_s}\, a\, b \\
+-\dfrac{2\,G_c}{\delta_n \delta_s}\, a\, b &amp;
+\dfrac{2\,G_c}{\delta_s^2} (1 + a)(1 - 2 b^2)
+\end{bmatrix} .\end{split}\]</div>
+<p>Properties of the law (checked numerically against the code):</p>
+<ul class="simple">
+<li><p>In pure opening (<span class="math notranslate nohighlight">\(v_s = 0\)</span>), <span class="math notranslate nohighlight">\(t_n\)</span> has its maximum <span class="math notranslate nohighlight">\(T_{\mathrm{ult}}\)</span> at
+<span class="math notranslate nohighlight">\(v_n = \delta_n\)</span>, and <span class="math notranslate nohighlight">\(\int_0^\infty t_n \,\mathrm{d}v_n = G_c\)</span>. This
+normal law is the law of <a class="reference internal" href="powerlawmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></span></a>.</p></li>
+<li><p>In pure shear (<span class="math notranslate nohighlight">\(v_n = 0\)</span>), <span class="math notranslate nohighlight">\(t_s\)</span> has its maximum at
+<span class="math notranslate nohighlight">\(v_s = \delta_s/\sqrt{2}\)</span>. Because the code uses 1.16580058 instead of
+<span class="math notranslate nohighlight">\(\sqrt{e/2} = 1.1658220\)</span>, this maximum is <span class="math notranslate nohighlight">\(0.99998\,T_{\mathrm{ult}}\)</span>.
+The area under the shear curve is <span class="math notranslate nohighlight">\(G_c\)</span>.</p></li>
+<li><p>The traction formulas also hold for closing (<span class="math notranslate nohighlight">\(v_n &lt; 0\)</span>): <span class="math notranslate nohighlight">\(t_n\)</span> becomes a
+compressive traction that grows exponentially with the overlap. The
+factor <span class="math notranslate nohighlight">\((1 + a)\)</span> makes the shear traction zero at <span class="math notranslate nohighlight">\(v_n = -\delta_n\)</span>, and
+of the opposite sign to the shear jump, with a negative shear stiffness
+<span class="math notranslate nohighlight">\(T_{ss}\)</span>, for <span class="math notranslate nohighlight">\(v_n &lt; -\delta_n\)</span>.</p></li>
+</ul>
+</section>
+<section id="dissipation">
+<span id="xuneedleman-dissipation"></span><h3>Dissipation<a class="headerlink" href="#dissipation" title="Link to this heading"></a></h3>
+<p>For the <a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a>,
+the material computes the energy that would be dissipated if the interface
+were unloaded along a secant to the origin:</p>
+<div class="math notranslate nohighlight">
+\[\mathcal{D}(\mathbf{v}) = \Phi(\mathbf{v})
+- \tfrac{1}{2}\, \mathbf{v}^{\mathrm{T}} \mathbf{t}(\mathbf{v}) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Phi\)</span> is set to zero for <span class="math notranslate nohighlight">\(v_n &lt; 0\)</span>. The dissipation in the current
+step and its derivative are</p>
+<div class="math notranslate nohighlight">
+\[g = \mathcal{D}(\mathbf{v}) - \mathcal{D}_{\mathrm{old}} , \qquad
+\frac{\partial g}{\partial \mathbf{v}} =
+\tfrac{1}{2} \left( \mathbf{t} - \mathbf{T}^{\mathrm{T}} \mathbf{v} \right) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathcal{D}_{\mathrm{old}}\)</span> is the value of the last converged step.
+When <span class="math notranslate nohighlight">\(g &lt; 0\)</span>, the code sets <span class="math notranslate nohighlight">\(g = 0\)</span> and <span class="math notranslate nohighlight">\(\partial g/\partial\mathbf{v} =
+\mathbf{0}\)</span>, so the dissipation never decreases. For a fully separated
+interface, <span class="math notranslate nohighlight">\(\mathcal{D} \to G_c\)</span>. Before the peak, <span class="math notranslate nohighlight">\(\mathcal{D}\)</span> is small
+but positive (of the order <span class="math notranslate nohighlight">\(v_n^3\)</span>), so the dissipation starts at the first
+opening, not at the peak traction.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> uses the total jump <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code> (not the increment)
+and evaluates the tractions and the tangent of the
+<a class="reference internal" href="#xuneedleman-law">constitutive relation</a> with the general expressions in
+<span class="math notranslate nohighlight">\(r\)</span> and <span class="math notranslate nohighlight">\(q\)</span>. The tangent is the exact derivative of the traction (checked
+by finite differences).</p></li>
+<li><p>The constants are <span class="math notranslate nohighlight">\(e \approx 2.71828183\)</span> and 1.16580058, written as
+numbers in the code.</p></li>
+<li><p>History variable: <code class="docutils literal notranslate"><span class="pre">dissipation</span></code>, the value <span class="math notranslate nohighlight">\(\mathcal{D}\)</span> of the
+<a class="reference internal" href="#xuneedleman-dissipation">dissipation</a>, initialised to 0 and committed
+at the end of every converged step.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> sets <code class="docutils literal notranslate"><span class="pre">deformation.g</span></code> and <code class="docutils literal notranslate"><span class="pre">deformation.dgdstrain</span></code>, which the
+<code class="docutils literal notranslate"><span class="pre">Interface</span></code> element assembles in <code class="docutils literal notranslate"><span class="pre">getDissipation</span></code>.</p></li>
+</ul>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Jump</p></th>
+<th class="head"><p>Traction</p></th>
+<th class="head"><p>Output label</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><span class="math notranslate nohighlight">\(v_n\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(t_n\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><span class="math notranslate nohighlight">\(v_s\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(t_s\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Ts</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>For rank 3, the constructor sets the labels <code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts2</span></code>, but the
+three-dimensional branch of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> does not work (see
+<a class="reference internal" href="#xuneedleman-pitfalls">Pitfalls</a>).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Two-dimensional interfaces only. The <code class="docutils literal notranslate"><span class="pre">Interface</span></code> element is 2D, and the
+3D branch of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> stops with an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(r = 0\)</span> and <span class="math notranslate nohighlight">\(q = 1\)</span> are fixed; the keys <code class="docutils literal notranslate"><span class="pre">r</span></code> and <code class="docutils literal notranslate"><span class="pre">q</span></code> in the material block
+are overwritten by the constructor. With <span class="math notranslate nohighlight">\(q = 1\)</span>, the fracture energies in
+opening and in shear are both <span class="math notranslate nohighlight">\(G_c\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Gc</span></code> and <code class="docutils literal notranslate"><span class="pre">Tult</span></code> are not checked; both must be positive.</p></li>
+<li><p>In compression, the shear response is not physical for
+<span class="math notranslate nohighlight">\(v_n &lt; -\delta_n\)</span> (see <a class="reference internal" href="#xuneedleman-law">Constitutive relation</a>).</p></li>
+<li><p>No irreversibility of the traction (see
+<a class="reference internal" href="#xuneedleman-assumptions">Assumptions</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;XuNeedleman&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Tult</span></code></p></td>
+<td><p>Peak traction <span class="math notranslate nohighlight">\(T_{\mathrm{ult}}\)</span> in opening and in shear, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Gc</span></code></p></td>
+<td><p>Fracture energy <span class="math notranslate nohighlight">\(G_c\)</span> in opening and in shear, in consistent units (energy per unit area).</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The material reads no other keys; both values are used in the constructor,
+so a missing key stops the analysis with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> before the
+first step. The rank is set by the element group from the mesh. The
+<code class="docutils literal notranslate"><span class="pre">Interface</span></code> element reads no keys from the material block (see
+<a class="reference internal" href="../elements/interface.html#interface-material"><span class="std std-ref">Material</span></a> on the element page).</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-peel-test-with-dissipation-control">
+<h3>Example 1: peel test with dissipation control<a class="headerlink" href="#example-1-peel-test-with-dissipation-control" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a> is a
+peel test with plane-strain continuum elements and interface elements along
+the line <span class="math notranslate nohighlight">\(y = 0\)</span>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;XuNeedleman&quot;;
+
+    Tult = 0.5;
+    Gc   = 0.1;
+  };
+};
+
+solver =
+{
+  type = &quot;DissipatedEnergySolver&quot;;
+
+  maxCycle   = 60;
+  tol        = 10e-4;
+  maxLam     = 50;
+
+  disstype   = &quot;Local&quot;;
+  switchEnergy = 1.0e-3;
+  maxdTau    = 0.05;
+};
+</pre></div>
+</div>
+<p>With these values, <span class="math notranslate nohighlight">\(\delta_n = 0.0736\)</span> and <span class="math notranslate nohighlight">\(\delta_s = 0.172\)</span>. The group
+name <code class="docutils literal notranslate"><span class="pre">InterfaceElem</span></code> must match the name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the
+mesh file <a class="reference download internal" download="" href="../_downloads/d7b8128ee35c6b25cb34e9fa44f697b2/PeelTest60.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">PeelTest60.dat</span></code></span></a>. The solver
+starts with arc-length control and switches to dissipation control when the
+dissipation of a step exceeds <code class="docutils literal notranslate"><span class="pre">switchEnergy</span></code>; in a run of this file, the
+first 5 steps were arc-length controlled and the remaining 23 steps
+dissipation controlled.</p>
+</section>
+<section id="example-2-delamination-buckling-with-finite-strains">
+<h3>Example 2: delamination buckling with finite strains<a class="headerlink" href="#example-2-delamination-buckling-with-finite-strains" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/25774b075e93d847a5262784e1738717/delam_buckling100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling100.pro</span></code></span></a>
+uses the law between <code class="docutils literal notranslate"><span class="pre">FiniteStrainContinuum</span></code> elements, for the delamination
+buckling example of Börjesson, Remmers and Fagerström (2022), cited in the
+file header:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;XuNeedleman&quot;;
+
+    Tult = 75.0;
+    Gc   = 0.2;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/8a6cfdfa714a5c238b9fbd54cb5a74f3/PeelTest60pres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60pres.pro</span></code></span></a>:
+the peel test with <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, which does not use the dissipation.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/8fcf80601e4e7f7f82bf420f9163406c/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/interface/PeelTest.pro</span></code></span></a>:
+the peel test with the same material and solver blocks as
+<code class="docutils literal notranslate"><span class="pre">PeelTest60.pro</span></code> and its own mesh file.</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/87fca6867e979b44ff33adb05423a844/delam_buckling200.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dissipatedEnergySolver/delam_buckling200.pro</span></code></span></a>:
+delamination buckling with a finer mesh.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/XuNeedleman.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.XuNeedleman.XuNeedleman</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>No helper modules.</p></li>
+</ul>
+</section>
+<section id="methods-and-attributes">
+<h3>Methods and attributes<a class="headerlink" href="#methods-and-attributes" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__(</span> <span class="pre">props</span> <span class="pre">)</span></code></p></td>
+<td><p>Copies <code class="docutils literal notranslate"><span class="pre">Tult</span></code> and <code class="docutils literal notranslate"><span class="pre">Gc</span></code>; sets <code class="docutils literal notranslate"><span class="pre">self.r</span> <span class="pre">=</span> <span class="pre">0.</span></code>, <code class="docutils literal notranslate"><span class="pre">self.q</span> <span class="pre">=</span> <span class="pre">1.</span></code>, <code class="docutils literal notranslate"><span class="pre">self.vnmax</span></code> <span class="math notranslate nohighlight">\(= \delta_n\)</span>, <code class="docutils literal notranslate"><span class="pre">self.vtmax</span></code> <span class="math notranslate nohighlight">\(= \delta_s\)</span> and <code class="docutils literal notranslate"><span class="pre">self.outLabels</span></code>; creates and commits the history variable <code class="docutils literal notranslate"><span class="pre">dissipation</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">deformation</span> <span class="pre">)</span></code></p></td>
+<td><p>Computes the traction and the tangent (code generated from the potential, with temporaries <code class="docutils literal notranslate"><span class="pre">t1</span></code>, <code class="docutils literal notranslate"><span class="pre">t3</span></code>, …), the dissipation <code class="docutils literal notranslate"><span class="pre">deformation.g</span></code> and <code class="docutils literal notranslate"><span class="pre">deformation.dgdstrain</span></code>, and stores the traction in <code class="docutils literal notranslate"><span class="pre">self.outData</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getPhi(</span> <span class="pre">jump</span> <span class="pre">)</span></code></p></td>
+<td><p>Returns <span class="math notranslate nohighlight">\(\Phi\)</span> for <span class="math notranslate nohighlight">\(v_n \ge 0\)</span> and 0 for <span class="math notranslate nohighlight">\(v_n &lt; 0\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="history-and-tangent">
+<h3>History and tangent<a class="headerlink" href="#history-and-tangent" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>History: <code class="docutils literal notranslate"><span class="pre">dissipation</span></code>, a float, initial value 0.0. It is read with
+<code class="docutils literal notranslate"><span class="pre">getHistoryParameter</span></code> (last converged value) and written with
+<code class="docutils literal notranslate"><span class="pre">setHistoryParameter</span></code> only when <span class="math notranslate nohighlight">\(g \ge 0\)</span>.</p></li>
+<li><p>The tangent is the exact (consistent) derivative of the traction; it is
+symmetric.</p></li>
+<li><p>The element must provide <code class="docutils literal notranslate"><span class="pre">deformation.strain</span></code> with two components (rank
+2). <code class="docutils literal notranslate"><span class="pre">deformation.dstrain</span></code> is not used. The material writes
+<code class="docutils literal notranslate"><span class="pre">deformation.g</span></code> (a float) and <code class="docutils literal notranslate"><span class="pre">deformation.dgdstrain</span></code> (an array of size
+2).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.rank</span></code> must be set; it is copied from the element group
+(<code class="docutils literal notranslate"><span class="pre">matProps.rank</span></code>).</p></li>
+</ul>
+</section>
+<section id="pitfalls">
+<span id="xuneedleman-pitfalls"></span><h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>3D branch.</strong> For <code class="docutils literal notranslate"><span class="pre">rank</span> <span class="pre">==</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">getStress</span></code> computes the shear norm from
+<code class="docutils literal notranslate"><span class="pre">deformation.strain[1:,1:]</span></code>, which fails with an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> on the
+one-dimensional strain array. The branch would also overwrite
+<code class="docutils literal notranslate"><span class="pre">deformation.strain[1]</span></code> with the shear norm, and <code class="docutils literal notranslate"><span class="pre">dgdstrain</span></code> has size 2.</p></li>
+<li><p><strong>History within a step.</strong> <code class="docutils literal notranslate"><span class="pre">newHistory['dissipation']</span></code> is only written
+when <span class="math notranslate nohighlight">\(g \ge 0\)</span>. When the last iteration of a step gives <span class="math notranslate nohighlight">\(g &lt; 0\)</span>, the value
+of an earlier iteration remains and is committed, although it is larger
+than <span class="math notranslate nohighlight">\(\mathcal{D}\)</span> of the converged state.</p></li>
+<li><p><strong>Potential in compression.</strong> <code class="docutils literal notranslate"><span class="pre">getPhi</span></code> returns 0 for <span class="math notranslate nohighlight">\(v_n &lt; 0\)</span>, while the
+tractions keep their exponential form; <span class="math notranslate nohighlight">\(\mathcal{D}\)</span> is then negative and
+<span class="math notranslate nohighlight">\(g = 0\)</span>.</p></li>
+<li><p>The generated expressions in <code class="docutils literal notranslate"><span class="pre">getStress</span></code> are general in <span class="math notranslate nohighlight">\(r\)</span> and <span class="math notranslate nohighlight">\(q\)</span>; the closed forms on this page hold for <span class="math notranslate nohighlight">\(r = 0\)</span>, <span class="math notranslate nohighlight">\(q = 1\)</span>
+only.</p></li>
+</ul>
+</section>
+<section id="deriving-a-variant">
+<h3>Deriving a variant<a class="headerlink" href="#deriving-a-variant" title="Link to this heading"></a></h3>
+<p>To make <span class="math notranslate nohighlight">\(r\)</span> and <span class="math notranslate nohighlight">\(q\)</span> input parameters, assign them before the call to
+<code class="docutils literal notranslate"><span class="pre">BaseMaterial.__init__</span></code> (so that input values overwrite them) and check
+<span class="math notranslate nohighlight">\(r \ne 1\)</span>. A material that is to be used with
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a> must set
+<code class="docutils literal notranslate"><span class="pre">deformation.g</span></code> and <code class="docutils literal notranslate"><span class="pre">deformation.dgdstrain</span></code> in <code class="docutils literal notranslate"><span class="pre">getStress</span></code>, as this class
+does. See also <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a>;
+its cohesive-zone example is not this class.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../elements/interface.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Interface</span></code></span></a>: the element that uses this law</p></li>
+<li><p><a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code></span></a>: path
+following with the dissipated energy</p></li>
+<li><p><a class="reference internal" href="powerlawmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PowerLawModeI</span></code></span></a>: the same normal law without shear
+and dissipation</p></li>
+<li><p><a class="reference internal" href="thoulessmodei.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThoulessModeI</span></code></span></a>: a piecewise-linear mode-I law</p></li>
+<li><p><a class="reference internal" href="dummy.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></span></a>: a linear interface law</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 6.5, pp. 185–190: cohesive-zone models</p></li>
+<li><p>Section 13.1, pp. 428–436: interface elements</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="thoulessmodei.html" class="btn btn-neutral float-left" title="ThoulessModeI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="larc03.html" class="btn btn-neutral float-right" title="Larc03" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
