@@ -16,12 +16,6 @@ element group; the element does not use the material models of
 elements, see [SLS](sls.md). All structural elements are listed in the
 [elements overview](overview.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Plates and shells are the subject of Chapter 10 of *Non-Linear Finite

@@ -13,12 +13,6 @@ modelled with [ThermoSurface](thermosurface.md) with
 `axiSymmetric = true`. For axisymmetric thermo-mechanical problems use
 [ThermoSmallStrainAxiSym](thermosmallstrainaxiym.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The textbook *Non-Linear Finite Element Analysis of Solids and Structures*

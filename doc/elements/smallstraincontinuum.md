@@ -17,12 +17,6 @@ follows from the number of nodes. For large displacements or rotations, use
 [FiniteStrainContinuum](finitestraincontinuum.md); for axisymmetric bodies,
 use [SmallStrainAxiSym](smallstrainaxisym.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 ### Kinematics
@@ -282,7 +276,7 @@ ContElem =
 With a non-linear material, the element is used with a non-linear solver.
 From
 [`examples/materials/plasticity/dogbone.pro`](../../examples/materials/plasticity/dogbone.pro),
-a 2D dog-bone specimen with kinematic hardening plasticity under cyclic
+a 3D dog-bone specimen with kinematic hardening plasticity under cyclic
 loading:
 
 ```text

@@ -12,12 +12,6 @@ can choose another element and developers can complete it.
 For beam analyses use [BeamNL](beamnl.md), [KirchhoffBeam](kirchhoffbeam.md)
 or [TimoshenkoBeam](timoshenkobeam.md) in 2D, and [Beam3D](beam3d.md) in 3D.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The book does not treat a linear three-dimensional frame element as such;

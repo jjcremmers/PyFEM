@@ -27,12 +27,6 @@ freedom, use [ReissnerMindlinShell](reissnermindlinshell.md); for flat
 laminated plates, [Plate](plate.md).
 
 ```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
-```{warning}
 The current implementation supports only 8-node and 16-node SLS elements.
 The 8-node formulation uses an assumed-natural-strain treatment; the 16-node
 formulation uses the higher-order interpolation without that treatment.

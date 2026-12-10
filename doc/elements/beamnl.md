@@ -14,12 +14,6 @@ and `rz` at both nodes. The cross-section properties are element keys; the
 element does not use a `material` block. For three-node beam elements see
 [KirchhoffBeam](kirchhoffbeam.md) and [TimoshenkoBeam](timoshenkobeam.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Beams and arches are treated in Chapter 9 of *Non-Linear Finite Element

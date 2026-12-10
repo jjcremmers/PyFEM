@@ -14,12 +14,6 @@ For beams in a plane, see [KirchhoffBeam](kirchhoffbeam.md),
 [BeamNL](beamnl.md). All structural elements are listed in the
 [elements overview](overview.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Beams are the subject of Chapter 9 of *Non-Linear Finite Element Analysis of

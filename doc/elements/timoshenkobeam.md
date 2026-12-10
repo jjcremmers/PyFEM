@@ -13,12 +13,6 @@ element does not use a `material` block. Note that the sign convention of the
 rotation `rz` is opposite to that of [KirchhoffBeam](kirchhoffbeam.md) (see
 *Kinematics* below).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The axial strain and the treatment of geometric non-linearity are those of the

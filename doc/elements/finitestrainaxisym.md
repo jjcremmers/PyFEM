@@ -20,12 +20,6 @@ For small deformations, use [SmallStrainAxiSym](smallstrainaxisym.md).
 % TODO book reference: whether and where the book treats axisymmetric
 % kinematics (hoop stretch 1 + u/R, integration over 2 pi R)
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 ### Kinematics

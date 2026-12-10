@@ -10,12 +10,6 @@ The element works in 2D meshes only and has the degrees of freedom `u` and `v`
 at both nodes. The stiffness is an element key; the element does not use a
 `material` block.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The spring is part of the shallow truss problem in Section 3.2 (pp. 76–85) of

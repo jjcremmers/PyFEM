@@ -14,12 +14,6 @@ It can be combined with [ThermoContinuum](thermocontinuum.md),
 [ThermalBC](thermalbc.md) is a simpler boundary element with convection
 only.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The textbook *Non-Linear Finite Element Analysis of Solids and Structures*

@@ -16,12 +16,6 @@ shape follows from the number of nodes. For small deformations,
 same results; for axisymmetric bodies, use
 [FiniteStrainAxiSym](finitestrainaxisym.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 ### Kinematics

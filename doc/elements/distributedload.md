@@ -10,12 +10,6 @@ degrees of freedom `u` and `v` per node; in 3D, a surface with `u`, `v` and
 `w`. Loads on single nodes are given in the `<ExternalForces>` block of the
 mesh file instead.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The external force vector follows from the virtual work of the boundary

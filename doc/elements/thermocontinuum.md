@@ -13,12 +13,6 @@ Heat exchange with the surroundings is modelled with the boundary elements
 [ThermoAxiSym](thermoaxiym.md); for thermo-mechanical problems with thermal
 expansion use [ThermoSmallStrainContinuum](thermosmallstraincontinuum.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The textbook *Non-Linear Finite Element Analysis of Solids and Structures*

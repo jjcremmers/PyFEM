@@ -13,12 +13,6 @@ see [Spring](spring.md); for elements with bending stiffness, see
 [KirchhoffBeam](kirchhoffbeam.md), [TimoshenkoBeam](timoshenkobeam.md) and
 [BeamNL](beamnl.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Truss elements are described in Section 3.1 (pp. 64–76) of *Non-Linear Finite

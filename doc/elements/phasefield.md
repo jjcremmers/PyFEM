@@ -16,12 +16,6 @@ without a phase field, see
 [`PlaneStrainDamage`](../materials/PlaneStrainDamage.md) with
 [`SmallStrainContinuum`](smallstraincontinuum.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Phase-field models of fracture are not treated in *Non-Linear Finite Element

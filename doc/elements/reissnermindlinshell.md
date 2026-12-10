@@ -19,12 +19,6 @@ modelled with nodes on both surfaces and translational degrees of freedom
 only, use [SLS](sls.md); for flat laminated plates, [Plate](plate.md).
 
 ```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
-```{warning}
 Only four-node quadrilateral midsurfaces are supported. The element can be
 used for flat and initially curved geometries, but other interpolation types
 are not supported.

@@ -17,12 +17,6 @@ Without temperature the element corresponds to
 with the surroundings is modelled with [ThermoSurface](thermosurface.md)
 with `axiSymmetric = true`.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The mechanical part follows the small-strain continuum formulation of

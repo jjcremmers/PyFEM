@@ -16,12 +16,6 @@ given in the `material` block; see the
 [`Dummy`](../materials/dummy.md)). For smeared cracking without a predefined
 path, see [`PhaseField`](phasefield.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 Interface elements are described in Section 13.1 (pp. 428–436) of

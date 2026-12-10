@@ -18,12 +18,6 @@ bodies, use [FiniteStrainAxiSym](finitestrainaxisym.md).
 % TODO book reference: whether and where the book treats axisymmetric
 % kinematics (hoop strain u/r, integration over 2 pi r)
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 ### Kinematics

@@ -16,12 +16,6 @@ use [ThermoSmallStrainAxiSym](thermosmallstrainaxiym.md). Heat exchange with
 the surroundings is modelled with [ThermoSurface](thermosurface.md) or
 [ThermalBC](thermalbc.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The mechanical part of this element is the small-strain continuum element

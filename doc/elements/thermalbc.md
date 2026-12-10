@@ -11,12 +11,6 @@ It is used with [ThermoContinuum](thermocontinuum.md) and
 [ThermoSurface](thermosurface.md) offers the same convection term and, in
 addition, radiation, an axisymmetric option and 3-node faces in 3D.
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 The textbook *Non-Linear Finite Element Analysis of Solids and Structures*

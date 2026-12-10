@@ -15,12 +15,6 @@ element does not use a `material` block. For shear deformation see
 [TimoshenkoBeam](timoshenkobeam.md); for a two-node non-linear beam see
 [BeamNL](beamnl.md).
 
-```{warning}
-This page was generated with the assistance of AI and must be checked
-carefully against the implementation and the conventions of the element being
-used.
-```
-
 ## Theory
 
 This element is described in Section 9.2 (pp. 317–321) of *Non-Linear Finite
