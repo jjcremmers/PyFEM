@@ -219,6 +219,20 @@ The manual is published on GitHub Pages, from the branch `gh-pages`:
 | `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | the push that makes the release |
 | `https://jjcremmers.github.io/PyFEM/versions.json` | list of Latest and every release | both |
 
+Each manual is also built as a PDF (`tools/build_pdf.sh`, with XeLaTeX) and
+stored as a file of a GitHub release (`tools/upload_pdf.sh`):
+
+| PDF | Stored in | Replaced |
+| --- | --- | --- |
+| `PyFEM-latest.pdf` | the pre-release `manual-latest`, which only holds this file | on every push to `main` |
+| `PyFEM-<version>.pdf` | the GitHub release `<version>`, created with generated notes if it does not exist | when the release is overridden |
+
+`versions.json` lists the download address of each PDF, and the versions page
+links to it. When a PDF cannot be built or uploaded, the HTML manual is still
+published, without a PDF link, and the workflow run fails. To build a PDF
+locally, run `tools/build_pdf.sh latest`; this needs a TeX installation with
+`xelatex` and `latexmk`.
+
 The overview of all versions is a page of the website,
 <https://jorisremmers.com/pyfem/versions/> (`_pages/pyfem-versions.md` in the
 repository `jjcremmers.github.io`). It reads `versions.json`, so a new release
