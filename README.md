@@ -50,8 +50,7 @@ shortcuts, see the [Quickstart guide](doc/introduction/quickstart.md).
 - **[Quickstart Guide](doc/introduction/quickstart.md)** - Run your first example
 - **[Elements](doc/elements/overview.md)** - Available element formulations
 - **[Materials](doc/materials/overview.md)** - Material model documentation
-- **[Solvers](doc/solvers/overview.md)** - Solution algorithms
-- **[I/O Modules](doc/io/overview.md)** - Input/output capabilities
+- **[Modules](doc/modules.md)** - Solvers and input/output modules
 - **[Models](doc/models/overview.md)** - Special models (RVE, contact)
 - **[Examples](examples/)** - Collection of example analyses
 

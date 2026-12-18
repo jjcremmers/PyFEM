@@ -25,20 +25,22 @@ ISBN: 978-0-470-66644-9
 Start with the [introduction](introduction/introduction.md), follow the
 [installation guide](installation/installation.md), or go directly to the
 [quickstart](introduction/quickstart.md). The remaining sections describe the
-available elements, materials, models, solvers, input/output modules, and
-development conventions.
+available elements, materials, models, solvers, input/output modules,
+tutorials, and development conventions.
 
 ```{toctree}
 :maxdepth: -1
+:caption: Contents:
+:numbered:
 
 introduction/introduction.md
 installation/installation.md
 introduction/quickstart.md
-usermanual.md
 elements/overview.md
 materials/overview.md
 models/overview.md
 modules.md
+tutorials/overview.md
 api.md
 develop/overview.md
 ```

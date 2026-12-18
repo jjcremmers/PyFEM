@@ -34,12 +34,22 @@ book are referenced to provide theoretical context for implementations.
 
 ## Development Topics
 
+```{toctree}
+:hidden:
+:titlesonly:
+
+elements_dev.md
+materials_dev.md
+solvers_dev.md
+io_dev.md
+```
+
 ### Element Development
 
 Learn how to implement new finite element formulations including shape
 functions, strain-displacement relations, and element matrix assembly.
 
-[elements_dev.md](elements_dev.md)
+See [Developing Element Classes](elements_dev.md).
 
 Key topics:
 
@@ -54,7 +64,7 @@ Key topics:
 Implement constitutive laws defining stress-strain relationships for linear
 elastic, elastoplastic, and cohesive zone models.
 
-[materials_dev.md](materials_dev.md)
+See [Developing Material Models](materials_dev.md).
 
 Key topics:
 
@@ -70,7 +80,7 @@ Key topics:
 Create solution algorithms for static, dynamic, and stability analysis
 including Newton-Raphson, arc-length, and explicit time integration.
 
-[solvers_dev.md](solvers_dev.md)
+See [Developing Solver Modules](solvers_dev.md).
 
 Key topics:
 
@@ -86,7 +96,7 @@ Key topics:
 Develop input/output modules for reading problem definitions, writing results
 in various formats (text, binary, VTK), and managing data flow.
 
-[io_dev.md](io_dev.md)
+See [Developing I/O Modules](io_dev.md).
 
 Key topics:
 
@@ -268,10 +278,10 @@ Leverage existing utilities:
 
 ### Developer Documentation
 
-- [elements_dev.md](elements_dev.md)
-- [materials_dev.md](materials_dev.md)
-- [solvers_dev.md](solvers_dev.md)
-- [io_dev.md](io_dev.md)
+- [Developing Element Classes](elements_dev.md)
+- [Developing Material Models](materials_dev.md)
+- [Developing Solver Modules](solvers_dev.md)
+- [Developing I/O Modules](io_dev.md)
 
 ## References
 

@@ -2,7 +2,7 @@
 
 This tutorial explains how to use GMSH-generated meshes as input for PyFEM, based on the examples in the [examples/gmsh](../../examples/gmsh) directory. We will walk through the structure of the input files and how to set up a simulation using GMSH meshes.
 
-## 1. Overview of Files
+## Overview of Files
 
 A typical GMSH-based example in PyFEM consists of:
 
@@ -11,7 +11,7 @@ A typical GMSH-based example in PyFEM consists of:
 - `.dat` file: PyFEM input file referencing the mesh and specifying boundary conditions, loads, etc.
 - `.pro` file: PyFEM project file (optional, for advanced setups)
 
-## 2. Creating the Mesh with GMSH
+## Creating the Mesh with GMSH
 
 Write a geometry file (e.g., [two_fibres.geo](../../examples/gmsh/two_fibres.geo)):
 
@@ -33,7 +33,7 @@ Generate the mesh in GMSH:
 gmsh two_fibres.geo -2 -format msh4 -o two_fibres.msh
 ```
 
-## 3. PyFEM Input File Structure
+## PyFEM Input File Structure
 
 The `.dat` file links the mesh and defines boundary conditions:
 
@@ -55,7 +55,7 @@ gmsh = "two_fibres.msh"
 - `<NodeConstraints>` block applies Dirichlet boundary conditions to nodes in the physical groups `Right` and `Left` (as defined in the `.geo` file).
 - `<ExternalForces>` block can be used to apply loads (empty in this example).
 
-## 4. Running the Simulation
+## Running the Simulation
 
 From the PyFEM root directory, run:
 
@@ -63,7 +63,7 @@ From the PyFEM root directory, run:
 pyfem two_fibres.dat
 ```
 
-## 5. Visualizing Results
+## Visualizing Results
 
 PyFEM writes output files (e.g., `.pvd`, `.vtu`) for visualization in ParaView:
 
@@ -71,12 +71,12 @@ PyFEM writes output files (e.g., `.pvd`, `.vtu`) for visualization in ParaView:
 paraview two_fibres.pvd
 ```
 
-## 6. More Examples
+## More Examples
 
 - [twist.geo](../../examples/gmsh/twist.geo), [twist.msh](../../examples/gmsh/twist.msh), [twist.dat](../../examples/gmsh/twist.dat) show a 3D example with extrusion and different boundary conditions.
 - The process is the same: define geometry in `.geo`, mesh with GMSH, reference the mesh in the `.dat` file, and specify boundary conditions using physical group names.
 
-## 7. Tips
+## Tips
 
 - Always define physical groups in your `.geo` file for all regions where you want to apply boundary conditions or loads.
 - Use GMSH's GUI to inspect and assign physical groups interactively.

@@ -25,6 +25,7 @@ material properties, and example `.pro` definitions.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 finitestrainaxisym.md
 finitestraincontinuum.md
@@ -52,6 +53,7 @@ individual element pages for input properties and example `.pro` definitions.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 beam3d.md
 beamlin.md
@@ -79,6 +81,7 @@ individual pages for connectivity, degrees of freedom, and input syntax.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 distributedload.md
 interface.md

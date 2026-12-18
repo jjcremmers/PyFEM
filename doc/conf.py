@@ -57,7 +57,9 @@ myst_enable_extensions = [
 ]
 
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+# home.md is a symbolic link to index.md; building it twice would number
+# every chapter twice.
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'home.md']
 
 autodoc_default_flags = ['members', 'undoc-members', 'private-members']
 add_module_names = False
@@ -82,9 +84,10 @@ html_sidebars = {
     ],
 }
 html_theme_options = {
-    # Keep the top-level menu visible while expanding only the active branch.
+    # As in the Dawn manual: chapters, their sections and their pages in the
+    # menu (depth 4), expanding only the branch of the current page.
     'collapse_navigation': True,
-    'navigation_depth': -1,
+    'navigation_depth': 4,
 }
 
 # -- Options for LaTeX output ------------------------------------------------

@@ -339,8 +339,10 @@ Format:
   name, and use the lowercase class name for a new page.
 - A new page must be added to the toctree of the right section (Continuum,
   Structural or Special) of `overview.md`.
-- Pages that are not in any toctree (for example `elements/continuum.md`)
-  are old copies; do not edit them, and mention them in the report.
+- A page must be in exactly one toctree. A second toctree that lists it
+  (for example on an old overview page) breaks the menu: Sphinx then takes
+  the wrong parent, and the sidebar no longer opens the page's chapter.
+  Report such pages instead of adding them to a second toctree.
 
 ## Step E2: read the source
 
@@ -443,7 +445,6 @@ variables; how it can be used as a base class.
   Models*. File names are mostly lowercase (`planestress.md`), a few are the
   class name (`ViscoElasticity.md`); keep the existing name, and use the
   lowercase class name for a new page.
-- `doc/materials/failure.md` is not in the toctree; do not edit it.
 
 ## Step M2: read the source
 
@@ -513,13 +514,15 @@ in the `deformation` object; how to derive a variant.
 
 - Solvers: the toctree in `doc/modules.md` (section *Solvers*); pages in
   `doc/solvers/<Type>.md`.
-- I/O modules: the toctree in `doc/modules.md` (section *I/O Modules*); pages
-  in `doc/io/<Type>.md`.
+- I/O modules: the toctrees in `doc/modules.md` (section *Output writers*
+  or *Input and restart*); pages in `doc/io/<Type>.md`. The toctrees in
+  `doc/modules.md` are hidden: a new module also needs a row in the table
+  of its section, with its name linked to its page.
 - Models: the toctree in `doc/models/overview.md`; pages in
   `doc/models/<name>.md`.
-- `doc/solvers/overview.md` and `doc/io/overview.md` are not in the toctree
-  at the time of writing; check with the build log (Step 5) before relying
-  on them.
+- Link to the Solvers section of the chapter as
+  `[Solvers](#modules-solvers)`; the labels of the other two
+  sections are `modules-output-writers` and `modules-input`.
 
 ## Step S2: read the source
 
@@ -610,6 +613,10 @@ for facts about the code, such as a model that cannot be used.
 ## Conventions
 
 - MyST Markdown, about 79 characters per line.
+- Sphinx numbers chapters and headings (the root toctree in `doc/index.md`
+  is `:numbered:`), so headings carry no numbers of their own: write
+  `## Theory`, not `## 2. Theory`. Toctrees on chapter pages use
+  `:maxdepth: 1` and `:titlesonly:`.
 - Display math in a `{math}` block. Inline math as `$...$` (the `dollarmath`
   extension is enabled in `doc/conf.py`) or with the `{math}` role; be
   consistent within a page.
