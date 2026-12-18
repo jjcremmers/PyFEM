@@ -71,8 +71,15 @@ class TestPackageMetadata(unittest.TestCase):
 
     def test_package_version_matches_installed_metadata(self) -> None:
         """Test that pyfem.__version__ follows the installed package version."""
-        self.assertEqual(pyfem.__version__, "2026.10")
+        # The version is set by make_release.sh: YYYY.MM or YYYY.MM.patch.
+        self.assertRegex(pyfem.__version__, r"^\d{4}\.\d{1,2}(\.\d+)?$")
         self.assertEqual(version("pyfem"), pyfem.__version__)
+
+    def test_citation_version_matches_package_version(self) -> None:
+        """Test that CITATION.cff carries the version of the package."""
+        repo_root = Path(__file__).resolve().parents[1]
+        citation = (repo_root / "CITATION.cff").read_text()
+        self.assertIn(f"\nversion: {pyfem.__version__}\n", citation)
 
     def test_gui_dependency_is_optional_and_vtk_is_core(self) -> None:
         """Test that VTK is installed by default while GUI remains optional."""

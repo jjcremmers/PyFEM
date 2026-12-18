@@ -1,40 +1,46 @@
 #!/usr/bin/env bash
 #==============================================================================
-# make_release.sh — make a PyFEM release
+# make_release.sh — schedule a PyFEM release
 #
 # Usage:
 #
-#   ./make_release.sh [--force] [<version>]
+#   ./make_release.sh [--force] [<version>]    schedule a release
+#   ./make_release.sh --cancel                 cancel a scheduled release
 #
 # <version> has the form YYYY.MM (for example 2026.12) and defaults to the
 # current year and month. A second release in the same month gets a patch
 # number: 2026.12.1.
 #
-# --force overrides an existing release: the tag <version> is moved to the
-# current commit of main and force-pushed, and the workflow replaces the
-# published manual of that release. Use it to correct a release, e.g.
+# The script does not commit, tag or push. It schedules the release:
+#
+#   1. it writes the file .release with the version;
+#   2. it sets the version in pyfem/__init__.py and CITATION.cff;
+#   3. it stages these three files (git add).
+#
+# The release is made by the workflow .github/workflows/publish-docs.yml on
+# the next push to main whose commits change .release. That workflow
+#
+#   - publishes the manual of the pushed commit at
+#     https://jjcremmers.github.io/PyFEM/latest/  (it does so on every push);
+#   - tags the pushed commit with <version> and pushes the tag;
+#   - publishes the manual of the release permanently at
+#     https://jjcremmers.github.io/PyFEM/<version>/ and adds it to the
+#     landing page https://jjcremmers.github.io/PyFEM/.
+#
+# So: run this script, commit (the staged files are included in the commit)
+# and push. A push that does not change .release only updates latest/.
+#
+# --force overrides an existing release: the workflow moves the tag
+# <version> to the pushed commit and replaces the published manual, e.g.
 #   ./make_release.sh --force 2026.12
 #
-# The script:
-#
-#   1. checks that the working tree is clean, that main is checked out and
-#      up to date with origin, and that the tag does not exist yet (unless
-#      --force is given);
-#   2. sets the version in pyfem/__init__.py and CITATION.cff and commits
-#      this as "Release <version>";
-#   3. creates the annotated tag <version> (with --force: replaces it);
-#   4. pushes main and the tag to origin.
-#
-# Pushing the tag starts the workflow .github/workflows/publish-docs.yml,
-# which publishes the manual of the release permanently at
-# https://jjcremmers.github.io/PyFEM/<version>/ and adds it to the landing
-# page https://jjcremmers.github.io/PyFEM/. The push of main refreshes
-# https://jjcremmers.github.io/PyFEM/latest/.
+# --cancel removes a release that is scheduled but not yet committed: it
+# restores .release and the version in pyfem/__init__.py and CITATION.cff
+# to their committed state.
 #
 # Environment overrides:
-#   RELEASE_REMOTE   remote to push the commit and tag to (default: origin)
-#   RELEASE_BRANCH   branch to release from               (default: main)
-#   NO_PUSH=1        commit and tag locally, but push nothing (dry run)
+#   RELEASE_REMOTE   remote whose tags are checked (default: origin)
+#   RELEASE_BRANCH   branch releases are made from (default: main)
 #   FORCE=1          same as --force
 #==============================================================================
 
@@ -43,8 +49,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REMOTE="${RELEASE_REMOTE:-origin}"
 RELEASE_BRANCH="${RELEASE_BRANCH:-main}"
-NO_PUSH="${NO_PUSH:-0}"
 FORCE="${FORCE:-0}"
+CANCEL=0
+MARKER=".release"
+INIT="pyfem/__init__.py"
+CFF="CITATION.cff"
 
 die()  { echo "error: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
@@ -55,104 +64,105 @@ for arg in "$@"; do
   case "${arg}" in
     -h|--help) sed -n '2,/^#====/{s/^# \{0,1\}//;/^====/d;p}' "${BASH_SOURCE[0]}"; exit 0 ;;
     -f|--force) FORCE=1 ;;
+    --cancel) CANCEL=1 ;;
     -*) die "unknown option ${arg} (see --help)" ;;
     *) [[ -z "${VERSION}" ]] || die "more than one version given"
        VERSION="${arg}" ;;
   esac
 done
+
+set_version() {   # $1 = version for __init__.py and CITATION.cff
+  sed -i "s/^__version__ *= *\"[^\"]*\"/__version__ = \"$1\"/" "${ROOT_DIR}/${INIT}"
+  grep -q "^__version__ = \"$1\"" "${ROOT_DIR}/${INIT}" \
+    || die "could not set the version in ${INIT}"
+  if [[ -f "${ROOT_DIR}/${CFF}" ]]; then
+    sed -i "s/^version: .*/version: $1/" "${ROOT_DIR}/${CFF}"
+  fi
+}
+
+#------------------------------------------------------------------------------
+# --cancel
+#------------------------------------------------------------------------------
+if ((CANCEL)); then
+  [[ -z "${VERSION}" ]] || die "--cancel takes no version"
+  if repo cat-file -e "HEAD:${MARKER}" 2>/dev/null \
+     && repo diff --quiet HEAD -- "${MARKER}"; then
+    die "no release is scheduled in the working tree (${MARKER} is unchanged).
+A scheduled release that is committed but not pushed can be undone with
+git reset; once pushed, the workflow has made it."
+  fi
+  if ! repo cat-file -e "HEAD:${MARKER}" 2>/dev/null && [[ ! -e "${ROOT_DIR}/${MARKER}" ]]; then
+    die "no release is scheduled (there is no ${MARKER})"
+  fi
+  info "Cancelling the scheduled release"
+  # Restore the committed version in place, so that other edits in these
+  # files are kept.
+  OLD_VERSION="$(repo show "HEAD:${INIT}" | sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p')"
+  set_version "${OLD_VERSION}"
+  if repo cat-file -e "HEAD:${CFF}" 2>/dev/null; then
+    OLD_DATE="$(repo show "HEAD:${CFF}" | sed -n 's/^date-released: *//p')"
+    sed -i "s/^date-released: .*/date-released: ${OLD_DATE}/" "${ROOT_DIR}/${CFF}"
+  fi
+  if repo cat-file -e "HEAD:${MARKER}" 2>/dev/null; then
+    repo restore --staged --worktree --source=HEAD -- "${MARKER}"
+  else
+    repo rm --cached --quiet --ignore-unmatch -- "${MARKER}"
+    rm -f "${ROOT_DIR}/${MARKER}"
+  fi
+  repo add -- "${INIT}" "${CFF}"
+  info "Restored version ${OLD_VERSION}; no release is scheduled."
+  exit 0
+fi
+
+#------------------------------------------------------------------------------
+# Checks
+#------------------------------------------------------------------------------
 VERSION="${VERSION:-$(date +%Y).$(date +%-m)}"
 [[ "${VERSION}" =~ ^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$ ]] \
   || die "version '${VERSION}' is not of the form YYYY.MM[.patch]"
-TODAY="$(date +%Y-%m-%d)"
 
-#------------------------------------------------------------------------------
-# 1. Checks
-#------------------------------------------------------------------------------
 BRANCH="$(repo rev-parse --abbrev-ref HEAD)"
 [[ "${BRANCH}" == "${RELEASE_BRANCH}" ]] \
   || die "releases are made from ${RELEASE_BRANCH}; ${BRANCH} is checked out"
 
-[[ -z "$(repo status --porcelain --untracked-files=no)" ]] \
-  || die "the working tree has uncommitted changes; commit or stash them first"
-
-tag_exists() { repo rev-parse -q --verify "refs/tags/${VERSION}" > /dev/null; }
-EXISTS_HINT="use a patch number, e.g. ${VERSION}.1, or --force to override ${VERSION}"
-
-if tag_exists && ! ((FORCE)); then
-  die "tag ${VERSION} exists already; ${EXISTS_HINT}"
-fi
-
-if ! ((NO_PUSH)); then
-  info "Fetching ${REMOTE}"
-  if ((FORCE)); then
-    # The local tag is replaced below; take the remote one if it differs.
-    repo fetch --quiet --tags --force "${REMOTE}"
-  else
-    repo fetch --quiet --tags "${REMOTE}"
+HINT="use a patch number, e.g. ${VERSION}.1, or --force to override ${VERSION}"
+if ! ((FORCE)); then
+  if repo rev-parse -q --verify "refs/tags/${VERSION}" > /dev/null; then
+    die "release ${VERSION} exists already (tag ${VERSION}); ${HINT}"
   fi
-  if tag_exists && ! ((FORCE)); then
-    die "tag ${VERSION} exists on ${REMOTE}; ${EXISTS_HINT}"
-  fi
-  [[ "$(repo rev-list --count "HEAD..${REMOTE}/${RELEASE_BRANCH}")" == 0 ]] \
-    || die "${RELEASE_BRANCH} is behind ${REMOTE}/${RELEASE_BRANCH}; pull first"
-fi
-
-#------------------------------------------------------------------------------
-# 2. Set the version and commit
-#------------------------------------------------------------------------------
-info "Setting version ${VERSION}"
-sed -i "s/^__version__ *= *\"[^\"]*\"/__version__ = \"${VERSION}\"/" \
-    "${ROOT_DIR}/pyfem/__init__.py"
-grep -q "^__version__ = \"${VERSION}\"" "${ROOT_DIR}/pyfem/__init__.py" \
-  || die "could not set the version in pyfem/__init__.py"
-
-if [[ -f "${ROOT_DIR}/CITATION.cff" ]]; then
-  sed -i -e "s/^version: .*/version: ${VERSION}/" \
-         -e "s/^date-released: .*/date-released: ${TODAY}/" \
-         "${ROOT_DIR}/CITATION.cff"
-fi
-
-repo add pyfem/__init__.py CITATION.cff
-if repo diff --cached --quiet; then
-  info "Version is already ${VERSION}; no release commit needed"
-else
-  repo commit --quiet -m "Release ${VERSION}"
-fi
-
-#------------------------------------------------------------------------------
-# 3. Tag
-#------------------------------------------------------------------------------
-OLD_TAG=""
-if tag_exists; then
-  OLD_TAG="$(repo rev-parse --short "${VERSION}^{commit}")"
-  info "Overriding release ${VERSION} (was commit ${OLD_TAG})"
-fi
-info "Tagging ${VERSION}"
-repo tag -a -f "${VERSION}" -m "PyFEM ${VERSION}" > /dev/null
-
-#------------------------------------------------------------------------------
-# 4. Push
-#------------------------------------------------------------------------------
-if ((NO_PUSH)); then
-  info "NO_PUSH=1: not pushing ${RELEASE_BRANCH} and tag ${VERSION}"
-else
-  info "Pushing ${RELEASE_BRANCH} and tag ${VERSION} to ${REMOTE}"
-  repo push --quiet "${REMOTE}" "${RELEASE_BRANCH}"
-  if ((FORCE)); then
-    repo push --quiet --force "${REMOTE}" "refs/tags/${VERSION}"
-  else
-    repo push --quiet "${REMOTE}" "refs/tags/${VERSION}"
+  if repo ls-remote --exit-code --tags "${REMOTE}" "refs/tags/${VERSION}" > /dev/null 2>&1; then
+    die "release ${VERSION} exists on ${REMOTE} (tag ${VERSION}); ${HINT}"
   fi
 fi
+
+#------------------------------------------------------------------------------
+# Schedule
+#------------------------------------------------------------------------------
+TODAY="$(date +%Y-%m-%d)"
+if ((FORCE)); then FORCE_WORD=true; else FORCE_WORD=false; fi
+
+cat > "${ROOT_DIR}/${MARKER}" <<EOF
+# Release scheduled by make_release.sh. The workflow publish-docs makes the
+# release on the next push to main that changes this file.
+version: ${VERSION}
+force: ${FORCE_WORD}
+scheduled: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+EOF
+
+set_version "${VERSION}"
+if [[ -f "${ROOT_DIR}/${CFF}" ]]; then
+  sed -i "s/^date-released: .*/date-released: ${TODAY}/" "${ROOT_DIR}/${CFF}"
+fi
+
+repo add -- "${MARKER}" "${INIT}" "${CFF}"
 
 echo
-if [[ -n "${OLD_TAG}" ]]; then
-  echo "Overrode PyFEM ${VERSION}: tag ${VERSION} moved from ${OLD_TAG} to $(repo rev-parse --short HEAD)."
+if ((FORCE)); then
+  echo "Release ${VERSION} is scheduled, overriding the existing ${VERSION}."
 else
-  echo "Released PyFEM ${VERSION} (tag ${VERSION}, commit $(repo rev-parse --short HEAD))."
+  echo "Release ${VERSION} is scheduled."
 fi
-if ! ((NO_PUSH)); then
-  echo "The workflow publish-docs publishes the manual in a few minutes at"
-  echo "  https://jjcremmers.github.io/PyFEM/${VERSION}/"
-  echo "Progress: https://github.com/jjcremmers/PyFEM/actions/workflows/publish-docs.yml"
-fi
+echo "${MARKER}, ${INIT} and ${CFF} are staged. Commit and push to ${RELEASE_BRANCH};"
+echo "the workflow publish-docs then tags the pushed commit ${VERSION} and publishes"
+echo "  https://jjcremmers.github.io/PyFEM/${VERSION}/"
+echo "Cancel before committing with: ./make_release.sh --cancel"
