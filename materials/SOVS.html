@@ -1,0 +1,674 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkorohodOlevsky &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Dummy" href="dummy.html" />
+    <link rel="prev" title="ViscoPlasticity" href="ViscoPlasticity.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SkorohodOlevsky</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#viscosities">Viscosities</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#densification-and-viscous-flow">Densification and viscous flow</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-free-sintering">Example 1: free sintering</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-pressure-assisted-sintering">Example 2: pressure-assisted sintering</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deformation-object">Deformation object</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#literature">Literature</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">SkorohodOlevsky</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/SOVS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="skorohodolevsky">
+<h1>SkorohodOlevsky<a class="headerlink" href="#skorohodolevsky" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SkorohodOlevsky</span></code> is a small-strain model for the viscous densification of a
+ceramic powder compact during sintering, after the theory of Skorohod and
+Olevsky. The strain is split into an elastic part and a viscous part. The
+viscous part has a volumetric component, driven by the difference between
+the sintering stress and the mean stress, which increases the relative
+density, and a deviatoric component, driven by the deviatoric stress. Both
+viscosities depend on the temperature through an Arrhenius factor and on the
+relative density. The class is in the file <code class="docutils literal notranslate"><span class="pre">pyfem/materials/SOVS.py</span></code>.</p>
+<p>For linear visco-elasticity, use <a class="reference internal" href="ViscoElasticity.html"><span class="std std-doc">ViscoElasticity</span></a>; for
+rate-dependent plasticity, use <a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The model cannot be selected in an input file at present. PyFEM loads class
+<code class="docutils literal notranslate"><span class="pre">X</span></code> from module <code class="docutils literal notranslate"><span class="pre">pyfem/materials/X.py</span></code>, but here the module is <code class="docutils literal notranslate"><span class="pre">SOVS</span></code> and
+the class is <code class="docutils literal notranslate"><span class="pre">SkorohodOlevsky</span></code>: <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;SkorohodOlevsky&quot;</span></code> stops with
+<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">module</span> <span class="pre">'pyfem.materials.SkorohodOlevsky'</span> <span class="pre">not</span> <span class="pre">found</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;SOVS&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">Class</span> <span class="pre">'SOVS'</span> <span class="pre">not</span> <span class="pre">found</span> <span class="pre">in</span> <span class="pre">module</span> <span class="pre">'pyfem.materials.SOVS'</span></code>.
+The file or the class must be renamed before the model can be used. This page
+documents the class as it is; the behaviour was checked by calling the class
+directly.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The textbook does not treat sintering. Time-dependent material models, among
+them linear visco-elasticity and creep, are treated in Sections 8.1 and 8.2
+(pp. 281–289) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012).
+The continuum theory of sintering is reviewed by Olevsky (1998), see the
+<a class="reference internal" href="#sovs-references">references</a>; the density functions and the densification
+law of the code are simplified forms, described below, that differ from
+those in the literature.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Strains are small and split additively,
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \boldsymbol{\varepsilon}^{\mathrm{e}} +
+\boldsymbol{\varepsilon}^{\mathrm{v}}\)</span>. Stresses and strains are vectors in
+Voigt notation, in the order</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} =
+\left[ \sigma_{11},\ \sigma_{22},\ \sigma_{33},\
+\sigma_{23},\ \sigma_{13},\ \sigma_{12} \right]^{\mathrm{T}} ,
+\qquad
+\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{11},\ \varepsilon_{22},\ \varepsilon_{33},\
+\gamma_{23},\ \gamma_{13},\ \gamma_{12} \right]^{\mathrm{T}} ,\]</div>
+<p>with engineering shear strains. In a 2D mesh, the model sets
+<span class="math notranslate nohighlight">\(\varepsilon_{33} = \gamma_{23} = \gamma_{13} = 0\)</span> (plane strain), computes
+the 3D response and returns the components 11, 22 and 12. The temperature
+<span class="math notranslate nohighlight">\(T\)</span> is constant (isothermal). The state variable is the relative density
+<span class="math notranslate nohighlight">\(\rho\)</span> (density divided by the theoretical density), with initial value
+<span class="math notranslate nohighlight">\(\rho_0\)</span>.</p>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The stress follows from the elastic strain with an isotropic stiffness
+<span class="math notranslate nohighlight">\(\mathbf{C}(\rho)\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \mathbf{C}(\rho)\,
+\left( \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}^{\mathrm{v}} \right) ,
+\qquad
+E(\rho) = 10^{11} \left( \frac{\rho}{\rho_0} \right)^{2.5} ,
+\qquad
+\nu = 0.25 .\]</div>
+<p>Young’s modulus and Poisson’s ratio are fixed in the code; they are not input
+parameters. <span class="math notranslate nohighlight">\(E\)</span> is <span class="math notranslate nohighlight">\(10^{11}\)</span> (100 GPa when stresses are in Pa) at the
+initial density, so the model only makes sense with stresses in Pa and the
+other quantities in SI units.</p>
+</section>
+<section id="viscosities">
+<h3>Viscosities<a class="headerlink" href="#viscosities" title="Link to this heading"></a></h3>
+<p>The viscosities are</p>
+<div class="math notranslate nohighlight">
+\[\eta_{\mathrm{ref}} = \eta_0 \exp\!\left( \frac{Q}{R\,T} \right) ,
+\qquad
+\eta_{\mathrm{v}} = \eta_{\mathrm{ref}} \left( \rho^{-n_{\mathrm{v}}} - 1 \right) ,
+\qquad
+\eta_{\mathrm{s}} = \eta_{\mathrm{ref}} \left( \rho^{-n_{\mathrm{s}}} - 1 \right) ,\]</div>
+<p>for <span class="math notranslate nohighlight">\(\rho &lt; 0.999\)</span>, and <span class="math notranslate nohighlight">\(\eta_{\mathrm{v}} = \eta_{\mathrm{s}} = 10^{20}\)</span>
+(Pa s) for <span class="math notranslate nohighlight">\(\rho \ge 0.999\)</span>. <span class="math notranslate nohighlight">\(\eta_0\)</span> is the factor in front of the
+Arrhenius term, not the viscosity itself: with the values of the example
+files (<span class="math notranslate nohighlight">\(\eta_0 = 10^{12}\)</span>, <span class="math notranslate nohighlight">\(Q = 5 \cdot 10^5\)</span>, <span class="math notranslate nohighlight">\(T = 1600\)</span>, <span class="math notranslate nohighlight">\(R = 8.314\)</span>),
+<span class="math notranslate nohighlight">\(\exp(Q/RT) = 2.1 \cdot 10^{16}\)</span> and <span class="math notranslate nohighlight">\(\eta_{\mathrm{ref}} = 2.1 \cdot
+10^{28}\)</span> Pa s.</p>
+</section>
+<section id="densification-and-viscous-flow">
+<h3>Densification and viscous flow<a class="headerlink" href="#densification-and-viscous-flow" title="Link to this heading"></a></h3>
+<p>The mean stress is <span class="math notranslate nohighlight">\(\sigma_{\mathrm{m}} = (\sigma_{11} + \sigma_{22} +
+\sigma_{33})/3\)</span> and <span class="math notranslate nohighlight">\(\mathbf{s}\)</span> is the deviatoric stress in Voigt form
+(<span class="math notranslate nohighlight">\(\sigma_{ii} - \sigma_{\mathrm{m}}\)</span> for the normal components, the shear
+stresses unchanged). The relative density and the viscous strain evolve as</p>
+<div class="math notranslate nohighlight">
+\[\dot{\rho} = \frac{3\rho}{2\,\eta_{\mathrm{v}}}
+\left( \sigma_{\mathrm{sint}} - \sigma_{\mathrm{m}} \right) ,
+\qquad
+\dot{\boldsymbol{\varepsilon}}^{\mathrm{v}} =
+-\frac{\dot{\rho}}{3\rho}\,\mathbf{m} +
+\frac{\mathbf{s}}{2\,\eta_{\mathrm{s}}} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{m} = [1, 1, 1, 0, 0, 0]^{\mathrm{T}}\)</span>.</p>
+<p>The sintering stress <span class="math notranslate nohighlight">\(\sigma_{\mathrm{sint}}\)</span> drives the densification
+without load; a compressive mean stress (<span class="math notranslate nohighlight">\(\sigma_{\mathrm{m}} &lt; 0\)</span>)
+accelerates it and a tensile mean stress larger than
+<span class="math notranslate nohighlight">\(\sigma_{\mathrm{sint}}\)</span> reverses the volumetric flow. The deviatoric rate
+<span class="math notranslate nohighlight">\(\mathbf{s}/(2\eta_{\mathrm{s}})\)</span> is added to all six Voigt components,
+also to the engineering shear strains; for the shear components this is half
+the rate of a Newtonian fluid with viscosity <span class="math notranslate nohighlight">\(\eta_{\mathrm{s}}\)</span>
+(<span class="math notranslate nohighlight">\(\dot{\gamma}_{ij} = \sigma_{ij}/\eta_{\mathrm{s}}\)</span>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<span id="sovs-stress-update"></span><h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The model is incremental, with an explicit (forward Euler) step. The time
+increment is <span class="math notranslate nohighlight">\(\Delta t = t - t_n\)</span>, where <span class="math notranslate nohighlight">\(t\)</span> is the current time of the
+solver status and <span class="math notranslate nohighlight">\(t_n\)</span> the time stored at the last converged state. Per
+call:</p>
+<ol class="arabic simple">
+<li><p>Total strain <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \boldsymbol{\varepsilon}_n +
+\Delta\boldsymbol{\varepsilon}\)</span> from the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>.</p></li>
+<li><p>Viscosities and <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> with the density <span class="math notranslate nohighlight">\(\rho_n\)</span> at the start of
+the increment.</p></li>
+<li><p>Trial stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_{\mathrm{trial}} = \mathbf{C}\,
+(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}^{\mathrm{v}}_n)\)</span>, and
+its mean and deviatoric parts.</p></li>
+<li><p>When <span class="math notranslate nohighlight">\(\Delta t &gt; 0\)</span>: <span class="math notranslate nohighlight">\(\Delta\rho = \dot{\rho}\,\Delta t\)</span> with the trial
+stress; <span class="math notranslate nohighlight">\(\rho_{n+1} = \min(\max(\rho_n + \Delta\rho,\ \rho_0),\ 1)\)</span>;
+viscous strain increment <span class="math notranslate nohighlight">\(-\Delta\rho/(3\rho_n)\)</span> on the normal components
+plus <span class="math notranslate nohighlight">\(\mathbf{s}_{\mathrm{trial}}\,\Delta t/(2\eta_{\mathrm{s}})\)</span>. The
+volumetric increment uses the unbounded <span class="math notranslate nohighlight">\(\Delta\rho\)</span>, also when the
+density is cut off at <span class="math notranslate nohighlight">\(\rho_0\)</span> or 1.</p></li>
+<li><p>Stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{C}\,(\boldsymbol{\varepsilon} -
+\boldsymbol{\varepsilon}^{\mathrm{v}}_{n+1})\)</span>.</p></li>
+</ol>
+<p>With <span class="math notranslate nohighlight">\(\Delta t = 0\)</span> the response is elastic. The step is stable only when
+<span class="math notranslate nohighlight">\(\Delta t\)</span> is small compared with the relaxation times; with
+<span class="math notranslate nohighlight">\(K = E/(3(1-2\nu))\)</span> and <span class="math notranslate nohighlight">\(G = E/(2(1+\nu))\)</span>, the factors
+<span class="math notranslate nohighlight">\(a = 3K\Delta t/(2\eta_{\mathrm{v}})\)</span> and
+<span class="math notranslate nohighlight">\(b = G\Delta t/\eta_{\mathrm{s}}\)</span> must be well below 1.</p>
+<p>The tangent is the isotropic matrix built from</p>
+<div class="math notranslate nohighlight">
+\[K_{\mathrm{t}} = \frac{K}{1 + a} ,
+\qquad
+G_{\mathrm{t}} = \frac{G}{1 + b} ,\]</div>
+<p>(<span class="math notranslate nohighlight">\(\mathbf{C}\)</span> when <span class="math notranslate nohighlight">\(\Delta t = 0\)</span>). The derivative of the explicit update
+above is instead <span class="math notranslate nohighlight">\(K(1-a)\)</span> for the volumetric part, <span class="math notranslate nohighlight">\(2G(1-b)\)</span> for the
+deviatoric normal part and <span class="math notranslate nohighlight">\(G(1 - b/2)\)</span> for the shear components. The
+tangent is therefore exact for <span class="math notranslate nohighlight">\(\Delta t = 0\)</span> and correct to first order in
+<span class="math notranslate nohighlight">\(\Delta t\)</span> for the normal components, but not for the shear components. A
+finite-difference check of the returned stress confirms these expressions:
+with <span class="math notranslate nohighlight">\(a \approx b \approx 0.006\)</span> the largest relative difference between the
+returned and the finite-difference tangent is <span class="math notranslate nohighlight">\(10^{-3}\)</span>, with
+<span class="math notranslate nohighlight">\(a \approx b \approx 0.06\)</span> it is <span class="math notranslate nohighlight">\(10^{-2}\)</span>.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Components returned</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3: 11, 22, 12 (plane strain)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">Density</span></code>, <code class="docutils literal notranslate"><span class="pre">VolumeStrain</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>6: 11, 22, 33, 23, 13, 12</p></td>
+<td><p>the same</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Density</span></code> is the relative density <span class="math notranslate nohighlight">\(\rho_n\)</span> at the <em>start</em> of the increment
+(the updated value is stored in the history but not in the output), and
+<code class="docutils literal notranslate"><span class="pre">VolumeStrain</span></code> is the trace of the <em>elastic</em> strain,
+<span class="math notranslate nohighlight">\(\varepsilon^{\mathrm{e}}_{11} + \varepsilon^{\mathrm{e}}_{22} +
+\varepsilon^{\mathrm{e}}_{33}\)</span>, not the total volume change.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>SI units, stresses in Pa: the elastic modulus <span class="math notranslate nohighlight">\(10^{11}\)</span> and the viscosity
+<span class="math notranslate nohighlight">\(10^{20}\)</span> near full density are fixed numbers in the code.</p></li>
+<li><p>Elements: the model needs the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>, which
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> provides in
+2D and 3D. <a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>
+and <a class="reference internal" href="../elements/smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a> do not set it.</p></li>
+<li><p>Solver: the time must advance, as in
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> (time increment <code class="docutils literal notranslate"><span class="pre">dtime</span></code>,
+default 1.0); otherwise the response is elastic.</p></li>
+<li><p>The density stays between <span class="math notranslate nohighlight">\(\rho_0\)</span> and 1; above 0.999 the viscosities are
+<span class="math notranslate nohighlight">\(10^{20}\)</span> and the material is practically elastic.</p></li>
+<li><p>Parameter checks in the constructor: <span class="math notranslate nohighlight">\(\eta_0 &gt; 0\)</span>, <span class="math notranslate nohighlight">\(Q &gt; 0\)</span>, <span class="math notranslate nohighlight">\(T &gt; 0\)</span> and
+<span class="math notranslate nohighlight">\(0 &lt; \rho_0 \le 1\)</span>, otherwise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. With <span class="math notranslate nohighlight">\(\rho_0 = 1\)</span> the
+viscosities are <span class="math notranslate nohighlight">\(10^{20}\)</span> from the start.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; see the warning at the top of the page: neither <code class="docutils literal notranslate"><span class="pre">&quot;SkorohodOlevsky&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;SOVS&quot;</span></code> works at present.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eta0</span></code></p></td>
+<td><p>Factor <span class="math notranslate nohighlight">\(\eta_0\)</span> of the viscosity, in Pa s.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; 0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Q</span></code></p></td>
+<td><p>Activation energy <span class="math notranslate nohighlight">\(Q\)</span>, in J/mol.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
+<td><p>Temperature <span class="math notranslate nohighlight">\(T\)</span>, in K.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; 0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho0</span></code></p></td>
+<td><p>Initial relative density <span class="math notranslate nohighlight">\(\rho_0\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <span class="math notranslate nohighlight">\(0 &lt; \rho_0 \le 1\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sigma_sint</span></code></p></td>
+<td><p>Sintering stress <span class="math notranslate nohighlight">\(\sigma_{\mathrm{sint}}\)</span>, in Pa.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_vol</span></code></p></td>
+<td><p>Exponent <span class="math notranslate nohighlight">\(n_{\mathrm{v}}\)</span> of the volumetric viscosity.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 2.0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_shear</span></code></p></td>
+<td><p>Exponent <span class="math notranslate nohighlight">\(n_{\mathrm{s}}\)</span> of the shear viscosity.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">R</span></code></p></td>
+<td><p>Gas constant <span class="math notranslate nohighlight">\(R\)</span>, in J/(mol K).</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 8.314.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A missing required parameter gives a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the material is
+created. The model has no <code class="docutils literal notranslate"><span class="pre">E</span></code> or <code class="docutils literal notranslate"><span class="pre">nu</span></code>; such keys are accepted but ignored.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density, read by the element.</p></td>
+<td><p>Float</p></td>
+<td><p>Required only for analyses that need the mass matrix; not related to the relative density <span class="math notranslate nohighlight">\(\rho\)</span> of the model.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-free-sintering">
+<h3>Example 1: free sintering<a class="headerlink" href="#example-1-free-sintering" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/4c64f6deb615f00492de0b01c19e5c1e/free_sintering.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/sintering/free_sintering.pro</span></code></span></a>,
+a rectangular sample of 4 × 4 four-node elements without load:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Continuum =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;SkorohodOlevsky&quot;;
+
+    # Viscosity parameters
+    eta0 = 1.0e12;         # Pa·s - Reference viscosity at reference temp
+    Q = 500000.0;          # J/mol - Activation energy for sintering
+    R = 8.314;             # J/(mol·K) - Gas constant
+    T = 1600.0;            # K - Sintering temperature
+
+    # Density parameters
+    rho0 = 0.6;            # Initial relative density (60% of theoretical)
+
+    # Sintering stress
+    sigma_sint = 1.0e6;    # Pa - Capillary-driven sintering stress
+
+    # Viscosity exponents (Skorohod functions)
+    n_vol = 2.0;           # Volumetric viscosity exponent
+    n_shear = 1.0;         # Shear viscosity exponent
+  };
+};
+
+solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+
+  maxCycle = 10;
+
+  # Time stepping for sintering process
+  # Total time: 100 seconds of simulated sintering
+  tmax = 100.0;
+  dtime = 2.0;
+};
+</pre></div>
+</div>
+<p>This file does not run, for several reasons:</p>
+<ul class="simple">
+<li><p>the material type cannot be loaded (see the warning at the top);</p></li>
+<li><p>PyFEM removes only lines that <em>start</em> with <code class="docutils literal notranslate"><span class="pre">#</span></code>. A comment after a value is
+glued to the next key (<code class="docutils literal notranslate"><span class="pre">#Pa·s-ReferenceviscosityatreferencetempQ</span></code>), so
+every key after <code class="docutils literal notranslate"><span class="pre">eta0</span></code> is lost, and the closing <code class="docutils literal notranslate"><span class="pre">};</span></code> of the blocks as
+well, so that the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block ends up inside the material block. The
+constructor stops with <code class="docutils literal notranslate"><span class="pre">Required</span> <span class="pre">parameter</span> <span class="pre">'Q'</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">specified</span></code>;</p></li>
+<li><p>the mesh file <code class="docutils literal notranslate"><span class="pre">free_sintering.dat</span></code> gives three coordinates per node for
+a 2D mesh, and writes constraints as <code class="docutils literal notranslate"><span class="pre">u</span> <span class="pre">1</span> <span class="pre">0.0;</span></code> instead of
+<code class="docutils literal notranslate"><span class="pre">u[1]</span> <span class="pre">=</span> <span class="pre">0.0;</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> does not read <code class="docutils literal notranslate"><span class="pre">tmax</span></code>: the analysis stops after
+<code class="docutils literal notranslate"><span class="pre">maxCycle</span> <span class="pre">=</span> <span class="pre">10</span></code> steps, at <span class="math notranslate nohighlight">\(t = 20\)</span>.</p></li>
+</ul>
+<p>Even with these problems fixed, the viscosity with these parameters is
+<span class="math notranslate nohighlight">\(\eta_{\mathrm{v}} \approx 3.7 \cdot 10^{28}\)</span> Pa s, and the density
+increases by about <span class="math notranslate nohighlight">\(5 \cdot 10^{-23}\)</span> per step: the sample does not sinter.</p>
+</section>
+<section id="example-2-pressure-assisted-sintering">
+<h3>Example 2: pressure-assisted sintering<a class="headerlink" href="#example-2-pressure-assisted-sintering" title="Link to this heading"></a></h3>
+<p><a class="reference download internal" download="" href="../_downloads/234654e711ff16b98100cb67b496dfae/pressure_sintering.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/sintering/pressure_sintering.pro</span></code></span></a>
+uses the same material block, with the bottom of the sample supported and a
+pressure on the top. It has the same problems as Example 1; in addition, the
+loads in the mesh file are written as <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">21</span> <span class="pre">&quot;-5.0e5*t&quot;;</span></code>, a form the mesh
+reader ignores, so no load is applied.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>A description of both examples, with typical parameter values:
+<code class="docutils literal notranslate"><span class="pre">examples/materials/sintering/README.md</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/SOVS.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.SOVS.SkorohodOlevsky</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>. The module name and
+the class name differ, so <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> cannot load the class (see the
+warning at the top).</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">hydrostaticStress</span></code>, <code class="docutils literal notranslate"><span class="pre">transform2To3</span></code> and <code class="docutils literal notranslate"><span class="pre">transform3To2</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/materials/MatUtils.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code></p></td>
+<td><p>Reads the parameters (defaults of <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n_vol</span></code>, <code class="docutils literal notranslate"><span class="pre">n_shear</span></code> through <code class="docutils literal notranslate"><span class="pre">hasattr</span></code> after <code class="docutils literal notranslate"><span class="pre">BaseMaterial.__init__</span></code>), checks the required ones and their ranges, computes <code class="docutils literal notranslate"><span class="pre">self.eta_ref</span></code>, initialises and commits the history, sets the output labels.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">getStress()</span></code></p></td>
+<td><p>Stress update and tangent; returns 3 or 6 components.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maximum_principal_stress</span></code></p></td>
+<td><p>Largest in-plane principal stress of <span class="math notranslate nohighlight">\(\sigma_{11}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{22}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{12}\)</span>, at least 0. Not called by the model or elsewhere in PyFEM.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Initial value</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>scalar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho0</span></code></p></td>
+<td><p>Relative density.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">strain</span></code></p></td>
+<td><p>6</p></td>
+<td><p>zeros</p></td>
+<td><p>Total strain (3D Voigt), accumulated from <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">strain_visc</span></code></p></td>
+<td><p>6</p></td>
+<td><p>zeros</p></td>
+<td><p>Viscous strain.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code></p></td>
+<td><p>6</p></td>
+<td><p>zeros</p></td>
+<td><p>Stress; stored but not read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">time_old</span></code></p></td>
+<td><p>scalar</p></td>
+<td><p>0.0</p></td>
+<td><p>Time of the last converged state.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="deformation-object">
+<h3>Deformation object<a class="headerlink" href="#deformation-object" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> uses only <code class="docutils literal notranslate"><span class="pre">kinematics.dstrain</span></code> (3 or 6 components; any length
+other than 6 is treated as 3) and <code class="docutils literal notranslate"><span class="pre">self.solverStat.time</span></code>, the time of the
+solver status that the element set passes to the material. It does not set
+<code class="docutils literal notranslate"><span class="pre">kinematics.g</span></code> or <code class="docutils literal notranslate"><span class="pre">kinematics.dgdstrain</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The tangent is not the derivative of the explicit update (see
+<a class="reference internal" href="#sovs-stress-update">Stress update and tangent</a>); an implicit (backward
+Euler) update of <span class="math notranslate nohighlight">\(\rho\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^{\mathrm{v}}\)</span> would
+match the tangent better.</p></li>
+<li><p>The viscous strain increment of the shear components should be
+<span class="math notranslate nohighlight">\(\tau_{ij}\Delta t/\eta_{\mathrm{s}}\)</span> for engineering shear strains.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Density</span></code> in the output is the value at the start of the increment.</p></li>
+<li><p>The docstring shows an input block in a <code class="docutils literal notranslate"><span class="pre">&lt;Material&gt;</span></code> syntax that PyFEM
+does not use; it also calls <span class="math notranslate nohighlight">\(\eta_0\)</span> the reference viscosity, while the
+code multiplies it by <span class="math notranslate nohighlight">\(\exp(Q/RT)\)</span>.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a> for the
+general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="ViscoElasticity.html"><span class="std std-doc">ViscoElasticity</span></a>: linear visco-elasticity.</p></li>
+<li><p><a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>: rate-dependent plasticity.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>: the element
+to use with this model.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: advances the time.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 8.1, pp. 281–287: linear visco-elasticity.</p></li>
+<li><p>Section 8.2, pp. 287–289: creep models.</p></li>
+</ul>
+</section>
+<section id="literature">
+<span id="sovs-references"></span><h3>Literature<a class="headerlink" href="#literature" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>E.A. Olevsky, Theory of sintering: from discrete to continuum, <em>Materials
+Science and Engineering: R: Reports</em> 23 (1998) 41–100. Cited in the class
+docstring.</p></li>
+<li><p>The class docstring also cites V.V. Skorohod, <em>Rheological Basis of the
+Theory of Sintering</em>, Naukova Dumka, Kiev, 1972, and E.A. Olevsky and
+L. Froyen, Scripta Materialia 55 (2006) 1175–1178 (spark-plasma
+sintering).</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ViscoPlasticity.html" class="btn btn-neutral float-left" title="ViscoPlasticity" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dummy.html" class="btn btn-neutral float-right" title="Dummy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

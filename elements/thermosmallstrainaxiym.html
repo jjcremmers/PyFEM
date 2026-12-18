@@ -1,0 +1,519 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThermoSmallStrainAxiSym &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ThermoSmallStrainContinuum" href="thermosmallstraincontinuum.html" />
+    <link rel="prev" title="ThermoContinuum" href="thermocontinuum.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-elements">Continuum Elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="finitestrainaxisym.html">FiniteStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="finitestraincontinuum.html">FiniteStrainContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smallstrainaxisym.html">SmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smallstraincontinuum.html">SmallStrainContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermalbc.html">ThermalBC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermoaxiym.html">ThermoAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermocontinuum.html">ThermoContinuum</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ThermoSmallStrainAxiSym</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-free-thermal-expansion-of-a-ring">Example 1: free thermal expansion of a ring</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hooks">Hooks</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#strain-mapping">Strain mapping</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#thermal-strain-and-coupling">Thermal strain and coupling</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#time-integration-and-history">Time integration and history</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="thermosmallstraincontinuum.html">ThermoSmallStrainContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermosurface.html">ThermoSurface</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-elements">Structural Elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#special-elements">Special Elements</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">ThermoSmallStrainAxiSym</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/thermosmallstrainaxiym.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="thermosmallstrainaxisym">
+<h1>ThermoSmallStrainAxiSym<a class="headerlink" href="#thermosmallstrainaxisym" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainAxiSym</span></code> is an axisymmetric small-strain continuum element
+for thermo-mechanical analyses. Every node has the radial displacement <code class="docutils literal notranslate"><span class="pre">u</span></code>,
+the axial displacement <code class="docutils literal notranslate"><span class="pre">v</span></code> and the temperature <code class="docutils literal notranslate"><span class="pre">temp</span></code>. The element solves
+transient heat conduction and the mechanical equilibrium in one system; the
+temperature causes a thermal strain, but the deformation does not affect the
+temperature (one-way coupling). The mesh must be 2D: the first coordinate is
+the radius <span class="math notranslate nohighlight">\(r\)</span>, the second the axial coordinate <span class="math notranslate nohighlight">\(z\)</span>, and the axis of symmetry
+is the line <span class="math notranslate nohighlight">\(r = 0\)</span>. Geometry, material and loading must be rotationally
+symmetric, without torsion.</p>
+<p>Without temperature the element corresponds to
+<a class="reference internal" href="smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>; without displacements to
+<a class="reference internal" href="thermoaxiym.html"><span class="std std-doc">ThermoAxiSym</span></a>. The planar and 3D version is
+<a class="reference internal" href="thermosmallstraincontinuum.html"><span class="std std-doc">ThermoSmallStrainContinuum</span></a>. Heat exchange
+with the surroundings is modelled with <a class="reference internal" href="thermosurface.html"><span class="std std-doc">ThermoSurface</span></a>
+with <code class="docutils literal notranslate"><span class="pre">axiSymmetric</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The mechanical part follows the small-strain continuum formulation of
+Section 2.2 (pp. 33–38) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012),
+written in axisymmetric form, and is solved with the Newton-Raphson procedure
+of Section 2.4 (pp. 41–50) of the book. The book has no chapter on heat
+conduction or thermal expansion; the thermal part is the formulation of
+<a class="reference internal" href="thermoaxiym.html"><span class="std std-doc">ThermoAxiSym</span></a>.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>With the radial displacement <span class="math notranslate nohighlight">\(u\)</span> and the axial displacement <span class="math notranslate nohighlight">\(v\)</span>, the strain
+vector used by the element is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{rr} \\ \varepsilon_{zz} \\
+\varepsilon_{\theta\theta} \\ \gamma_{rz} \end{bmatrix}
+=
+\begin{bmatrix} \partial u/\partial r \\ \partial v/\partial z \\
+u/r \\ \partial u/\partial z + \partial v/\partial r \end{bmatrix} .\end{split}\]</div>
+<p>The material model is called with a 3D strain vector in the PyFEM order
+<span class="math notranslate nohighlight">\([\varepsilon_{11},\varepsilon_{22},\varepsilon_{33},\gamma_{23},\gamma_{13},\gamma_{12}]\)</span>,
+with <span class="math notranslate nohighlight">\(1 = r\)</span>, <span class="math notranslate nohighlight">\(2 = z\)</span>, <span class="math notranslate nohighlight">\(3 = \theta\)</span>:
+<span class="math notranslate nohighlight">\([\varepsilon_{rr},\,\varepsilon_{zz},\,\varepsilon_{\theta\theta},\,0,\,0,\,\gamma_{rz}]\)</span>.
+The thermal strain acts in the three normal directions,</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon}_{\mathrm{th}} = \alpha\,T\,\mathbf{m} ,
+\qquad
+\mathbf{m} = [1,\,1,\,1,\,0]^{\mathrm{T}} ,\]</div>
+<p>and the material receives the mechanical strain
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_{\mathrm{th}}\)</span>. The
+stress-free reference temperature is <span class="math notranslate nohighlight">\(T = 0\)</span>: use the temperature change
+with respect to the stress-free state as <code class="docutils literal notranslate"><span class="pre">temp</span></code>.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>Equilibrium without body forces and heat conduction without a heat source,
+in axisymmetric form; the weak forms are integrated over the full
+circumference with <span class="math notranslate nohighlight">\(\mathrm{d}V = 2\pi r\,\mathrm{d}r\,\mathrm{d}z\)</span>. There is
+no coupling from the mechanical field to the heat equation.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>With <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}_e\)</span> (the <span class="math notranslate nohighlight">\(4 \times 2n\)</span>
+matrix with the rows above), <span class="math notranslate nohighlight">\(T = \mathbf{h}^{\mathrm{T}}\mathbf{T}_e\)</span> and
+<span class="math notranslate nohighlight">\(\nabla T = \mathbf{G}^{\mathrm{T}}\mathbf{T}_e\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\mathrm{int},u} = \int_{A_e} \mathbf{B}^{\mathrm{T}}\boldsymbol{\sigma}\;2\pi r\,\mathrm{d}A ,
+\qquad
+\mathbf{f}_{\mathrm{int},T} = \mathbf{K}_{TT}\,\mathbf{T}_{n+1}
++ \frac{1}{\Delta t}\,\mathbf{C}_e\left(\mathbf{T}_{n+1}-\mathbf{T}_n\right) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = [\sigma_{rr},\sigma_{zz},\sigma_{\theta\theta},\sigma_{rz}]^{\mathrm{T}}\)</span>
+and <span class="math notranslate nohighlight">\(\mathbf{K}_{TT}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{C}_e\)</span> are the matrices of
+<a class="reference internal" href="thermoaxiym.html"><span class="std std-doc">ThermoAxiSym</span></a>. The tangent assembled by the
+element is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{bmatrix}
+\mathbf{K}_{uu} &amp; \tilde{\mathbf{K}}_{uT} \\
+\mathbf{0} &amp; \mathbf{K}_{TT} + \mathbf{C}_e/\Delta t
+\end{bmatrix} ,
+\qquad
+\mathbf{K}_{uu} = \int_{A_e} \mathbf{B}^{\mathrm{T}}\mathbf{D}\,\mathbf{B}\;2\pi r\,\mathrm{d}A ,
+\qquad
+\tilde{\mathbf{K}}_{uT} = -\int_{A_e} \mathbf{B}^{\mathrm{T}}\alpha\,\mathbf{m}\,\mathbf{h}^{\mathrm{T}}\;2\pi r\,\mathrm{d}A ,\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> the <span class="math notranslate nohighlight">\(4 \times 4\)</span> part of the material tangent. The
+consistent coupling block is
+<span class="math notranslate nohighlight">\(-\int \mathbf{B}^{\mathrm{T}}\mathbf{D}\,\alpha\,\mathbf{m}\,\mathbf{h}^{\mathrm{T}}\,2\pi r\,\mathrm{d}A\)</span>;
+the element leaves out <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>. The residual is correct, so converged
+results are correct, but Newton-Raphson needs more iterations than with the
+consistent tangent (for a linear elastic problem two instead of one).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D (<span class="math notranslate nohighlight">\(r\)</span>, <span class="math notranslate nohighlight">\(z\)</span>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code> (radial), <code class="docutils literal notranslate"><span class="pre">v</span></code> (axial), <code class="docutils literal notranslate"><span class="pre">temp</span></code></p></td>
+<td><p>4 (<span class="math notranslate nohighlight">\(rr\)</span>, <span class="math notranslate nohighlight">\(zz\)</span>, <span class="math notranslate nohighlight">\(\theta\theta\)</span>, <span class="math notranslate nohighlight">\(rz\)</span>)</p></td>
+<td><p>material labels, <code class="docutils literal notranslate"><span class="pre">qr</span></code>, <code class="docutils literal notranslate"><span class="pre">qz</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>With <a class="reference internal" href="../materials/isotropic.html"><span class="std std-doc">Isotropic</span></a> the material labels are <code class="docutils literal notranslate"><span class="pre">S11</span></code>
+(<span class="math notranslate nohighlight">\(\sigma_{rr}\)</span>), <code class="docutils literal notranslate"><span class="pre">S22</span></code> (<span class="math notranslate nohighlight">\(\sigma_{zz}\)</span>), <code class="docutils literal notranslate"><span class="pre">S33</span></code> (<span class="math notranslate nohighlight">\(\sigma_{\theta\theta}\)</span>),
+<code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code> (zero) and <code class="docutils literal notranslate"><span class="pre">S12</span></code> (<span class="math notranslate nohighlight">\(\sigma_{rz}\)</span>). A mesh with another
+dimension stops with <code class="docutils literal notranslate"><span class="pre">This</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">axisymmetric</span> <span class="pre">element.</span> <span class="pre">Please</span> <span class="pre">use</span> <span class="pre">an</span> <span class="pre">input</span> <span class="pre">mesh</span> <span class="pre">with</span> <span class="pre">rank</span> <span class="pre">2.</span></code></p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tria3</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Shape and rule follow from the number of nodes (<code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>, default
+Gauss rule); the weight is multiplied by <span class="math notranslate nohighlight">\(2\pi r\)</span>. Other node counts are not
+in the table that splits displacement and temperature degrees of freedom:
+the element prints <code class="docutils literal notranslate"><span class="pre">Error</span></code> and stops with a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Tangent and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes the
+matrices and vectors above, with <span class="math notranslate nohighlight">\(\Delta t\)</span> the time step <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of the
+solver and <span class="math notranslate nohighlight">\(\mathbf{T}_n\)</span> the temperature at the start of the step.</p></li>
+<li><p><strong>Internal force only</strong>: <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> does not work: it calls
+<code class="docutils literal notranslate"><span class="pre">getBmatrix</span></code> with one instead of three arguments and stops with a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. Solvers that assemble the internal force separately
+(<a class="reference internal" href="../solvers/LinearSolver.html"><span class="std std-doc">LinearSolver</span></a>,
+<a class="reference internal" href="../solvers/ExplicitSolver.html"><span class="std std-doc">ExplicitSolver</span></a>,
+<a class="reference internal" href="../solvers/StaggeredSolver.html"><span class="std std-doc">StaggeredSolver</span></a>) cannot be used. Use
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>.</p></li>
+<li><p><strong>External force, mass matrix, dissipation</strong>: not implemented.</p></li>
+<li><p><strong>Output</strong>: the material output (<code class="docutils literal notranslate"><span class="pre">self.mat.outLabels()</span></code>) and <span class="math notranslate nohighlight">\(k\,\nabla T\)</span>
+under <code class="docutils literal notranslate"><span class="pre">qr</span></code>, <code class="docutils literal notranslate"><span class="pre">qz</span></code>, written to the nodes and averaged. <code class="docutils literal notranslate"><span class="pre">qr</span></code> and <code class="docutils literal notranslate"><span class="pre">qz</span></code> are the
+<em>negative</em> of the heat flux <span class="math notranslate nohighlight">\(-k\,\nabla T\)</span>.</p></li>
+</ul>
+<p>Forces and heat supplies in <code class="docutils literal notranslate"><span class="pre">&lt;ExternalForces&gt;</span></code> are for the full
+circumference. The initial temperature and displacement are 0.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ThermoSmallStrainAxiSym&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Material block: mechanical model and thermal properties.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Mechanical material model.</p></td>
+<td><p>String</p></td>
+<td><p>Required; a 3D model that accepts six strain components, for example <code class="docutils literal notranslate"><span class="pre">&quot;Isotropic&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code></p></td>
+<td><p>Coefficient of thermal expansion <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read by the element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heatConductivity</span></code></p></td>
+<td><p>Isotropic heat conductivity <span class="math notranslate nohighlight">\(k\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read by the element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit volume <span class="math notranslate nohighlight">\(c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read by the element; <code class="docutils literal notranslate"><span class="pre">0.0</span></code> gives steady-state conduction</p></td>
+</tr>
+</tbody>
+</table>
+<p>The other keys (<code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">nu</span></code>, …) belong to the material model. The element
+reads <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">heatConductivity</span></code> and <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> in its constructor; a
+missing key stops the analysis when the mesh is read. The material model
+receives <code class="docutils literal notranslate"><span class="pre">rank</span> <span class="pre">=</span> <span class="pre">2</span></code> from the mesh but is called with six strain components;
+2D models such as <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code> do not work. <code class="docutils literal notranslate"><span class="pre">rho</span></code> is not used. Use
+consistent units.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-free-thermal-expansion-of-a-ring">
+<h3>Example 1: free thermal expansion of a ring<a class="headerlink" href="#example-1-free-thermal-expansion-of-a-ring" title="Link to this heading"></a></h3>
+<p>This is an illustration, not a file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code>; it was checked to run. A
+mesh of 2 × 1 four-node elements covers <span class="math notranslate nohighlight">\(1 \le r \le 3\)</span>, <span class="math notranslate nohighlight">\(0 \le z \le 1\)</span>
+(group <code class="docutils literal notranslate"><span class="pre">ContElem</span></code>, which must match the name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of
+the mesh file). All nodes have <code class="docutils literal notranslate"><span class="pre">temp</span> <span class="pre">=</span> <span class="pre">100.0</span></code>, and <code class="docutils literal notranslate"><span class="pre">v</span></code> is fixed at <span class="math notranslate nohighlight">\(z = 0\)</span>;
+<code class="docutils literal notranslate"><span class="pre">u</span></code> is free.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;ThermoSmallStrainAxiSym&quot;;
+
+  material =
+  {
+    type             = &quot;Isotropic&quot;;
+    E                = 1000.0;
+    nu               = 0.25;
+    alpha            = 1.0e-5;
+    heatConductivity = 1.0;
+    heatCapacity     = 1.0;
+  };
+};
+
+solver =
+{
+  type     = &quot;NonlinearSolver&quot;;
+  maxCycle = 1;
+};
+</pre></div>
+</div>
+<p>The ring expands freely: <span class="math notranslate nohighlight">\(u = \alpha T r\)</span> (0.001, 0.002 and 0.003 at
+<span class="math notranslate nohighlight">\(r = 1, 2, 3\)</span>) and <span class="math notranslate nohighlight">\(v = \alpha T z\)</span>, without stresses. Newton-Raphson needs
+two iterations because of the incomplete coupling block.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> or <code class="docutils literal notranslate"><span class="pre">exercises/</span></code> uses <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainAxiSym</span></code>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/ThermoSmallStrainAxiSym.py</span></code>, class
+<code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainAxiSym</span></code>, derived from <code class="docutils literal notranslate"><span class="pre">Element</span></code>
+(<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/util/kinematics.py</span></code>).</p></li>
+<li><p>API reference:
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.ThermoSmallStrainAxiSym.ThermoSmallStrainAxiSym</span></code>.</p></li>
+</ul>
+</section>
+<section id="hooks">
+<h3>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h3>
+<p>Only <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> works. <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> calls
+<code class="docutils literal notranslate"><span class="pre">self.getBmatrix(</span> <span class="pre">iData.dhdx</span> <span class="pre">)</span></code>, while <code class="docutils literal notranslate"><span class="pre">getBmatrix(</span> <span class="pre">dphi</span> <span class="pre">,</span> <span class="pre">phi</span> <span class="pre">,</span> <span class="pre">r</span> <span class="pre">)</span></code> needs
+three arguments; it also omits the factor <span class="math notranslate nohighlight">\(2\pi r\)</span>, uses the 6-component
+material stress with the 4-row B-matrix and refers to <code class="docutils literal notranslate"><span class="pre">ktt0</span></code>, which is not
+defined in that method. <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>, <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and
+<code class="docutils literal notranslate"><span class="pre">getDissipation</span></code> are not implemented.</p>
+</section>
+<section id="strain-mapping">
+<h3>Strain mapping<a class="headerlink" href="#strain-mapping" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">getBmatrix</span></code> builds the <span class="math notranslate nohighlight">\(4 \times 2n\)</span> matrix of the rows
+<span class="math notranslate nohighlight">\(\varepsilon_{rr}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{\theta\theta}\)</span> (the
+term <code class="docutils literal notranslate"><span class="pre">p*invr</span></code>, <span class="math notranslate nohighlight">\(h_i/r\)</span>), <span class="math notranslate nohighlight">\(\gamma_{rz}\)</span>. <code class="docutils literal notranslate"><span class="pre">axisymTo3D</span></code> maps the four
+components to the 6-component vector of <code class="docutils literal notranslate"><span class="pre">Kinematics(3,6)</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">stress6to4</span></code> and <code class="docutils literal notranslate"><span class="pre">tang6to4</span></code> map the stress and tangent back (components 0,
+1, 2 and 5). This is the same mapping as in
+<a class="reference internal" href="smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>. <code class="docutils literal notranslate"><span class="pre">splitDofIDs</span></code> handles 3 and 4
+nodes only; its docstring speaks of phase-field degrees of freedom, which
+here are the temperatures.</p>
+</section>
+<section id="thermal-strain-and-coupling">
+<h3>Thermal strain and coupling<a class="headerlink" href="#thermal-strain-and-coupling" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">self.alpha</span> <span class="pre">=</span> <span class="pre">alpha</span> <span class="pre">*</span> <span class="pre">ones(4)</span></code> with <code class="docutils literal notranslate"><span class="pre">self.alpha[3]</span> <span class="pre">=</span> <span class="pre">0</span></code> is
+<span class="math notranslate nohighlight">\(\alpha\,\mathbf{m}\)</span>. The element subtracts <code class="docutils literal notranslate"><span class="pre">self.alpha[:3]</span> <span class="pre">*</span> <span class="pre">temp</span></code> from the
+first three components of <code class="docutils literal notranslate"><span class="pre">kin.strain</span></code> (and the increment from
+<code class="docutils literal notranslate"><span class="pre">kin.dstrain</span></code>). The coupling block is assembled as
+<code class="docutils literal notranslate"><span class="pre">dot(</span> <span class="pre">B.T</span> <span class="pre">,</span> <span class="pre">outer(</span> <span class="pre">-self.alpha</span> <span class="pre">,</span> <span class="pre">iData.h</span> <span class="pre">)</span> <span class="pre">)</span> <span class="pre">*</span> <span class="pre">weight</span></code>, without the material
+tangent <code class="docutils literal notranslate"><span class="pre">t4</span></code>; compare <code class="docutils literal notranslate"><span class="pre">dsdt</span> <span class="pre">=</span> <span class="pre">-dot(</span> <span class="pre">tang</span> <span class="pre">,</span> <span class="pre">self.alpha</span> <span class="pre">)</span></code> in
+<a class="reference internal" href="thermosmallstraincontinuum.html"><span class="std std-doc">ThermoSmallStrainContinuum</span></a>.</p>
+</section>
+<section id="time-integration-and-history">
+<h3>Time integration and history<a class="headerlink" href="#time-integration-and-history" title="Link to this heading"></a></h3>
+<p>As in <a class="reference internal" href="thermocontinuum.html"><span class="std std-doc">ThermoContinuum</span></a> (Developer notes),
+<code class="docutils literal notranslate"><span class="pre">self.transient</span> <span class="pre">=</span> <span class="pre">True</span></code> and <code class="docutils literal notranslate"><span class="pre">self.theta</span> <span class="pre">=</span> <span class="pre">1.0</span></code> are fixed after
+<code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code>, and <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span> <span class="pre">*=</span> <span class="pre">self.theta</span></code> scales the whole
+element matrix. The material model is called through <code class="docutils literal notranslate"><span class="pre">self.mat</span></code>
+(<code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code>, one instance per integration point), so path-dependent
+3D models can be used.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="thermoaxiym.html"><span class="std std-doc">ThermoAxiSym</span></a>: axisymmetric heat conduction only</p></li>
+<li><p><a class="reference internal" href="smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>: axisymmetric mechanical element</p></li>
+<li><p><a class="reference internal" href="thermosmallstraincontinuum.html"><span class="std std-doc">ThermoSmallStrainContinuum</span></a>: planar and 3D
+version</p></li>
+<li><p><a class="reference internal" href="thermosurface.html"><span class="std std-doc">ThermoSurface</span></a>: convection and radiation</p></li>
+<li><p><a class="reference internal" href="../materials/isotropic.html"><span class="std std-doc">Isotropic</span></a>,
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a></p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.2, pp. 33–38: spatial discretisation of the small-strain
+continuum (mechanical part)</p></li>
+<li><p>Section 2.4, pp. 41–50: incremental-iterative (Newton-Raphson) solution</p></li>
+<li><p>Heat conduction and thermal expansion are not treated in the book.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="thermocontinuum.html" class="btn btn-neutral float-left" title="ThermoContinuum" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="thermosmallstraincontinuum.html" class="btn btn-neutral float-right" title="ThermoSmallStrainContinuum" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

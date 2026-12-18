@@ -1,0 +1,468 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truss &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="DistributedLoad" href="distributedload.html" />
+    <link rel="prev" title="TimoshenkoBeam" href="timoshenkobeam.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">Truss</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/truss.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="truss">
+<h1>Truss<a class="headerlink" href="#truss" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">Truss</span></code> element is a two-node bar element for two-dimensional,
+geometrically non-linear analyses of pin-jointed structures. It carries only
+an axial force; it has no bending stiffness. The strain is the Green–Lagrange
+strain of the bar, so the element can undergo large displacements and
+rotations, while the material response is linear elastic (small strains).</p>
+<p>The element works in 2D meshes only and has the degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code>
+at both nodes. The elastic properties are element keys (<code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">Area</span></code>); the
+element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block. For a linear spring between two nodes,
+see <a class="reference internal" href="spring.html"><span class="std std-doc">Spring</span></a>; for elements with bending stiffness, see
+<a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>, <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a> and
+<a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Truss elements are described in Section 3.1 (pp. 64–76) of <em>Non-Linear Finite
+Element Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012). Their implementation in PyFEM, with the shallow
+truss as an example, is the subject of Section 3.2 (pp. 76–85) of the book.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>All quantities are expressed in an element coordinate system with the
+<span class="math notranslate nohighlight">\(\bar{x}\)</span>-axis along the <em>undeformed</em> bar, from the first to the second node.
+With <span class="math notranslate nohighlight">\(l_0\)</span> the undeformed length and <span class="math notranslate nohighlight">\(\bar{u}_i\)</span>, <span class="math notranslate nohighlight">\(\bar{v}_i\)</span> the
+displacements of node <span class="math notranslate nohighlight">\(i\)</span> in this system, the element uses the Green–Lagrange
+strain</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon = \frac{\bar{u}_2-\bar{u}_1}{l_0}
+  + \frac{1}{2}\left(\frac{\bar{u}_2-\bar{u}_1}{l_0}\right)^2
+  + \frac{1}{2}\left(\frac{\bar{v}_2-\bar{v}_1}{l_0}\right)^2
+  = \frac{l^2-l_0^2}{2\,l_0^2} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(l\)</span> is the current length. The strain is constant along the bar and
+does not change under a rigid-body rotation. The stress is linear in this
+strain,</p>
+<div class="math notranslate nohighlight">
+\[\sigma = E\,\varepsilon ,\]</div>
+<p>and is computed incrementally: <span class="math notranslate nohighlight">\(\sigma = \sigma_0 + E\,\Delta\varepsilon\)</span>,
+with <span class="math notranslate nohighlight">\(\sigma_0\)</span> the stress at the end of the previous load step and
+<span class="math notranslate nohighlight">\(\Delta\varepsilon\)</span> the strain increment in the current step.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The internal virtual work of the bar is integrated over the undeformed volume
+<span class="math notranslate nohighlight">\(A\,l_0\)</span>, with <span class="math notranslate nohighlight">\(A\)</span> the undeformed cross-sectional area:</p>
+<div class="math notranslate nohighlight">
+\[\delta W_\mathrm{int} = \int_{V_0} \sigma\,\delta\varepsilon \,\mathrm{d}V
+  = A\,l_0\,\sigma\,\delta\varepsilon .\]</div>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>With the element displacement vector
+<span class="math notranslate nohighlight">\(\bar{\mathbf{a}} = [\bar{u}_1, \bar{v}_1, \bar{u}_2, \bar{v}_2]^\mathrm{T}\)</span>,
+the variation of the strain is
+<span class="math notranslate nohighlight">\(\delta\varepsilon = \mathbf{B}_\mathrm{L}^\mathrm{T}\,\delta\bar{\mathbf{a}}\)</span>
+with</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{B}_\mathrm{L} = \frac{1}{l_0}
+  \begin{bmatrix}
+    -\left(1+\dfrac{\bar{u}_2-\bar{u}_1}{l_0}\right) &amp;
+    -\dfrac{\bar{v}_2-\bar{v}_1}{l_0} &amp;
+    1+\dfrac{\bar{u}_2-\bar{u}_1}{l_0} &amp;
+    \dfrac{\bar{v}_2-\bar{v}_1}{l_0}
+  \end{bmatrix}^\mathrm{T} .\]</div>
+<p>The internal force vector and the tangent stiffness matrix in the element
+system are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\bar{\mathbf{f}}_\mathrm{int} = A\,l_0\,\sigma\,\mathbf{B}_\mathrm{L} ,
+\qquad
+\bar{\mathbf{K}} = E\,A\,l_0\,\mathbf{B}_\mathrm{L}\mathbf{B}_\mathrm{L}^\mathrm{T}
+  + \frac{\sigma A}{l_0}
+  \begin{bmatrix} \mathbf{I} &amp; -\mathbf{I} \\ -\mathbf{I} &amp; \mathbf{I} \end{bmatrix} ,\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{I}\)</span> the <span class="math notranslate nohighlight">\(2\times 2\)</span> unit matrix. The first part of
+<span class="math notranslate nohighlight">\(\bar{\mathbf{K}}\)</span> is the material stiffness, the second part the geometric
+stiffness. Both are rotated to the global system with the rotation matrix of
+the undeformed bar. The tangent is the exact derivative of the internal force
+(checked numerically).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain and stress</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code></p></td>
+<td><p>one axial strain and stress, constant per element</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>not available</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The rotation matrix (<code class="docutils literal notranslate"><span class="pre">getRotationMatrix</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/util/transformations.py</span></code>)
+raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for nodes with three coordinates.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>2</p></td>
+<td><p>straight bar</p></td>
+<td><p>none; the strain is constant, so the integral is evaluated in closed form</p></td>
+</tr>
+</tbody>
+</table>
+<p>The two nodes must not coincide (the length <span class="math notranslate nohighlight">\(l_0\)</span> appears in a denominator).</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes
+<span class="math notranslate nohighlight">\(\bar{\mathbf{K}}\)</span> and <span class="math notranslate nohighlight">\(\bar{\mathbf{f}}_\mathrm{int}\)</span> as above and rotates
+them to the global system. <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> computes only the internal
+force.</p></li>
+<li><p><strong>External force</strong>: none; loads are applied at the nodes.</p></li>
+<li><p><strong>Mass</strong>: none. The element has no <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and adds nothing to the
+mass matrix, so it cannot be used in dynamic analyses on its own.</p></li>
+<li><p><strong>Dissipation</strong>: none.</p></li>
+<li><p><strong>Output</strong>: the element writes no nodal or element output. Nodal
+displacements and internal forces (<code class="docutils literal notranslate"><span class="pre">fint</span></code>) are available in the output
+modules, for example <a class="reference internal" href="../io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;Truss&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read at the first assembly</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Area</span></code></p></td>
+<td><p>Undeformed cross-sectional area.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; read at the first assembly</p></td>
+</tr>
+</tbody>
+</table>
+<p>The keys are read from the element group (<code class="docutils literal notranslate"><span class="pre">elemdat.props.E</span></code>,
+<code class="docutils literal notranslate"><span class="pre">elemdat.props.Area</span></code>). The area key is <code class="docutils literal notranslate"><span class="pre">Area</span></code>, not <code class="docutils literal notranslate"><span class="pre">A</span></code> as in the beam
+elements. A missing key gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the first stiffness
+matrix is assembled. Other keys are accepted and ignored.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-shallow-truss-with-a-spring-solved-with-riks-method">
+<h3>Example 1: shallow truss with a spring, solved with Riks’ method<a class="headerlink" href="#example-1-shallow-truss-with-a-spring-solved-with-riks-method" title="Link to this heading"></a></h3>
+<p>The shallow truss consists of two <code class="docutils literal notranslate"><span class="pre">Truss</span></code> elements and a vertical
+<a class="reference internal" href="spring.html"><span class="std std-doc">Spring</span></a> element, loaded by a vertical point load at the top node.
+Two element groups are defined, one for each element type:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>TrussElem  =
+{
+  type = &quot;Truss&quot;;
+  E    = 5e6;
+  Area = 1.0;
+};
+
+SpringElem =
+{
+  type = &quot;Spring&quot;;
+  k    = 100.0;
+};
+</pre></div>
+</div>
+<p>The group names <code class="docutils literal notranslate"><span class="pre">TrussElem</span></code> and <code class="docutils literal notranslate"><span class="pre">SpringElem</span></code> must match the group names in
+the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the mesh file <code class="docutils literal notranslate"><span class="pre">ShallowtrussRiks.dat</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
+  1 &#39;TrussElem&#39; 2 4 ;
+  2 &#39;TrussElem&#39; 3 4 ;
+  3 &#39;SpringElem&#39; 1 4 ;
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<p>The snap-through response is traced with the
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a> (path-following methods are treated in
+Section 4.2 of the book). Source:
+<a class="reference download internal" download="" href="../_downloads/21bf6669798043870a1b3eb2636492b4/ShallowtrussRiks.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch04/ShallowtrussRiks.pro</span></code></span></a>.</p>
+</section>
+<section id="example-2-the-shallow-truss-in-a-python-script">
+<h3>Example 2: the shallow truss in a Python script<a class="headerlink" href="#example-2-the-shallow-truss-in-a-python-script" title="Link to this heading"></a></h3>
+<p>The book’s PyFEM implementation of the shallow truss (Section 3.2 of the book)
+builds the same model in Python instead of an input file. The element groups
+are <code class="docutils literal notranslate"><span class="pre">Properties</span></code> objects with the same keys:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">props</span> <span class="o">=</span> <span class="n">Properties</span><span class="p">()</span>
+<span class="n">props</span><span class="o">.</span><span class="n">TrussElem</span>  <span class="o">=</span> <span class="n">Properties</span><span class="p">(</span> <span class="p">{</span> <span class="s1">&#39;type&#39;</span> <span class="p">:</span> <span class="s1">&#39;Truss&#39;</span>  <span class="p">,</span> <span class="s1">&#39;E&#39;</span> <span class="p">:</span> <span class="mf">5e6</span> <span class="p">,</span> <span class="s1">&#39;Area&#39;</span> <span class="p">:</span> <span class="mf">1.0</span> <span class="p">}</span> <span class="p">)</span>
+<span class="n">props</span><span class="o">.</span><span class="n">SpringElem</span> <span class="o">=</span> <span class="n">Properties</span><span class="p">(</span> <span class="p">{</span> <span class="s1">&#39;type&#39;</span> <span class="p">:</span> <span class="s1">&#39;Spring&#39;</span> <span class="p">,</span> <span class="s1">&#39;k&#39;</span> <span class="p">:</span> <span class="mf">2000.</span> <span class="p">}</span> <span class="p">)</span>
+</pre></div>
+</div>
+<p>Source:
+<a class="reference download internal" download="" href="../_downloads/a4e846145524ed4922a2ad23c61f586f/ShallowTrussFE.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/ShallowTrussFE.py</span></code></span></a>.
+In the current version of PyFEM this script stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>
+(<code class="docutils literal notranslate"><span class="pre">GlobalData</span></code> has no attribute <code class="docutils literal notranslate"><span class="pre">models</span></code>) at the first assembly, because it
+builds <code class="docutils literal notranslate"><span class="pre">GlobalData</span></code> by hand; use Example 1 to run the problem.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/de4f88f582e151730e7e910592d0aace/ShallowTrussStructure.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/ShallowTrussStructure.py</span></code></span></a>:
+a copy of the script of Example 2, with the same problem.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source file: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/Truss.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">Truss</span></code>, derived from
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>).</p></li>
+<li><p>Helper functions: <code class="docutils literal notranslate"><span class="pre">toElementCoordinates</span></code> and <code class="docutils literal notranslate"><span class="pre">toGlobalCoordinates</span></code> from
+<code class="docutils literal notranslate"><span class="pre">pyfem/util/transformations.py</span></code>.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Truss.Truss</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;BEAM&quot;</span></code>, so the VTK output draws the element as a line.</p></li>
+</ul>
+</section>
+<section id="hooks">
+<h3>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>stiffness and internal force</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>internal force only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the assembled mass contribution is zero</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>no</p></td>
+<td><p>the base class version does nothing</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kinematics-and-data-flow">
+<h3>Kinematics and data flow<a class="headerlink" href="#kinematics-and-data-flow" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">toElementCoordinates(</span> <span class="pre">elemdat.state</span> <span class="pre">,</span> <span class="pre">elemdat.coords</span> <span class="pre">)</span></code> rotates the global
+nodal displacements to the element system of the undeformed bar. The start
+of the step is <code class="docutils literal notranslate"><span class="pre">a0</span> <span class="pre">=</span> <span class="pre">a</span> <span class="pre">-</span> <span class="pre">Da</span></code>, with <code class="docutils literal notranslate"><span class="pre">Da</span></code> the rotated <code class="docutils literal notranslate"><span class="pre">elemdat.Dstate</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getStrain(</span> <span class="pre">a</span> <span class="pre">,</span> <span class="pre">a0</span> <span class="pre">)</span></code> returns the Green–Lagrange strain <span class="math notranslate nohighlight">\(\varepsilon\)</span> and
+the increment <span class="math notranslate nohighlight">\(\Delta\varepsilon = \varepsilon(a) - \varepsilon(a_0)\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getBL(</span> <span class="pre">a</span> <span class="pre">)</span></code> returns <span class="math notranslate nohighlight">\(\mathbf{B}_\mathrm{L}\)</span>, <code class="docutils literal notranslate"><span class="pre">getKNL(</span> <span class="pre">sigma</span> <span class="pre">,</span> <span class="pre">A0</span> <span class="pre">)</span></code> the
+geometric stiffness.</p></li>
+<li><p>The undeformed length is stored in <code class="docutils literal notranslate"><span class="pre">self.l0</span></code> on every call.</p></li>
+</ul>
+</section>
+<section id="history">
+<h3>History<a class="headerlink" href="#history" title="Link to this heading"></a></h3>
+<p>The element stores one history value, <code class="docutils literal notranslate"><span class="pre">sigma</span></code> (the axial stress), with
+<code class="docutils literal notranslate"><span class="pre">setHistoryParameter</span></code> / <code class="docutils literal notranslate"><span class="pre">getHistoryParameter</span></code>. It is initialised to <code class="docutils literal notranslate"><span class="pre">0.</span></code> and
+committed in the constructor. Each call of <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> or
+<code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> sets the current value
+<code class="docutils literal notranslate"><span class="pre">sigma</span> <span class="pre">=</span> <span class="pre">getHistoryParameter('sigma')</span> <span class="pre">+</span> <span class="pre">E</span> <span class="pre">*</span> <span class="pre">Depsilon</span></code>; the solver commits it
+with <code class="docutils literal notranslate"><span class="pre">globdat.elements.commitHistory()</span></code> at the end of a converged step. Since
+<code class="docutils literal notranslate"><span class="pre">E</span></code> is constant, the result equals <span class="math notranslate nohighlight">\(E\,\varepsilon\)</span> when the history is
+consistent. A non-linear stress–strain law can be added by replacing the line
+<code class="docutils literal notranslate"><span class="pre">Dsigma</span> <span class="pre">=</span> <span class="pre">elemdat.props.E</span> <span class="pre">*</span> <span class="pre">Depsilon</span></code> in both methods, and the material part
+of the stiffness by the tangent modulus.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The comments in the code say that <code class="docutils literal notranslate"><span class="pre">sigma</span></code> is “multiplied with the
+undeformed cross-sectional area”; it is not, the area is applied separately
+in the force and stiffness.</p></li>
+<li><p>The rotation to the global system uses the undeformed coordinates; the
+geometric non-linearity is entirely contained in <span class="math notranslate nohighlight">\(\mathbf{B}_\mathrm{L}\)</span> and
+the geometric stiffness (total Lagrangian formulation).</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="spring.html"><span class="std std-doc">Spring</span></a>: the spring element of the shallow truss example</p></li>
+<li><p><a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>, <a class="reference internal" href="beamnl.html"><span class="std std-doc">BeamNL</span></a>: beam elements with
+bending stiffness</p></li>
+<li><p><a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>,
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a></p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 3.1, pp. 64–76: truss elements</p></li>
+<li><p>Section 3.2, pp. 76–85: PyFEM implementation, the shallow truss problem</p></li>
+<li><p>Section 4.2, pp. 116–124: path-following (arc-length) methods, Example 1</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="timoshenkobeam.html" class="btn btn-neutral float-left" title="TimoshenkoBeam" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="distributedload.html" class="btn btn-neutral float-right" title="DistributedLoad" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,363 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MultiSolver &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="NonlinearSolver" href="NonlinearSolver.html" />
+    <link rel="prev" title="ModalSolver" href="ModalSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">MultiSolver</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/solvers/MultiSolver.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="multisolver">
+<h1>MultiSolver<a class="headerlink" href="#multisolver" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> runs several solvers one after the other in one analysis. Each
+solver is defined in a block of its own inside the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block; when one
+solver ends, the next one continues from the state it left. Use it to combine
+analyses with different settings, for example a loading phase and an
+unloading phase with different load functions, or a linear step followed by
+a non-linear analysis.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> has no method of its own: the solution algorithm, the
+convergence check and the textbook background are those of the solvers it
+runs, such as <a class="reference internal" href="LinearSolver.html"><span class="std std-doc">LinearSolver</span></a> and
+<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>. How PyFEM selects a solver and how
+loads and prescribed displacements are applied is described on the
+<a class="reference internal" href="NonlinearSolver.html#nonlinearsolver-selection"><span class="std std-ref">NonlinearSolver</span></a> page.</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>When the analysis starts, <code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> creates all solvers in the order of
+the list <code class="docutils literal notranslate"><span class="pre">solvers</span></code>, each from its block inside the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block. Then, in
+every step:</p>
+<ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">run</span></code> of the current solver; this performs one step of that solver.</p></li>
+<li><p>If this solver has ended the analysis and it is not the last one in the
+list, make the next solver the current one and keep the analysis active.</p></li>
+</ol>
+<p>The output modules run after every step, so they also write the last step
+of every solver.</p>
+</section>
+<section id="state-shared-between-the-solvers">
+<h3>State shared between the solvers<a class="headerlink" href="#state-shared-between-the-solvers" title="Link to this heading"></a></h3>
+<p>All solvers work on the same displacements, internal forces, history
+variables and solver status. The following consequences were checked with
+two <a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> blocks on the patch test of
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>:</p>
+<ul class="simple">
+<li><p><strong>Step number and time continue.</strong> The step number and the time are not
+reset when the next solver starts. <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> and <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> of a
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> refer to the step number of the whole analysis, and its
+<code class="docutils literal notranslate"><span class="pre">loadFunc</span></code> to the time of the whole analysis. A second solver with
+<code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> smaller than or equal to the number of steps already done never
+ends; a <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> skips the entries of the steps already done.</p></li>
+<li><p><strong>One time step for all solvers.</strong> Every <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> stores its
+<code class="docutils literal notranslate"><span class="pre">dtime</span></code> in the solver status when it is created, and all solvers are
+created at the start. The <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of the last <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> in the
+list is therefore used in all steps, also in those of the other solvers.</p></li>
+<li><p><strong>Load factor and prescribed displacements.</strong> A <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> sets the
+factor of the prescribed displacements to zero after each iteration and
+changes the load factor of the solver status. A
+<a class="reference internal" href="LinearSolver.html"><span class="std std-doc">LinearSolver</span></a> after it therefore solves with zero
+prescribed displacements and with the last load factor, and its solution
+replaces the displacements instead of adding to them.</p></li>
+</ul>
+</section>
+<section id="convergence-and-termination">
+<h3>Convergence and termination<a class="headerlink" href="#convergence-and-termination" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> has no convergence check of its own. The analysis ends when the
+last solver of the list ends it. A solver that stops with an error (for
+example a <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> that does not converge) stops the whole analysis.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> writes nothing itself. The log shows the header of the solver
+that performs the step, with its type (for example <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>), not the
+name of its block.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;MultiSolver&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solvers</span></code></p></td>
+<td><p>Names of the solver blocks, in the order in which they run.</p></td>
+<td><p>Array</p></td>
+<td><p>Required.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="solver-blocks">
+<h3>Solver blocks<a class="headerlink" href="#solver-blocks" title="Link to this heading"></a></h3>
+<p>Every name in <code class="docutils literal notranslate"><span class="pre">solvers</span></code> is the name of a block inside the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Solver type of this block, for example <code class="docutils literal notranslate"><span class="pre">&quot;LinearSolver&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;NonlinearSolver&quot;</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required. An unknown type stops the analysis with a <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>…</p></td>
+<td><p>The parameters of that solver.</p></td>
+<td><p></p></td>
+<td><p>See the page of the solver.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A <code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code> cannot be one of the solver blocks of another <code class="docutils literal notranslate"><span class="pre">MultiSolver</span></code>:
+the solvers of the inner one do not find their blocks and run with their
+default parameters.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-two-linear-solves">
+<h3>Example 1: two linear solves<a class="headerlink" href="#example-1-two-linear-solves" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/5ed339b20c94a114a8cc77123621f59d/multisolver_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/multisolver/multisolver_test01.pro</span></code></span></a>,
+the patch test of Section 2.6 of the book (see
+<a class="reference internal" href="LinearSolver.html"><span class="std std-doc">LinearSolver</span></a>) solved twice:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;MultiSolver&quot;;
+
+  solvers = [&quot;linear&quot;,&quot;also&quot;];
+
+  linear =
+  {
+    type = &quot;LinearSolver&quot;;
+  };
+
+  also =
+  {
+    type = &quot;LinearSolver&quot;;
+  };
+};
+</pre></div>
+</div>
+<p>The analysis has two steps; the second gives the same displacements as the
+first, and the output modules write both (for example two VTU files).</p>
+</section>
+<section id="example-2-loading-and-unloading">
+<h3>Example 2: loading and unloading<a class="headerlink" href="#example-2-loading-and-unloading" title="Link to this heading"></a></h3>
+<p>This is an illustration; no example file combines two non-linear solvers.
+The first solver loads the patch test of Example 1 in five steps to
+<span class="math notranslate nohighlight">\(\lambda = 5\)</span>; the second one unloads it to <span class="math notranslate nohighlight">\(\lambda = 0\)</span>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;MultiSolver&quot;;
+
+  solvers = [&quot;loading&quot;,&quot;unloading&quot;];
+
+  loading =
+  {
+    type     = &quot;NonlinearSolver&quot;;
+    maxCycle = 5;
+  };
+
+  unloading =
+  {
+    type     = &quot;NonlinearSolver&quot;;
+    maxCycle = 10;
+    loadFunc = &quot;10.0-t&quot;;
+  };
+};
+</pre></div>
+</div>
+<p>Because the step number and the time continue, the second solver starts at
+step 6 and <span class="math notranslate nohighlight">\(t = 6\)</span>, with <span class="math notranslate nohighlight">\(\lambda = 10 - 6 = 4\)</span>, and ends at step 10 (its
+<code class="docutils literal notranslate"><span class="pre">maxCycle</span></code>), with <span class="math notranslate nohighlight">\(\lambda = 0\)</span>. Its <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> is the last step of the
+whole analysis, not the number of its own steps.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/solvers/MultiSolver.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.MultiSolver.MultiSolver</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+<li><p>The solver block itself is selected by
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.solvers.Solver.Solver</span></code>; see the
+<a class="reference internal" href="NonlinearSolver.html#nonlinearsolver-developer-notes"><span class="std std-ref">developer notes of NonlinearSolver</span></a>.</p></li>
+</ul>
+</section>
+<section id="creating-the-solvers">
+<h3>Creating the solvers<a class="headerlink" href="#creating-the-solvers" title="Link to this heading"></a></h3>
+<p>For every name in <code class="docutils literal notranslate"><span class="pre">self.solvers</span></code>, the constructor reads the <code class="docutils literal notranslate"><span class="pre">type</span></code> of the
+block <code class="docutils literal notranslate"><span class="pre">self.myProps.&lt;name&gt;</span></code>, sets <code class="docutils literal notranslate"><span class="pre">props.currentModule</span> <span class="pre">=</span> <span class="pre">&quot;solver.&lt;name&gt;&quot;</span></code>,
+imports the class with <code class="docutils literal notranslate"><span class="pre">exec</span></code> and creates it with
+<code class="docutils literal notranslate"><span class="pre">eval(</span> <span class="pre">type</span> <span class="pre">+</span> <span class="pre">&quot;(</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">)&quot;</span> <span class="pre">)</span></code>. <code class="docutils literal notranslate"><span class="pre">BaseModule.__init__</span></code> of the
+sub-solver uses <code class="docutils literal notranslate"><span class="pre">props.currentModule</span></code> to read its parameters from
+<code class="docutils literal notranslate"><span class="pre">props.solver.&lt;name&gt;</span></code>; this path has always two levels, which is why the
+blocks must be direct children of the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block. <code class="docutils literal notranslate"><span class="pre">props.currentModule</span></code>
+is not reset afterwards. Errors in a type name are not caught, unlike in
+<code class="docutils literal notranslate"><span class="pre">Solver</span></code>.</p>
+<p>The solvers are kept in <code class="docutils literal notranslate"><span class="pre">self.solverList</span></code>; <code class="docutils literal notranslate"><span class="pre">self.iSlv</span></code> is the index of the
+current one.</p>
+</section>
+<section id="switching-solvers">
+<h3>Switching solvers<a class="headerlink" href="#switching-solvers" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> calls <code class="docutils literal notranslate"><span class="pre">self.solverList[self.iSlv].run(</span> <span class="pre">props</span> <span class="pre">,</span> <span class="pre">globdat</span> <span class="pre">)</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">globdat.active</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> afterwards and <code class="docutils literal notranslate"><span class="pre">self.iSlv</span></code> is not the last index,
+it increases <code class="docutils literal notranslate"><span class="pre">self.iSlv</span></code> and sets <code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">True</span></code>. Nothing else is
+reset: <code class="docutils literal notranslate"><span class="pre">globdat.solverStatus</span></code> (step number, time, <code class="docutils literal notranslate"><span class="pre">dtime</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code>), the
+constraint factors in <code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat.lam</span></code> keep the values of
+the previous solver, and the constructors of all solvers have already run
+(a <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> constructor sets <code class="docutils literal notranslate"><span class="pre">globdat.lam</span> <span class="pre">=</span> <span class="pre">0.0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.dtime</span></code>). A solver that should start from a clean
+status, or that should count its own steps, has to do this itself.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="LinearSolver.html"><span class="std std-doc">LinearSolver</span></a> and <a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>:
+the solvers most often combined.</p></li>
+<li><p><a class="reference internal" href="StaggeredSolver.html"><span class="std std-doc">StaggeredSolver</span></a>: solves coupled fields one after
+the other within each step.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>: all solvers.</p></li>
+<li><p><a class="reference internal" href="../develop/solvers_dev.html"><span class="std std-doc">Developing solvers</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<p>The book does not treat the combination of solvers. The references of the
+combined solvers are on their pages:</p>
+<ul class="simple">
+<li><p>Sections 2.4–2.5, pp. 41–53: incremental-iterative analysis, load and
+displacement control (<a class="reference internal" href="NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>).</p></li>
+<li><p>Section 2.6, pp. 53–62: a linear code with displacement control
+(<a class="reference internal" href="LinearSolver.html"><span class="std std-doc">LinearSolver</span></a>).</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ModalSolver.html" class="btn btn-neutral float-left" title="ModalSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="NonlinearSolver.html" class="btn btn-neutral float-right" title="NonlinearSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

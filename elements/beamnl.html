@@ -1,0 +1,562 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeamNL &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="KirchhoffBeam" href="kirchhoffbeam.html" />
+    <link rel="prev" title="BeamLin" href="beamlin.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">BeamNL</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/beamnl.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="beamnl">
+<h1>BeamNL<a class="headerlink" href="#beamnl" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code> element is a two-node beam element for two-dimensional,
+geometrically non-linear analyses of beams, columns and frames. The rigid
+rotation of the element chord is computed exactly and the deformation is
+measured relative to the chord, so that large rigid-body rotations give no
+internal forces. The bending deformation follows Euler–Bernoulli (Kirchhoff)
+theory with a cubic deflection relative to the chord. The element has a
+consistent mass matrix and an optional self-weight load, and it is used for
+non-linear, buckling and vibration analyses.</p>
+<p>The element works in 2D meshes only and has the degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>
+and <code class="docutils literal notranslate"><span class="pre">rz</span></code> at both nodes. The cross-section properties are element keys; the
+element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block. For three-node beam elements see
+<a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a> and <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Beams and arches are treated in Chapter 9 of <em>Non-Linear Finite Element
+Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012). The element separates the rigid rotation of the
+chord from the deformation, which is the idea of the corotational elements of
+Section 9.3 (pp. 321–328) of the book, and it approximates the axial strain
+with the shallow-arch strain of Section 9.1 (pp. 307–317) of the book. The
+formulation below is taken from the code; it may differ in detail from the
+book.</p>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The element coordinate system has its <span class="math notranslate nohighlight">\(\bar{x}\)</span>-axis along the undeformed
+element, from the first to the second node, and <span class="math notranslate nohighlight">\(L\)</span> is the undeformed length.
+The nodal displacements are rotated to this system; the rotations
+<span class="math notranslate nohighlight">\(\theta_1\)</span>, <span class="math notranslate nohighlight">\(\theta_2\)</span> (<code class="docutils literal notranslate"><span class="pre">rz</span></code>, counter-clockwise positive) are not changed.
+From the local displacements <span class="math notranslate nohighlight">\(\bar{u}_i\)</span>, <span class="math notranslate nohighlight">\(\bar{v}_i\)</span> the element computes
+four quantities:</p>
+<div class="math notranslate nohighlight">
+\[\varphi = \operatorname{atan2}\!\left(\bar{v}_2-\bar{v}_1 ,\;
+          L + \bar{u}_2-\bar{u}_1\right) ,
+\qquad
+e = \frac{\bar{u}_2-\bar{u}_1}{L} ,\]</div>
+<div class="math notranslate nohighlight">
+\[\psi_\mathrm{s} = \tfrac{1}{2}\left(\theta_1-\theta_2\right) ,
+\qquad
+\psi_\mathrm{a} = \tfrac{1}{2}\left(\theta_1+\theta_2\right) - \varphi ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\varphi\)</span> is the rotation of the chord, <span class="math notranslate nohighlight">\(e\)</span> the relative axial
+displacement, and <span class="math notranslate nohighlight">\(\psi_\mathrm{s}\)</span> and <span class="math notranslate nohighlight">\(\psi_\mathrm{a}\)</span> the symmetric and
+antisymmetric bending modes: with the nodal rotations relative to the chord,
+<span class="math notranslate nohighlight">\(\theta_i - \varphi\)</span>, the deflection relative to the chord is a cubic with
+end slopes <span class="math notranslate nohighlight">\(\psi_\mathrm{a} + \psi_\mathrm{s}\)</span> and
+<span class="math notranslate nohighlight">\(\psi_\mathrm{a} - \psi_\mathrm{s}\)</span>. The shortening of the chord due to this
+deflection enters through</p>
+<div class="math notranslate nohighlight">
+\[c = 1 - \frac{\psi_\mathrm{s}^2}{6} - \frac{\psi_\mathrm{a}^2}{10}
+  = 1 - \frac{1}{2L}\int_0^L \left(\frac{\mathrm{d}w}{\mathrm{d}x}\right)^2
+    \mathrm{d}x ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(w\)</span> is the cubic deflection relative to the chord (the identity was
+checked numerically).</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The element is formulated with a strain energy. With</p>
+<div class="math notranslate nohighlight">
+\[\bar{\varepsilon} = 1 + e - c\cos\varphi ,
+\qquad
+\bar{\gamma} = (1+e)\tan\varphi - c\sin\varphi ,\]</div>
+<p>the code uses</p>
+<div class="math notranslate nohighlight">
+\[U = \tfrac{1}{2} EA\,L\,\bar{\varepsilon}^2
+  + \tfrac{1}{2} GA\,L\,\bar{\gamma}^2
+  + \frac{EI}{L}\left( 2\,\psi_\mathrm{s}^2 + 6\,\psi_\mathrm{a}^2 \right) .\]</div>
+<p>The last term is the exact bending energy of a cubic deflection with the
+given end slopes. The internal force vector is
+<span class="math notranslate nohighlight">\(\mathbf{f}_\mathrm{int} = \partial U/\partial\mathbf{a}\)</span> and the tangent
+stiffness matrix <span class="math notranslate nohighlight">\(\mathbf{K} = \partial^2 U/\partial\mathbf{a}^2\)</span>.</p>
+<p>Two properties of this energy, both checked numerically:</p>
+<ul class="simple">
+<li><p>A rigid-body rotation of the element, of any size, gives
+<span class="math notranslate nohighlight">\(\bar{\varepsilon} = \bar{\gamma} = \psi_\mathrm{s} = \psi_\mathrm{a} = 0\)</span>
+and therefore no internal force.</p></li>
+<li><p>With <span class="math notranslate nohighlight">\(l\)</span> the current chord length,
+<span class="math notranslate nohighlight">\(\bar{\varepsilon} = \cos\varphi\,(l/L - c)\)</span> and
+<span class="math notranslate nohighlight">\(\bar{\gamma} = \sin\varphi\,(l/L - c)\)</span>. The first two terms of
+<span class="math notranslate nohighlight">\(U\)</span> are therefore
+<span class="math notranslate nohighlight">\(\tfrac{1}{2} L\,(EA\cos^2\varphi + GA\sin^2\varphi)\,(l/L - c)^2\)</span>: the
+shear modulus does not describe shear deformation (the element has none),
+but it replaces part of the axial stiffness <span class="math notranslate nohighlight">\(EA\)</span> when the chord rotates. In
+the undeformed configuration the stiffness matrix does not depend on <code class="docutils literal notranslate"><span class="pre">G</span></code>,
+so vibration analyses about the undeformed state are independent of <code class="docutils literal notranslate"><span class="pre">G</span></code>.
+In a stretched or compressed element <code class="docutils literal notranslate"><span class="pre">G</span></code> enters the stiffness through a
+term <span class="math notranslate nohighlight">\(GA\,L\,\bar{\varepsilon}^2\)</span>, which is of second order in the strain;
+in Example 1 below the first buckling load factor is 98.88 for
+<code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">50.0</span></code> and for <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">1.0e5</span></code>, and 99.87 for <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">1.0e8</span></code>. For large chord
+rotations the results depend on <code class="docutils literal notranslate"><span class="pre">G</span></code>; choosing <code class="docutils literal notranslate"><span class="pre">G</span></code> equal to <code class="docutils literal notranslate"><span class="pre">E</span></code> makes the
+axial stiffness independent of <span class="math notranslate nohighlight">\(\varphi\)</span>.</p></li>
+</ul>
+<p>The functions <span class="math notranslate nohighlight">\(\tan\varphi\)</span> in <span class="math notranslate nohighlight">\(\bar{\gamma}\)</span> make the element singular when
+the chord rotates by 90° relative to its undeformed direction.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>With <span class="math notranslate nohighlight">\(\mathbf{f} = [\varphi, \psi_\mathrm{s}, \psi_\mathrm{a}, e]^\mathrm{T}\)</span>
+and <span class="math notranslate nohighlight">\(\mathbf{A} = \partial\mathbf{f}/\partial\mathbf{a}\)</span> (<span class="math notranslate nohighlight">\(4\times 6\)</span>), the
+internal force vector and the tangent stiffness matrix in the element system
+are</p>
+<div class="math notranslate nohighlight">
+\[\bar{\mathbf{f}}_\mathrm{int} = \mathbf{A}^\mathrm{T}\,
+  \frac{\partial U}{\partial\mathbf{f}} ,
+\qquad
+\bar{\mathbf{K}} = \mathbf{A}^\mathrm{T}\,
+  \frac{\partial^2 U}{\partial\mathbf{f}^2}\,\mathbf{A}
+  + \left(\frac{\partial U}{\partial\varphi}
+        - \frac{\partial U}{\partial\psi_\mathrm{a}}\right)
+    \frac{\partial^2\varphi}{\partial\mathbf{a}^2} .\]</div>
+<p>The second term of <span class="math notranslate nohighlight">\(\bar{\mathbf{K}}\)</span> comes from the curvature of the chord
+rotation <span class="math notranslate nohighlight">\(\varphi\)</span>, the only non-linear entry of <span class="math notranslate nohighlight">\(\mathbf{f}\)</span> in terms of the
+displacements. The tangent is the exact derivative of the internal force
+(checked numerically). Both are rotated to the global system with the
+rotation of the undeformed element.</p>
+<p>The consistent mass matrix in the element system is that of a linear axial
+and a cubic transverse interpolation (without rotary inertia),</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\bar{\mathbf{M}} = \frac{\rho A L}{420}
+\begin{bmatrix}
+140 &amp; 0 &amp; 0 &amp; 70 &amp; 0 &amp; 0 \\
+0 &amp; 156 &amp; 22L &amp; 0 &amp; 54 &amp; -13L \\
+0 &amp; 22L &amp; 4L^2 &amp; 0 &amp; 13L &amp; -3L^2 \\
+70 &amp; 0 &amp; 0 &amp; 140 &amp; 0 &amp; 0 \\
+0 &amp; 54 &amp; 13L &amp; 0 &amp; 156 &amp; -22L \\
+0 &amp; -13L &amp; -3L^2 &amp; 0 &amp; -22L &amp; 4L^2
+\end{bmatrix} .\end{split}\]</div>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Deformation quantities</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\varphi\)</span>, <span class="math notranslate nohighlight">\(\psi_\mathrm{s}\)</span>, <span class="math notranslate nohighlight">\(\psi_\mathrm{a}\)</span>, <span class="math notranslate nohighlight">\(e\)</span></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>not available</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element vector is ordered per node: <span class="math notranslate nohighlight">\([u_1, v_1, \theta_1, u_2, v_2,
+\theta_2]\)</span>. The element uses only the first two coordinates of the nodes; it
+is not meant for 3D meshes.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>2</p></td>
+<td><p>straight line</p></td>
+<td><p>none; all integrals are evaluated in closed form</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force</strong>: <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> computes
+<span class="math notranslate nohighlight">\(\bar{\mathbf{K}}\)</span> and <span class="math notranslate nohighlight">\(\bar{\mathbf{f}}_\mathrm{int}\)</span> and rotates them to
+the global system; <code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code> computes only the internal force.
+Both use the total displacements, so the element needs no history.</p></li>
+<li><p><strong>External force</strong> (self-weight): when <code class="docutils literal notranslate"><span class="pre">bodyForce</span></code> is set, <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>
+adds <span class="math notranslate nohighlight">\(\tfrac{1}{2}\rho A L\,\mathbf{g}\)</span> to the <code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code> entries of both
+nodes, with <span class="math notranslate nohighlight">\(\mathbf{g} = (0, -9.81)\)</span> fixed in the code (gravity in the
+negative global <span class="math notranslate nohighlight">\(y\)</span>-direction, in m/s²; the other quantities must be in
+consistent units). This load is added in full to the external force vector
+of the solvers that assemble it (for example the
+<a class="reference internal" href="../solvers/LinearSolver.html"><span class="std std-doc">LinearSolver</span></a>,
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> and
+<a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a>); it is not multiplied by the
+load factor. The <a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a> does not assemble
+element external forces, so it ignores the self-weight.</p></li>
+<li><p><strong>Mass</strong>: <code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> returns the consistent mass matrix
+<span class="math notranslate nohighlight">\(\bar{\mathbf{M}}\)</span>, rotated to the global system, in <code class="docutils literal notranslate"><span class="pre">elemdat.mass</span></code>. The
+lumped mass <code class="docutils literal notranslate"><span class="pre">elemdat.lumped</span></code> is the vector of column sums of this matrix.
+For the transverse and rotational degrees of freedom these sums are not a
+valid lumped mass: they add terms of different dimensions (for <span class="math notranslate nohighlight">\(L = 1\)</span>:
+translational masses 0.521 and 0.479 times <span class="math notranslate nohighlight">\(\rho A L\)</span> instead of 0.5, and a
+negative rotational mass at the second node). The consistent mass is used by
+the <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>; the lumped mass by the
+<a class="reference internal" href="../solvers/ExplicitSolver.html"><span class="std std-doc">ExplicitSolver</span></a>, which should therefore not
+be used with this element.</p></li>
+<li><p><strong>Dissipation</strong>: none.</p></li>
+<li><p><strong>Output</strong>: the element writes no nodal or element output.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;BeamNL&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
+<td><p>Cross-sectional area.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">I</span></code></p></td>
+<td><p>Second moment of area for bending in the plane of the mesh.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G</span></code></p></td>
+<td><p>Shear modulus; enters only the term with <span class="math notranslate nohighlight">\(\bar{\gamma}\)</span> (see <em>Governing equations</em>).</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for mass matrices and for <code class="docutils literal notranslate"><span class="pre">bodyForce</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bodyForce</span></code></p></td>
+<td><p>Add the self-weight <span class="math notranslate nohighlight">\(\rho A g\)</span> as an external load.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The constructor computes <code class="docutils literal notranslate"><span class="pre">EA</span></code>, <code class="docutils literal notranslate"><span class="pre">EI</span></code> and <code class="docutils literal notranslate"><span class="pre">GA</span></code>, so a missing <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">I</span></code> or
+<code class="docutils literal notranslate"><span class="pre">G</span></code> gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when the mesh is read. A missing <code class="docutils literal notranslate"><span class="pre">rho</span></code> gives an
+<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> only when the mass matrix or the self-weight is computed.
+Other keys are accepted and ignored.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The element does not use a <code class="docutils literal notranslate"><span class="pre">material</span></code> block; the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> is an element
+key.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-euler-buckling-of-a-pinned-column">
+<h3>Example 1: Euler buckling of a pinned column<a class="headerlink" href="#example-1-euler-buckling-of-a-pinned-column" title="Link to this heading"></a></h3>
+<p>A column of length 10, pinned at both ends and modelled with ten elements, is
+loaded by an axial compressive force of 0.1 at its end. The
+<a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a> computes the critical load
+factors:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;BeamNL&quot;;
+  
+  E = 1.0e5;
+  A = 0.1;
+  I = 1.0e-3;
+  G = 50.0;
+  rho = 10.0;
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">BeamElem</span></code> must match the group name in the <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block
+of the mesh file <code class="docutils literal notranslate"><span class="pre">eulerBuck.dat</span></code>. The first load factor, 98.9, agrees with the
+Euler load <span class="math notranslate nohighlight">\(\pi^2 EI/L^2 = 9.87\)</span> divided by the applied force 0.1. The key
+<code class="docutils literal notranslate"><span class="pre">rho</span></code> is not used in this analysis, and <code class="docutils literal notranslate"><span class="pre">G</span></code> has only a second-order effect
+(see <em>Governing equations</em>). Source:
+<a class="reference download internal" download="" href="../_downloads/8c73f6e695189730bbdc5c2cf88db1d0/eulerBuck.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/buckEigSolver/eulerBuck.pro</span></code></span></a>.</p>
+</section>
+<section id="example-2-buckling-of-a-vertical-column-under-self-weight">
+<h3>Example 2: buckling of a vertical column under self-weight<a class="headerlink" href="#example-2-buckling-of-a-vertical-column-under-self-weight" title="Link to this heading"></a></h3>
+<p>The same element group with <code class="docutils literal notranslate"><span class="pre">bodyForce</span> <span class="pre">=</span> <span class="pre">True;</span></code> is used for a vertical
+column of length 10, clamped at its base and loaded only by its own weight.
+The <a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a> gives the factor by which the
+weight must be multiplied to buckle the column: 0.0789, close to the
+analytical value <span class="math notranslate nohighlight">\(7.837\,EI/(\rho A g L^3) = 0.0799\)</span> for a distributed
+weight (the element applies the weight as nodal forces). Source:
+<a class="reference download internal" download="" href="../_downloads/ad5822473c6e875ab470b10ca4ddadc5/verticalColumn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/beam/verticalColumn.pro</span></code></span></a>.</p>
+</section>
+<section id="example-3-natural-frequencies-of-a-cantilever">
+<h3>Example 3: natural frequencies of a cantilever<a class="headerlink" href="#example-3-natural-frequencies-of-a-cantilever" title="Link to this heading"></a></h3>
+<p>The same element group is used for a horizontal cantilever of length 10 with
+the <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>, which uses the consistent mass
+matrix. The first natural frequency, 0.352 rad/s, agrees with the analytical
+value <span class="math notranslate nohighlight">\(1.875^2\sqrt{EI/(\rho A L^4)} = 0.352\)</span>. Source:
+<a class="reference download internal" download="" href="../_downloads/63a23fa65cd2627f0ffaa7b6e0c7e6bf/beamDyn.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/dynEigSolver/beamDyn.pro</span></code></span></a>.</p>
+</section>
+<section id="example-4-hinged-frame">
+<h3>Example 4: hinged frame<a class="headerlink" href="#example-4-hinged-frame" title="Link to this heading"></a></h3>
+<p>The frame of the <a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a> and
+<a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a> examples, computed with ten two-node
+<code class="docutils literal notranslate"><span class="pre">BeamNL</span></code> elements and the <a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BeamElem =
+{
+  type = &quot;BeamNL&quot;;
+  E    = 7.2e6;
+  A    = 6.0;
+  I    = 2.0;
+  G    = 5e6;
+};
+</pre></div>
+</div>
+<p>The mesh file <code class="docutils literal notranslate"><span class="pre">Frame2.dat</span></code> uses every second node of <code class="docutils literal notranslate"><span class="pre">Frame.dat</span></code>. The header
+of this input file says that the Timoshenko beam element is used; the file
+uses <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code>. Source:
+<a class="reference download internal" download="" href="../_downloads/91aaa4eb69f04750aadf7ec1779437bf/Frame.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch09/Frame.pro</span></code></span></a>.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>No other input files use this element.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source file: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/BeamNL.py</span></code>, class <code class="docutils literal notranslate"><span class="pre">BeamNL</span></code>, derived from
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> (<code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>). It uses no helper modules; the
+rotations are done by its own methods.</p></li>
+<li><p>API reference: <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.BeamNL.BeamNL</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.family</span> <span class="pre">=</span> <span class="pre">&quot;BEAM&quot;</span></code>, so the VTK output draws the element as a line.</p></li>
+</ul>
+</section>
+<section id="hooks">
+<h3>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>stiffness and internal force</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>internal force only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>self-weight when <code class="docutils literal notranslate"><span class="pre">bodyForce</span></code> is set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>consistent mass; lumped mass by column sums</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data-flow">
+<h3>Data flow<a class="headerlink" href="#data-flow" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getT(</span> <span class="pre">elemdat</span> <span class="pre">)</span></code> returns the length <span class="math notranslate nohighlight">\(L\)</span> and the <span class="math notranslate nohighlight">\(2\times 2\)</span> rotation
+matrix of the undeformed element. <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code> and <code class="docutils literal notranslate"><span class="pre">loc2glob</span></code> apply it to the
+translations of both nodes (indices 0–1 and 3–4) of a vector or matrix of
+size 6.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getF(</span> <span class="pre">state</span> <span class="pre">,</span> <span class="pre">length</span> <span class="pre">)</span></code> returns <span class="math notranslate nohighlight">\(\mathbf{f} = [\varphi, \psi_\mathrm{s},
+\psi_\mathrm{a}, e]\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getFvar(</span> <span class="pre">f</span> <span class="pre">,</span> <span class="pre">length</span> <span class="pre">)</span></code> returns <span class="math notranslate nohighlight">\(\partial U/\partial\mathbf{f}\)</span> and
+<code class="docutils literal notranslate"><span class="pre">getSvar(</span> <span class="pre">f</span> <span class="pre">,</span> <span class="pre">length</span> <span class="pre">)</span></code> returns <span class="math notranslate nohighlight">\(\partial^2 U/\partial\mathbf{f}^2\)</span>; both
+are generated code (variables <code class="docutils literal notranslate"><span class="pre">t1</span></code>, <code class="docutils literal notranslate"><span class="pre">t2</span></code>, …). They were checked against
+the energy <span class="math notranslate nohighlight">\(U\)</span> above by finite differences.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getTransformation(</span> <span class="pre">u</span> <span class="pre">,</span> <span class="pre">fvar</span> <span class="pre">,</span> <span class="pre">length</span> <span class="pre">)</span></code> returns <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> and the second
+term of <span class="math notranslate nohighlight">\(\bar{\mathbf{K}}\)</span> (<code class="docutils literal notranslate"><span class="pre">kt1</span></code>), built from the second derivatives of
+<span class="math notranslate nohighlight">\(\varphi\)</span> (<code class="docutils literal notranslate"><span class="pre">b00</span></code>, <code class="docutils literal notranslate"><span class="pre">b01</span></code>, <code class="docutils literal notranslate"><span class="pre">b11</span></code>).</p></li>
+</ul>
+</section>
+<section id="history">
+<h3>History<a class="headerlink" href="#history" title="Link to this heading"></a></h3>
+<p>The element stores no history; all quantities follow from the total
+displacements.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The axial stiffness in a rotated configuration is
+<span class="math notranslate nohighlight">\(EA\cos^2\varphi + GA\sin^2\varphi\)</span> (see <em>Governing equations</em>); a change of
+<code class="docutils literal notranslate"><span class="pre">G</span></code> changes the post-buckling response.</p></li>
+<li><p>The lumped mass vector (<code class="docutils literal notranslate"><span class="pre">sum(elemdat.mass)</span></code>) is not a usable lumped mass
+for the transverse and rotational degrees of freedom.</p></li>
+<li><p>The gravitational acceleration 9.81 and its direction are fixed in
+<code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BeamLin</span></code> contains copies of <code class="docutils literal notranslate"><span class="pre">getT</span></code>, <code class="docutils literal notranslate"><span class="pre">glob2loc</span></code>, <code class="docutils literal notranslate"><span class="pre">loc2glob</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code> of this class; see
+<a class="reference internal" href="beamlin.html"><span class="std std-doc">BeamLin</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="kirchhoffbeam.html"><span class="std std-doc">KirchhoffBeam</span></a>, <a class="reference internal" href="timoshenkobeam.html"><span class="std std-doc">TimoshenkoBeam</span></a>:
+three-node non-linear beam elements</p></li>
+<li><p><a class="reference internal" href="../solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a>,
+<a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a>,
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a></p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a></p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a></p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 9.1, pp. 307–317: shallow arch, axial strain</p></li>
+<li><p>Section 9.3, pp. 321–328: corotational elements</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="beamlin.html" class="btn btn-neutral float-left" title="BeamLin" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="kirchhoffbeam.html" class="btn btn-neutral float-right" title="KirchhoffBeam" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

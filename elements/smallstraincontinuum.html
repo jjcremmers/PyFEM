@@ -1,0 +1,760 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmallStrainContinuum &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ThermalBC" href="thermalbc.html" />
+    <link rel="prev" title="SmallStrainAxiSym" href="smallstrainaxisym.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-elements">Continuum Elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="finitestrainaxisym.html">FiniteStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="finitestraincontinuum.html">FiniteStrainContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smallstrainaxisym.html">SmallStrainAxiSym</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SmallStrainContinuum</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test-in-2d">Example 1: patch test in 2D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-patch-test-in-3d">Example 2: patch test in 3D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-3-plasticity">Example 3: plasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-4-eigenfrequencies-with-a-mass-density">Example 4: eigenfrequencies with a mass density</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-5-coupling-with-interface-elements">Example 5: coupling with interface elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#assembly-hooks">Assembly hooks</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#kinematics-and-b-matrix">Kinematics and B-matrix</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#material-history">Material history</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#using-the-element-as-a-base-class">Using the element as a base class</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="thermalbc.html">ThermalBC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermoaxiym.html">ThermoAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermocontinuum.html">ThermoContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermosmallstrainaxiym.html">ThermoSmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermosmallstraincontinuum.html">ThermoSmallStrainContinuum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="thermosurface.html">ThermoSurface</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-elements">Structural Elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#special-elements">Special Elements</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Elements</a></li>
+      <li class="breadcrumb-item active">SmallStrainContinuum</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/elements/smallstraincontinuum.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="smallstraincontinuum">
+<h1>SmallStrainContinuum<a class="headerlink" href="#smallstraincontinuum" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code> is the standard displacement-based isoparametric
+continuum element for small displacements and small strains. It is the
+element of choice for linear-elastic analyses and for analyses with
+non-linear material models (plasticity, damage, visco-elasticity, …) when
+geometric non-linearity can be neglected. This element is described in
+Section 2.2 (pp. 33–38) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition, 2012);
+Section 2.6 (pp. 53–62) presents the PyFEM code and the patch tests that use
+this element.</p>
+<p>The dimension follows from the mesh: in a 2D mesh the element has the
+degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code> per node, in a 3D mesh <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> and <code class="docutils literal notranslate"><span class="pre">w</span></code>. The
+shape of the element (triangle, quadrilateral, tetrahedron, hexahedron, …)
+follows from the number of nodes. For large displacements or rotations, use
+<a class="reference internal" href="finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>; for axisymmetric bodies,
+use <a class="reference internal" href="smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>Displacements and strains are assumed to be small, so that the strain is the
+symmetric part of the displacement gradient. The element stores the strain
+in Voigt notation with engineering shear strains. In 3D:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{xx},\ \varepsilon_{yy},\ \varepsilon_{zz},\
+\gamma_{yz},\ \gamma_{xz},\ \gamma_{xy} \right]^{\mathrm{T}} ,
+\qquad
+\gamma_{xy} = \frac{\partial u}{\partial y} + \frac{\partial v}{\partial x} ,\]</div>
+<p>and similarly for <span class="math notranslate nohighlight">\(\gamma_{yz}\)</span> and <span class="math notranslate nohighlight">\(\gamma_{xz}\)</span>. The stress vector
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}\)</span> has the same order. In 2D, the element provides three
+components:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{xx},\ \varepsilon_{yy},\ \gamma_{xy} \right]^{\mathrm{T}} .\]</div>
+<p>The element does not make a plane stress or plane strain assumption itself:
+the material model does (for example
+<a class="reference internal" href="../materials/planestress.html"><span class="std std-doc">PlaneStress</span></a> or
+<a class="reference internal" href="../materials/planestrain.html"><span class="std std-doc">PlaneStrain</span></a>). All 2D quantities are per unit
+thickness; there is no thickness parameter.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The element discretises the principle of virtual work (Section 2.1 of the
+book) for a body <span class="math notranslate nohighlight">\(V\)</span> in static equilibrium:</p>
+<div class="math notranslate nohighlight">
+\[\int_V \delta\boldsymbol{\varepsilon}^{\mathrm{T}} \boldsymbol{\sigma}\,
+\mathrm{d}V =
+\int_V \delta\mathbf{u}^{\mathrm{T}} \rho\,\mathbf{g}\,\mathrm{d}V +
+\int_S \delta\mathbf{u}^{\mathrm{T}} \mathbf{t}\,\mathrm{d}S ,\]</div>
+<p>with the inertia term <span class="math notranslate nohighlight">\(-\int_V \delta\mathbf{u}^{\mathrm{T}} \rho\,
+\ddot{\mathbf{u}}\,\mathrm{d}V\)</span> added on the right-hand side in a dynamic
+analysis (Sections 5.1–5.3 of the book). The stress follows from the
+material model, <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}(\boldsymbol{\varepsilon},
+\ldots)\)</span>, with the tangent <span class="math notranslate nohighlight">\(\mathbf{D} = \partial \boldsymbol{\sigma} /
+\partial \boldsymbol{\varepsilon}\)</span>. Body forces and surface tractions are
+not computed by this element; nodal forces are given in the mesh file.</p>
+</section>
+<section id="discretisation">
+<span id="smallstraincontinuum-discretisation"></span><h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The displacement field is interpolated with the isoparametric shape
+functions <span class="math notranslate nohighlight">\(h_i\)</span> of the element, <span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{N}\,\mathbf{a}\)</span>, where
+<span class="math notranslate nohighlight">\(\mathbf{a}\)</span> contains the nodal displacements in the order
+<span class="math notranslate nohighlight">\([u_1, v_1, u_2, v_2, \ldots]\)</span> (2D) or <span class="math notranslate nohighlight">\([u_1, v_1, w_1, u_2, \ldots]\)</span> (3D).
+The strain is <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{B}\,\mathbf{a}\)</span>, with, in
+2D, for node <span class="math notranslate nohighlight">\(i\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{B}_i =
+\begin{bmatrix}
+\partial h_i/\partial x &amp; 0 \\
+0 &amp; \partial h_i/\partial y \\
+\partial h_i/\partial y &amp; \partial h_i/\partial x
+\end{bmatrix} ,\end{split}\]</div>
+<p>and in 3D:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{B}_i =
+\begin{bmatrix}
+\partial h_i/\partial x &amp; 0 &amp; 0 \\
+0 &amp; \partial h_i/\partial y &amp; 0 \\
+0 &amp; 0 &amp; \partial h_i/\partial z \\
+0 &amp; \partial h_i/\partial z &amp; \partial h_i/\partial y \\
+\partial h_i/\partial z &amp; 0 &amp; \partial h_i/\partial x \\
+\partial h_i/\partial y &amp; \partial h_i/\partial x &amp; 0
+\end{bmatrix} .\end{split}\]</div>
+<p>The internal force vector, the tangent stiffness matrix and the consistent
+mass matrix are evaluated by Gauss integration over the integration points
+<span class="math notranslate nohighlight">\(k\)</span> with weights <span class="math notranslate nohighlight">\(w_k\)</span> (the weight of the parent element times
+<span class="math notranslate nohighlight">\(|\det\mathbf{J}|\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\mathrm{int}} = \sum_k \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma}\, w_k ,
+\qquad
+\mathbf{K} = \sum_k \mathbf{B}^{\mathrm{T}} \mathbf{D}\, \mathbf{B}\, w_k ,
+\qquad
+\mathbf{M} = \sum_k \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}\, w_k .\]</div>
+<p>Because <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> does not depend on the displacements, <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is
+the exact linearisation of <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> when <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is
+the consistent tangent of the material; this is what the incremental-iterative
+solvers of Section 2.4 (pp. 41–50) of the book need. A finite-difference
+check of <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> against <span class="math notranslate nohighlight">\(\mathbf{f}_{\mathrm{int}}\)</span> with a linear
+material agrees to round-off. The lumped mass vector is the row sum of
+<span class="math notranslate nohighlight">\(\mathbf{M}\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>DOFs per node</p></th>
+<th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code></p></td>
+<td><p>3: <span class="math notranslate nohighlight">\(xx\)</span>, <span class="math notranslate nohighlight">\(yy\)</span>, <span class="math notranslate nohighlight">\(xy\)</span></p></td>
+<td><p>from the material, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code></p></td>
+<td><p>6: <span class="math notranslate nohighlight">\(xx\)</span>, <span class="math notranslate nohighlight">\(yy\)</span>, <span class="math notranslate nohighlight">\(zz\)</span>, <span class="math notranslate nohighlight">\(yz\)</span>, <span class="math notranslate nohighlight">\(xz\)</span>, <span class="math notranslate nohighlight">\(xy\)</span></p></td>
+<td><p>from the material, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The dimension is the rank of the mesh (the number of coordinates per node).
+A 1D mesh is not supported.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The shape follows from the dimension and the number of nodes, and the
+element uses the default Gauss rule of <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tria3</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad4</span></code></p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tria6</span></code></p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad8</span></code></p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Quad9</span></code></p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tetra4</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Pyramid5</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Prism6</span></code></p></td>
+<td><p>14 (7 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Hexa8</span></code></p></td>
+<td><p>8 (2 × 2 × 2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Prism18</span></code></p></td>
+<td><p>not available</p></td>
+</tr>
+</tbody>
+</table>
+<p>There is no reduced or selective integration and no other measure against
+volumetric locking (Section 7.8 of the book). Known issues of the shape
+functions:</p>
+<ul class="simple">
+<li><p>An 18-node wedge (<code class="docutils literal notranslate"><span class="pre">Prism18</span></code>) stops with <code class="docutils literal notranslate"><span class="pre">Element</span> <span class="pre">type</span> <span class="pre">not</span> <span class="pre">known</span></code>, because
+the integration rule for this shape is not found.</p></li>
+<li><p>The default integration weights of <code class="docutils literal notranslate"><span class="pre">Pyramid5</span></code> add up to 4.74; check
+results for this shape on a reference pyramid before using them.</p></li>
+</ul>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Stiffness and internal force.</strong> At every integration point the element
+computes the total strain <span class="math notranslate nohighlight">\(\mathbf{B}\,\mathbf{a}\)</span> and the strain
+increment <span class="math notranslate nohighlight">\(\mathbf{B}\,\Delta\mathbf{a}\)</span> since the last converged step,
+calls the material, and adds <span class="math notranslate nohighlight">\(\mathbf{B}^{\mathrm{T}}\mathbf{D}\mathbf{B}\)</span>
+and <span class="math notranslate nohighlight">\(\mathbf{B}^{\mathrm{T}}\boldsymbol{\sigma}\)</span> to the element matrices.
+Both total-strain and incremental material models can therefore be used.</p></li>
+<li><p><strong>External force.</strong> Not computed by the element. Loads are nodal forces in
+the mesh file or prescribed displacements.</p></li>
+<li><p><strong>Mass.</strong> The consistent mass matrix <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> and the lumped mass
+vector (row sums of <span class="math notranslate nohighlight">\(\mathbf{M}\)</span>) are computed with the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> of
+the material block. They are used by mass-dependent solvers such as
+<a class="reference internal" href="../solvers/ExplicitSolver.html"><span class="std std-doc">ExplicitSolver</span></a> (lumped) and
+<a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> (consistent).</p></li>
+<li><p><strong>Dissipation.</strong> The element has a <code class="docutils literal notranslate"><span class="pre">getDissipation</span></code> method, so it can be
+used with <a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>,
+for example together with <a class="reference internal" href="interface.html"><span class="std std-doc">Interface</span></a> elements. Its
+contribution is always zero: the element overwrites the dissipation
+computed by the material with zero. In a 3D mesh, this method stops with a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (see <a class="reference internal" href="#smallstraincontinuum-developer-notes">Developer notes</a>), so
+<code class="docutils literal notranslate"><span class="pre">DissipatedEnergySolver</span></code> cannot be used with 3D <code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code>
+elements.</p></li>
+<li><p><strong>Output.</strong> The stress components (more precisely, the output of the
+material, <code class="docutils literal notranslate"><span class="pre">outLabels</span></code> and <code class="docutils literal notranslate"><span class="pre">outData</span></code>) of every integration point are added
+to all nodes of the element; the nodal value is the average over all
+integration points of all elements connected to the node. The labels
+depend on the material model.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Element type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;SmallStrainContinuum&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Material model of the element group.</p></td>
+<td><p>Block</p></td>
+<td><p>Required; see <a class="reference internal" href="#smallstraincontinuum-material">Material</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element has no other parameters. The name of the element group (for
+example <code class="docutils literal notranslate"><span class="pre">ContElem</span></code>) is free, but it must be the name used in the
+<code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code> block of the mesh file.</p>
+<section id="material">
+<span id="smallstraincontinuum-material"></span><h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">material</span></code> block contains the <code class="docutils literal notranslate"><span class="pre">type</span></code> of the material model and its
+parameters; see the <a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a> and the
+page of the material. The material must work with the number of strain
+components of the mesh: 3 in 2D (for example <code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code>, <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code>,
+<code class="docutils literal notranslate"><span class="pre">PlaneStrainDamage</span></code>) and 6 in 3D (for example <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>). Some material
+models accept both.</p>
+<p>The element itself reads one key from the material block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Required only for analyses that need the mass matrix (for example <code class="docutils literal notranslate"><span class="pre">ExplicitSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>); a missing value then gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-patch-test-in-2d">
+<h3>Example 1: patch test in 2D<a class="headerlink" href="#example-1-patch-test-in-2d" title="Link to this heading"></a></h3>
+<p>The patch tests of Section 2.6 of the book use a linear-elastic plane stress
+material. From
+<a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>, with
+four-node quadrilaterals:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStress&quot;;
+    E    = 1.e6;
+    nu   = 0.25;
+  };
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> matches the element lines of the mesh file
+<code class="docutils literal notranslate"><span class="pre">PatchTest4.dat</span></code>, for example <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">&quot;ContElem&quot;</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">5</span> <span class="pre">14;</span></code>. The same element
+group is used with three-node triangles
+(<a class="reference download internal" download="" href="../_downloads/16022e7f1d9cad88b09c13d6cdec5b20/PatchTest3.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest3.pro</span></code></span></a>),
+eight-node quadrilaterals
+(<a class="reference download internal" download="" href="../_downloads/e579b2171305dde15eda52fed7079f6b/PatchTest8.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8.pro</span></code></span></a>) and
+nine-node quadrilaterals
+(<a class="reference download internal" download="" href="../_downloads/dc09252a69ea11440e6f60601dcacba1/PatchTest9.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest9.pro</span></code></span></a>).</p>
+</section>
+<section id="example-2-patch-test-in-3d">
+<h3>Example 2: patch test in 3D<a class="headerlink" href="#example-2-patch-test-in-3d" title="Link to this heading"></a></h3>
+<p>In a 3D mesh, the same element type becomes a solid element with the
+degrees of freedom <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> and <code class="docutils literal notranslate"><span class="pre">w</span></code>; the material must be a 3D model. From
+<a class="reference download internal" download="" href="../_downloads/6051990224fbad42d444a87d42dcfe8a/PatchTest8_3D.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest8_3D.pro</span></code></span></a>,
+with eight-node hexahedra:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;Isotropic&quot;;
+    E    = 1.e6;
+    nu   = 0.25;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-plasticity">
+<h3>Example 3: plasticity<a class="headerlink" href="#example-3-plasticity" title="Link to this heading"></a></h3>
+<p>With a non-linear material, the element is used with a non-linear solver.
+From
+<a class="reference download internal" download="" href="../_downloads/f67ee8642cd55383ed0ef5f7935da7e4/dogbone.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/plasticity/dogbone.pro</span></code></span></a>,
+a 3D dog-bone specimen with kinematic hardening plasticity under cyclic
+loading:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Continuum =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type   = &quot;IsotropicKinematicHardening&quot;;
+    E      = 1.e6;
+    nu     = 0.25;
+    syield = 6000.;
+    hard   = 2.e5;
+  };
+};
+</pre></div>
+</div>
+<p>See <a class="reference internal" href="../materials/isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a> for
+the material parameters.</p>
+</section>
+<section id="example-4-eigenfrequencies-with-a-mass-density">
+<h3>Example 4: eigenfrequencies with a mass density<a class="headerlink" href="#example-4-eigenfrequencies-with-a-mass-density" title="Link to this heading"></a></h3>
+<p>For analyses that need the mass matrix, the material block contains the
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code>. From
+<a class="reference download internal" download="" href="../_downloads/84940daef377b9ec249bfb6133325813/clamped_beam.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam.pro</span></code></span></a>,
+where <a class="reference internal" href="../solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a> computes the
+eigenfrequencies of a clamped beam:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrain&quot;;
+    E    = 100.0;
+    nu   = 0.3;
+    rho  = 1.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-5-coupling-with-interface-elements">
+<h3>Example 5: coupling with interface elements<a class="headerlink" href="#example-5-coupling-with-interface-elements" title="Link to this heading"></a></h3>
+<p>Continuum elements are often combined with other element groups in one mesh.
+From <a class="reference download internal" download="" href="../_downloads/7c38006aa6ac34ff11e1edfd9abfb6c9/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest.pro</span></code></span></a>, a
+peel test where two layers of continuum elements are connected by
+<a class="reference internal" href="interface.html"><span class="std std-doc">Interface</span></a> elements with a cohesive law, solved with
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;PlaneStrain&quot;;
+    E    = 100.0;
+    nu   = 0.3;
+  };
+};
+
+InterfaceElem =
+{
+  type = &quot;Interface&quot;;
+
+  material =
+  {
+    type = &quot;PowerLawModeI&quot;;
+
+    Tult = 1.0;
+    Gc   = 0.1;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Patch tests with other solvers and output:
+<a class="reference download internal" download="" href="../_downloads/5ed339b20c94a114a8cc77123621f59d/multisolver_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/solver/multisolver/multisolver_test01.pro</span></code></span></a>.</p></li>
+<li><p>Interface elements and cohesive laws:
+<a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/29fdc1f0a860400f2f1bc5d0f65ecb47/PeelTest80.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest80.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/1c2d37cdbaa8a6c5a61e83d3ae697ecb/PeelTest100.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest100.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8a6cfdfa714a5c238b9fbd54cb5a74f3/PeelTest60pres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60pres.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/a687d2db22babe71a35b56371003166f/TractionOscillations.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/TractionOscillations.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8fcf80601e4e7f7f82bf420f9163406c/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/interface/PeelTest.pro</span></code></span></a>.</p></li>
+<li><p>Material models:
+<a class="reference download internal" download="" href="../_downloads/4bf74cfc19749d643e3a06eeb90930b3/creep_test.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoelasticity/creep_test.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8e2bb6a4481b89e0cc088d37bf348b33/strain_step.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoelasticity/strain_step.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/e9c0521d37bd1465891faba58d4c44a9/bar_tension_dispcontrol.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoplasticity/bar_tension_dispcontrol.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/fbac13bcf98c0ae38c7e739931a31174/bar_tension_forcecontrol.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoplasticity/bar_tension_forcecontrol.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/717009a8d8f82e3d8873a880062f16e7/simple_tension.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/simple_tension.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8f2d4d85bdb0add6312fb0eddd74d8e5/oriented_shear.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/oriented_shear.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/460082888b88851faaceb1a4a18b9757/minimal_single_slip.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/minimal_single_slip.pro</span></code></span></a>.</p></li>
+<li><p>Multiscale (FE²) and representative volume elements:
+<a class="reference download internal" download="" href="../_downloads/ef863201b140219b66851f55f3de6333/macro_bending.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/macro_bending.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/0a1380a80488a310f7ba0508045c2fe4/micro_rve.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/micromodel/micro_rve.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/05e5d66433145801d3f8c6566f69004b/rve_test01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/c515d5e7ab95d5957fef463489af5a8c/twofibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/composite/twofibres.pro</span></code></span></a>.</p></li>
+<li><p>3D meshes from Gmsh and contact:
+<a class="reference download internal" download="" href="../_downloads/b8a4895a94b4327f8f1211bfd6ad6b09/twist.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/twist.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/95f6a9971f28843a57374e1cac371c27/two_fibres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/two_fibres.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/80a313b019a0f8aebda2b574107a9716/contact_test3D_01.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/contact/contact_test3D_01.pro</span></code></span></a>.</p></li>
+<li><p>Reduced-order modelling:
+<a class="reference download internal" download="" href="../_downloads/b6236224bd686b456785dcf5363dabe7/clamped_beam_FOM.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_FOM.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/532f4bb43815677fd49444e821738cba/clamped_beam_ROM.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/rom/clamped_beam_ROM.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="smallstraincontinuum-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/elements/SmallStrainContinuum.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.SmallStrainContinuum.SmallStrainContinuum</span></code>,
+derived from <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.elements.Element.Element</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code> (shapes and
+integration points), <code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.kinematics.Kinematics</span></code> (the
+strain container passed to the material) and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.MaterialManager.MaterialManager</span></code> (created by
+<code class="docutils literal notranslate"><span class="pre">Element.__init__</span></code> from the <code class="docutils literal notranslate"><span class="pre">material</span></code> block, available as <code class="docutils literal notranslate"><span class="pre">self.mat</span></code>).</p></li>
+</ul>
+</section>
+<section id="assembly-hooks">
+<h3>Assembly hooks<a class="headerlink" href="#assembly-hooks" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.stiff</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code>; writes nodal output.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getInternalForce</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.fint</span></code>; writes nodal output.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getExternalForce</span></code></p></td>
+<td><p>no</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getMassMatrix</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">elemdat.mass</span></code> and <code class="docutils literal notranslate"><span class="pre">elemdat.lumped</span></code>; reads <code class="docutils literal notranslate"><span class="pre">elemdat.matprops.rho</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>Contribution is zero; fails in 3D (see below).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">commit</span></code></p></td>
+<td><p>inherited</p></td>
+<td><p>No-op of <code class="docutils literal notranslate"><span class="pre">Element</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kinematics-and-b-matrix">
+<h3>Kinematics and B-matrix<a class="headerlink" href="#kinematics-and-b-matrix" title="Link to this heading"></a></h3>
+<p>The constructor sets <code class="docutils literal notranslate"><span class="pre">self.dofTypes</span></code>, <code class="docutils literal notranslate"><span class="pre">self.nstr</span></code> (3 or 6) and one
+<code class="docutils literal notranslate"><span class="pre">Kinematics(rank,</span> <span class="pre">nstr)</span></code> object <code class="docutils literal notranslate"><span class="pre">self.kin</span></code>, which is reused for all
+integration points. Per integration point the element sets only
+<code class="docutils literal notranslate"><span class="pre">self.kin.strain</span> <span class="pre">=</span> <span class="pre">b</span> <span class="pre">&#64;</span> <span class="pre">elemdat.state</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.kin.dstrain</span> <span class="pre">=</span> <span class="pre">b</span> <span class="pre">&#64;</span> <span class="pre">elemdat.Dstate</span></code>; the attributes <code class="docutils literal notranslate"><span class="pre">F</span></code> and <code class="docutils literal notranslate"><span class="pre">E</span></code> of the
+<code class="docutils literal notranslate"><span class="pre">Kinematics</span></code> object keep their initial value (zero matrices), so a material
+that needs the deformation gradient cannot be used with this element.
+<code class="docutils literal notranslate"><span class="pre">getBmatrix(</span> <span class="pre">dhdx</span> <span class="pre">)</span></code> builds the matrix of the section
+<a class="reference internal" href="#smallstraincontinuum-discretisation">Discretisation</a>; <code class="docutils literal notranslate"><span class="pre">getNmatrix(</span> <span class="pre">h</span> <span class="pre">)</span></code> builds <span class="math notranslate nohighlight">\(\mathbf{N}\)</span>
+for the mass matrix.</p>
+</section>
+<section id="material-history">
+<h3>Material history<a class="headerlink" href="#material-history" title="Link to this heading"></a></h3>
+<p>The element does not store history itself. <code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> keeps one
+material object per integration point, selected by the order of the calls
+to <code class="docutils literal notranslate"><span class="pre">self.mat.getStress</span></code>; the assembly routines call <code class="docutils literal notranslate"><span class="pre">element.mat.reset()</span></code>
+before every element. Every hook must therefore call <code class="docutils literal notranslate"><span class="pre">getStress</span></code> exactly
+once per integration point, in the order of <code class="docutils literal notranslate"><span class="pre">getElemShapeData</span></code>. History is
+committed by <code class="docutils literal notranslate"><span class="pre">Element.commitHistory</span></code>, which calls
+<code class="docutils literal notranslate"><span class="pre">self.mat.commitHistory()</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">getDissipation</span></code> calls the material and then overwrites the result:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">kin</span><span class="o">.</span><span class="n">dgdstrain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">kin</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="mf">0.0</span>
+</pre></div>
+</div>
+<p>The dissipation of the material (<code class="docutils literal notranslate"><span class="pre">g</span></code>, <code class="docutils literal notranslate"><span class="pre">dgdstrain</span></code>) is therefore never
+used, and in 3D <code class="docutils literal notranslate"><span class="pre">b.T</span> <span class="pre">&#64;</span> <span class="pre">self.kin.dgdstrain</span></code> fails because <code class="docutils literal notranslate"><span class="pre">b</span></code> has six rows.</p>
+</li>
+<li><p>The nodal output arrays are cleared by every assembly routine
+(<code class="docutils literal notranslate"><span class="pre">globdat.resetNodalOutput()</span></code>), so the output written to file is that of
+the last assembly before the output module runs.</p></li>
+</ul>
+</section>
+<section id="using-the-element-as-a-base-class">
+<h3>Using the element as a base class<a class="headerlink" href="#using-the-element-as-a-base-class" title="Link to this heading"></a></h3>
+<p>No class in PyFEM derives from <code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code>; the thermo-mechanical
+elements, for example, derive directly from <code class="docutils literal notranslate"><span class="pre">Element</span></code>. A derived element can
+reuse <code class="docutils literal notranslate"><span class="pre">getBmatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">getNmatrix</span></code> and override the hooks; see
+<a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">developing elements</span></a> for the general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>: the geometrically
+non-linear version of this element.</p></li>
+<li><p><a class="reference internal" href="smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>: the axisymmetric version.</p></li>
+<li><p><a class="reference internal" href="interface.html"><span class="std std-doc">Interface</span></a>: interface elements between continuum elements.</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Elements overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/elements_dev.html"><span class="std std-doc">Developing elements</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 2.1, pp. 31–33: equilibrium and virtual work.</p></li>
+<li><p>Section 2.2, pp. 33–38: spatial discretisation, B-matrix, stiffness matrix
+and internal force.</p></li>
+<li><p>Section 2.4, pp. 41–50: incremental-iterative analysis.</p></li>
+<li><p>Section 2.6, pp. 53–62: the PyFEM implementation and the patch tests.</p></li>
+<li><p>Sections 5.1–5.3, pp. 143–152: mass matrix and explicit dynamics.</p></li>
+<li><p>Section 7.8, pp. 271–277: volumetric locking.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="smallstrainaxisym.html" class="btn btn-neutral float-left" title="SmallStrainAxiSym" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="thermalbc.html" class="btn btn-neutral float-right" title="ThermalBC" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

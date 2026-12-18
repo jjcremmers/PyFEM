@@ -1,0 +1,541 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViscoElasticity &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ViscoPlasticity" href="ViscoPlasticity.html" />
+    <link rel="prev" title="TransverseIsotropic" href="transverseisotropic.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="crystal.html">Crystal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ViscoElasticity</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#constitutive-relation">Constitutive relation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-relaxation-after-a-strain-step">Example 1: relaxation after a strain step</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-loading-under-applied-forces">Example 2: loading under applied forces</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#tangent">Tangent</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">ViscoElasticity</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/ViscoElasticity.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="viscoelasticity">
+<h1>ViscoElasticity<a class="headerlink" href="#viscoelasticity" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ViscoElasticity</span></code> is a small-strain, linear visco-elastic material: a
+generalised Maxwell model with an equilibrium spring and a number of Maxwell
+elements (spring and dashpot in series) in parallel. It describes stress
+relaxation under constant strain and creep under constant load. All branches
+have the same Poisson’s ratio, so the relaxation acts on the full stiffness
+matrix.</p>
+<p>The model works in 3D (six strain components) and in 2D (three strain
+components, plane strain). It is time dependent: the time increment comes
+from the solver, in practice the key <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>. For rate-dependent
+plasticity, see <a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>Linear visco-elasticity is described in Section 8.1 (pp. 281–287) of
+<em>Non-Linear Finite Element Analysis of Solids and Structures</em> (de Borst,
+Crisfield, Remmers and Verhoosel, 2nd edition, 2012).</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Strains are small. Internally the model works with six components in the
+Voigt order</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{xx},\ \varepsilon_{yy},\ \varepsilon_{zz},\
+\gamma_{yz},\ \gamma_{xz},\ \gamma_{xy} \right]^{\mathrm{T}} ,\]</div>
+<p>with engineering shear strains; the stress has the same order. In 2D, the
+element provides <span class="math notranslate nohighlight">\([\varepsilon_{xx}, \varepsilon_{yy}, \gamma_{xy}]\)</span>; the
+model sets the other strain components to zero (plane strain) and returns
+<span class="math notranslate nohighlight">\([\sigma_{xx}, \sigma_{yy}, \sigma_{xy}]\)</span>.</p>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The relaxation modulus is a Prony series,</p>
+<div class="math notranslate nohighlight">
+\[E(t) = E_{\infty} + \sum_{i=1}^{N} E_i \, \mathrm{e}^{-t/\tau_i} ,\]</div>
+<p>with the long-term modulus <span class="math notranslate nohighlight">\(E_\infty\)</span> (<code class="docutils literal notranslate"><span class="pre">Einf</span></code>), and the moduli <span class="math notranslate nohighlight">\(E_i\)</span>
+(<code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code>) and relaxation times <span class="math notranslate nohighlight">\(\tau_i\)</span> (<code class="docutils literal notranslate"><span class="pre">relaxTimes</span></code>) of the <span class="math notranslate nohighlight">\(N\)</span>
+(<code class="docutils literal notranslate"><span class="pre">nMaxwell</span></code>) Maxwell elements. With <span class="math notranslate nohighlight">\(\mathbf{D}_\infty\)</span> the isotropic
+elastic matrix of <span class="math notranslate nohighlight">\(E_\infty\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span>, the stress is</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma}(t) = \int_0^t \frac{E(t-s)}{E_\infty}\,
+\mathbf{D}_\infty \, \dot{\boldsymbol{\varepsilon}}(s)\, \mathrm{d}s
+= \mathbf{D}_\infty \boldsymbol{\varepsilon}
++ \sum_{i=1}^{N} \frac{E_i}{E_\infty} \mathbf{D}_\infty \boldsymbol{\varepsilon}_i ,
+\qquad
+\dot{\boldsymbol{\varepsilon}}_i = \dot{\boldsymbol{\varepsilon}} -
+\frac{\boldsymbol{\varepsilon}_i}{\tau_i} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_i\)</span> is the strain in the spring of Maxwell
+element <span class="math notranslate nohighlight">\(i\)</span>. In a uniaxial stress state <span class="math notranslate nohighlight">\(\sigma_{xx}(t) = E(t)\,\varepsilon_0\)</span>
+after a strain step <span class="math notranslate nohighlight">\(\varepsilon_0\)</span>. The instantaneous modulus is <span class="math notranslate nohighlight">\(E(0) =
+E_\infty + \sum_i E_i\)</span>. The input key <code class="docutils literal notranslate"><span class="pre">E</span></code> does not enter this relation; it
+is only used for the defaults of <code class="docutils literal notranslate"><span class="pre">Einf</span></code> and <code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code>, which give
+<span class="math notranslate nohighlight">\(E(0) = E\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<span id="viscoelasticity-stress-update"></span><h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The model is incremental. With <span class="math notranslate nohighlight">\(\Delta t\)</span> the difference between the solver
+time and the time of the last converged step, <span class="math notranslate nohighlight">\(\Delta\boldsymbol{\varepsilon}\)</span>
+the strain increment since that step and <span class="math notranslate nohighlight">\(e_i = \exp(-\Delta t/\tau_i)\)</span>, the
+code updates an internal variable <span class="math notranslate nohighlight">\(\mathbf{q}_i\)</span> per Maxwell element and the
+stress:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{q}_i^{n+1} = e_i\,\mathbf{q}_i^{n} + (1 - e_i)\,\Delta\boldsymbol{\varepsilon} ,
+\qquad
+\boldsymbol{\sigma}^{n+1} = \boldsymbol{\sigma}^{n} + \mathbf{D}_\infty \Delta\boldsymbol{\varepsilon}
++ \sum_i \frac{E_i}{E_\infty}\, \mathbf{D}_\infty
+\left( \Delta\boldsymbol{\varepsilon} - \mathbf{q}_i^{n+1} \right) .\]</div>
+<p>For a constant <span class="math notranslate nohighlight">\(\Delta t\)</span> this is the same as applying the strain increment
+at the start of the step and letting the Maxwell springs relax exactly over
+the step, $\boldsymbol{\varepsilon}_i^{n+1} = e_i (\boldsymbol{\varepsilon}_i^{n}</p>
+<ul class="simple">
+<li><p>\Delta\boldsymbol{\varepsilon})<span class="math notranslate nohighlight">\(. After a strain step in the first
+increment, the stress at \)</span>t_n = n,\Delta t<span class="math notranslate nohighlight">\( is exactly
+\)</span>E(t_n)/E_\infty,\mathbf{D}_\infty \boldsymbol{\varepsilon}_0<span class="math notranslate nohighlight">\( (checked
+numerically); the first step therefore gives \)</span>E(\Delta t)<span class="math notranslate nohighlight">\(, not \)</span>E(0)$. For
+a time step that changes between steps the update is not equivalent and the
+relaxation is wrong (a check with the step sizes 0.1, 0.5, 0.05 and 1.0
+after a strain step gave 1.8 times the exact stress). Use a constant
+<code class="docutils literal notranslate"><span class="pre">dtime</span></code>.</p></li>
+</ul>
+<p>The returned tangent is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D}_{\mathrm{t}} = \mathbf{D}_\infty \left( 1 + \sum_i \frac{E_i}{E_\infty} (1 - e_i) \right) ,\]</div>
+<p>but the derivative of the stress update is
+<span class="math notranslate nohighlight">\(\mathbf{D}_\infty (1 + \sum_i E_i e_i / E_\infty)\)</span>; a finite-difference
+check confirms the latter. The tangent is therefore <strong>not consistent</strong>:</p>
+<ul class="simple">
+<li><p>under prescribed displacements of a homogeneous specimen the error has no
+effect (the tangent is a multiple of the exact one);</p></li>
+<li><p>under applied forces Newton-Raphson converges only linearly (two or three
+iterations per step in <code class="docutils literal notranslate"><span class="pre">creep_test.pro</span></code>), and for a homogeneous specimen
+it diverges when the exact factor is more than twice the returned one, for
+example when <span class="math notranslate nohighlight">\(\Delta t\)</span> is small compared with all <span class="math notranslate nohighlight">\(\tau_i\)</span> and
+<span class="math notranslate nohighlight">\(E(0) &gt; 2E_\infty\)</span>; <code class="docutils literal notranslate"><span class="pre">creep_test.pro</span></code> with <code class="docutils literal notranslate"><span class="pre">dtime</span> <span class="pre">=</span> <span class="pre">0.001</span></code> diverges in the
+first step.</p></li>
+</ul>
+<p>Because the stress depends linearly on the strain increment, the numerical
+tangent of the material manager is exact here: with <code class="docutils literal notranslate"><span class="pre">numericalTangent</span> <span class="pre">=</span> <span class="pre">true;</span></code> in the material block, <code class="docutils literal notranslate"><span class="pre">creep_test.pro</span></code> with <code class="docutils literal notranslate"><span class="pre">dtime</span> <span class="pre">=</span> <span class="pre">0.001</span></code>
+converges in one iteration per step.</p>
+<p>When <span class="math notranslate nohighlight">\(\Delta t = 0\)</span> (a solver that does not advance the time, for example
+<a class="reference internal" href="../solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a> or
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a>, which leave
+the time increment at zero), the Maxwell elements are skipped: the response
+is elastic with <span class="math notranslate nohighlight">\(E_\infty\)</span> only. There is no dissipation output.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Components returned</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3: <span class="math notranslate nohighlight">\(xx\)</span>, <span class="math notranslate nohighlight">\(yy\)</span>, <span class="math notranslate nohighlight">\(xy\)</span> (plane strain)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>6: <span class="math notranslate nohighlight">\(xx\)</span>, <span class="math notranslate nohighlight">\(yy\)</span>, <span class="math notranslate nohighlight">\(zz\)</span>, <span class="math notranslate nohighlight">\(yz\)</span>, <span class="math notranslate nohighlight">\(xz\)</span>, <span class="math notranslate nohighlight">\(xy\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The output always contains the six stress components, also in 2D.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Use a solver that advances the time with a constant step, such as
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a> with <code class="docutils literal notranslate"><span class="pre">dtime</span></code> (default
+1.0). The relaxation times are in the same unit as <code class="docutils literal notranslate"><span class="pre">dtime</span></code>.</p></li>
+<li><p>Poisson’s ratio is the same for all branches; there is no separate bulk
+and shear relaxation.</p></li>
+<li><p>Plane stress is not available; in 2D the model is plane strain.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Einf</span></code> must be non-zero (the moduli are scaled by <span class="math notranslate nohighlight">\(1/E_\infty\)</span>).</p></li>
+<li><p>The element must provide the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>, as
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> does.
+<a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a> and
+<a class="reference internal" href="../elements/smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a> do not set it; the
+model then stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ViscoElasticity&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus, used only for the defaults of <code class="docutils literal notranslate"><span class="pre">Einf</span></code> and <code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required unless both <code class="docutils literal notranslate"><span class="pre">Einf</span></code> and <code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code> are given; then it is not read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span> of all branches.</p></td>
+<td><p>Float</p></td>
+<td><p>Required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Einf</span></code></p></td>
+<td><p>Long-term modulus <span class="math notranslate nohighlight">\(E_\infty\)</span>, in consistent units.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.1*E</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nMaxwell</span></code></p></td>
+<td><p>Number of Maxwell elements <span class="math notranslate nohighlight">\(N\)</span>.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 3.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code></p></td>
+<td><p>Moduli <span class="math notranslate nohighlight">\(E_i\)</span> of the Maxwell elements.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(N\)</span> equal values <span class="math notranslate nohighlight">\((E - E_\infty)/N\)</span>. Length must be <code class="docutils literal notranslate"><span class="pre">nMaxwell</span></code> (otherwise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relaxTimes</span></code></p></td>
+<td><p>Relaxation times <span class="math notranslate nohighlight">\(\tau_i\)</span>, in the time unit of the solver.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <span class="math notranslate nohighlight">\(N\)</span> values logarithmically spaced from 0.1 to 100. Length must be <code class="docutils literal notranslate"><span class="pre">nMaxwell</span></code> (otherwise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numericalTangent</span></code></p></td>
+<td><p>Let the material manager compute the tangent by finite differences (a key of every material).</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code>. Recommended under applied forces, see <a class="reference internal" href="#viscoelasticity-stress-update">Stress update and tangent</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> reads the mass
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code> from the material block when an analysis needs the mass
+matrix; the material itself does not use it.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-relaxation-after-a-strain-step">
+<h3>Example 1: relaxation after a strain step<a class="headerlink" href="#example-1-relaxation-after-a-strain-step" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/8e2bb6a4481b89e0cc088d37bf348b33/strain_step.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoelasticity/strain_step.pro</span></code></span></a>,
+one eight-node hexahedron with a prescribed displacement:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Continuum =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;ViscoElasticity&quot;;
+
+    # Elastic properties
+    E    = 1000.0;
+    nu   = 0.3;
+    Einf = 100.0;
+
+    # Viscoelastic properties - 3 Maxwell elements
+    nMaxwell = 3;
+    relaxTimes  = [0.1, 1.0, 10.0];
+    relaxModuli = [300.0, 300.0, 300.0];
+  };
+};
+</pre></div>
+</div>
+<p>With <span class="math notranslate nohighlight">\(E_\infty + \sum_i E_i = 1000\)</span> the instantaneous modulus equals <code class="docutils literal notranslate"><span class="pre">E</span></code>.
+The solver has <code class="docutils literal notranslate"><span class="pre">dtime</span> <span class="pre">=</span> <span class="pre">0.1</span></code> and a <code class="docutils literal notranslate"><span class="pre">loadTable</span></code> of ones: the full
+displacement is applied in the first step and then held, and the
+<code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> output shows the stress <code class="docutils literal notranslate"><span class="pre">S11</span></code> relaxing over time. Each step
+converges in one iteration (prescribed displacements).</p>
+</section>
+<section id="example-2-loading-under-applied-forces">
+<h3>Example 2: loading under applied forces<a class="headerlink" href="#example-2-loading-under-applied-forces" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/4bf74cfc19749d643e3a06eeb90930b3/creep_test.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/viscoelasticity/creep_test.pro</span></code></span></a>,
+the same element and material with nodal forces instead of prescribed
+displacements, and the solver block</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+
+  maxCycle = 100;
+
+  # Time stepping
+  tmax = 50.0;
+  dtime = 0.5;
+
+  loadFunc = &quot;t*(t&lt;10)+10*(t&gt;=10)&quot;;
+};
+</pre></div>
+</div>
+<p>The load factor grows linearly to 10 at <span class="math notranslate nohighlight">\(t = 10\)</span> and is then held, so the
+second part of the analysis is a creep test. The key <code class="docutils literal notranslate"><span class="pre">tmax</span></code> is not read by
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>; the analysis stops after <code class="docutils literal notranslate"><span class="pre">maxCycle</span></code> steps. Because of the
+non-consistent tangent, each step takes two or three iterations.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>See also <code class="docutils literal notranslate"><span class="pre">examples/materials/viscoelasticity/README.md</span></code>.</p>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/ViscoElasticity.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.ViscoElasticity.ViscoElasticity</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>Helpers from <code class="docutils literal notranslate"><span class="pre">pyfem/materials/MatUtils.py</span></code>: <code class="docutils literal notranslate"><span class="pre">transform2To3</span></code> and
+<code class="docutils literal notranslate"><span class="pre">transform3To2</span></code> for 2D.</p></li>
+<li><p>The time comes from <code class="docutils literal notranslate"><span class="pre">self.solverStat.time</span></code> (the solver status object that
+<code class="docutils literal notranslate"><span class="pre">Element</span></code> passes to the material properties); the solver advances it by
+<code class="docutils literal notranslate"><span class="pre">solverStatus.dtime</span></code> in <code class="docutils literal notranslate"><span class="pre">increaseStep</span></code>.</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code></p></td>
+<td><p>Sets the defaults, checks the lengths of <code class="docutils literal notranslate"><span class="pre">relaxModuli</span></code> and <code class="docutils literal notranslate"><span class="pre">relaxTimes</span></code>, builds <code class="docutils literal notranslate"><span class="pre">self.Cinf</span></code> (<span class="math notranslate nohighlight">\(\mathbf{D}_\infty\)</span>), initialises the history.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">kinematics</span> <span class="pre">)</span></code></p></td>
+<td><p>Update and tangent above; reads only <code class="docutils literal notranslate"><span class="pre">kinematics.dstrain</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Initial value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eps_i_0</span></code>, …, <code class="docutils literal notranslate"><span class="pre">eps_i_{N-1}</span></code></p></td>
+<td><p>(6,)</p></td>
+<td><p>zeros; the variables <span class="math notranslate nohighlight">\(\mathbf{q}_i\)</span> of the update above (not the spring strains <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_i\)</span>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code></p></td>
+<td><p>(6,)</p></td>
+<td><p>zeros</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">time_old</span></code></p></td>
+<td><p>float</p></td>
+<td><p>0.0; time of the last converged step</p></td>
+</tr>
+</tbody>
+</table>
+<p>The time step is <code class="docutils literal notranslate"><span class="pre">self.solverStat.time</span> <span class="pre">-</span> <span class="pre">time_old</span></code>; since <code class="docutils literal notranslate"><span class="pre">time_old</span></code> is
+committed history, it is the same in every iteration of a step. The variables
+<code class="docutils literal notranslate"><span class="pre">eps_i_*</span></code> are only updated when <span class="math notranslate nohighlight">\(\Delta t &gt; 0\)</span>.</p>
+</section>
+<section id="tangent">
+<h3>Tangent<a class="headerlink" href="#tangent" title="Link to this heading"></a></h3>
+<p>To make the tangent consistent, the factor <code class="docutils literal notranslate"><span class="pre">(1.0</span> <span class="pre">-</span> <span class="pre">exp_factor)</span></code> in
+<code class="docutils literal notranslate"><span class="pre">tang_factor</span></code> would become <code class="docutils literal notranslate"><span class="pre">exp_factor</span></code>. A variant with a different Poisson’s
+ratio per branch, or separate bulk and shear relaxation, needs one stiffness
+matrix per Maxwell element. See
+<a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a> for the general
+procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>: rate-dependent plasticity.</p></li>
+<li><p><a class="reference internal" href="isotropic.html"><span class="std std-doc">Isotropic</span></a>: linear elasticity.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: the solver with the time
+step <code class="docutils literal notranslate"><span class="pre">dtime</span></code>.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 8.1, pp. 281–287: linear visco-elasticity.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="transverseisotropic.html" class="btn btn-neutral float-left" title="TransverseIsotropic" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ViscoPlasticity.html" class="btn btn-neutral float-right" title="ViscoPlasticity" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

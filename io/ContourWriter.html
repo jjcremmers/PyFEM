@@ -1,0 +1,389 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContourWriter &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="DataDump" href="DataDump.html" />
+    <link rel="prev" title="StaggeredSolver" href="../solvers/StaggeredSolver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ContourWriter</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-tractions-along-an-interface">Example 1: tractions along an interface</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globdat-attributes">globdat attributes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#extending">Extending</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="InputReader.html">InputReader</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
+      <li class="breadcrumb-item active">ContourWriter</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/io/ContourWriter.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="contourwriter">
+<h1>ContourWriter<a class="headerlink" href="#contourwriter" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ContourWriter</span></code> writes the results at a list of nodes, for example the
+nodes along an interface or a line through the model, to a text file. In
+every output step it writes a new file with one line per node: the node ID,
+its coordinates, the values of all degrees of freedom and the nodal output
+of the elements (for example stresses or interface tractions). Plotting a
+column against a coordinate gives the distribution of that quantity along
+the line, and the series of files shows how it develops during the
+analysis. For a quantity at one node as a function of the load use
+<a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>; for all nodes
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> or <a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>.</p>
+<p>How output modules are activated, when they run and which data they can
+use is described in
+<a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a> on the
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a> page. The PyFEM finite element library, of
+which the output modules are part, is introduced in Section 1.6
+(pp. 25–29) of <em>Non-Linear Finite Element Analysis of Solids and
+Structures</em> (de Borst, Crisfield, Remmers and Verhoosel, 2nd edition,
+2012).</p>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="algorithm">
+<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>In every cycle that is a multiple of <code class="docutils literal notranslate"><span class="pre">interval</span></code> the module:</p>
+<ol class="arabic simple">
+<li><p>opens a new file <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;-contour-&lt;k&gt;.out</span></code>, where <code class="docutils literal notranslate"><span class="pre">k</span></code> counts the files
+written so far (0 for the first file);</p></li>
+<li><p>writes a header line with the column names;</p></li>
+<li><p>writes one line for every node in <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, in the order of the list;</p></li>
+<li><p>closes the file and increases <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">k</span></code> is not the cycle number: with <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">=</span> <span class="pre">5</span></code> the files
+<code class="docutils literal notranslate"><span class="pre">-contour-0.out</span></code>, <code class="docutils literal notranslate"><span class="pre">-contour-1.out</span></code>, … belong to the cycles 5, 10, ….
+The eigenvalue solvers do not increase the cycle number (cycle 0), so the
+module writes one file for them.</p>
+</section>
+<section id="output">
+<span id="contourwriter-output"></span><h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>Each file has one header line, which starts with <code class="docutils literal notranslate"><span class="pre">#</span></code>, and one line per
+node with the columns:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Header</p></th>
+<th class="head"><p>Format</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Node ID</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#Node</span></code></p></td>
+<td><p>integer, width 4</p></td>
+</tr>
+<tr class="row-odd"><td><p>Coordinates of the undeformed mesh</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x-coor</span></code>, <code class="docutils literal notranslate"><span class="pre">y-coor</span></code> (and <code class="docutils literal notranslate"><span class="pre">z-coor</span></code> in 3D)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10.3e</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Value of every DOF type of the mesh, in the order of <code class="docutils literal notranslate"><span class="pre">globdat.dofs.dofTypes</span></code></p></td>
+<td><p>the DOF type, for example <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10.3e</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Every nodal output label, in the order of <code class="docutils literal notranslate"><span class="pre">globdat.outputNames</span></code></p></td>
+<td><p>the label, for example <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">Tn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10.3e</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The header can be skipped with <code class="docutils literal notranslate"><span class="pre">numpy.loadtxt</span></code> (<code class="docutils literal notranslate"><span class="pre">#</span></code> is its default comment
+character). For <a class="reference internal" href="#contourwriter-example-1">Example 1</a>, the beginning of
+<code class="docutils literal notranslate"><span class="pre">PeelTest60-contour-27.out</span></code> is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#Node  x-coor     y-coor    u          v          S11        S22        S12        Tn         Ts
+ 123  0.000e+00  0.000e+00  0.000e+00  0.000e+00  9.238e+01  8.330e+00 -1.668e+00  1.788e-01  8.248e-13
+ 124  1.667e-01  0.000e+00  2.625e-01 -1.441e-01  8.960e+01 -9.185e-01 -1.698e+00  8.121e-03  6.381e-14
+ 125  3.333e-01  0.000e+00  5.388e-01 -4.122e-01  8.819e+01  1.083e-01 -1.693e+00  4.652e-06  1.021e-17
+</pre></div>
+</div>
+<p>The nodal output is the average over the integration points of all
+elements connected to the node. At a node shared by continuum and interface
+elements, the stresses are averaged over the continuum elements and the
+tractions <code class="docutils literal notranslate"><span class="pre">Tn</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts</span></code> over the interface elements, because each element
+writes only its own labels.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The nodal output columns are correct only when the nodes of the mesh are
+numbered 0, 1, 2, … in the order of the mesh file. The module uses the
+node ID as the position in the list of nodes. The DOF values and
+coordinates are always correct.</p>
+<p>In a mesh numbered from 1, as in the examples below, the nodal output in
+the line of node <span class="math notranslate nohighlight">\(n\)</span> is that of node <span class="math notranslate nohighlight">\(n+1\)</span>: in the file above, the line of
+node 123 contains the stress and the traction of node 124. When a listed
+node ID is larger than or equal to the number of nodes, the analysis stops
+with <code class="docutils literal notranslate"><span class="pre">IndexError:</span> <span class="pre">list</span> <span class="pre">index</span> <span class="pre">out</span> <span class="pre">of</span> <span class="pre">range</span></code>. Check the output columns, for
+example against <a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a> or
+<a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a>, before using them.</p>
+</div>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Module type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;ContourWriter&quot;</span></code> (or the block name).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodes</span></code></p></td>
+<td><p>IDs of the nodes to write, in the order of the lines.</p></td>
+<td><p>Array</p></td>
+<td><p>Required; a missing key gives an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> at the first output. A node group name is not accepted.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interval</span></code></p></td>
+<td><p>Write a file in every cycle that is a multiple of <code class="docutils literal notranslate"><span class="pre">interval</span></code>.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>First part of the file names.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default the input file name without <code class="docutils literal notranslate"><span class="pre">.pro</span></code>. Relative to the working directory.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-tractions-along-an-interface">
+<span id="contourwriter-example-1"></span><h3>Example 1: tractions along an interface<a class="headerlink" href="#example-1-tractions-along-an-interface" title="Link to this heading"></a></h3>
+<p>In a peel test, two layers of continuum elements are connected by
+<a class="reference internal" href="../elements/interface.html"><span class="std std-doc">Interface</span></a> elements. The <code class="docutils literal notranslate"><span class="pre">ContourWriter</span></code> writes
+the results at 55 nodes on one side of the interface. From
+<a class="reference download internal" download="" href="../_downloads/3ea27fc1f7778a34a371d75e6ca19053/PeelTest60.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outputModules = [&quot;vtk&quot;,&quot;graph&quot;,&quot;contour&quot;,&quot;h5&quot;];
+
+...
+
+contour =
+{
+  type = &quot;ContourWriter&quot;;
+
+  nodes = [123,124,125, ... ,175,176,177];
+};
+</pre></div>
+</div>
+<p>(The file lists all node IDs from 123 to 177.) The analysis with
+<a class="reference internal" href="../solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a> takes 28
+steps and writes <code class="docutils literal notranslate"><span class="pre">PeelTest60-contour-0.out</span></code> to <code class="docutils literal notranslate"><span class="pre">PeelTest60-contour-27.out</span></code>.
+The nodes run from <span class="math notranslate nohighlight">\(x = 0\)</span> to <span class="math notranslate nohighlight">\(x = 9\)</span> at <span class="math notranslate nohighlight">\(y = 0\)</span>; the columns <code class="docutils literal notranslate"><span class="pre">Tn</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Ts</span></code> are the normal and shear tractions of the cohesive law (with the
+shift of the warning above, as the nodes are numbered from 1).</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The same peel test with a different mesh and loading:
+<a class="reference download internal" download="" href="../_downloads/8a6cfdfa714a5c238b9fbd54cb5a74f3/PeelTest60pres.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch13/PeelTest60pres.pro</span></code></span></a>,
+<a class="reference download internal" download="" href="../_downloads/8fcf80601e4e7f7f82bf420f9163406c/PeelTest.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/interface/PeelTest.pro</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<span id="contourwriter-developer-notes"></span><h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/io/ContourWriter.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.io.ContourWriter.ContourWriter</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.util.BaseModule.BaseModule</span></code>.</p></li>
+</ul>
+</section>
+<section id="globdat-attributes">
+<h3>globdat attributes<a class="headerlink" href="#globdat-attributes" title="Link to this heading"></a></h3>
+<p>The module reads <code class="docutils literal notranslate"><span class="pre">globdat.prefix</span></code> (constructor),
+<code class="docutils literal notranslate"><span class="pre">globdat.solverStatus.cycle</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.nodes</span></code> (coordinates),
+<code class="docutils literal notranslate"><span class="pre">globdat.dofs</span></code>, <code class="docutils literal notranslate"><span class="pre">globdat.state</span></code> and the nodal output through
+<code class="docutils literal notranslate"><span class="pre">globdat.outputNames</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat.getData</span></code>. It writes nothing to
+<code class="docutils literal notranslate"><span class="pre">globdat</span></code>.</p>
+</section>
+<section id="pitfalls">
+<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<ul>
+<li><p>The nodal output is read as</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">stress</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">getData</span><span class="p">(</span> <span class="n">name</span> <span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="p">)))</span> <span class="p">)</span>
+<span class="n">outfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span> <span class="sa">f</span><span class="s1">&#39; </span><span class="si">{</span><span class="n">stress</span><span class="p">[</span><span class="n">iNod</span><span class="p">]</span><span class="si">:</span><span class="s1">10.3e</span><span class="si">}</span><span class="s1">&#39;</span> <span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">getData</span></code> returns the values in the order of the node list, but
+<code class="docutils literal notranslate"><span class="pre">stress[iNod]</span></code> indexes with the node ID. The position of a node is
+<code class="docutils literal notranslate"><span class="pre">globdat.nodes.getIndices(</span> <span class="pre">iNod</span> <span class="pre">)</span></code>. <code class="docutils literal notranslate"><span class="pre">getData</span></code> is also called once per
+node and label, for all nodes.</p>
+</li>
+<li><p>The number of coordinates of the first node in <code class="docutils literal notranslate"><span class="pre">nodes</span></code> decides whether
+the <code class="docutils literal notranslate"><span class="pre">z-coor</span></code> column is written.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.columndata</span></code> is created but not used.</p></li>
+</ul>
+</section>
+<section id="extending">
+<h3>Extending<a class="headerlink" href="#extending" title="Link to this heading"></a></h3>
+<p>A node group can be supported by replacing a string <code class="docutils literal notranslate"><span class="pre">nodes</span></code> by
+<code class="docutils literal notranslate"><span class="pre">globdat.nodes.groups[</span> <span class="pre">name</span> <span class="pre">]</span></code> in the constructor, as
+<a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a> does for its <code class="docutils literal notranslate"><span class="pre">node</span></code> key. See
+<a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">developing I/O modules</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a>.</p></li>
+<li><p><a class="reference internal" href="../elements/interface.html"><span class="std std-doc">Interface</span></a>: interface elements, whose
+tractions are a typical result along a contour.</p></li>
+<li><p><a class="reference internal" href="GraphWriter.html"><span class="std std-doc">GraphWriter</span></a>, <a class="reference internal" href="OutputWriter.html"><span class="std std-doc">OutputWriter</span></a>,
+<a class="reference internal" href="MeshWriter.html"><span class="std std-doc">MeshWriter</span></a>, <a class="reference internal" href="HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a>.</p></li>
+<li><p><a class="reference internal" href="../modules.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/io_dev.html"><span class="std std-doc">Developing I/O modules</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../solvers/StaggeredSolver.html" class="btn btn-neutral float-left" title="StaggeredSolver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DataDump.html" class="btn btn-neutral float-right" title="DataDump" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

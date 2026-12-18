@@ -1,0 +1,955 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystal &mdash; PyFEM 2026.10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f463f479"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="HookesLaw" href="hookeslaw.html" />
+    <link rel="prev" title="Materials" href="overview.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#basic-syntax">Basic syntax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-criteria">Failure criteria</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-constitutive-models">Continuum Constitutive Models</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Crystal</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#assumptions">Assumptions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#elasticity-and-crystal-orientation">Elasticity and crystal orientation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#slip-systems-and-resolved-shear-stress">Slip systems and resolved shear stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#slip-rate-and-hardening">Slip rate and hardening</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#time-integration">Time integration</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#slip-systems">Slip systems</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#example-1-one-element-isotropic-elasticity">Example 1: one element, isotropic elasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#example-2-cubic-crystal-rotated-three-slip-system-sets">Example 2: cubic crystal, rotated, three slip system sets</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#methods">Methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#history-variables">History variables</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#deformation-object">Deformation object</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pitfalls-and-how-to-repair-the-model">Pitfalls and how to repair the model</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#literature">Literature</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="hookeslaw.html">HookesLaw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isokinematichardening.html">IsotropicKinematicHardening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropic.html">Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isotropichardeningplasticity.html">IsotropicHardeningPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="micromodel.html">MicroModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multimaterial.html">MultiMaterial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestrain.html">PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="planestress.html">PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrainDamage.html">PlaneStrainDamage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sandwichcore.html">SandwichCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="transverseisotropic.html">TransverseIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoElasticity.html">ViscoElasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ViscoPlasticity.html">ViscoPlasticity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SOVS.html">SkorohodOlevsky</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cohesive-zone-models">Cohesive Zone Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#failure-models">Failure Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html">Materials</a></li>
+      <li class="breadcrumb-item active">Crystal</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/crystal.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="crystal">
+<h1>Crystal<a class="headerlink" href="#crystal" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Crystal</span></code> is a small-strain, rate-dependent crystal plasticity model for a
+single crystal. Plastic deformation is the sum of shear slips on a number of
+crystallographic slip systems; the slip rate of each system follows a power
+law of the resolved shear stress, and the slip resistance of the systems
+hardens through self and latent hardening. The elastic response is cubic or
+isotropic, and the crystal can be rotated with respect to the global axes.
+The model works internally with six stress and strain components and can be
+used in 2D (plane strain) and 3D meshes.</p>
+<p>For isotropic metal plasticity, use
+<a class="reference internal" href="isotropichardeningplasticity.html"><span class="std std-doc">IsotropicHardeningPlasticity</span></a> or
+<a class="reference internal" href="isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a>; for isotropic
+rate-dependent plasticity, use <a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The current implementation does not give a usable elastic-plastic response.
+With the default <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">0.5</span></code> (any <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>) the local iteration stops
+before it changes the stress: the stress stays elastic, the slip resistance
+does not harden, and only the slips are computed. Once
+<span class="math notranslate nohighlight">\(|\tau^\alpha/\tau_c^\alpha| &gt; \mathtt{tol}^{1/m}\)</span> on any system, the
+material returns a tangent that does not belong to this stress update, and
+the global Newton-Raphson iterations stop converging. With <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">0</span></code> the
+update is an explicit forward Euler step with the same wrong tangent. None of
+the example files runs without changes. See
+<a class="reference internal" href="#crystal-stress-update">Stress update and tangent</a> and
+<a class="reference internal" href="#crystal-examples">Examples</a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The textbook does not treat crystal plasticity. The general framework that
+the model uses, flow theory, the integration of the rate equations, tangent
+operators and rate-dependent plasticity, is treated in Sections 7.2–7.4
+(pp. 223–252) and Section 8.3 (pp. 289–303) of <em>Non-Linear Finite Element
+Analysis of Solids and Structures</em> (de Borst, Crisfield, Remmers and
+Verhoosel, 2nd edition, 2012). The module docstring attributes the
+formulation to Peirce, Shih and Needleman (1984), see the
+<a class="reference internal" href="#crystal-references">references</a>.</p>
+<section id="assumptions">
+<h3>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<p>Strains and rotations are small; the strain is split additively into an
+elastic and a plastic part,
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \boldsymbol{\varepsilon}^{\mathrm{e}} +
+\boldsymbol{\varepsilon}^{\mathrm{p}}\)</span>. Stresses and strains are vectors in
+Voigt notation with engineering shear strains, in the order</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} =
+\left[ \sigma_{11},\ \sigma_{22},\ \sigma_{33},\
+\sigma_{23},\ \sigma_{13},\ \sigma_{12} \right]^{\mathrm{T}} ,
+\qquad
+\boldsymbol{\varepsilon} =
+\left[ \varepsilon_{11},\ \varepsilon_{22},\ \varepsilon_{33},\
+\gamma_{23},\ \gamma_{13},\ \gamma_{12} \right]^{\mathrm{T}} .\]</div>
+<p>In a 2D mesh, the element provides <span class="math notranslate nohighlight">\([\varepsilon_{11}, \varepsilon_{22},
+\gamma_{12}]\)</span>; the model sets <span class="math notranslate nohighlight">\(\varepsilon_{33} = \gamma_{23} = \gamma_{13} =
+0\)</span> (plane strain), computes the full 3D response and returns the components
+11, 22 and 12. The out-of-plane stresses (<span class="math notranslate nohighlight">\(\sigma_{33}\)</span> and, for a rotated
+crystal or out-of-plane slip, <span class="math notranslate nohighlight">\(\sigma_{23}\)</span> and <span class="math notranslate nohighlight">\(\sigma_{13}\)</span>) are not zero.</p>
+</section>
+<section id="elasticity-and-crystal-orientation">
+<h3>Elasticity and crystal orientation<a class="headerlink" href="#elasticity-and-crystal-orientation" title="Link to this heading"></a></h3>
+<p>In the crystal axes, the elastic stiffness is cubic,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{D}_{\mathrm{c}} =
+\begin{bmatrix}
+c_{11} &amp; c_{12} &amp; c_{12} &amp; 0 &amp; 0 &amp; 0 \\
+c_{12} &amp; c_{11} &amp; c_{12} &amp; 0 &amp; 0 &amp; 0 \\
+c_{12} &amp; c_{12} &amp; c_{11} &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; c_{44} &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; c_{44} &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; c_{44}
+\end{bmatrix} ,\end{split}\]</div>
+<p>or isotropic when the cubic constants are not given: <span class="math notranslate nohighlight">\(c_{11} = \lambda +
+2\mu\)</span>, <span class="math notranslate nohighlight">\(c_{12} = \lambda\)</span>, <span class="math notranslate nohighlight">\(c_{44} = \mu\)</span>, with
+<span class="math notranslate nohighlight">\(\lambda = E\nu/((1+\nu)(1-2\nu))\)</span> and <span class="math notranslate nohighlight">\(\mu = E/(2(1+\nu))\)</span>.</p>
+<p>The orientation of the crystal is given by two non-parallel vectors
+<span class="math notranslate nohighlight">\(\mathbf{v}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{v}_2\)</span> in crystal axes and the same two vectors in
+global axes. From each pair, an orthonormal basis is built,
+<span class="math notranslate nohighlight">\(\mathbf{e}_1 = \mathbf{v}_1/|\mathbf{v}_1|\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{e}_3 = \mathbf{v}_1 \times \mathbf{v}_2 / |\mathbf{v}_1 \times
+\mathbf{v}_2|\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_3 \times \mathbf{e}_1\)</span>, and the
+rotation from crystal to global axes is
+<span class="math notranslate nohighlight">\(\mathbf{R} = \mathbf{A}_{\mathrm{global}}\mathbf{A}_{\mathrm{crystal}}^{\mathrm{T}}\)</span>,
+where the columns of <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> are the basis vectors. The global stiffness
+is <span class="math notranslate nohighlight">\(\mathbf{D} = \mathbf{T}\,\mathbf{D}_{\mathrm{c}}\,\mathbf{T}^{\mathrm{T}}\)</span>,
+with <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> the Voigt form of the rotation; a numerical comparison with
+the rotation of the fourth-order tensor,
+<span class="math notranslate nohighlight">\(C_{ijkl} = R_{ia}R_{jb}R_{kc}R_{ld}C^{\mathrm{c}}_{abcd}\)</span>, agrees to
+round-off.</p>
+</section>
+<section id="slip-systems-and-resolved-shear-stress">
+<h3>Slip systems and resolved shear stress<a class="headerlink" href="#slip-systems-and-resolved-shear-stress" title="Link to this heading"></a></h3>
+<p>Slip system <span class="math notranslate nohighlight">\(\alpha\)</span> has the unit slip direction <span class="math notranslate nohighlight">\(\mathbf{s}^\alpha\)</span> and
+the unit slip plane normal <span class="math notranslate nohighlight">\(\mathbf{n}^\alpha\)</span>, both rotated to global axes
+with <span class="math notranslate nohighlight">\(\mathbf{R}\)</span>. Its Schmid vector, in the Voigt order above, is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{P}^\alpha =
+\left[ s_1 n_1,\ s_2 n_2,\ s_3 n_3,\
+s_2 n_3 + s_3 n_2,\ s_1 n_3 + s_3 n_1,\ s_1 n_2 + s_2 n_1 \right]^{\mathrm{T}} ,\]</div>
+<p>so that the resolved shear stress is
+<span class="math notranslate nohighlight">\(\tau^\alpha = \mathbf{s}^\alpha \cdot \boldsymbol{\sigma}\,\mathbf{n}^\alpha
+= \mathbf{P}^{\alpha\mathrm{T}}\boldsymbol{\sigma}\)</span> and the plastic strain
+rate is <span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}}^{\mathrm{p}} = \sum_\alpha
+\dot{\gamma}^\alpha\,\mathbf{P}^\alpha\)</span> (engineering shear components). The
+systems that the code generates are listed under
+<a class="reference internal" href="#crystal-slip-systems">Slip systems</a>.</p>
+</section>
+<section id="slip-rate-and-hardening">
+<span id="crystal-slip-rate-and-hardening"></span><h3>Slip rate and hardening<a class="headerlink" href="#slip-rate-and-hardening" title="Link to this heading"></a></h3>
+<p>The slip rate of system <span class="math notranslate nohighlight">\(\alpha\)</span> is a power law of the ratio of the resolved
+shear stress and the slip resistance <span class="math notranslate nohighlight">\(\tau_c^\alpha\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\dot{\gamma}^\alpha = \dot{\gamma}_0\, \mathrm{sign}(\tau^\alpha)
+\left| \frac{\tau^\alpha}{\tau_c^\alpha} \right|^m .\]</div>
+<p>There is no yield surface: every system slips at a non-zero resolved shear
+stress, but for a large exponent <span class="math notranslate nohighlight">\(m\)</span> the rate is negligible for
+<span class="math notranslate nohighlight">\(|\tau^\alpha| &lt; \tau_c^\alpha\)</span>. The slip resistance starts at <span class="math notranslate nohighlight">\(\tau_0\)</span> and
+evolves as</p>
+<div class="math notranslate nohighlight">
+\[\dot{\tau}_c^\alpha = \sum_\beta H_{\alpha\beta}\, |\dot{\gamma}^\beta| ,
+\qquad
+H_{\alpha\beta} = h\,\left[ q + (1-q)\,\delta_{\alpha\beta} \right] ,
+\qquad
+h = h_0 \left( 1 - \frac{\tau_0}{\tau_s} \right)^a ,\]</div>
+<p>with the self-hardening modulus <span class="math notranslate nohighlight">\(h\)</span> on the diagonal and the latent-hardening
+modulus <span class="math notranslate nohighlight">\(q\,h\)</span> off the diagonal. The modulus <span class="math notranslate nohighlight">\(h\)</span> is evaluated with the
+<em>initial</em> resistance <span class="math notranslate nohighlight">\(\tau_0\)</span>, so it is a constant: the hardening is linear in
+the accumulated slip and <span class="math notranslate nohighlight">\(\tau_s\)</span> is not a saturation value of
+<span class="math notranslate nohighlight">\(\tau_c^\alpha\)</span> in this implementation.</p>
+</section>
+<section id="time-integration">
+<h3>Time integration<a class="headerlink" href="#time-integration" title="Link to this heading"></a></h3>
+<p>The rate equations are integrated over a time increment <span class="math notranslate nohighlight">\(\Delta t\)</span> with a
+generalised midpoint rule, with residual</p>
+<div class="math notranslate nohighlight">
+\[r^\alpha = \Delta\gamma^\alpha - \theta\,\Delta t\,\dot{\gamma}^\alpha
+- (1-\theta)\,\Delta t\,\dot{\gamma}^\alpha_{\mathrm{trial}} = 0 ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\dot{\gamma}^\alpha\)</span> is evaluated at the updated stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{trial}} -
+\mathbf{D}\sum_\beta \Delta\gamma^\beta\mathbf{P}^\beta\)</span> and
+<span class="math notranslate nohighlight">\(\dot{\gamma}^\alpha_{\mathrm{trial}}\)</span> at the elastic trial stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_{\mathrm{trial}} = \boldsymbol{\sigma}_n +
+\mathbf{D}\,\Delta\boldsymbol{\varepsilon}\)</span> (not at the stress at the start
+of the increment). The Jacobian of <span class="math notranslate nohighlight">\(r^\alpha\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[J_{\alpha\beta} = \delta_{\alpha\beta} + \theta\,\Delta t\,
+\frac{\partial \dot{\gamma}^\alpha}{\partial \tau^\alpha}
+\left[ \mathbf{P}^{\alpha\mathrm{T}}\mathbf{D}\,\mathbf{P}^\beta +
+\frac{\tau^\alpha}{\tau_c^\alpha} H_{\alpha\beta}\,
+\mathrm{sign}(\tau^\beta) \right] ,
+\qquad
+\frac{\partial \dot{\gamma}^\alpha}{\partial \tau^\alpha} =
+\frac{m\,\dot{\gamma}_0}{\tau_c^\alpha}
+\left| \frac{\tau^\alpha}{\tau_c^\alpha} \right|^{m-1} ,\]</div>
+<p>and the tangent that the model returns is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D}_{\mathrm{t}} = \mathbf{D} - \mathbf{D}\,\mathbf{P}\,
+\mathbf{J}^{-1}\,\mathbf{P}^{\mathrm{T}}\mathbf{D} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{P}\)</span> the matrix with the columns <span class="math notranslate nohighlight">\(\mathbf{P}^\alpha\)</span>. How the
+code applies these equations, and where it deviates from them, is described
+in the next section.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<span id="crystal-stress-update"></span><h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The model is incremental: it uses the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code> since the
+last converged state and the stress stored in the history, not the total
+strain. The time increment <span class="math notranslate nohighlight">\(\Delta t\)</span> is <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of the solver status, set
+by the solver (for example <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of
+<a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>, default 1.0). Per call:</p>
+<ol class="arabic simple">
+<li><p>Trial stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_{\mathrm{trial}} = \boldsymbol{\sigma}_n +
+\mathbf{D}\,\Delta\boldsymbol{\varepsilon}\)</span>, resolved shear stresses
+<span class="math notranslate nohighlight">\(\tau^\alpha_{\mathrm{trial}}\)</span> and slip rates
+<span class="math notranslate nohighlight">\(\dot{\gamma}^\alpha_{\mathrm{trial}}\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>: local Newton iteration on <span class="math notranslate nohighlight">\(r^\alpha\)</span>, starting from
+<span class="math notranslate nohighlight">\(\Delta\gamma^\alpha = \dot{\gamma}^\alpha_{\mathrm{trial}}\Delta t\)</span> but
+with the stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{trial}}\)</span>
+and <span class="math notranslate nohighlight">\(\tau_c^\alpha = \tau_{c,n}^\alpha\)</span>. For this starting point the
+residual is exactly zero, so the loop stops in the first iteration. The
+result is <span class="math notranslate nohighlight">\(\Delta\gamma^\alpha = \dot{\gamma}^\alpha_{\mathrm{trial}}
+\Delta t\)</span>, the elastic trial stress, and an unchanged slip resistance.
+The parameters <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> and <code class="docutils literal notranslate"><span class="pre">tol</span></code> (in the stop criterion
+<span class="math notranslate nohighlight">\(\|\mathbf{r}\| &lt; \mathtt{tol}\,\dot{\gamma}_0\,\Delta t\)</span>) therefore have
+no effect when <span class="math notranslate nohighlight">\(\Delta t &gt; 0\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">0</span></code> (or negative): explicit forward Euler step,
+<span class="math notranslate nohighlight">\(\Delta\gamma^\alpha = \dot{\gamma}^\alpha_{\mathrm{trial}}\Delta t\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{trial}} -
+\mathbf{D}\,\mathbf{P}\,\Delta\boldsymbol{\gamma}\)</span> and
+<span class="math notranslate nohighlight">\(\tau_c^\alpha = \tau_{c,n}^\alpha + \sum_\beta H_{\alpha\beta}
+|\Delta\gamma^\beta|\)</span>. This update relaxes the stress and hardens, but
+it is only conditionally stable: with the material parameters of the
+minimal example, <span class="math notranslate nohighlight">\(\Delta t = 0.1\)</span> and a strain increment
+<span class="math notranslate nohighlight">\(\Delta\varepsilon_{11} = 2 \cdot 10^{-4}\)</span> per step, it diverges within
+five increments.</p></li>
+<li><p>History update: <span class="math notranslate nohighlight">\(\gamma^\alpha\)</span>, accumulated slips and
+<span class="math notranslate nohighlight">\(\tau^\alpha = \mathbf{P}^{\alpha\mathrm{T}}\boldsymbol{\sigma}\)</span>.</p></li>
+<li><p>Tangent: the elastic <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> when all
+<span class="math notranslate nohighlight">\(|\Delta\gamma^\alpha| \le \mathtt{tol}\,\dot{\gamma}_0\,\Delta t\)</span>, which
+for both branches means
+<span class="math notranslate nohighlight">\(|\tau^\alpha_{\mathrm{trial}}/\tau^\alpha_c| \le \mathtt{tol}^{1/m}\)</span>
+(0.50 for <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-6</span></code> and <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">20</span></code>); otherwise <span class="math notranslate nohighlight">\(\mathbf{D}_{\mathrm{t}}\)</span>
+of the previous section (<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> when <span class="math notranslate nohighlight">\(\mathbf{J}\)</span> is singular).</p></li>
+</ol>
+<p>The tangent <span class="math notranslate nohighlight">\(\mathbf{D}_{\mathrm{t}}\)</span> does not belong to either update. A
+finite-difference check of the returned stress with respect to the strain
+increment gives:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Branch</p></th>
+<th class="head"><p>Stress update</p></th>
+<th class="head"><p>Finite-difference tangent</p></th>
+<th class="head"><p>Returned tangent</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;</span> <span class="pre">0</span></code></p></td>
+<td><p>elastic</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{D}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{D}_{\mathrm{t}}\)</span>, far from <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> (in a test, entries about 200 times larger, of both signs)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">0</span></code></p></td>
+<td><p>forward Euler</p></td>
+<td><p>somewhat softer than <span class="math notranslate nohighlight">\(\mathbf{D}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{D}_{\mathrm{t}}\)</span> with <span class="math notranslate nohighlight">\(\mathbf{J} = \mathbf{I}\)</span>, that is <span class="math notranslate nohighlight">\(\mathbf{D} - \mathbf{D}\mathbf{P}\mathbf{P}^{\mathrm{T}}\mathbf{D}\)</span>, with entries of order <span class="math notranslate nohighlight">\(D^2\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>In a global analysis with <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>, the Newton-Raphson iterations
+stalled in the tests at the first increment in which an integration point
+passes
+<span class="math notranslate nohighlight">\(|\tau^\alpha/\tau^\alpha_c| = \mathtt{tol}^{1/m}\)</span>; this was observed in
+corrected copies of <code class="docutils literal notranslate"><span class="pre">minimal_single_slip.pro</span></code> and <code class="docutils literal notranslate"><span class="pre">simple_tension.pro</span></code>.
+Below that point the model is linear elastic (with the crystal’s elastic
+anisotropy) and converges in one iteration.</p>
+</section>
+<section id="slip-systems">
+<span id="crystal-slip-systems"></span><h3>Slip systems<a class="headerlink" href="#slip-systems" title="Link to this heading"></a></h3>
+<p>Each set <span class="math notranslate nohighlight">\(i = 1, \ldots,\)</span> <code class="docutils literal notranslate"><span class="pre">nsets</span></code> has a slip plane normal <code class="docutils literal notranslate"><span class="pre">plane&lt;i&gt;</span></code> and a
+slip direction <code class="docutils literal notranslate"><span class="pre">dir&lt;i&gt;</span></code>, given in crystal axes and normalised by the code. A
+set adds:</p>
+<ul class="simple">
+<li><p>one system with the given direction and normal, when the normal is not of
+the form <span class="math notranslate nohighlight">\((\pm a, \pm a, 0)\)</span>;</p></li>
+<li><p>six systems when the normalised normal has <span class="math notranslate nohighlight">\(|n_1| = |n_2|\)</span> and <span class="math notranslate nohighlight">\(n_3 = 0\)</span>
+(for example the default <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">1,</span> <span class="pre">0]</span></code>): the given system and the five fixed
+systems with direction <span class="math notranslate nohighlight">\([1,1,1]\)</span> and the normals <span class="math notranslate nohighlight">\([1,\bar{1},0]\)</span>,
+<span class="math notranslate nohighlight">\([1,0,1]\)</span>, <span class="math notranslate nohighlight">\([1,0,\bar{1}]\)</span>, <span class="math notranslate nohighlight">\([0,1,1]\)</span>, <span class="math notranslate nohighlight">\([0,1,\bar{1}]\)</span>. The given
+direction is not used for these five.</p></li>
+</ul>
+<p>The code does not check that <span class="math notranslate nohighlight">\(\mathbf{s}^\alpha \perp \mathbf{n}^\alpha\)</span>.
+The default system (<span class="math notranslate nohighlight">\([1,1,1]\)</span> on <span class="math notranslate nohighlight">\((1,1,0)\)</span>) and the generated systems on
+<span class="math notranslate nohighlight">\((1,1,0)\)</span>, <span class="math notranslate nohighlight">\((1,0,1)\)</span> and <span class="math notranslate nohighlight">\((0,1,1)\)</span> have
+<span class="math notranslate nohighlight">\(\mathbf{s}\cdot\mathbf{n} = 0.816\)</span>, so their Schmid vector has a non-zero
+trace and the “slip” changes the volume. With <code class="docutils literal notranslate"><span class="pre">plane1</span> <span class="pre">=</span> <span class="pre">[1,</span> <span class="pre">-1,</span> <span class="pre">0]</span></code> the
+system <span class="math notranslate nohighlight">\([1,1,1](1,\bar{1},0)\)</span> appears twice. The three sets of
+<code class="docutils literal notranslate"><span class="pre">oriented_shear.pro</span></code> give 6 + 1 + 1 = 8 systems, of which five have
+<span class="math notranslate nohighlight">\(\mathbf{s}\cdot\mathbf{n} \neq 0\)</span>. For a correct system, give a direction
+in the plane and a normal that is not of the form <span class="math notranslate nohighlight">\((\pm a, \pm a, 0)\)</span>, for
+example <code class="docutils literal notranslate"><span class="pre">plane1</span> <span class="pre">=</span> <span class="pre">[1.0,</span> <span class="pre">1.0,</span> <span class="pre">1.0];</span> <span class="pre">dir1</span> <span class="pre">=</span> <span class="pre">[1.0,</span> <span class="pre">-1.0,</span> <span class="pre">0.0];</span></code>.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Components returned</p></th>
+<th class="head"><p>Output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3: 11, 22, 12 (plane strain)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">GammaTotal</span></code>, <code class="docutils literal notranslate"><span class="pre">Gamma1</span></code>, <code class="docutils literal notranslate"><span class="pre">Tau1</span></code>, …</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>6: 11, 22, 33, 23, 13, 12</p></td>
+<td><p>the same</p></td>
+</tr>
+</tbody>
+</table>
+<p>The output always contains the six stress components of the 3D stress,
+<code class="docutils literal notranslate"><span class="pre">GammaTotal</span></code> (the sum over all systems and increments of
+<span class="math notranslate nohighlight">\(|\Delta\gamma^\alpha|\)</span>), and for the first five slip systems the slip
+<span class="math notranslate nohighlight">\(\gamma^\alpha\)</span> (<code class="docutils literal notranslate"><span class="pre">Gamma&lt;i&gt;</span></code>, with sign) and the resolved shear stress
+<span class="math notranslate nohighlight">\(\tau^\alpha\)</span> (<code class="docutils literal notranslate"><span class="pre">Tau&lt;i&gt;</span></code>). With <a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>
+these are averaged to the nodes.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Elements: the model needs the strain increment <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>, which
+<a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a> provides in
+2D and 3D. <a class="reference internal" href="../elements/finitestraincontinuum.html"><span class="std std-doc">FiniteStrainContinuum</span></a>
+and <a class="reference internal" href="../elements/smallstrainaxisym.html"><span class="std std-doc">SmallStrainAxiSym</span></a> do not set it, so
+the model would see a zero increment.</p></li>
+<li><p>Solver: <span class="math notranslate nohighlight">\(\Delta t\)</span> is <code class="docutils literal notranslate"><span class="pre">dtime</span></code> of the solver status. Solvers that do not set
+it leave <span class="math notranslate nohighlight">\(\Delta t = 0\)</span>, and then there is no slip.</p></li>
+<li><p>Elastic data: either all three of <code class="docutils literal notranslate"><span class="pre">c11</span></code>, <code class="docutils literal notranslate"><span class="pre">c12</span></code>, <code class="docutils literal notranslate"><span class="pre">c44</span></code> or <code class="docutils literal notranslate"><span class="pre">E</span></code> and <code class="docutils literal notranslate"><span class="pre">nu</span></code>.
+When only one or two cubic constants are given, the model uses <code class="docutils literal notranslate"><span class="pre">E</span></code> and
+<code class="docutils literal notranslate"><span class="pre">nu</span></code> and stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> when these are missing.</p></li>
+<li><p>Hardening: <span class="math notranslate nohighlight">\(\tau_s &gt; \tau_0\)</span>; for <span class="math notranslate nohighlight">\(\tau_s &lt; \tau_0\)</span> and a non-integer <code class="docutils literal notranslate"><span class="pre">a</span></code>
+the hardening modulus is NaN.</p></li>
+<li><p>Orientation: <code class="docutils literal notranslate"><span class="pre">orient1_local</span></code> and <code class="docutils literal notranslate"><span class="pre">orient1_global</span></code> must not be parallel to
+the corresponding second vector (default <span class="math notranslate nohighlight">\([0, 1, 0]\)</span>); otherwise the basis
+contains NaN.</p></li>
+<li><p>Slip system sets: <code class="docutils literal notranslate"><span class="pre">nsets</span></code> from 1 to 3; a fourth or higher set repeats the
+third.</p></li>
+<li><p>Only small strains and rotations; the crystal axes do not rotate with the
+material.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;Crystal&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">c11</span></code>, <code class="docutils literal notranslate"><span class="pre">c12</span></code>, <code class="docutils literal notranslate"><span class="pre">c44</span></code></p></td>
+<td><p>Cubic elastic constants in crystal axes.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; used only when all three are given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></td>
+<td><p>Young’s modulus of the isotropic fallback.</p></td>
+<td><p>Float</p></td>
+<td><p>Required when the cubic constants are not all given.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>Poisson’s ratio of the isotropic fallback.</p></td>
+<td><p>Float</p></td>
+<td><p>Required when the cubic constants are not all given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nsets</span></code></p></td>
+<td><p>Number of slip system sets.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 1; 1 to 3.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plane1</span></code>, <code class="docutils literal notranslate"><span class="pre">dir1</span></code></p></td>
+<td><p>Slip plane normal and slip direction of set 1, in crystal axes.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">1,</span> <span class="pre">0]</span></code> and <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">1,</span> <span class="pre">1]</span></code>; see <a class="reference internal" href="#crystal-slip-systems">Slip systems</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plane2</span></code>, <code class="docutils literal notranslate"><span class="pre">dir2</span></code></p></td>
+<td><p>The same for set 2.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">0,</span> <span class="pre">1]</span></code> and <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">1,</span> <span class="pre">1]</span></code>; used when <code class="docutils literal notranslate"><span class="pre">nsets</span></code> ≥ 2.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plane3</span></code>, <code class="docutils literal notranslate"><span class="pre">dir3</span></code></p></td>
+<td><p>The same for set 3.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1,</span> <span class="pre">1]</span></code> and <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">1,</span> <span class="pre">1]</span></code>; used when <code class="docutils literal notranslate"><span class="pre">nsets</span></code> = 3.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">orient1_local</span></code>, <code class="docutils literal notranslate"><span class="pre">orient1_global</span></code></p></td>
+<td><p>First orientation vector in crystal and in global axes.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; both needed; without them the crystal axes are the global axes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">orient2_local</span></code>, <code class="docutils literal notranslate"><span class="pre">orient2_global</span></code></p></td>
+<td><p>Second orientation vector in crystal and in global axes.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; both needed; default <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1,</span> <span class="pre">0]</span></code> for both. Read only when the first pair is given.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gamma0</span></code></p></td>
+<td><p>Reference slip rate <span class="math notranslate nohighlight">\(\dot{\gamma}_0\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 0.001; in 1/time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">m</span></code></p></td>
+<td><p>Rate exponent <span class="math notranslate nohighlight">\(m\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 20.0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tau0</span></code></p></td>
+<td><p>Initial slip resistance <span class="math notranslate nohighlight">\(\tau_0\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">h0</span></code></p></td>
+<td><p>Hardening parameter <span class="math notranslate nohighlight">\(h_0\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">taus</span></code></p></td>
+<td><p>Parameter <span class="math notranslate nohighlight">\(\tau_s\)</span> of the hardening modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.5; must exceed <code class="docutils literal notranslate"><span class="pre">tau0</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a</span></code></p></td>
+<td><p>Exponent <span class="math notranslate nohighlight">\(a\)</span> of the hardening modulus.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 2.0.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qab</span></code></p></td>
+<td><p>Latent-hardening ratio <span class="math notranslate nohighlight">\(q\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.4.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Integration parameter <span class="math notranslate nohighlight">\(\theta\)</span>; <code class="docutils literal notranslate"><span class="pre">0</span></code> selects the explicit update.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 0.5.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxiter</span></code></p></td>
+<td><p>Maximum number of local Newton iterations.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default 20; no effect, see <a class="reference internal" href="#crystal-stress-update">Stress update and tangent</a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tol</span></code></p></td>
+<td><p>Tolerance of the local iteration, also used for the elastic/plastic switch of the tangent.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default 1.0e-6.</p></td>
+</tr>
+</tbody>
+</table>
+<p>All quantities in consistent units. The model reads no other keys; the key
+<code class="docutils literal notranslate"><span class="pre">nlgeom</span></code> that appears in two example files is not used.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density, read by the element.</p></td>
+<td><p>Float</p></td>
+<td><p>Required only for analyses that need the mass matrix.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<span id="crystal-examples"></span><h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>The three input files in <code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/</span></code> use a
+<code class="docutils literal notranslate"><span class="pre">SmallStrainContinuum</span></code> element group with a 2D mesh. None of them runs as
+it is:</p>
+<ul class="simple">
+<li><p>the mesh files give external forces as <code class="docutils literal notranslate"><span class="pre">u[2]</span> <span class="pre">=</span> <span class="pre">0.0</span> <span class="pre">1.0;</span></code>, which the mesh
+reader cannot evaluate (<code class="docutils literal notranslate"><span class="pre">SyntaxError</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simple_tension.pro</span></code> and <code class="docutils literal notranslate"><span class="pre">oriented_shear.pro</span></code> have comments after the
+values (<code class="docutils literal notranslate"><span class="pre">c11</span> <span class="pre">=</span> <span class="pre">168.0e3;</span>&#160;&#160; <span class="pre">#</span> <span class="pre">MPa</span></code>). PyFEM removes only lines that <em>start</em>
+with <code class="docutils literal notranslate"><span class="pre">#</span></code>, so the comment is glued to the next key (<code class="docutils literal notranslate"><span class="pre">#MPac12</span></code>), and
+<code class="docutils literal notranslate"><span class="pre">c12</span></code>, <code class="docutils literal notranslate"><span class="pre">c44</span></code> and most of the other keys are lost; the model then looks
+for <code class="docutils literal notranslate"><span class="pre">E</span></code> and stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></li>
+</ul>
+<p>With these two problems fixed in a copy, the analyses stall as described
+under <a class="reference internal" href="#crystal-stress-update">Stress update and tangent</a>.</p>
+<section id="example-1-one-element-isotropic-elasticity">
+<h3>Example 1: one element, isotropic elasticity<a class="headerlink" href="#example-1-one-element-isotropic-elasticity" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/460082888b88851faaceb1a4a18b9757/minimal_single_slip.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/minimal_single_slip.pro</span></code></span></a>,
+one four-node element with isotropic elasticity and one slip system set
+(which gives six systems, see <a class="reference internal" href="#crystal-slip-systems">Slip systems</a>):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ContElem =
+{
+  type = &quot;SmallStrainContinuum&quot;;
+
+  material =
+  {
+    type = &quot;Crystal&quot;;
+
+    # Isotropic elastic fallback to keep the example compact.
+    E  = 70000.0;
+    nu = 0.33;
+
+    # One slip-system set.
+    nsets = 1;
+    plane1 = [1.0, 1.0, 0.0];
+    dir1   = [1.0, 1.0, 1.0];
+
+    # Identity crystal orientation.
+    orient1_local  = [1.0, 0.0, 0.0];
+    orient1_global = [1.0, 0.0, 0.0];
+    orient2_local  = [0.0, 1.0, 0.0];
+    orient2_global = [0.0, 1.0, 0.0];
+
+    # Rate-dependent slip law.
+    gamma0 = 0.001;
+    m      = 20.0;
+
+    # Hardening parameters.
+    tau0 = 25.0;
+    h0   = 150.0;
+    taus = 120.0;
+    a    = 2.0;
+    qab  = 1.0;
+
+    theta   = 0.5;
+    maxiter = 20;
+    tol     = 1.0e-6;
+  };
+};
+
+solver =
+{
+  type = &quot;NonlinearSolver&quot;;
+  maxCycle = 20;
+  dtime    = 0.1;
+};
+</pre></div>
+</div>
+<p>The group name <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> matches the element line
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">'ContElem'</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">3</span> <span class="pre">4</span> <span class="pre">;</span></code> of the mesh file <code class="docutils literal notranslate"><span class="pre">minimal_single_slip.dat</span></code>. The
+<code class="docutils literal notranslate"><span class="pre">dtime</span></code> of the solver is the time increment <span class="math notranslate nohighlight">\(\Delta t\)</span> of the slip law.</p>
+</section>
+<section id="example-2-cubic-crystal-rotated-three-slip-system-sets">
+<h3>Example 2: cubic crystal, rotated, three slip system sets<a class="headerlink" href="#example-2-cubic-crystal-rotated-three-slip-system-sets" title="Link to this heading"></a></h3>
+<p>From
+<a class="reference download internal" download="" href="../_downloads/8f2d4d85bdb0add6312fb0eddd74d8e5/oriented_shear.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/oriented_shear.pro</span></code></span></a>,
+a cubic crystal rotated by 45° about the <span class="math notranslate nohighlight">\(z\)</span>-axis, with three slip system
+sets. The block is shown as it is in the file; remove the comments after the
+values before running it:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  material =
+  {
+    type = &quot;Crystal&quot;;
+
+    # Elastic properties (cubic crystal - copper)
+    c11 = 168.0e3;   # MPa
+    c12 = 121.0e3;   # MPa
+    c44 = 75.0e3;    # MPa
+
+    # Multiple slip system sets
+    nsets = 3;
+
+    # Set 1: {110}&lt;111&gt; slip
+    plane1 = [1.0, 1.0, 0.0];
+    dir1   = [1.0, 1.0, 1.0];
+
+    # Set 2: {110}&lt;111&gt; slip (different variant)
+    plane2 = [1.0, 0.0, 1.0];
+    dir2   = [1.0, 1.0, 1.0];
+
+    # Set 3: {110}&lt;111&gt; slip (different variant)
+    plane3 = [0.0, 1.0, 1.0];
+    dir3   = [1.0, 1.0, 1.0];
+
+    # Crystal orientation (45-degree rotation about z-axis)
+    # This will align the slip systems favorably for shear
+    orient1_local  = [1.0, 0.0, 0.0];
+    orient1_global = [0.707, 0.707, 0.0];  # cos(45°), sin(45°), 0
+    orient2_local  = [0.0, 1.0, 0.0];
+    orient2_global = [-0.707, 0.707, 0.0]; # -sin(45°), cos(45°), 0
+
+    # Viscoplasticity parameters
+    gamma0 = 0.001;   # Reference shear strain rate (1/s)
+    m      = 30.0;    # Higher rate sensitivity
+
+    # Hardening parameters (copper)
+    tau0 = 60.0;      # Initial CRSS (MPa)
+    h0   = 200.0;     # Initial hardening modulus (MPa)
+    taus = 180.0;     # Saturation stress (MPa)
+    a    = 2.0;       # Hardening exponent
+    qab  = 1.4;       # Latent hardening ratio
+
+    # Integration parameters
+    theta   = 0.5;
+    nlgeom  = false;
+    maxiter = 25;
+    tol     = 1.0e-6;
+  };
+</pre></div>
+</div>
+<p>The orientation vectors give the rotation
+<span class="math notranslate nohighlight">\(\mathbf{R} = \mathbf{R}_z(45°)\)</span>; the code normalises them, so <code class="docutils literal notranslate"><span class="pre">0.707</span></code> is
+accurate enough. Contrary to the comments, the three sets are not
+<span class="math notranslate nohighlight">\(\{110\}\langle 111\rangle\)</span> systems: the slip direction <span class="math notranslate nohighlight">\([1,1,1]\)</span> does not
+lie in the planes <span class="math notranslate nohighlight">\((1,1,0)\)</span>, <span class="math notranslate nohighlight">\((1,0,1)\)</span> and <span class="math notranslate nohighlight">\((0,1,1)\)</span>. The <code class="docutils literal notranslate"><span class="pre">gamma</span></code> column of
+the <code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code> in this file uses <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;material&quot;</span></code>, which <code class="docutils literal notranslate"><span class="pre">GraphWriter</span></code>
+does not know, so it writes zeros.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Uniaxial tension of a cubic crystal on a 2 × 2 mesh:
+<a class="reference download internal" download="" href="../_downloads/717009a8d8f82e3d8873a880062f16e7/simple_tension.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/simple_tension.pro</span></code></span></a>.</p></li>
+<li><p>An overview of the three files:
+<code class="docutils literal notranslate"><span class="pre">examples/materials/crystal/README.md</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="developer-notes">
+<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<section id="source-and-classes">
+<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Source: <code class="docutils literal notranslate"><span class="pre">pyfem/materials/Crystal.py</span></code>, class
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.Crystal.Crystal</span></code>, derived from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">pyfem.materials.BaseMaterial.BaseMaterial</span></code>.</p></li>
+<li><p>Helpers: <code class="docutils literal notranslate"><span class="pre">transform2To3</span></code> and <code class="docutils literal notranslate"><span class="pre">transform3To2</span></code> in
+<code class="docutils literal notranslate"><span class="pre">pyfem/materials/MatUtils.py</span></code> (2D ↔ 3D Voigt vectors and matrices).</p></li>
+</ul>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code></p></td>
+<td><p>Sets the defaults of <code class="docutils literal notranslate"><span class="pre">theta</span></code>, <code class="docutils literal notranslate"><span class="pre">nlgeom</span></code>, <code class="docutils literal notranslate"><span class="pre">maxiter</span></code>, <code class="docutils literal notranslate"><span class="pre">tol</span></code> before <code class="docutils literal notranslate"><span class="pre">BaseMaterial.__init__</span></code>; reads the other parameters with <code class="docutils literal notranslate"><span class="pre">getattr(props,</span> <span class="pre">...,</span> <span class="pre">default)</span></code> after it; builds <code class="docutils literal notranslate"><span class="pre">self.D</span></code>, <code class="docutils literal notranslate"><span class="pre">self.R</span></code>, the slip systems and the output labels.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_setupElasticProperties</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">self.Dlocal</span></code> (cubic or isotropic).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_setupCrystalOrientation</span></code>, <code class="docutils literal notranslate"><span class="pre">_computeRotationMatrix</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">self.R</span></code>; calls <code class="docutils literal notranslate"><span class="pre">_transformElasticMatrix</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_getVoigtTransformation</span></code>, <code class="docutils literal notranslate"><span class="pre">_transformElasticMatrix</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{T}\)</span> and <code class="docutils literal notranslate"><span class="pre">self.D</span></code> <span class="math notranslate nohighlight">\(= \mathbf{T}\mathbf{D}_{\mathrm{c}}\mathbf{T}^{\mathrm{T}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_setupSlipSystems</span></code>, <code class="docutils literal notranslate"><span class="pre">_generateSlipSystems</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">self.slipSystems</span></code> (list of <code class="docutils literal notranslate"><span class="pre">(s,</span> <span class="pre">n)</span></code> in global axes), <code class="docutils literal notranslate"><span class="pre">self.nslip</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_computeSchmidFactors</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">self.schmid</span></code> (<span class="math notranslate nohighlight">\(6 \times n_{\mathrm{slip}}\)</span>, the <span class="math notranslate nohighlight">\(\mathbf{P}^\alpha\)</span>) and <code class="docutils literal notranslate"><span class="pre">self.spin</span></code> (skew part of <span class="math notranslate nohighlight">\(\mathbf{s}\otimes\mathbf{n}\)</span>, not used).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">getStress()</span></code></p></td>
+<td><p>Stress update and tangent; returns 3 or 6 components.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_computeSlipRates</span></code>, <code class="docutils literal notranslate"><span class="pre">_computeHardeningMatrix</span></code></p></td>
+<td><p>Power law; the constant matrix <span class="math notranslate nohighlight">\(\mathbf{H}\)</span> (the argument <code class="docutils literal notranslate"><span class="pre">gamma_cum</span></code> is not used).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_implicitIntegration</span></code>, <code class="docutils literal notranslate"><span class="pre">_explicitIntegration</span></code></p></td>
+<td><p>The two branches of the update.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_computeJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">_computeTangent</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{J}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{D}_{\mathrm{t}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_storeOutput</span></code></p></td>
+<td><p>Fills <code class="docutils literal notranslate"><span class="pre">self.outData</span></code> (sets the array directly, not through <code class="docutils literal notranslate"><span class="pre">storeOutputs</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="history-variables">
+<h3>History variables<a class="headerlink" href="#history-variables" title="Link to this heading"></a></h3>
+<p>Set in <code class="docutils literal notranslate"><span class="pre">_initializeHistory</span></code> and committed once in the constructor:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Initial value</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stress</span></code></p></td>
+<td><p>6</p></td>
+<td><p>zeros</p></td>
+<td><p>Stress (3D Voigt), the base of the incremental update.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tau_c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nslip</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tau0</span></code></p></td>
+<td><p>Slip resistance <span class="math notranslate nohighlight">\(\tau_c^\alpha\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gamma</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nslip</span></code></p></td>
+<td><p>zeros</p></td>
+<td><p>Slip <span class="math notranslate nohighlight">\(\gamma^\alpha\)</span>, with sign.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tau</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nslip</span></code></p></td>
+<td><p>zeros</p></td>
+<td><p>Resolved shear stress <span class="math notranslate nohighlight">\(\tau^\alpha\)</span> (output only).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gamma_cum</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nslip</span></code></p></td>
+<td><p>zeros</p></td>
+<td><p>Accumulated $\sum</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gamma_total</span></code></p></td>
+<td><p>scalar</p></td>
+<td><p>0.0</p></td>
+<td><p>Sum of <code class="docutils literal notranslate"><span class="pre">gamma_cum</span></code> over the systems (<code class="docutils literal notranslate"><span class="pre">GammaTotal</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="deformation-object">
+<h3>Deformation object<a class="headerlink" href="#deformation-object" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">getStress</span></code> uses only <code class="docutils literal notranslate"><span class="pre">kinematics.dstrain</span></code> (3 or 6 components; any other
+length is treated as 3). It reads <span class="math notranslate nohighlight">\(\Delta t\)</span> from <code class="docutils literal notranslate"><span class="pre">self.solverStat.dtime</span></code>,
+the solver status that the element set passes to the material. The model
+does not set <code class="docutils literal notranslate"><span class="pre">kinematics.g</span></code> or <code class="docutils literal notranslate"><span class="pre">kinematics.dgdstrain</span></code>, so it adds no
+dissipation.</p>
+</section>
+<section id="pitfalls-and-how-to-repair-the-model">
+<h3>Pitfalls and how to repair the model<a class="headerlink" href="#pitfalls-and-how-to-repair-the-model" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">_implicitIntegration</span></code>, the stress must be consistent with the initial
+guess of <span class="math notranslate nohighlight">\(\Delta\gamma\)</span>: either start from <span class="math notranslate nohighlight">\(\Delta\gamma = 0\)</span>, or start
+from <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{trial}} -
+\mathbf{D}\mathbf{P}\Delta\boldsymbol{\gamma}\)</span> with the matching
+<span class="math notranslate nohighlight">\(\tau_c\)</span>. The <span class="math notranslate nohighlight">\((1-\theta)\)</span> term should use the rates at the start of the
+increment, not at the trial stress.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_computeTangent</span></code> should use the Jacobian of the converged local problem
+of the branch that was used; for <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">=</span> <span class="pre">0</span></code> the expression
+<span class="math notranslate nohighlight">\(\mathbf{D} - \mathbf{D}\mathbf{P}\mathbf{J}^{-1}\mathbf{P}^{\mathrm{T}}\mathbf{D}\)</span>
+with <span class="math notranslate nohighlight">\(\mathbf{J} = \mathbf{I}\)</span> is not a tangent. Check a change with a
+finite-difference derivative of <code class="docutils literal notranslate"><span class="pre">getStress</span></code> with respect to <code class="docutils literal notranslate"><span class="pre">dstrain</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_generateSlipSystems</span></code> should generate the symmetry-equivalent systems of
+the given system and check <span class="math notranslate nohighlight">\(\mathbf{s}\cdot\mathbf{n} = 0\)</span>; the hardening
+modulus should depend on <span class="math notranslate nohighlight">\(\tau_c^\alpha\)</span> (or on the accumulated slip) to
+give saturation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nlgeom</span></code> is set but not used; <code class="docutils literal notranslate"><span class="pre">self.spin</span></code> is computed but not used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MaterialManager</span></code> creates one <code class="docutils literal notranslate"><span class="pre">Crystal</span></code> object per integration point, and
+each builds its own slip systems and <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">developing material models</span></a> for the
+general procedure.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="ViscoPlasticity.html"><span class="std std-doc">ViscoPlasticity</span></a>: isotropic rate-dependent
+plasticity.</p></li>
+<li><p><a class="reference internal" href="isotropichardeningplasticity.html"><span class="std std-doc">IsotropicHardeningPlasticity</span></a> and
+<a class="reference internal" href="isokinematichardening.html"><span class="std std-doc">IsotropicKinematicHardening</span></a>.</p></li>
+<li><p><a class="reference internal" href="../elements/smallstraincontinuum.html"><span class="std std-doc">SmallStrainContinuum</span></a>: the element
+to use with this model.</p></li>
+<li><p><a class="reference internal" href="../solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a>: sets <code class="docutils literal notranslate"><span class="pre">dtime</span></code>.</p></li>
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Materials overview</span></a>.</p></li>
+<li><p><a class="reference internal" href="../develop/materials_dev.html"><span class="std std-doc">Developing material models</span></a>.</p></li>
+</ul>
+<section id="textbook">
+<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Section 7.2, pp. 223–239: flow theory of plasticity.</p></li>
+<li><p>Section 7.3, pp. 239–249: integration of the stress-strain relation.</p></li>
+<li><p>Section 7.4, pp. 249–252: tangent stiffness operators.</p></li>
+<li><p>Section 8.3, pp. 289–303: visco-plasticity.</p></li>
+</ul>
+</section>
+<section id="literature">
+<span id="crystal-references"></span><h3>Literature<a class="headerlink" href="#literature" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>D. Peirce, C.F. Shih and A. Needleman, A tangent modulus method for rate
+dependent solids, <em>Computers &amp; Structures</em> 18 (1984) 875–887. Named in the
+module docstring as the basis of the formulation.</p></li>
+<li><p>The module docstring also names the hardening law of Bassani and Wu with
+corrections by Kysar (1997); the implemented hardening is not that law
+(see <a class="reference internal" href="#crystal-slip-rate-and-hardening">Slip rate and hardening</a>).</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="overview.html" class="btn btn-neutral float-left" title="Materials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="hookeslaw.html" class="btn btn-neutral float-right" title="HookesLaw" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
