@@ -143,15 +143,22 @@ copy_html() {   # $1 = target directory
 # 4. (Re)generate the landing page listing Latest and every release
 #------------------------------------------------------------------------------
 write_index() {
-  local latest_commit="" latest_date="" latest_note v releases
-  if [[ -f "${DEST}/latest/.commit" ]]; then
-    read -r latest_commit latest_date < "${DEST}/latest/.commit"
-    latest_note="main branch, commit <code>${latest_commit}</code>, ${latest_date}"
-  else
-    latest_note="main branch"
-  fi
+  local repo_url="https://github.com/jjcremmers/PyFEM" v commit date releases
   mapfile -t releases < <(find "${DEST}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
                            | grep -E '^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$' | sort -rV)
+
+  # stamp <dir> <tag>: sets commit and date from <dir>/.commit; for a release
+  # published before .commit was written, falls back to the date of its tag.
+  stamp() {
+    commit="" date=""
+    if [[ -f "$1/.commit" ]]; then
+      read -r commit date < "$1/.commit"
+    elif [[ -n "$2" ]]; then
+      date="$(git -C "${ROOT_DIR}" for-each-ref --format='%(creatordate:short)' \
+                "refs/tags/$2" 2>/dev/null || true)"
+    fi
+  }
+
   {
     cat <<'HTML'
 <!DOCTYPE html>
@@ -162,38 +169,80 @@ write_index() {
 <title>PyFEM Documentation</title>
 <link rel="icon" href="latest/_static/pyfem.ico">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto;
-         padding: 0 1rem; line-height: 1.5; }
-  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; }
-  li { margin: .3rem 0; } code { font-size: .95em; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 46rem;
+         margin: 2.5rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+  a { color: #0a6ebd; } a:visited { color: #5b3a8c; }
+  .logo { display: block; width: 260px; max-width: 70%; height: auto; margin: 0 0 1rem; }
+  h1 { font-size: 1.6rem; margin: .5rem 0; }
+  h2 { font-size: 1.2rem; margin-top: 2.2rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+  .date { font-weight: normal; color: #666; font-size: .9rem; margin-left: .4rem; }
+  .card { border: 1px solid #ddd; border-radius: 6px; padding: .8rem 1rem; margin: 1rem 0; }
+  .card p { margin: .3rem 0; }
+  .card.latest { border-left: 4px solid #0088f0; }
+  pre { background: #f5f5f5; border-radius: 4px; padding: .5rem .7rem; margin: .5rem 0 0; overflow-x: auto; }
+  pre code { user-select: all; font-size: .88rem; }
   .muted { color: #666; font-size: .9rem; }
-  .logo { height: 4rem; }
+  .book { display: flex; gap: 1rem; align-items: flex-start; }
+  .book img { width: 90px; height: auto; border-radius: 2px; box-shadow: 1px 1px 5px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
-<p><img class="logo" src="latest/_static/pyfem_logo.png" alt="PyFEM logo"></p>
+<img class="logo" src="latest/_static/pyfem_logo.png" alt="PyFEM">
 <h1>PyFEM Documentation</h1>
-<p>PyFEM is the open-source finite element code that accompanies the book
-<em>Non-Linear Finite Element Analysis of Solids and Structures</em>
-(R. de Borst, M.A. Crisfield, J.J.C. Remmers and C.V. Verhoosel, Wiley, 2012).
-The manual covers installation, the input files, every element, material,
-solver and output module, and the implementation of each of them.</p>
-<h2>Manuals</h2>
-<ul>
 HTML
-    echo "<li><a href=\"latest/\">Latest</a> <span class=\"muted\">(${latest_note})</span></li>"
-    for v in "${releases[@]}"; do
-      echo "<li><a href=\"${v}/\">${v}</a></li>"
-    done
     cat <<HTML
-</ul>
-<h2>Links</h2>
-<ul>
-<li><a href="https://github.com/jjcremmers/PyFEM">Source code on GitHub</a></li>
-<li><a href="https://github.com/jjcremmers/PyFEM/releases">Releases</a></li>
-<li><a href="https://jjcremmers.github.io/software/pyfem/">PyFEM project page</a></li>
-</ul>
-<p class="muted">Updated ${TODAY}.</p>
+<p>PyFEM is an open-source finite element code in Python for teaching, research
+and prototyping in computational solid mechanics. Each manual below covers
+installation, the input files, every element, material, solver and output
+module, and how each of them is implemented. The source code is on GitHub at
+<a href="${repo_url}">${repo_url#https://}</a>.</p>
+
+<h2>Latest version</h2>
+HTML
+    stamp "${DEST}/latest" ""
+    echo '<div class="card latest">'
+    echo "<h3>PyFEM latest${date:+ <span class=\"date\">updated ${date}</span>}</h3>"
+    if [[ -n "${commit}" ]]; then
+      echo "<p class=\"muted\">The main branch at commit <a href=\"${repo_url}/commit/${commit}\"><code>${commit}</code></a>; updated on every push to main.</p>"
+    else
+      echo '<p class="muted">The main branch; updated on every push to main.</p>'
+    fi
+    echo "<p><a href=\"latest/\">Manual</a> &middot; <a href=\"${repo_url}/tree/main\">Browse on GitHub</a></p>"
+    echo "<pre><code>git clone ${repo_url}.git</code></pre>"
+    echo '</div>'
+
+    echo '<h2>Releases</h2>'
+    if ((${#releases[@]} == 0)); then
+      echo '<p class="muted">No releases yet.</p>'
+    else
+      echo '<p class="muted">Each release keeps its own manual, matching the code of its tag.</p>'
+      for v in "${releases[@]}"; do
+        stamp "${DEST}/${v}" "${v}"
+        echo '<div class="card">'
+        echo "<h3>PyFEM ${v}${date:+ <span class=\"date\">released ${date}</span>}</h3>"
+        echo "<p><a href=\"${v}/\">Manual</a> &middot; <a href=\"${repo_url}/tree/${v}\">Browse on GitHub</a> &middot; <a href=\"${repo_url}/archive/refs/tags/${v}.zip\">Download (zip)</a></p>"
+        echo "<pre><code>git clone -b ${v} ${repo_url}.git</code></pre>"
+        echo '</div>'
+      done
+    fi
+
+    echo '<h2>About the book</h2>'
+    echo '<div class="card book">'
+    if [[ -f "${DEST}/latest/_images/cover.jpg" ]]; then
+      echo '<img src="latest/_images/cover.jpg" alt="Cover of Non-Linear Finite Element Analysis of Solids and Structures">'
+    fi
+    cat <<HTML
+<div>
+<p>PyFEM accompanies the textbook</p>
+<p><strong><a href="https://www.wiley.com/en-us/Nonlinear+Finite+Element+Analysis+of+Solids+and+Structures%2C+2nd+Edition-p-9780470666449">Non-Linear Finite Element Analysis of Solids and Structures</a></strong><br>
+R. de Borst, M.A. Crisfield, J.J.C. Remmers and C.V. Verhoosel<br>
+John Wiley &amp; Sons, 2nd edition, 2012 &middot; ISBN 978-0-470-66644-9</p>
+<p class="muted">The book gives the theory; PyFEM implements its methods and examples.</p>
+</div>
+</div>
+
+<p class="muted">More about PyFEM on the <a href="https://jjcremmers.github.io/software/pyfem/">project page</a>. Page updated ${TODAY}.</p>
 </body>
 </html>
 HTML
@@ -219,6 +268,7 @@ publish_tree() {
   if [[ "${MODE}" == release ]]; then
     info "Publishing the manual to ${PAGES_SUBDIR}/${VERSION}/"
     copy_html "${DEST}/${VERSION}"
+    echo "${COMMIT} ${TODAY}" > "${DEST}/${VERSION}/.commit"
   else
     info "Publishing the manual to ${PAGES_SUBDIR}/latest/"
     copy_html "${DEST}/latest"
