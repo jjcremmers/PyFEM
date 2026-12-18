@@ -6,14 +6,14 @@ R. de Borst, M.A. Crisfield, J.J.C. Remmers and C.V. Verhoosel
 [Non-Linear Finite Element Analysis of Solids and Structures](https://www.wiley.com/en-us/Nonlinear+Finite+Element+Analysis+of+Solids+and+Structures%2C+2nd+Edition-p-9780470666449)  
 John Wiley and Sons, 2012, ISBN 978-0470666449
 
-```{image} ../img/cover-eps-converted-to.pdf
+```{image} ../img/cover.jpg
 :alt: Cover of Non-Linear Finite Element Analysis of Solids and Structures
 :width: 200px
 ```
 
 <div style="display: flex; align-items: center; justify-content: center; gap: 100px; margin-bottom: 1em;">
-  <a href="_static/book_page.png" target="_blank">
-    <img src="_static/book_page.png" alt="Sample book page - Click to enlarge" style="width:200px; box-shadow: 2px 2px 8px rgba(0,0,0,0.18); display:inline-block; vertical-align:middle;"/>
+  <a href="../_static/book_page.png" target="_blank">
+    <img src="../_static/book_page.png" alt="Sample book page - Click to enlarge" style="width:200px; box-shadow: 2px 2px 8px rgba(0,0,0,0.18); display:inline-block; vertical-align:middle;"/>
   </a>
 </div>
 

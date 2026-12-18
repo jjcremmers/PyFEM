@@ -10,7 +10,7 @@ implementations and examples of the methods discussed there.
 ```{rubric} About the book
 ```
 
-```{image} img/cover-eps-converted-to.pdf
+```{image} img/cover.jpg
 :alt: Cover of Non-Linear Finite Element Analysis of Solids and Structures
 :width: 200px
 ```
