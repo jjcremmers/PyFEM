@@ -25,7 +25,7 @@
 #   - tags the pushed commit with <version> and pushes the tag;
 #   - publishes the manual of the release permanently at
 #     https://jjcremmers.github.io/PyFEM/<version>/ and adds it to the
-#     landing page https://jjcremmers.github.io/PyFEM/.
+#     list of versions at https://jorisremmers.com/pyfem/versions/.
 #
 # So: run this script, commit (the staged files are included in the commit)
 # and push. A push that does not change .release only updates latest/.

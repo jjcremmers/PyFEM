@@ -217,11 +217,17 @@ The manual is published on GitHub Pages, from the branch `gh-pages`:
 | --- | --- | --- |
 | <https://jjcremmers.github.io/PyFEM/latest/> | manual of the newest commit on `main` | every push to `main` |
 | `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | the push that makes the release |
-| <https://jjcremmers.github.io/PyFEM/> | landing page with links to Latest and every release | both |
+| `https://jjcremmers.github.io/PyFEM/versions.json` | list of Latest and every release | both |
+
+The overview of all versions is a page of the website,
+<https://jorisremmers.com/pyfem/versions/> (`_pages/pyfem-versions.md` in the
+repository `jjcremmers.github.io`). It reads `versions.json`, so a new release
+appears there without a change to the website; only the book edition (1.0) is
+fixed in that page. <https://jjcremmers.github.io/PyFEM/> forwards to it.
 
 The workflow `.github/workflows/publish-docs.yml` does this with
 `tools/publish_docs.sh`, which builds the manual, copies it into `latest/` or
-`<version>/` of the `gh-pages` branch, regenerates the landing page, and
+`<version>/` of the `gh-pages` branch, regenerates `versions.json`, and
 commits and pushes the branch. The workflow `documentation.yml` only checks
 that the manual builds, also for pull requests.
 
