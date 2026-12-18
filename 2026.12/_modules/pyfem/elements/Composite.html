@@ -1,0 +1,569 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.Composite &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.Composite</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.Composite</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span><span class="n">ones</span><span class="p">,</span><span class="n">dot</span><span class="p">,</span><span class="n">transpose</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">inv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sin</span><span class="p">,</span><span class="n">cos</span><span class="p">,</span><span class="n">pi</span><span class="p">,</span><span class="n">sqrt</span><span class="p">,</span><span class="n">tan</span><span class="p">,</span><span class="n">atan</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TransverseIsotropic</span><span class="p">:</span>
+  
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"E1"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">E1</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E1</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E2</span>
+    <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"E"</span> <span class="p">):</span>
+      <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">E1</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">E1</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Please add E as a float or a list; E = (E1,E2)."</span><span class="p">)</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">E1</span>    <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">E2</span>    <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">E</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"nu12"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">nu12</span>  <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">nu12</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">nu12</span>  <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">nu</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"G12"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>   <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">G12</span>    
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E1</span><span class="o">/</span><span class="p">(</span><span class="mf">2.0</span><span class="o">*</span><span class="p">(</span><span class="mf">1.0</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"G13"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q44</span>   <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">G13</span>    
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q44</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"G23"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q55</span>   <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">G23</span>    
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q55</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>
+  
+    <span class="bp">self</span><span class="o">.</span><span class="n">nu21</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E2</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">E1</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">rho</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getQ">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getQ">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getQ</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s1">'Q'</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E1</span><span class="o">/</span><span class="p">(</span><span class="mf">1.</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nu21</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">E2</span><span class="o">/</span><span class="p">(</span><span class="mf">1.0</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nu21</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E2</span><span class="o">/</span><span class="p">(</span><span class="mf">1.</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nu21</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>
+  
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getU">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getU">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getU</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s1">'U'</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">getQ</span><span class="p">()</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="mf">3.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="mf">3.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mf">4.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="mf">4.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mf">6.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="mf">4.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getS">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getS">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getS</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">E1</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">nu12</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">E1</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">E2</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">G12</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+  
+<div class="viewcode-block" id="TransverseIsotropic.getV">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getV">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getV</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s1">'V'</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">getS</span><span class="p">()</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="mf">3.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="mf">3.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mf">6.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getQbar">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getQbar">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getQbar</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">theta</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s1">'U'</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">getU</span><span class="p">()</span>
+
+    <span class="n">Qbar</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="n">rad</span> <span class="o">=</span> <span class="n">theta</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mf">180.</span>
+
+    <span class="n">s2</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="mf">2.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">s4</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="mf">4.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+
+    <span class="n">c2</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="mf">2.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">c4</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="mf">4.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">c2</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Qbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">c2</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">s2</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">s4</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">s2</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">s4</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Qbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">Qbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">Qbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+
+    <span class="k">return</span> <span class="n">Qbar</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getQshearbar">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getQshearbar">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getQshearbar</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">theta</span> <span class="p">):</span>
+
+    <span class="n">Qshear</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="p">)</span>
+   
+    <span class="n">rad</span> <span class="o">=</span> <span class="n">theta</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mf">180.</span>
+
+    <span class="n">Qshear</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q44</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">Q55</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">Qshear</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q55</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">Q44</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">Qshear</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q55</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">Q44</span><span class="p">)</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">Qshear</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Qshear</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">Qshear</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="TransverseIsotropic.getSbar">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.TransverseIsotropic.getSbar">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getSbar</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">theta</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s1">'V'</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">getV</span><span class="p">()</span>
+
+    <span class="n">Sbar</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="n">rad</span> <span class="o">=</span> <span class="n">theta</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mf">180.</span>
+
+    <span class="n">s2</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="mf">2.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">s4</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="mf">4.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+
+    <span class="n">c2</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="mf">2.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+    <span class="n">c4</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="mf">4.</span><span class="o">*</span><span class="n">rad</span><span class="p">)</span>
+
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">c2</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Sbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">c2</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">s2</span><span class="o">+</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">s4</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">s2</span><span class="o">-</span><span class="mf">2.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">s4</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Sbar</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">Sbar</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">Sbar</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">-</span><span class="mf">4.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c4</span>
+
+    <span class="k">return</span> <span class="n">Sbar</span></div>
+</div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Layer">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Layer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Layer</span><span class="p">:</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
+   
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">mat</span>   <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">material</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">mat</span>   <span class="o">=</span> <span class="s2">"mat"</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"theta"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">theta</span>    
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">thick</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">thickness</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Laminate</span><span class="p">:</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span> 
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">materials</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">layers</span>    <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"layers"</span> <span class="p">):</span>
+
+      <span class="n">matNames</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">materials</span>
+      <span class="n">layNames</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">layers</span>
+
+      <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">matNames</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">TransverseIsotropic</span><span class="p">(</span> <span class="nb">getattr</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">name</span> <span class="p">)</span> <span class="p">)</span>
+
+      <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="n">layNames</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Layer</span><span class="p">(</span> <span class="nb">getattr</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">layer</span> <span class="p">)</span> <span class="p">)</span> <span class="p">)</span>
+        
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="s2">"mat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">TransverseIsotropic</span><span class="p">(</span> <span class="n">props</span><span class="o">.</span><span class="n">material</span> <span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Layer</span><span class="p">(</span> <span class="n">props</span> <span class="p">)</span> <span class="p">)</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">h</span>     <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">thick</span> <span class="o">=</span> <span class="mf">0.</span>
+    
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thick</span><span class="o">+</span><span class="n">layer</span><span class="o">.</span><span class="n">thick</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">thick</span> <span class="o">+=</span> <span class="n">layer</span><span class="o">.</span><span class="n">thick</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">h</span> <span class="o">+=</span> <span class="o">-</span><span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">thick</span><span class="o">*</span><span class="n">ones</span><span class="p">(</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">shearCorr</span> <span class="o">=</span> <span class="mf">5.0</span><span class="o">/</span><span class="mf">6.0</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"shearCorrection"</span> <span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">shearCorr</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">shearCorrection</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  </span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.layerCount">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.layerCount">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">layerCount</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+   
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getA">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getA">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getA</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">A</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span> <span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="n">name</span>  <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+      <span class="n">theta</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>
+      
+      <span class="bp">self</span><span class="o">.</span><span class="n">A</span> 	<span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQbar</span><span class="p">(</span> <span class="n">theta</span> <span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getB">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getB">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getB</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span> <span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="n">name</span>  <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+      <span class="n">theta</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">B</span> <span class="o">+=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQbar</span><span class="p">(</span> <span class="n">theta</span> <span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span></div>
+
+
+<div class="viewcode-block" id="Laminate.getD">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getD">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getD</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span> <span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="n">name</span>  <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+      <span class="n">theta</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">+=</span> <span class="mf">1.0</span><span class="o">/</span><span class="mf">3.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQbar</span><span class="p">(</span> <span class="n">theta</span> <span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">3</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getQbar">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getQbar">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getQbar</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">i</span> <span class="p">):</span>
+
+    <span class="n">name</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mat</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">theta</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQbar</span><span class="p">(</span> <span class="n">theta</span> <span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getQ">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getQ">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getQ</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">i</span> <span class="p">):</span>
+
+    <span class="n">name</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mat</span>
+
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQ</span><span class="p">()</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getAshear">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getAshear">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getAshear</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+  
+    <span class="bp">self</span><span class="o">.</span><span class="n">Ashear</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="p">)</span>
+    
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="n">name</span>  <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+      <span class="n">theta</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">Ashear</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shearCorr</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQshearbar</span><span class="p">(</span> <span class="n">theta</span> <span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ashear</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Laminate.getMassInertia">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.Laminate.getMassInertia">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getMassInertia</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="n">massInert</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+      <span class="n">name</span>  <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+
+      <span class="n">massInert</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">rho</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+      <span class="n">massInert</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">rho</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+      <span class="n">massInert</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1.</span><span class="o">/</span><span class="mf">3.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">rho</span><span class="o">*</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">3</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>
+    
+    <span class="k">return</span> <span class="n">massInert</span></div>
+</div>
+
+
+<span class="c1">#==============================================================================</span>
+<span class="c1">#  Utility functions</span>
+<span class="c1">#==============================================================================</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  stressTransformation </span>
+<span class="c1">#    Transforms stress from 12 coordinate system to xy coordinate system</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="stressTransformation">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Composite.html#pyfem.elements.Composite.stressTransformation">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">stressTransformation</span><span class="p">(</span> <span class="n">sigma</span> <span class="p">,</span> <span class="n">theta</span> <span class="p">):</span>
+
+  <span class="n">signew</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+
+  <span class="n">rad</span> <span class="o">=</span> <span class="n">theta</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mf">180.</span>
+
+  <span class="n">c</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span>
+  <span class="n">s</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">rad</span><span class="p">)</span>
+
+  <span class="n">signew</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">c</span><span class="o">*</span><span class="n">c</span> <span class="o">+</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">s</span><span class="o">*</span><span class="n">s</span> <span class="o">+</span> <span class="mf">2.</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c</span><span class="o">*</span><span class="n">s</span>
+  <span class="n">signew</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">s</span><span class="o">*</span><span class="n">s</span> <span class="o">+</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">c</span><span class="o">*</span><span class="n">c</span> <span class="o">-</span> <span class="mf">2.</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">c</span><span class="o">*</span><span class="n">s</span>
+  <span class="n">signew</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">)</span><span class="o">*</span><span class="n">c</span><span class="o">*</span><span class="n">s</span> <span class="o">+</span> <span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="p">(</span> <span class="n">c</span><span class="o">*</span><span class="n">c</span> <span class="o">-</span> <span class="n">s</span><span class="o">*</span><span class="n">s</span> <span class="p">)</span>
+   
+  <span class="k">return</span> <span class="n">signew</span></div>
+
+
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

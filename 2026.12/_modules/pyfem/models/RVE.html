@@ -1,0 +1,615 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.models.RVE &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.models.RVE</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.models.RVE</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">venv</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.models.BaseModel</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<div class="viewcode-block" id="RVE">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RVE</span><span class="p">(</span> <span class="n">BaseModel</span> <span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representative Volume Element (RVE) model for periodic boundary conditions.</span>
+
+<span class="sd">    This model implements periodic boundary conditions on a rectangular RVE by</span>
+<span class="sd">    constraining nodes on opposite boundaries (Left-Right, Top-Bottom) to maintain</span>
+<span class="sd">    periodic displacement fields under prescribed macroscopic strain.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dx : float</span>
+<span class="sd">        Width of the RVE (x-direction offset).</span>
+<span class="sd">    dy : float</span>
+<span class="sd">        Height of the RVE (y-direction offset).</span>
+<span class="sd">    crdsLeft, crdsRight : numpy.ndarray</span>
+<span class="sd">        Coordinates of left and right boundary nodes, sorted by y-coordinate.</span>
+<span class="sd">    crdsTop, crdsBottom : numpy.ndarray</span>
+<span class="sd">        Coordinates of top and bottom boundary nodes, sorted by x-coordinate.</span>
+<span class="sd">    nodesLeft, nodesRight : numpy.ndarray</span>
+<span class="sd">        Node IDs of left and right boundary nodes, sorted by y-coordinate.</span>
+<span class="sd">    nodesTop, nodesBottom : numpy.ndarray</span>
+<span class="sd">        Node IDs of top and bottom boundary nodes, sorted by x-coordinate.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the RVE model and set up periodic boundary conditions.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties and configuration.</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+<span class="sd">        """</span>
+   
+        <span class="n">BaseModel</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s2">"boundaryType"</span> <span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="o">=</span> <span class="s2">"Periodic"</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span> <span class="s2">"Periodic"</span> <span class="p">,</span> <span class="s2">"Prescribed"</span><span class="p">]:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Error: RVE boundaryType must be 'Periodic' or 'Prescribed'"</span><span class="p">)</span>  
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="s2">"unitStrain"</span> <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Illegal input: RVE requires 'unitStrain' to be defined."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unitStrain</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Illegal input: RVE 'unitStrain' must be a vector of length 3."</span><span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">unitStrain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">unitStrain</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stress</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">getBoundaries</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">createConstrainer</span><span class="p">()</span>   
+                
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="RVE.prepare">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE.prepare">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Apply periodic boundary constraints based on prescribed macroscopic strain.</span>
+
+<span class="sd">        This method applies displacement constraints to corner nodes and periodic</span>
+<span class="sd">        constraints to boundary nodes to enforce a prescribed macroscopic strain state.</span>
+<span class="sd">        The strain vector follows Voigt notation: [ε_xx, ε_yy, γ_xy].</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties (currently unused).</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The method:</span>
+<span class="sd">        1. Defines macroscopic strain components (currently hardcoded).</span>
+<span class="sd">        2. Calculates corner node displacements from strain.</span>
+<span class="sd">        3. Constrains the bottom-left corner node (node 1) to zero displacement.</span>
+<span class="sd">        4. Applies calculated displacements to the three other corner nodes.</span>
+<span class="sd">        5. Applies periodic constraints to all interior boundary nodes.</span>
+<span class="sd">        """</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">strain</span> <span class="o">=</span>  <span class="bp">self</span><span class="o">.</span><span class="n">unitStrain</span> <span class="o">*</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">lam</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="o">==</span> <span class="s2">"Prescribed"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">applyPrescribedBC</span><span class="p">(</span> <span class="n">globdat</span> <span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="o">==</span> <span class="s2">"Periodic"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">applyPeriodicBC</span><span class="p">(</span> <span class="n">globdat</span> <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Error: boundaryType must be 'Periodic' or 'Prescribed'"</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="RVE.commit">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE.commit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Finalize the current step (placeholder).</span>
+
+<span class="sd">        This method is called at the end of a load step or increment. It can be used to</span>
+<span class="sd">        update state variables, store results, or perform post-processing. Currently, it</span>
+<span class="sd">        only prints the internal force vector for debugging purposes.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties (currently unused).</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+<span class="sd">        """</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calculateResultant</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calculateTangent</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_report</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span></div>
+
+
+<span class="c1">#-----------------</span>
+<span class="c1">#</span>
+<span class="c1">#----------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_calculateResultant</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Calculate and update the macroscopic stress components from nodal forces.</span>
+
+<span class="sd">        This method computes the resultant forces on the right and top boundaries</span>
+<span class="sd">        and updates the stress vector (Voigt notation: [σ_xx, σ_yy, σ_xy]) for the RVE.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        globdat : object</span>
+<span class="sd">            Global data structure containing nodal forces and DOF mappings.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stressFromForceVector</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">fint</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+<span class="c1">#-----------------</span>
+<span class="c1">#</span>
+<span class="c1">#-----------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stressFromForceVector</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">forceVector</span><span class="p">,</span> <span class="n">globdat</span><span class="p">):</span>
+
+        <span class="n">stress</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+        <span class="n">force</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">nodeRight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesRight</span><span class="p">:</span>
+            <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nodeRight</span><span class="p">)</span>
+            <span class="n">force</span> <span class="o">+=</span> <span class="n">forceVector</span><span class="p">[</span><span class="n">dofIDs</span><span class="p">]</span>
+        <span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">force</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span>
+
+        <span class="n">force</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">nodeTop</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span><span class="p">:</span>
+            <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nodeTop</span><span class="p">)</span>
+            <span class="n">force</span> <span class="o">+=</span> <span class="n">forceVector</span><span class="p">[</span><span class="n">dofIDs</span><span class="p">]</span>
+        <span class="n">stress</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">force</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span>
+        <span class="n">stress</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">force</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span>
+
+        <span class="k">return</span> <span class="n">stress</span>
+
+<span class="c1">#-----------------</span>
+<span class="c1">#</span>
+<span class="c1">#-----------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_buildMicroConstrainer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">,</span> <span class="n">strain</span><span class="p">):</span>
+
+        <span class="n">oldCons</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="p">)</span>
+        <span class="n">oldStrain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">createConstrainer</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">strain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">strain</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="o">==</span> <span class="s2">"Prescribed"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">applyPrescribedBC</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaryType</span> <span class="o">==</span> <span class="s2">"Periodic"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">applyPeriodicBC</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Error: boundaryType must be 'Periodic' or 'Prescribed'"</span><span class="p">)</span>
+
+        <span class="n">cons</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="n">oldCons</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">strain</span> <span class="o">=</span> <span class="n">oldStrain</span>
+
+        <span class="k">return</span> <span class="n">cons</span>
+
+<span class="c1">#-----------------</span>
+<span class="c1">#</span>
+<span class="c1">#-----------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_calculateTangent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">):</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">globdat</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="n">K</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">K</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
+        <span class="n">rhs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">iCol</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="n">strain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">strain</span><span class="p">[</span><span class="n">iCol</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+            <span class="n">cons</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_buildMicroConstrainer</span><span class="p">(</span><span class="n">globdat</span><span class="p">,</span> <span class="n">strain</span><span class="p">)</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">rhs</span><span class="p">,</span> <span class="n">constrainer</span><span class="o">=</span><span class="n">cons</span><span class="p">)</span>
+            <span class="n">fint</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">K</span> <span class="o">@</span> <span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span><span class="p">[:,</span> <span class="n">iCol</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stressFromForceVector</span><span class="p">(</span><span class="n">fint</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+<span class="c1">#----------------</span>
+<span class="c1"># </span>
+<span class="c1">#         ----------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_report</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">equivStress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stress</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">equivStrain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">equivTangent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span>
+        
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"RVE"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">" Stress....: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stress</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stress</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">" Strain....: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="s2">6.3e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"=================================="</span><span class="p">)</span>
+    
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="RVE.getBoundaries">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE.getBoundaries">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getBoundaries</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Extract and validate boundary nodes for periodic RVE constraints.</span>
+
+<span class="sd">        This method retrieves boundary node coordinates and IDs from node groups</span>
+<span class="sd">        (Left, Right, Top, Bottom), sorts them for proper pairing, and validates</span>
+<span class="sd">        the RVE geometry to ensure:</span>
+<span class="sd">        - Matching numbers of nodes on opposite boundaries.</span>
+<span class="sd">        - Proper alignment of node coordinates.</span>
+<span class="sd">        - Consistent spacing between paired nodes.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties (currently unused).</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        Warning</span>
+<span class="sd">            If boundary nodes don't match in number, alignment, or spacing.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Sets the following instance attributes:</span>
+<span class="sd">        - crdsLeft, crdsRight: Sorted coordinates of left/right boundaries.</span>
+<span class="sd">        - crdsTop, crdsBottom: Sorted coordinates of top/bottom boundaries.</span>
+<span class="sd">        - nodesLeft, nodesRight: Sorted node IDs of left/right boundaries.</span>
+<span class="sd">        - nodesTop, nodesBottom: Sorted node IDs of top/bottom boundaries.</span>
+<span class="sd">        - dx: Width of the RVE.</span>
+<span class="sd">        - dy: Height of the RVE.</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># Sort both left and right coordinates by y-coordinate (column 1)</span>
+
+        <span class="n">crdL</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span> <span class="s1">'Left'</span> <span class="p">)</span>
+        <span class="n">crdR</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span> <span class="s1">'Right'</span> <span class="p">)</span>
+
+        <span class="n">sortIdxLeft</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">crdL</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">sortIdxRight</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">crdR</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span> <span class="o">=</span> <span class="n">crdL</span><span class="p">[</span><span class="n">sortIdxLeft</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span> <span class="o">=</span> <span class="n">crdR</span><span class="p">[</span><span class="n">sortIdxRight</span><span class="p">]</span>
+
+        <span class="n">nodL</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeIDs</span><span class="p">(</span> <span class="s1">'Left'</span> <span class="p">))</span>
+        <span class="n">nodR</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeIDs</span><span class="p">(</span> <span class="s1">'Right'</span> <span class="p">))</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodesLeft</span> <span class="o">=</span> <span class="n">nodL</span><span class="p">[</span><span class="n">sortIdxLeft</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodesRight</span> <span class="o">=</span> <span class="n">nodR</span><span class="p">[</span><span class="n">sortIdxRight</span><span class="p">]</span>
+        
+        <span class="c1"># Verify that y-coordinates match (within tolerance)</span>
+
+        <span class="n">x_offsets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        
+        <span class="n">tol</span> <span class="o">=</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x_offsets</span><span class="p">)</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Different number of nodes - Left: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span><span class="p">)</span><span class="si">}</span><span class="s2">, Right: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Warning: Y-coordinates do not match between Left and Right"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Left y-coords:"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsLeft</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Right y-coords:"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsRight</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+
+        <span class="c1"># Calculate x-offset for all pairs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">=</span> <span class="n">x_offsets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">x_offsets</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Warning: X-offsets vary between pairs"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">x_offsets</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Pair </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: offset = </span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2"> (diff = </span><span class="si">{</span><span class="n">offset</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">dx</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+        <span class="c1"># Process Top and Bottom node groups</span>
+        <span class="n">crdT</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span> <span class="s1">'Top'</span> <span class="p">)</span>
+        <span class="n">crdB</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span> <span class="s1">'Bottom'</span> <span class="p">)</span>
+
+        <span class="c1"># Sort both top and bottom coordinates by x-coordinate (column 0)</span>
+        <span class="n">sortIdxTop</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">crdT</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+        <span class="n">sortIdxBottom</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">crdB</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">crdsTop</span> <span class="o">=</span> <span class="n">crdT</span><span class="p">[</span><span class="n">sortIdxTop</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">crdsBottom</span> <span class="o">=</span> <span class="n">crdB</span><span class="p">[</span><span class="n">sortIdxBottom</span><span class="p">]</span>
+
+        <span class="n">nodT</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeIDs</span><span class="p">(</span> <span class="s1">'Top'</span> <span class="p">))</span>
+        <span class="n">nodB</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeIDs</span><span class="p">(</span> <span class="s1">'Bottom'</span> <span class="p">))</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span> <span class="o">=</span> <span class="n">nodT</span><span class="p">[</span><span class="n">sortIdxTop</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodesBottom</span> <span class="o">=</span> <span class="n">nodB</span><span class="p">[</span><span class="n">sortIdxBottom</span><span class="p">]</span>    
+
+        <span class="c1"># Verify that x-coordinates match (within tolerance)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">crdT</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">crdB</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Different number of nodes - Top: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">crdT</span><span class="p">)</span><span class="si">}</span><span class="s2">, Bottom: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">crdB</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crdsTop</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsBottom</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Warning: X-coordinates do not match between Top and Bottom"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Top x-coords:"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsTop</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Bottom x-coords:"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsBottom</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+  
+        <span class="c1"># Calculate y-offset for all pairs</span>
+        <span class="n">y_offsets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsTop</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">crdsBottom</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dy</span>   <span class="o">=</span> <span class="n">y_offsets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">y_offsets</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Warning: Y-offsets vary between pairs"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">y_offsets</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Pair </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: offset = </span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2"> (diff = </span><span class="si">{</span><span class="n">offset</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="RVE.applyPeriodicBC">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE.applyPeriodicBC">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">applyPeriodicBC</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span>
+<span class="w">        </span><span class="sd">"""Apply periodic boundary constraints for prescribed macroscopic strain.</span>
+
+<span class="sd">        Implements periodic boundary conditions by:</span>
+<span class="sd">        1. Fixing the bottom-left corner node (node 1) to zero displacement.</span>
+<span class="sd">        2. Prescribing displacements at the three other corner nodes based on strain.</span>
+<span class="sd">        3. Coupling interior boundary nodes on opposite sides with periodic constraints.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        strain : numpy.ndarray</span>
+<span class="sd">            Macroscopic strain tensor in Voigt notation [ε_xx, ε_yy, γ_xy].</span>
+<span class="sd">            Components define the prescribed deformation of the RVE.</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties (currently unused).</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Corner node displacements are computed from:</span>
+<span class="sd">        - u12 (bottom-right): u_x = dx * ε_xx, u_y = 0.5 * dx * γ_xy</span>
+<span class="sd">        - u14 (top-left): u_x = 0.5 * dy * γ_xy, u_y = dy * ε_yy</span>
+<span class="sd">        - u34 (top-right): u = u12 + u14</span>
+
+<span class="sd">        Interior nodes are coupled via linear constraints:</span>
+<span class="sd">        - Right nodes: u_right = u12 + u_left</span>
+<span class="sd">        - Top nodes: u_top = u14 + u_bottom</span>
+<span class="sd">        """</span>
+
+        <span class="n">dofTypeIDs</span>   <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">getTypeIDs</span><span class="p">(</span> <span class="p">[</span><span class="s2">"u"</span><span class="p">,</span><span class="s2">"v"</span><span class="p">,</span><span class="s2">"temp"</span><span class="p">,</span><span class="s2">"phase"</span><span class="p">]</span> <span class="p">)</span>
+        <span class="n">extraTypeIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">getTypeIDs</span><span class="p">(</span> <span class="p">[</span><span class="s2">"temp"</span><span class="p">,</span><span class="s2">"phase"</span><span class="p">]</span> <span class="p">)</span>
+        
+        <span class="n">u12</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dofTypeIDs</span><span class="p">))</span>
+        <span class="n">u14</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dofTypeIDs</span><span class="p">))</span>
+
+        <span class="n">u12</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span>      <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">u12</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> 
+
+        <span class="n">u14</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  
+        <span class="n">u14</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span>      <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="c1"># Constrain node 1 (left bottom corner)</span>
+        
+        <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodesLeft</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">dofIDs</span><span class="p">:</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="mf">0.0</span><span class="p">,</span><span class="s2">"main"</span><span class="p">)</span>
+            
+        <span class="c1"># Constrain node 2 bottom right corner    </span>
+
+        <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodesRight</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofIDs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">u12</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="s2">"main"</span><span class="p">)</span>
+
+        
+
+        <span class="c1"># Constrain node 4 top left corner</span>
+        <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofIDs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">u14</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="s2">"main"</span><span class="p">)</span>  
+
+        <span class="c1"># Constrain node 3 top right corner</span>
+        <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofIDs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">u12</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">+</span><span class="n">u14</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="s2">"main"</span><span class="p">)</span>              
+
+        <span class="c1"># Connect top and bottom nodes</span>
+
+        <span class="k">for</span> <span class="n">nodeBottom</span><span class="p">,</span> <span class="n">nodeTop</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesBottom</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">):</span>
+            <span class="n">dofIDsBottom</span>  <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="n">nodeBottom</span> <span class="p">)</span>
+            <span class="n">dofIDsTop</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="n">nodeTop</span> <span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+                <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span> <span class="n">dofIDsTop</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="p">[</span><span class="n">u14</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="n">dofIDsBottom</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">,</span> <span class="s2">"main"</span> <span class="p">)</span>
+
+        <span class="c1"># Connect left and right nodes</span>
+
+        <span class="k">for</span> <span class="n">nodeLeft</span><span class="p">,</span> <span class="n">nodeRight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesLeft</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodesRight</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="p">):</span>
+            <span class="n">dofIDsLeft</span>  <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="n">nodeLeft</span> <span class="p">)</span>
+            <span class="n">dofIDsRight</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="n">nodeRight</span> <span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+                <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span> <span class="n">dofIDsRight</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="p">[</span><span class="n">u12</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="n">dofIDsLeft</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">,</span> <span class="s2">"main"</span> <span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="RVE.applyPrescribedBC">
+<a class="viewcode-back" href="../../../_api/pyfem.models.RVE.html#pyfem.models.RVE.RVE.applyPrescribedBC">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">applyPrescribedBC</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+
+<span class="w">        </span><span class="sd">"""Apply prescribed displacement boundary conditions for uniform strain.</span>
+
+<span class="sd">        Prescribes displacements at all boundary nodes based on a linear displacement</span>
+<span class="sd">        field corresponding to the given macroscopic strain. This approach is simpler</span>
+<span class="sd">        than periodic BCs but does not allow periodic fluctuations in the displacement</span>
+<span class="sd">        field.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        strain : numpy.ndarray</span>
+<span class="sd">            Macroscopic strain tensor in Voigt notation [ε_xx, ε_yy, γ_xy].</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Model properties (currently unused).</span>
+<span class="sd">        globdat : GlobalData</span>
+<span class="sd">            Global data structure containing nodes, elements, and DOFs.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        For each boundary node at position (x, y), the prescribed displacements are:</span>
+<span class="sd">        - u_x = ε_xx * x + 0.5 * γ_xy * y</span>
+<span class="sd">        - u_y = ε_yy * y + 0.5 * γ_xy * x</span>
+
+<span class="sd">        All boundary nodes (Left, Right, Top, Bottom) are collected and constrained,</span>
+<span class="sd">        with corner nodes appearing only once due to the use of np.unique().</span>
+<span class="sd">        """</span>
+
+        <span class="n">allBoundaryNodes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
+                                        <span class="bp">self</span><span class="o">.</span><span class="n">nodesLeft</span><span class="p">,</span>
+                                        <span class="bp">self</span><span class="o">.</span><span class="n">nodesRight</span><span class="p">,</span>
+                                        <span class="bp">self</span><span class="o">.</span><span class="n">nodesTop</span><span class="p">,</span>
+                                        <span class="bp">self</span><span class="o">.</span><span class="n">nodesBottom</span><span class="p">]))</span>
+        
+        <span class="n">crds</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span> <span class="n">allBoundaryNodes</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="p">)</span>
+        
+        <span class="k">for</span> <span class="n">nodeID</span><span class="p">,</span><span class="n">crd</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">allBoundaryNodes</span><span class="p">,</span><span class="n">crds</span><span class="p">):</span>
+            <span class="n">dofIDs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span> <span class="p">[</span><span class="n">nodeID</span><span class="p">]</span> <span class="p">)</span>
+
+            <span class="n">uX</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">crd</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">crd</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">uY</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">crd</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">crd</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span> <span class="n">dofIDs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">,</span> <span class="n">uX</span> <span class="p">,</span> <span class="s2">"main"</span> <span class="p">)</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span> <span class="n">dofIDs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">,</span> <span class="n">uY</span> <span class="p">,</span> <span class="s2">"main"</span> <span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>                        </div>
+</div>
+
+  
+     
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

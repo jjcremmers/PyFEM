@@ -1,0 +1,652 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.Larc03 &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.Larc03</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.Larc03</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011-2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">LARC03 failure criterion for unidirectional composite plies.</span>
+
+<span class="sd">This module provides a Python implementation of the quasi-2D LARC03</span>
+<span class="sd">criterion translated to the PyFEM failure-model interface. The implementation</span>
+<span class="sd">supports separate matrix tension/compression and fiber tension/compression</span>
+<span class="sd">failure mechanisms, including a fiber-misalignment-based compression mode.</span>
+
+<span class="sd">The criterion is intended for stresses expressed in the material axes:</span>
+
+<span class="sd">- ``stress[0]``: ``sigma11``</span>
+<span class="sd">- ``stress[1]``: ``sigma22``</span>
+<span class="sd">- ``stress[2]`` or ``stress[5]``: ``tau12``</span>
+
+<span class="sd">Required properties</span>
+<span class="sd">-------------------</span>
+<span class="sd">Elastic constants:</span>
+<span class="sd">- ``E1``</span>
+<span class="sd">- ``E2``</span>
+<span class="sd">- ``G12``</span>
+<span class="sd">- ``nu12``</span>
+
+<span class="sd">Strengths:</span>
+<span class="sd">- ``Xt`` or ``XT`` or ``F1t``</span>
+<span class="sd">- ``Xc`` or ``XC`` or ``F1c``</span>
+<span class="sd">- ``Yt`` or ``YT`` or ``F2t``</span>
+<span class="sd">- ``Yc`` or ``YC`` or ``F2c``</span>
+<span class="sd">- ``S`` or ``SL`` or ``Fs``</span>
+
+<span class="sd">Either provide in-situ strengths directly:</span>
+<span class="sd">- ``YT_is``</span>
+<span class="sd">- ``SL_is``</span>
+
+<span class="sd">or provide the fracture-energy-based data used to derive them:</span>
+<span class="sd">- ``GIc_L``</span>
+<span class="sd">- ``GIIc_L``</span>
+<span class="sd">- ``ply_thickness``</span>
+
+<span class="sd">Optional properties:</span>
+<span class="sd">- ``etaL``</span>
+<span class="sd">- ``g``</span>
+<span class="sd">- ``alpha0`` in radians</span>
+<span class="sd">- ``alpha0_deg`` in degrees</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">atan</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sin</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">tan</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndarray</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseFailure</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseFailure</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_positive_part</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the Macaulay bracket of ``value``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    value : float</span>
+<span class="sd">        Scalar quantity that is clipped to zero when negative.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        ``value`` when it is positive and ``0.0`` otherwise.</span>
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Larc03">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.Larc03.html#pyfem.materials.Larc03.Larc03">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Larc03</span><span class="p">(</span><span class="n">BaseFailure</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""LARC03 composite failure criterion for quasi-2D stress states.</span>
+
+<span class="sd">    The implementation follows the ply-level LARC03 formulation for</span>
+<span class="sd">    unidirectional composites in the material frame. It combines separate</span>
+<span class="sd">    checks for matrix tension, matrix compression, fiber tension, and fiber</span>
+<span class="sd">    compression. The fiber-compression branch uses the misaligned-frame</span>
+<span class="sd">    transformation described in the original formulation.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The model is loaded through the material block using ``failureType``. All</span>
+<span class="sd">    failure properties therefore live in the same property set as the parent</span>
+<span class="sd">    material definition.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize the LARC03 criterion from material properties.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Material-property container passed in from the PyFEM material</span>
+<span class="sd">            manager. Required properties are documented in the module-level</span>
+<span class="sd">            docstring. Strength aliases from legacy input decks are accepted.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If required elastic, strength, or in-situ data is missing.</span>
+<span class="sd">        """</span>
+
+        <span class="n">BaseFailure</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">E1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_property</span><span class="p">(</span><span class="s2">"E1"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_property</span><span class="p">(</span><span class="s2">"E2"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">G12</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_property</span><span class="p">(</span><span class="s2">"G12"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nu12</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_property</span><span class="p">(</span><span class="s2">"nu12"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">Xt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_any_property</span><span class="p">(</span><span class="s2">"Xt"</span><span class="p">,</span> <span class="s2">"XT"</span><span class="p">,</span> <span class="s2">"F1t"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Xc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_any_property</span><span class="p">(</span><span class="s2">"Xc"</span><span class="p">,</span> <span class="s2">"XC"</span><span class="p">,</span> <span class="s2">"F1c"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Yt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_any_property</span><span class="p">(</span><span class="s2">"Yt"</span><span class="p">,</span> <span class="s2">"YT"</span><span class="p">,</span> <span class="s2">"F2t"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Yc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_any_property</span><span class="p">(</span><span class="s2">"Yc"</span><span class="p">,</span> <span class="s2">"YC"</span><span class="p">,</span> <span class="s2">"F2c"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">S</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_require_any_property</span><span class="p">(</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SL"</span><span class="p">,</span> <span class="s2">"Fs"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">GIc_L</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"GIc_L"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">GIIc_L</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"GIIc_L"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ply_thickness</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"ply_thickness"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">YT_is</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"YT_is"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"SL_is"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"etaL"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"g"</span><span class="p">,</span> <span class="n">default</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"alpha0"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">alpha0_deg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="s2">"alpha0_deg"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">53.0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span> <span class="o">=</span> <span class="n">alpha0_deg</span> <span class="o">*</span> <span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">nu21</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu12</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">E1</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_compute_in_situ_strengths</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_compute_derived_parameters</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Larc03.check">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.Larc03.html#pyfem.materials.Larc03.Larc03.check">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">deformation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate the LARC03 failure index.</span>
+
+<span class="sd">        The returned value is the maximum of the active matrix and fiber</span>
+<span class="sd">        criteria.  In terms of the paper, these are matrix tension (#2),</span>
+<span class="sd">        matrix compression (#1), fiber tension (#3), and fiber kinking (#4</span>
+<span class="sd">        and #5).  The matrix-compression branch determines its fracture-plane</span>
+<span class="sd">        angle by maximizing criterion #1; the fiber-compression branch uses</span>
+<span class="sd">        the stresses rotated through the load-dependent misalignment angle.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Stress vector in material coordinates. Supported layouts are</span>
+<span class="sd">            ``[sigma11, sigma22, tau12]`` for 2D and</span>
+<span class="sd">            ``[sigma11, sigma22, sigma33, tau23, tau13, tau12]`` for 3D.</span>
+<span class="sd">        deformation : object</span>
+<span class="sd">            Kinematic state passed through the failure interface. It is not</span>
+<span class="sd">            used directly by this criterion.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Governing LARC03 failure index. Values greater than or equal to</span>
+<span class="sd">            ``1.0`` indicate failure initiation.</span>
+<span class="sd">        """</span>
+
+        <span class="n">sigma11</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">sigma22</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">tau12</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">stress</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">stress</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+
+        <span class="n">matrix_fi</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">fiber_fi</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">extra_fi</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="k">if</span> <span class="n">sigma22</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">matrix_fi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_tension_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># LaRC03 #1 requires the fracture-plane angle to maximize the</span>
+            <span class="c1"># interaction of the two effective shear stresses.  ``alpha0``</span>
+            <span class="c1"># is only the angle obtained from the uniaxial transverse-</span>
+            <span class="c1"># compression calibration; it is not the fracture angle for an</span>
+            <span class="c1"># arbitrary (sigma22, tau12) stress state.</span>
+            <span class="n">matrix_fi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_maximize_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">sigma11</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">fiber_fi</span> <span class="o">=</span> <span class="n">sigma11</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">Xt</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">phi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_misalignment_angle</span><span class="p">(</span><span class="n">sigma11</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">)</span>
+            <span class="n">sigma11_m</span><span class="p">,</span> <span class="n">sigma22_m</span><span class="p">,</span> <span class="n">tau12_m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transform_to_misaligned_frame</span><span class="p">(</span>
+                <span class="n">sigma11</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">phi</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">sigma22_m</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="n">fiber_fi</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau12_m</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span> <span class="o">*</span> <span class="n">sigma22_m</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">fiber_fi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_tension_index</span><span class="p">(</span><span class="n">sigma22_m</span><span class="p">,</span> <span class="n">tau12_m</span><span class="p">)</span>
+
+            <span class="n">extra_fi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span>
+                <span class="n">sigma22_m</span><span class="p">,</span> <span class="n">tau12_m</span><span class="p">,</span> <span class="mf">0.0</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">matrix_fi</span><span class="p">,</span> <span class="n">fiber_fi</span><span class="p">,</span> <span class="n">extra_fi</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_maximize_matrix_compression_index</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau12</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Maximize the matrix-compression index over the fracture plane.</span>
+
+<span class="sd">        The paper defines the matrix-compression failure plane by maximizing</span>
+<span class="sd">        Eq. (4) over ``0 &lt;= alpha &lt;= pi/2``.  The objective is continuous but</span>
+<span class="sd">        contains Macaulay brackets, so a bounded scalar search is preferable</span>
+<span class="sd">        to using a closed-form derivative at the kinks.</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># A coarse scan brackets the global maximum, including the endpoint</span>
+        <span class="c1"># and Macaulay-bracket kinks.  Golden-section refinement then gives a</span>
+        <span class="c1"># stable, inexpensive result without adding a scipy dependency.</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="mi">181</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="p">(</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">i</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">best</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">best</span> <span class="o">==</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">values</span><span class="p">[</span><span class="n">best</span><span class="p">]</span>
+
+        <span class="n">left</span> <span class="o">=</span> <span class="p">(</span><span class="n">best</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+        <span class="n">right</span> <span class="o">=</span> <span class="p">(</span><span class="n">best</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+        <span class="n">golden</span> <span class="o">=</span> <span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">5.0</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">2.0</span>
+        <span class="n">x1</span> <span class="o">=</span> <span class="n">right</span> <span class="o">-</span> <span class="n">golden</span> <span class="o">*</span> <span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">)</span>
+        <span class="n">x2</span> <span class="o">=</span> <span class="n">left</span> <span class="o">+</span> <span class="n">golden</span> <span class="o">*</span> <span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">)</span>
+        <span class="n">f1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span>
+        <span class="n">f2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">40</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">f1</span> <span class="o">&lt;</span> <span class="n">f2</span><span class="p">:</span>
+                <span class="n">left</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">f1</span> <span class="o">=</span> <span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">f2</span>
+                <span class="n">x2</span> <span class="o">=</span> <span class="n">left</span> <span class="o">+</span> <span class="n">golden</span> <span class="o">*</span> <span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">)</span>
+                <span class="n">f2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">right</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">f2</span> <span class="o">=</span> <span class="n">x2</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">f1</span>
+                <span class="n">x1</span> <span class="o">=</span> <span class="n">right</span> <span class="o">-</span> <span class="n">golden</span> <span class="o">*</span> <span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">)</span>
+                <span class="n">f1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_matrix_compression_index</span><span class="p">(</span><span class="n">sigma22</span><span class="p">,</span> <span class="n">tau12</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">best</span><span class="p">],</span> <span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_require_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a mandatory property value.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        name : str</span>
+<span class="sd">            Name of the property that must be present on the instance.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Any</span>
+<span class="sd">            The requested property value.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the property is not available.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Required property '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' not found for Larc03"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_any_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the first available property from a list of aliases.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        *names : str</span>
+<span class="sd">            Candidate property names in order of preference.</span>
+<span class="sd">        default : Any, optional</span>
+<span class="sd">            Value returned when none of the aliases exist.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Any</span>
+<span class="sd">            The first matching property value, or ``default``.</span>
+<span class="sd">        """</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+                <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">default</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_require_any_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the first available alias and raise when all are missing.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        *names : str</span>
+<span class="sd">            Candidate property names for the same physical quantity.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Any</span>
+<span class="sd">            The resolved property value.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If none of the provided aliases exists.</span>
+<span class="sd">        """</span>
+
+        <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_any_property</span><span class="p">(</span><span class="o">*</span><span class="n">names</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">aliases</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Required property not found for Larc03. Expected one of: </span><span class="si">{</span><span class="n">aliases</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_matrix_compression_index</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau12</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the matrix-compression failure index.</span>
+
+<span class="sd">        This is LaRC03 criterion #1, Eq. (4).  The stresses acting on a</span>
+<span class="sd">        candidate fracture plane are obtained from Eq. (5), and the</span>
+<span class="sd">        transverse and longitudinal effective shear stresses are formed with</span>
+<span class="sd">        Eq. (6).  The caller is responsible for selecting the fracture-plane</span>
+<span class="sd">        angle; use :meth:`_maximize_matrix_compression_index` for a general</span>
+<span class="sd">        stress state.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sigma22 : float</span>
+<span class="sd">            Transverse normal stress in material direction 2.</span>
+<span class="sd">        tau12 : float</span>
+<span class="sd">            In-plane shear stress in the material frame.</span>
+<span class="sd">        alpha : float</span>
+<span class="sd">            Fracture-plane angle in radians.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Matrix-compression contribution to the failure index.</span>
+<span class="sd">        """</span>
+
+        <span class="n">cos_alpha</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+        <span class="n">sin_alpha</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+
+        <span class="n">tau_eff_t</span> <span class="o">=</span> <span class="n">_positive_part</span><span class="p">(</span>
+            <span class="o">-</span><span class="n">sigma22</span> <span class="o">*</span> <span class="n">cos_alpha</span> <span class="o">*</span> <span class="p">(</span><span class="n">sin_alpha</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaT</span> <span class="o">*</span> <span class="n">cos_alpha</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">tau_eff_l</span> <span class="o">=</span> <span class="n">_positive_part</span><span class="p">(</span>
+            <span class="n">cos_alpha</span> <span class="o">*</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau12</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span> <span class="o">*</span> <span class="n">sigma22</span> <span class="o">*</span> <span class="n">cos_alpha</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">(</span><span class="n">tau_eff_t</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">ST</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">tau_eff_l</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_matrix_tension_index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau12</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the matrix-tension failure index.</span>
+
+<span class="sd">        Implements LaRC03 criterion #2, Eq. (20), using the in-situ</span>
+<span class="sd">        transverse tensile and longitudinal shear strengths.  The parameter</span>
+<span class="sd">        ``g`` is the toughness ratio from Eq. (19).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sigma22 : float</span>
+<span class="sd">            Transverse tensile stress in material direction 2.</span>
+<span class="sd">        tau12 : float</span>
+<span class="sd">            In-plane shear stress in the material frame.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Matrix-tension contribution to the failure index.</span>
+<span class="sd">        """</span>
+
+        <span class="n">y_ratio</span> <span class="o">=</span> <span class="n">sigma22</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">YT_is</span>
+        <span class="n">s_ratio</span> <span class="o">=</span> <span class="n">tau12</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span>
+
+        <span class="k">return</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">g</span><span class="p">)</span> <span class="o">*</span> <span class="n">y_ratio</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">*</span> <span class="n">y_ratio</span> <span class="o">*</span> <span class="n">y_ratio</span> <span class="o">+</span> <span class="n">s_ratio</span> <span class="o">*</span> <span class="n">s_ratio</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_misalignment_angle</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">sigma11</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau12</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute the fiber-misalignment angle for fiber compression.</span>
+
+<span class="sd">        Implements the load-dependent total misalignment angle from Eq. (34).</span>
+<span class="sd">        The absolute shear stress is used because the paper defines the angle</span>
+<span class="sd">        as positive independently of the sign of ``tau12``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sigma11 : float</span>
+<span class="sd">            Longitudinal stress in the fiber direction.</span>
+<span class="sd">        sigma22 : float</span>
+<span class="sd">            Transverse stress in the material frame.</span>
+<span class="sd">        tau12 : float</span>
+<span class="sd">            In-plane shear stress in the material frame.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Misalignment angle in radians.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the denominator of the closed-form expression becomes too small.</span>
+<span class="sd">        """</span>
+
+        <span class="n">denom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">G12</span> <span class="o">+</span> <span class="n">sigma11</span> <span class="o">-</span> <span class="n">sigma22</span>
+
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">denom</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Denominator in Larc03 fiber misalignment angle is too small."</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">tau12</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">G12</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">Xc</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">phi_c</span><span class="p">)</span> <span class="o">/</span> <span class="n">denom</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_transform_to_misaligned_frame</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">sigma11</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sigma22</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tau12</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">phi</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Rotate stresses to the misaligned fiber frame.</span>
+
+<span class="sd">        Implements the plane-stress transformation in Eq. (29), where the</span>
+<span class="sd">        first material axis is rotated toward the local kink-band direction.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sigma11 : float</span>
+<span class="sd">            Longitudinal stress in the original material frame.</span>
+<span class="sd">        sigma22 : float</span>
+<span class="sd">            Transverse stress in the original material frame.</span>
+<span class="sd">        tau12 : float</span>
+<span class="sd">            In-plane shear stress in the original material frame.</span>
+<span class="sd">        phi : float</span>
+<span class="sd">            Misalignment angle in radians.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tuple[float, float, float]</span>
+<span class="sd">            Rotated stresses ``(sigma11_m, sigma22_m, tau12_m)``.</span>
+<span class="sd">        """</span>
+
+        <span class="n">cphi</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span>
+        <span class="n">sphi</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span>
+
+        <span class="n">sigma11_m</span> <span class="o">=</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">sigma11</span> <span class="o">+</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">sigma22</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">tau12</span>
+        <span class="n">sigma22_m</span> <span class="o">=</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">sigma11</span> <span class="o">+</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">sigma22</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">tau12</span>
+        <span class="n">tau12_m</span> <span class="o">=</span> <span class="o">-</span><span class="n">sphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">sigma11</span> <span class="o">+</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">*</span> <span class="n">sigma22</span> <span class="o">+</span> <span class="p">(</span><span class="n">cphi</span> <span class="o">*</span> <span class="n">cphi</span> <span class="o">-</span> <span class="n">sphi</span> <span class="o">*</span> <span class="n">sphi</span><span class="p">)</span> <span class="o">*</span> <span class="n">tau12</span>
+
+        <span class="k">return</span> <span class="n">sigma11_m</span><span class="p">,</span> <span class="n">sigma22_m</span><span class="p">,</span> <span class="n">tau12_m</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_lambda22_0</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the transverse compliance combination used by LARC03."""</span>
+
+        <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">E2</span> <span class="o">-</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nu21</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu21</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">E1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_lambda44_0</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the in-plane shear compliance used by LARC03."""</span>
+
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">G12</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_in_situ_strengths</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute in-situ strengths when only fracture data is provided.</span>
+
+<span class="sd">        The method leaves user-supplied ``YT_is`` and ``SL_is`` unchanged. When</span>
+<span class="sd">        they are absent, it derives them from the fracture energies and ply</span>
+<span class="sd">        thickness using the standard LARC03 compliance relations.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If neither direct in-situ strengths nor the required fracture-data</span>
+<span class="sd">            set is available, or if the derived compliance terms are not</span>
+<span class="sd">            positive.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">YT_is</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ply_thickness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIc_L</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIIc_L</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Larc03 requires either YT_is and SL_is, or ply_thickness together "</span>
+                <span class="s2">"with GIc_L and GIIc_L."</span>
+            <span class="p">)</span>
+
+        <span class="n">lambda22</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_lambda22_0</span><span class="p">()</span>
+        <span class="n">lambda44</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_lambda44_0</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">lambda22</span> <span class="o">&lt;=</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">lambda44</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Derived compliance terms for Larc03 must be positive."</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">YT_is</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="mf">8.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIc_L</span> <span class="o">/</span> <span class="p">(</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">ply_thickness</span> <span class="o">*</span> <span class="n">lambda22</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="mf">8.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIIc_L</span> <span class="o">/</span> <span class="p">(</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">ply_thickness</span> <span class="o">*</span> <span class="n">lambda44</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_derived_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute secondary LARC03 parameters from the input data.</span>
+
+<span class="sd">        This includes the mixed-mode weighting parameter ``g``, the in-situ</span>
+<span class="sd">        friction parameter ``etaL`` when it is not supplied, the transverse</span>
+<span class="sd">        shear strength term ``ST``, and the critical kinking angle ``phi_c``.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the kinking-angle expression becomes singular.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIc_L</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIIc_L</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIc_L</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">GIIc_L</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="mf">1.12</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_compute_lambda22_0</span><span class="p">()</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_lambda44_0</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">*=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">YT_is</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cos_alpha</span> <span class="o">=</span> <span class="n">cos</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span> <span class="o">*</span> <span class="n">cos</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">Yc</span> <span class="o">*</span> <span class="n">cos_alpha</span> <span class="o">*</span> <span class="n">cos_alpha</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">ST</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Yc</span> <span class="o">*</span> <span class="n">cos</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span>
+            <span class="n">sin</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span> <span class="o">+</span> <span class="n">cos</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span> <span class="o">/</span> <span class="n">tan</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">etaT</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">tan</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha0</span><span class="p">)</span>
+
+        <span class="n">ratio</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">SL_is</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">Xc</span>
+        <span class="n">denom</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">ratio</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span><span class="p">)</span>
+        <span class="n">inside</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">ratio</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">etaL</span><span class="p">)</span> <span class="o">*</span> <span class="n">ratio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">denom</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Denominator in Larc03 phi_c computation is too small."</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">phi_c</span> <span class="o">=</span> <span class="n">atan</span><span class="p">((</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">inside</span><span class="p">))</span> <span class="o">/</span> <span class="n">denom</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

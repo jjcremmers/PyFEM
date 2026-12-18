@@ -1,0 +1,454 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.ViscoPlasticity &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.ViscoPlasticity</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.ViscoPlasticity</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Rate-dependent viscoplastic material model using Perzyna formulation.</span>
+
+<span class="sd">This module implements a viscoplastic constitutive model based on the Perzyna</span>
+<span class="sd">overstress theory. The material exhibits rate-dependent plastic flow when the</span>
+<span class="sd">stress exceeds the yield surface, with the viscoplastic strain rate proportional</span>
+<span class="sd">to the overstress.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">vonMisesStress</span><span class="p">,</span> <span class="n">hydrostaticStress</span><span class="p">,</span> <span class="n">transform3To2</span><span class="p">,</span> <span class="n">transform2To3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">ones</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">outer</span><span class="p">,</span> <span class="n">array</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+
+
+<div class="viewcode-block" id="ViscoPlasticity">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.ViscoPlasticity.html#pyfem.materials.ViscoPlasticity.ViscoPlasticity">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ViscoPlasticity</span><span class="p">(</span><span class="n">BaseMaterial</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Rate-dependent viscoplastic material model using Perzyna formulation.</span>
+<span class="sd">    </span>
+<span class="sd">    This class implements a viscoplastic constitutive model where plastic flow</span>
+<span class="sd">    is rate-dependent. The model uses the Perzyna overstress formulation where</span>
+<span class="sd">    the viscoplastic strain rate is given by:</span>
+<span class="sd">    </span>
+<span class="sd">    d(εᵖ)/dt = γ * &lt;Φ(f)&gt;ⁿ * ∂f/∂σ</span>
+<span class="sd">    </span>
+<span class="sd">    where:</span>
+<span class="sd">    - γ: fluidity parameter (inverse of viscosity)</span>
+<span class="sd">    - Φ(f): overstress function = (f - f_yield) / f_yield</span>
+<span class="sd">    - n: rate sensitivity exponent</span>
+<span class="sd">    - f: von Mises equivalent stress</span>
+<span class="sd">    - &lt;&gt;: Macaulay brackets (returns value if positive, zero otherwise)</span>
+<span class="sd">    </span>
+<span class="sd">    The model combines:</span>
+<span class="sd">    1. Elastic behavior below yield stress</span>
+<span class="sd">    2. Rate-dependent plastic flow above yield stress</span>
+<span class="sd">    3. Optional strain hardening</span>
+<span class="sd">    </span>
+<span class="sd">    Required Properties</span>
+<span class="sd">    -------------------</span>
+<span class="sd">    E : float</span>
+<span class="sd">        Young's modulus.</span>
+<span class="sd">    nu : float</span>
+<span class="sd">        Poisson's ratio.</span>
+<span class="sd">    syield : float</span>
+<span class="sd">        Initial yield stress (von Mises).</span>
+<span class="sd">    gamma : float</span>
+<span class="sd">        Fluidity parameter (1/viscosity), controls rate sensitivity.</span>
+<span class="sd">        Typical range: 1e-6 to 1e-2 for metals, higher for polymers.</span>
+<span class="sd">    n : float, optional</span>
+<span class="sd">        Rate sensitivity exponent. Default: 1.0 (linear viscosity).</span>
+<span class="sd">        n &gt; 1 increases rate sensitivity at high overstress.</span>
+<span class="sd">    hard : float, optional</span>
+<span class="sd">        Linear hardening modulus. Default: 0.0 (perfectly plastic).</span>
+<span class="sd">    </span>
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Material properties in input file:</span>
+<span class="sd">    </span>
+<span class="sd">    &lt;Material&gt;</span>
+<span class="sd">        type = "ViscoPlasticity";</span>
+<span class="sd">        E = 200000.0;</span>
+<span class="sd">        nu = 0.3;</span>
+<span class="sd">        syield = 250.0;</span>
+<span class="sd">        gamma = 0.001;</span>
+<span class="sd">        n = 1.0;</span>
+<span class="sd">        hard = 1000.0;</span>
+<span class="sd">    &lt;/Material&gt;</span>
+<span class="sd">    </span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - For γ → 0, the model suppresses plastic flow</span>
+<span class="sd">    - For γ → ∞, the model approaches rate-independent plasticity</span>
+<span class="sd">    - The time integration uses a backward Euler scheme for stability</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the viscoplastic material model.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Material properties object containing E, nu, syield, gamma, and</span>
+<span class="sd">            optional parameters n and hard.</span>
+<span class="sd">        """</span>
+        <span class="n">BaseMaterial</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+    
+        <span class="nb">print</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="c1"># Set default values</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'n'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="mf">1.0</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'hard'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">hard</span> <span class="o">=</span> <span class="mf">0.0</span>
+    
+        <span class="c1"># Validate required parameters</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'gamma'</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Fluidity parameter 'gamma' must be specified for ViscoPlasticity"</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'syield'</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Yield stress 'syield' must be specified for ViscoPlasticity"</span><span class="p">)</span>
+    
+        <span class="c1"># Compute elastic constants</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eg</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span> <span class="o">=</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elam</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span><span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
+    
+        <span class="c1"># Construct elastic stiffness matrix</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">elam</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+    
+        <span class="c1"># Initialize history variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eelas'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eplas'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eqplas'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+    
+        <span class="c1"># Set output labels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"S11"</span><span class="p">,</span> <span class="s2">"S22"</span><span class="p">,</span> <span class="s2">"S33"</span><span class="p">,</span> <span class="s2">"S23"</span><span class="p">,</span> <span class="s2">"S13"</span><span class="p">,</span> <span class="s2">"S12"</span><span class="p">,</span> <span class="s2">"Epl"</span><span class="p">,</span> <span class="s2">"EqPl"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+    
+        <span class="c1"># Convergence tolerance</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1.0e-8</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxIter</span> <span class="o">=</span> <span class="mi">20</span>
+    
+<div class="viewcode-block" id="ViscoPlasticity.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.ViscoPlasticity.html#pyfem.materials.ViscoPlasticity.ViscoPlasticity.getStress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kinematics</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">array</span><span class="p">,</span> <span class="n">array</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute stress and tangent stiffness for the viscoplastic model.</span>
+<span class="sd">        </span>
+<span class="sd">        Uses backward Euler time integration to solve the rate-dependent plastic</span>
+<span class="sd">        flow equations. The algorithm includes:</span>
+<span class="sd">        1. Elastic predictor step</span>
+<span class="sd">        2. Check for plastic admissibility</span>
+<span class="sd">        3. Viscoplastic corrector with local Newton iteration</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        kinematics : Kinematics</span>
+<span class="sd">            Kinematics object containing strain increment.</span>
+<span class="sd">            Required attributes:</span>
+<span class="sd">            - dstrain: strain increment (3 or 6 components)</span>
+<span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        sigma : ndarray</span>
+<span class="sd">            Stress tensor (3 or 6 components).</span>
+<span class="sd">        tang : ndarray</span>
+<span class="sd">            Tangent stiffness matrix (3x3 or 6x6).</span>
+<span class="sd">        </span>
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The viscoplastic strain increment is computed using:</span>
+<span class="sd">        Δεᵖ = Δt * γ * &lt;(σ_trial - σ_yield)/σ_yield&gt;ⁿ * N</span>
+<span class="sd">        </span>
+<span class="sd">        where N is the flow direction (normal to yield surface).</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Get history variables</span>
+        <span class="n">eelas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eelas'</span><span class="p">)</span>
+        <span class="n">eplas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eplas'</span><span class="p">)</span>
+        <span class="n">eqplas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eqplas'</span><span class="p">)</span>
+        <span class="n">sigma</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">)</span>
+        <span class="n">time_old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">)</span>
+    
+        <span class="c1"># Get time increment</span>
+        <span class="n">time_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solverStat</span><span class="o">.</span><span class="n">time</span>
+        <span class="n">dtime</span> <span class="o">=</span> <span class="n">time_new</span> <span class="o">-</span> <span class="n">time_old</span>
+    
+        <span class="c1"># Convert strain to 6 components if needed</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">transform2To3</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span>
+    
+        <span class="c1"># Elastic predictor</span>
+        <span class="n">eelas_trial</span> <span class="o">=</span> <span class="n">eelas</span> <span class="o">+</span> <span class="n">dstrain</span>
+        <span class="n">sigma_trial</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">,</span> <span class="n">eelas_trial</span><span class="p">)</span>
+    
+        <span class="c1"># Compute von Mises stress</span>
+        <span class="n">smises</span> <span class="o">=</span> <span class="n">vonMisesStress</span><span class="p">(</span><span class="n">sigma_trial</span><span class="p">)</span>
+    
+        <span class="c1"># Current yield stress including hardening</span>
+        <span class="n">syield_current</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">hard</span> <span class="o">*</span> <span class="n">eqplas</span>
+    
+        <span class="c1"># Initialize tangent with elastic stiffness</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    
+        <span class="c1"># Check for viscoplastic loading</span>
+        <span class="k">if</span> <span class="n">smises</span> <span class="o">&gt;</span> <span class="n">syield_current</span> <span class="ow">and</span> <span class="n">dtime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># Compute overstress ratio</span>
+            <span class="n">overstress</span> <span class="o">=</span> <span class="p">(</span><span class="n">smises</span> <span class="o">-</span> <span class="n">syield_current</span><span class="p">)</span> <span class="o">/</span> <span class="n">syield_current</span>
+    
+            <span class="c1"># Viscoplastic multiplier (per unit time)</span>
+            <span class="n">gamma_eff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">*</span> <span class="p">(</span><span class="n">overstress</span> <span class="o">**</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">)</span>
+    
+            <span class="c1"># Incremental viscoplastic strain</span>
+            <span class="n">deqpl</span> <span class="o">=</span> <span class="n">gamma_eff</span> <span class="o">*</span> <span class="n">dtime</span>
+    
+            <span class="c1"># Extract deviatoric stress and compute flow direction</span>
+            <span class="n">shydro</span> <span class="o">=</span> <span class="n">hydrostaticStress</span><span class="p">(</span><span class="n">sigma_trial</span><span class="p">)</span>
+            <span class="n">flow</span> <span class="o">=</span> <span class="n">sigma_trial</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">shydro</span> <span class="o">*</span> <span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">flow</span> <span class="o">*=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">smises</span>
+    
+            <span class="c1"># Local Newton iteration for viscoplastic corrector</span>
+            <span class="n">converged</span> <span class="o">=</span> <span class="kc">False</span>
+            
+            <span class="k">for</span> <span class="nb">iter</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">maxIter</span><span class="p">):</span>
+            
+                <span class="c1"># Current yield stress</span>
+                <span class="n">syield_iter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">hard</span> <span class="o">*</span> <span class="p">(</span><span class="n">eqplas</span> <span class="o">+</span> <span class="n">deqpl</span><span class="p">)</span>
+            
+                <span class="c1"># Viscous overstress factor</span>
+                <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="n">deqpl</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">dtime</span><span class="p">))</span> <span class="o">**</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">)</span>
+            
+                <span class="c1"># Stress residual</span>
+                <span class="n">residual</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">smises</span>
+                    <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span> <span class="o">*</span> <span class="n">deqpl</span>
+                    <span class="o">-</span> <span class="n">syield_iter</span>
+                    <span class="o">-</span> <span class="n">syield_iter</span> <span class="o">*</span> <span class="n">q</span>
+                <span class="p">)</span>
+                
+                <span class="n">jacobian</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">eg3</span>
+                    <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">hard</span>
+                    <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">hard</span> <span class="o">*</span> <span class="n">q</span>
+                    <span class="o">-</span> <span class="p">(</span><span class="n">syield_iter</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="n">deqpl</span><span class="p">)</span>
+                <span class="p">)</span>
+            
+                <span class="c1"># Check convergence</span>
+                <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tolerance</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield</span><span class="p">:</span>
+                    <span class="n">converged</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">break</span>
+            
+                <span class="c1"># Newton update</span>
+                <span class="n">deqpl_inc</span> <span class="o">=</span> <span class="o">-</span><span class="n">residual</span> <span class="o">/</span> <span class="n">jacobian</span>
+                <span class="n">deqpl</span> <span class="o">+=</span> <span class="n">deqpl_inc</span>
+    
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">converged</span><span class="p">:</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Viscoplastic iteration did not converge after </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">maxIter</span><span class="si">}</span><span class="s2"> iterations"</span><span class="p">)</span>
+            
+            <span class="c1"># Opional test to see whether Perzyna is implemented correctly. "check" should match "deqpl"    </span>
+<span class="w">            </span><span class="sd">"""syield_final_test = self.syield + self.hard * (eqplas + deqpl)</span>
+<span class="sd">            smises_final_test = smises - self.eg3 * deqpl</span>
+<span class="sd">            </span>
+<span class="sd">            phi_final = (</span>
+<span class="sd">                (smises_final_test - syield_final_test)</span>
+<span class="sd">                / syield_final_test</span>
+<span class="sd">            )</span>
+<span class="sd">            </span>
+<span class="sd">            print(</span>
+<span class="sd">                f"gamma={self.gamma:.3e}, "</span>
+<span class="sd">                f"n={self.n:.1f}, "</span>
+<span class="sd">                f"dt={dtime:.3e}, "</span>
+<span class="sd">                f"trial={smises:.3e}, "</span>
+<span class="sd">                f"Y={syield_final_test:.3e}, "</span>
+<span class="sd">                f"phi={phi_final:.3e}, "</span>
+<span class="sd">                f"deqpl={deqpl:.3e}, "</span>
+<span class="sd">                f"check={self.gamma*dtime*(phi_final**self.n):.3e}"</span>
+<span class="sd">            )"""</span>
+    
+            <span class="c1"># Update plastic strain</span>
+            <span class="n">eplas</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+            <span class="n">eplas</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">+=</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">*</span> <span class="n">deqpl</span>
+    
+            <span class="c1"># Update elastic strain</span>
+            <span class="n">eelas</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">eelas_trial</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+            <span class="n">eelas</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="n">eelas_trial</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">-</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">*</span> <span class="n">deqpl</span>
+    
+            <span class="c1"># Update equivalent plastic strain</span>
+            <span class="n">eqplas</span> <span class="o">+=</span> <span class="n">deqpl</span>
+    
+            <span class="c1"># Compute final stress</span>
+            <span class="n">sigma</span> <span class="o">=</span> <span class="n">flow</span> <span class="o">*</span> <span class="p">(</span><span class="n">smises</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span><span class="o">*</span><span class="n">deqpl</span><span class="p">)</span>
+            <span class="n">sigma</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="n">shydro</span> <span class="o">*</span> <span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    
+            <span class="c1"># Compute consistent tangent (algorithmic tangent)</span>
+            <span class="c1"># Effective shear moduli</span>
+            <span class="n">effg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span> <span class="o">*</span> <span class="p">(</span><span class="n">smises</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span><span class="o">*</span><span class="n">deqpl</span><span class="p">)</span> <span class="o">/</span> <span class="n">smises</span>
+            <span class="n">effg2</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">effg</span>
+            <span class="n">efflam</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">-</span> <span class="n">effg2</span><span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
+            
+            <span class="c1"># Rate-dependent hardening contribution</span>
+            <span class="n">effhdr</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eg3</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">smises</span> <span class="o">*</span> <span class="p">((</span><span class="n">smises</span> <span class="o">/</span> <span class="n">jacobian</span><span class="p">)</span> <span class="o">+</span> <span class="n">deqpl</span><span class="p">)</span>
+    
+            <span class="c1"># Construct tangent</span>
+            <span class="n">tang</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+            <span class="n">tang</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">efflam</span>
+    
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+                <span class="n">tang</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">effg2</span>
+                <span class="n">tang</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="n">effg</span>
+    
+            <span class="c1"># Add hardening contribution</span>
+            <span class="n">tang</span> <span class="o">+=</span> <span class="n">effhdr</span> <span class="o">*</span> <span class="n">outer</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span> <span class="n">flow</span><span class="p">)</span>
+    
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Elastic response</span>
+            <span class="n">eelas</span> <span class="o">=</span> <span class="n">eelas_trial</span>
+            <span class="n">sigma</span> <span class="o">=</span> <span class="n">sigma_trial</span>
+    
+        <span class="c1"># Update history variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eelas'</span><span class="p">,</span> <span class="n">eelas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eplas'</span><span class="p">,</span> <span class="n">eplas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'eqplas'</span><span class="p">,</span> <span class="n">eqplas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="n">time_new</span><span class="p">)</span>
+    
+        <span class="c1"># Store output data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">eplas</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">eqplas</span>
+    
+        <span class="c1"># Return stress and tangent in appropriate format</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform3To2</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

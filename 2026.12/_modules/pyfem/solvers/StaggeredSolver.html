@@ -1,0 +1,274 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.solvers.StaggeredSolver &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.solvers.StaggeredSolver</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.solvers.StaggeredSolver</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.BaseModule</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModule</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.fem.Assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">assembleInternalForce</span><span class="p">,</span> <span class="n">assembleTangentStiffness</span><span class="p">,</span> <span class="n">commit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.fem.Assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">assembleExternalForce</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span><span class="p">,</span><span class="n">separator</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="StaggeredSolver">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.StaggeredSolver.html#pyfem.solvers.StaggeredSolver.StaggeredSolver">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StaggeredSolver</span> <span class="p">(</span> <span class="n">BaseModule</span> <span class="p">):</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">tol</span>      <span class="o">=</span> <span class="mf">1.0e-3</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">iterMax</span>  <span class="o">=</span> <span class="mi">10</span> 
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">maxsize</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">maxLam</span>   <span class="o">=</span> <span class="mf">1.0e20</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">dtime</span>    <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">loadFunc</span> <span class="o">=</span> <span class="s2">"t"</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span><span class="o">=</span> <span class="p">[]</span>
+    
+    <span class="n">BaseModule</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">fext</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">)</span> <span class="p">)</span>  
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">solvers</span> <span class="o">=</span> <span class="p">[]</span>
+        
+    <span class="n">dofsToRemove</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">dofTypes</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver1</span><span class="o">.</span><span class="n">dofTypes</span> <span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">solver1</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">copyConstrainer</span><span class="p">(</span><span class="n">dofsToRemove</span><span class="p">)</span>     
+    
+    <span class="n">dofsToRemove</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">dofTypes</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver2</span><span class="o">.</span><span class="n">dofTypes</span> <span class="p">]</span>        
+    <span class="bp">self</span><span class="o">.</span><span class="n">solver2</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">copyConstrainer</span><span class="p">(</span><span class="n">dofsToRemove</span><span class="p">)</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">solvers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solver1</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">solvers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solver2</span><span class="p">)</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span> <span class="o">=</span> <span class="nb">eval</span> <span class="p">(</span> <span class="s2">"lambda t : "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loadFunc</span><span class="p">)</span> <span class="p">)</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">dtime</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dtime</span>
+ 
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+   
+<div class="viewcode-block" id="StaggeredSolver.run">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.StaggeredSolver.html#pyfem.solvers.StaggeredSolver.StaggeredSolver.run">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">):</span>
+
+    <span class="n">stat</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">stat</span> <span class="o">=</span> <span class="n">stat</span>
+    
+    <span class="n">stat</span><span class="o">.</span><span class="n">increaseStep</span><span class="p">()</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">writeHeader</span><span class="p">(</span> <span class="n">stat</span><span class="o">.</span><span class="n">cycle</span> <span class="p">)</span>    
+
+    <span class="k">for</span> <span class="n">solver</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">solvers</span><span class="p">:</span>
+           
+      <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">=</span> <span class="mi">0</span>
+      <span class="n">error</span>      <span class="o">=</span> <span class="mf">1.0</span>
+      
+      <span class="n">K</span><span class="p">,</span><span class="n">fint</span> <span class="o">=</span> <span class="n">assembleTangentStiffness</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+      <span class="n">fext</span>   <span class="o">=</span> <span class="n">assembleExternalForce</span>   <span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>       
+      
+      <span class="bp">self</span><span class="o">.</span><span class="n">setLoadAndConstraints</span><span class="p">(</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+      
+      <span class="n">da</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span> <span class="n">K</span><span class="p">,</span> <span class="n">fext</span> <span class="o">-</span> <span class="n">fint</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+      
+      <span class="n">globdat</span><span class="o">.</span><span class="n">state</span> <span class="o">+=</span> <span class="n">da</span>  
+      
+      <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    Solver.................... : </span><span class="si">{</span><span class="n">solver</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+          
+      <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"Nonlinear"</span><span class="p">:</span>
+      
+        <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"dummy"</span><span class="p">:</span>
+          <span class="n">norm</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="n">norm</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span> <span class="n">fext</span> <span class="o">-</span> <span class="n">fint</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+        
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'      Newton-Raphson........... : L2-norm residual'</span><span class="p">)</span>
+      
+        <span class="k">while</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">:</span>
+        
+          <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">+=</span> <span class="mi">1</span>
+          
+          <span class="n">K</span><span class="p">,</span><span class="n">fint</span> <span class="o">=</span> <span class="n">assembleTangentStiffness</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+       
+          <span class="n">solver</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+          
+          <span class="n">da</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span> <span class="n">K</span><span class="p">,</span> <span class="n">fext</span> <span class="o">-</span> <span class="n">fint</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+
+          <span class="n">globdat</span><span class="o">.</span><span class="n">state</span> <span class="o">+=</span> <span class="n">da</span>  
+          
+          <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"dummy"</span><span class="p">:</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="mf">1.0e-8</span>           
+          <span class="k">elif</span> <span class="n">norm</span> <span class="o">&lt;</span> <span class="mf">1.0e16</span><span class="p">:</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span> <span class="n">fext</span><span class="o">-</span><span class="n">fint</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">cons</span> <span class="p">)</span>
+          <span class="k">else</span><span class="p">:</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span> <span class="n">fext</span><span class="o">-</span><span class="n">fint</span> <span class="p">)</span> <span class="o">/</span> <span class="n">norm</span>
+            
+          <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'      Iteration </span><span class="si">{</span><span class="n">stat</span><span class="o">.</span><span class="n">iiter</span><span class="si">:</span><span class="s1">4d</span><span class="si">}</span><span class="s1"> ........... : </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s1">6.4e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+      
+          <span class="k">if</span> <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterMax</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Newton-Raphson iterations did not converge!'</span><span class="p">)</span>
+         
+    <span class="c1"># Combine results and calculate stresses</span>
+    
+    <span class="n">globdat</span><span class="o">.</span><span class="n">fint</span> <span class="o">=</span> <span class="n">assembleInternalForce</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="n">commit</span> <span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>    
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+    
+    <span class="k">if</span> <span class="n">stat</span><span class="o">.</span><span class="n">cycle</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span><span class="p">:</span> <span class="c1"># or globdat.lam &gt; self.maxLam:</span>
+      <span class="n">globdat</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">False</span> 
+
+    <span class="n">separator</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">writeFooter</span><span class="p">(</span> <span class="n">globdat</span> <span class="p">)</span>      </div>
+
+      
+
+<span class="c1">#---------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#  -------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="StaggeredSolver.setLoadAndConstraints">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.StaggeredSolver.html#pyfem.solvers.StaggeredSolver.StaggeredSolver.setLoadAndConstraints">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">setLoadAndConstraints</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">cons</span> <span class="p">):</span>
+ 
+    <span class="n">time</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stat</span><span class="o">.</span><span class="n">time</span>
+    <span class="n">time0</span> <span class="o">=</span> <span class="n">time</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">stat</span><span class="o">.</span><span class="n">dtime</span>
+    
+    <span class="n">lam</span>     <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span><span class="p">(</span> <span class="n">time</span>  <span class="p">)</span>
+    <span class="n">lam0</span>    <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span><span class="p">(</span> <span class="n">time0</span> <span class="p">)</span>
+
+    <span class="n">dlam</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">-</span> <span class="n">lam0</span>
+    
+    <span class="n">cons</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span> <span class="n">dlam</span> <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">loadCase</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span><span class="p">:</span>
+      <span class="n">loadProps</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">myProps</span><span class="p">,</span> <span class="n">loadCase</span> <span class="p">)</span>
+      
+      <span class="n">loadfunc</span> <span class="o">=</span> <span class="nb">eval</span> <span class="p">(</span> <span class="s2">"lambda t : "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">loadProps</span><span class="o">.</span><span class="n">loadFunc</span><span class="p">)</span> <span class="p">)</span>
+      <span class="n">lam</span>  <span class="o">=</span> <span class="n">loadfunc</span><span class="p">(</span> <span class="n">time</span>  <span class="p">)</span>
+      <span class="n">lam0</span> <span class="o">=</span> <span class="n">loadfunc</span><span class="p">(</span> <span class="n">time0</span> <span class="p">)</span>
+      <span class="n">dlam</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">-</span> <span class="n">lam0</span>
+      <span class="n">cons</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span> <span class="n">dlam</span> <span class="p">,</span> <span class="n">loadProps</span><span class="o">.</span><span class="n">nodeTable</span> <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

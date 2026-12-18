@@ -1,0 +1,258 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.IsotropicHardeningPlasticity &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.IsotropicHardeningPlasticity</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.IsotropicHardeningPlasticity</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w">     </span><span class="kn">import</span> <span class="n">vonMisesStress</span><span class="p">,</span><span class="n">hydrostaticStress</span><span class="p">,</span><span class="n">Hardening</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<div class="viewcode-block" id="IsotropicHardeningPlasticity">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.IsotropicHardeningPlasticity.html#pyfem.materials.IsotropicHardeningPlasticity.IsotropicHardeningPlasticity">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">IsotropicHardeningPlasticity</span><span class="p">(</span> <span class="n">BaseMaterial</span> <span class="p">):</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1.0e-6</span>
+
+    <span class="n">BaseMaterial</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">props</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">syield0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">/</span> <span class="p">(</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nu</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>     <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">/</span> <span class="p">(</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">eg</span>      <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span>     <span class="o">=</span> <span class="mf">3.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">eg</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">elam</span>    <span class="o">=</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span> <span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">hardLaw</span> <span class="o">=</span> <span class="n">Hardening</span><span class="p">(</span> <span class="n">props</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[:</span><span class="mi">3</span><span class="p">,:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">elam</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+ 
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'sigma'</span>  <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eelas'</span>  <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eplas'</span>  <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eqplas'</span> <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+
+    <span class="c1">#Set the labels for the output data in this material model</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span> <span class="o">=</span> <span class="p">[</span> <span class="s2">"S11"</span> <span class="p">,</span> <span class="s2">"S22"</span> <span class="p">,</span> <span class="s2">"S33"</span> <span class="p">,</span> <span class="s2">"S23"</span> <span class="p">,</span> <span class="s2">"S13"</span> <span class="p">,</span> <span class="s2">"S12"</span> <span class="p">,</span> <span class="s2">"Epl"</span> <span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">outData</span>   <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  pre:  kinematics object containing current strain (kinemtics.strain)</span>
+<span class="c1">#  post: stress vector and tangent matrix</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="IsotropicHardeningPlasticity.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.IsotropicHardeningPlasticity.html#pyfem.materials.IsotropicHardeningPlasticity.IsotropicHardeningPlasticity.getStress">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">kinematics</span> <span class="p">):</span>
+
+    <span class="n">eelas</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eelas'</span><span class="p">)</span>   
+    <span class="n">eplas</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eplas'</span><span class="p">)</span>   
+    <span class="n">eqplas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'eqplas'</span><span class="p">)</span>   
+    <span class="n">sigma</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">)</span> 
+  
+    <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span>
+
+    <span class="n">eelas</span> <span class="o">+=</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+
+    <span class="n">sigma</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctang</span> <span class="o">@</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+
+    <span class="n">smises</span> <span class="o">=</span> <span class="n">vonMisesStress</span><span class="p">(</span> <span class="n">sigma</span> <span class="p">)</span>
+
+    <span class="n">syield</span> <span class="p">,</span> <span class="n">hard</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hardLaw</span><span class="o">.</span><span class="n">getHardening</span><span class="p">(</span> <span class="n">eqplas</span> <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">syield</span><span class="p">,</span><span class="n">eqplas</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">smises</span> <span class="o">&gt;</span> <span class="p">(</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">tolerance</span> <span class="p">)</span> <span class="o">*</span> <span class="n">syield</span><span class="p">:</span>
+
+      <span class="n">shydro</span> <span class="o">=</span> <span class="n">hydrostaticStress</span><span class="p">(</span> <span class="n">sigma</span> <span class="p">)</span>
+   
+      <span class="n">flow</span> <span class="o">=</span> <span class="n">sigma</span>
+
+      <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="o">-</span><span class="n">shydro</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+      <span class="n">flow</span> <span class="o">*=</span> <span class="mf">1.0</span><span class="o">/</span><span class="n">smises</span>
+
+      <span class="n">syield</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield0</span>
+
+      <span class="n">deqpl</span> <span class="o">=</span> <span class="mf">0.0</span>
+      <span class="n">rhs</span>   <span class="o">=</span> <span class="n">syield</span>
+
+      <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+    
+      <span class="k">while</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tolerance</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">syield0</span><span class="p">:</span>
+
+        <span class="n">k</span> <span class="o">=</span> <span class="n">k</span><span class="o">+</span><span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+          <span class="nb">print</span><span class="p">(</span><span class="s2">"rrrr"</span><span class="p">)</span>
+
+        <span class="n">rhs</span>   <span class="o">=</span> <span class="n">smises</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">eg3</span><span class="o">*</span><span class="n">deqpl</span> <span class="o">-</span> <span class="n">syield</span>
+        <span class="n">deqpl</span> <span class="o">=</span> <span class="n">deqpl</span><span class="o">+</span><span class="n">rhs</span><span class="o">/</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eg3</span><span class="o">+</span><span class="n">hard</span><span class="p">)</span>
+
+        <span class="n">syield</span> <span class="p">,</span> <span class="n">hard</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hardLaw</span><span class="o">.</span><span class="n">getHardening</span><span class="p">(</span> <span class="n">eqplas</span> <span class="o">+</span> <span class="n">deqpl</span> <span class="p">)</span>
+ 
+      <span class="n">eplas</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span>  <span class="mf">1.5</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+      <span class="n">eelas</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="o">-</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+
+      <span class="n">eplas</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">+=</span>  <span class="mf">3.0</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+      <span class="n">eelas</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">+=</span> <span class="o">-</span><span class="mf">3.0</span> <span class="o">*</span> <span class="n">flow</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">deqpl</span>
+
+      <span class="n">sigma</span> <span class="o">=</span> <span class="n">flow</span> <span class="o">*</span> <span class="n">syield</span>
+      <span class="n">sigma</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="n">shydro</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+      <span class="n">eqplas</span> <span class="o">+=</span> <span class="n">deqpl</span>
+
+      <span class="c1">#output = 0.5*deqpl*(self.syield0+syield)</span>
+     
+      <span class="n">effg</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span><span class="o">*</span><span class="n">syield</span> <span class="o">/</span> <span class="n">smises</span>
+      <span class="n">effg2</span>  <span class="o">=</span> <span class="mf">2.0</span><span class="o">*</span><span class="n">effg</span>
+      <span class="n">effg3</span>  <span class="o">=</span> <span class="mf">3.0</span><span class="o">*</span><span class="n">effg</span>
+      <span class="n">efflam</span> <span class="o">=</span> <span class="mf">1.0</span><span class="o">/</span><span class="mf">3.0</span> <span class="o">*</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span><span class="o">-</span><span class="n">effg2</span> <span class="p">)</span>
+      <span class="n">effhdr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg3</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">hard</span><span class="o">/</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eg3</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">hard</span><span class="p">)</span><span class="o">-</span><span class="n">effg3</span>
+     
+      <span class="n">tang</span><span class="p">[:</span><span class="mi">3</span><span class="p">,:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">efflam</span>
+    
+      <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">tang</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">i</span><span class="p">]</span>     <span class="o">+=</span> <span class="n">effg2</span>
+        <span class="n">tang</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">,</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="n">effg</span>
+
+      <span class="n">tang</span> <span class="o">+=</span> <span class="n">effhdr</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span><span class="n">flow</span><span class="p">)</span>
+ 
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eelas'</span> <span class="p">,</span> <span class="n">eelas</span>  <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eplas'</span> <span class="p">,</span> <span class="n">eplas</span>  <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'sigma'</span> <span class="p">,</span> <span class="n">sigma</span>  <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span> <span class="s1">'eqplas'</span><span class="p">,</span> <span class="n">eqplas</span> <span class="p">)</span>
+
+    <span class="c1"># Store output eplas</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>  <span class="o">=</span> <span class="n">eqplas</span>
+
+    <span class="k">return</span> <span class="n">sigma</span> <span class="p">,</span> <span class="n">tang</span>           </div>
+</div>
+
+ 
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

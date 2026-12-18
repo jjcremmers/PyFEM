@@ -1,0 +1,352 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.util.BezierShapeFunctions &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.util.BezierShapeFunctions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.util.BezierShapeFunctions</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Bezier shape functions for PyFEM.</span>
+
+<span class="sd">This module implements Bezier-based shape functions for finite element analysis,</span>
+<span class="sd">providing higher-order geometric representations beyond standard polynomial shape</span>
+<span class="sd">functions. Bezier elements are useful for modeling curved geometries and achieving</span>
+<span class="sd">geometric exactness in isogeometric analysis.</span>
+
+<span class="sd">Module contents:</span>
+<span class="sd">    - getBezierLine4: Compute Bezier shape functions for 4-node cubic Bezier curve</span>
+<span class="sd">    - calcWeight: Compute integration weight from Jacobian</span>
+<span class="sd">    - getElemBezierData: Generate shape data for Bezier elements with integration</span>
+
+<span class="sd">References:</span>
+<span class="sd">    Isogeometric analysis and related computational mechanics applications.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span><span class="p">,</span> <span class="n">det</span><span class="p">,</span> <span class="n">inv</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># For newer versions of scipy</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">p_roots</span> <span class="k">as</span> <span class="n">gauss_scheme</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="c1"># For older versions of scipy</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special.orthogonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">p_roots</span> <span class="k">as</span> <span class="n">gauss_scheme</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.shapeFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">elemShapeData</span><span class="p">,</span> <span class="n">getIntegrationPoints</span><span class="p">,</span> <span class="n">getElemType</span>
+
+
+<div class="viewcode-block" id="getBezierLine4">
+<a class="viewcode-back" href="../../../_api/pyfem.util.BezierShapeFunctions.html#pyfem.util.BezierShapeFunctions.getBezierLine4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getBezierLine4</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">],</span> <span class="n">C</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute shape functions and derivatives for a cubic Bezier line element.</span>
+
+<span class="sd">    Evaluates the shape functions and their derivatives with respect to the</span>
+<span class="sd">    parametric coordinate xi for a 4-node cubic Bezier curve. The physical</span>
+<span class="sd">    coordinates are computed using the control points in matrix C.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        xi (float): Parametric coordinate in the range [-1, 1].</span>
+<span class="sd">        C (np.ndarray): Control points matrix of shape (nDim, 4), where each column</span>
+<span class="sd">            is a control point in physical space. nDim is typically 2 or 3.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing:</span>
+<span class="sd">            - h: Physical coordinates at parameter xi (shape: (nDim,))</span>
+<span class="sd">            - dhdxi: Derivative of physical coordinates w.r.t. xi (shape: (nDim, 1))</span>
+<span class="sd">            - xi: The input parametric coordinate</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If xi is a 1D array or C does not have exactly 4 columns.</span>
+
+<span class="sd">    Notes:</span>
+<span class="sd">        The cubic Bezier basis functions are:</span>
+<span class="sd">        - B[0] = -0.125*(xi-1)^3</span>
+<span class="sd">        - B[1] = 0.375*(xi-1)^2*(xi+1)</span>
+<span class="sd">        - B[2] = -0.375*(xi-1)*(xi+1)^2</span>
+<span class="sd">        - B[3] = 0.125*(xi+1)^3</span>
+
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; xi = 0.0  # Evaluate at parametric center</span>
+<span class="sd">        &gt;&gt;&gt; C = np.array([[0, 1, 2, 3], [0, 1, 1, 0]])  # 2D control points</span>
+<span class="sd">        &gt;&gt;&gt; sData = getBezierLine4(xi, C)</span>
+<span class="sd">        &gt;&gt;&gt; sData.h.shape</span>
+<span class="sd">        (2,)</span>
+<span class="sd">    """</span>
+    <span class="c1"># Check the dimensions of the parametric space</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'numpy.float64'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'1D only'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">C</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'C needs to have 4 columns.'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Store parametric coordinate</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Initialize basis function and derivative arrays</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">dBdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+
+    <span class="c1"># Calculate cubic Bezier basis functions</span>
+    <span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">3</span>
+    <span class="n">B</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="mf">1.</span><span class="p">)</span>
+    <span class="n">B</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="n">B</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">3</span>
+
+    <span class="c1"># Calculate derivatives of basis functions w.r.t. parametric coordinate</span>
+    <span class="n">dBdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="n">dBdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.75</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="n">dBdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">xi</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="mf">0.75</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">xi</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">dBdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.375</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="mf">1.</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="c1"># Map from parametric space to physical space</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">C</span> <span class="o">@</span> <span class="n">B</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">C</span> <span class="o">@</span> <span class="n">dBdxi</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+
+<div class="viewcode-block" id="calcWeight">
+<a class="viewcode-back" href="../../../_api/pyfem.util.BezierShapeFunctions.html#pyfem.util.BezierShapeFunctions.calcWeight">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calcWeight</span><span class="p">(</span><span class="n">jac</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate integration weight from Jacobian matrix.</span>
+
+<span class="sd">    Computes the determinant of the Jacobian for volume integration (square matrix)</span>
+<span class="sd">    or the norm for line integration (rectangular matrix), which are used to weight</span>
+<span class="sd">    integration points in numerical quadrature.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        jac (np.ndarray): Jacobian matrix. Can be:</span>
+<span class="sd">            - Square matrix (nDim, nDim) for volume integration: returns determinant</span>
+<span class="sd">            - Rectangular matrix (1, 2) for 1D curve in 2D space: returns curve length</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        np.floating | float: The integration weight. For square Jacobians, returns</span>
+<span class="sd">            the determinant. For rectangular matrices, returns the norm (magnitude)</span>
+<span class="sd">            of the Jacobian.</span>
+
+<span class="sd">    Notes:</span>
+<span class="sd">        The weight is typically multiplied by integration point weights from</span>
+<span class="sd">        quadrature rules to compute integrals over curved elements.</span>
+
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; # 2D Jacobian (square)</span>
+<span class="sd">        &gt;&gt;&gt; jac_2d = np.array([[1.0, 0.0], [0.0, 1.0]])</span>
+<span class="sd">        &gt;&gt;&gt; w = calcWeight(jac_2d)</span>
+<span class="sd">        &gt;&gt;&gt; w</span>
+<span class="sd">        1.0</span>
+
+<span class="sd">        &gt;&gt;&gt; # 1D curve in 2D space</span>
+<span class="sd">        &gt;&gt;&gt; jac_1d = np.array([[1.0, 1.0]])</span>
+<span class="sd">        &gt;&gt;&gt; w = calcWeight(jac_1d)</span>
+<span class="sd">        &gt;&gt;&gt; np.isclose(w, np.sqrt(2.0))</span>
+<span class="sd">        True</span>
+<span class="sd">    """</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span>
+
+    <span class="k">if</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="c1"># Square Jacobian: return determinant for volume integration</span>
+        <span class="k">return</span> <span class="n">det</span><span class="p">(</span><span class="n">jac</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="c1"># 1D curve in 2D: return norm (arc length differential)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">jac</span> <span class="o">*</span> <span class="n">jac</span><span class="p">)))</span></div>
+
+
+
+<div class="viewcode-block" id="getElemBezierData">
+<a class="viewcode-back" href="../../../_api/pyfem.util.BezierShapeFunctions.html#pyfem.util.BezierShapeFunctions.getElemBezierData">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getElemBezierData</span><span class="p">(</span>
+    <span class="n">elemCoords</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">C</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Gauss"</span><span class="p">,</span>
+    <span class="n">elemType</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'default'</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">elemShapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Generate shape data and integration information for Bezier elements.</span>
+
+<span class="sd">    Evaluates shape functions and their spatial derivatives at integration points</span>
+<span class="sd">    for a Bezier element. This function is used to assemble element stiffness</span>
+<span class="sd">    matrices and load vectors in isogeometric analysis.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        elemCoords (np.ndarray): Physical coordinates of element nodes, shape</span>
+<span class="sd">            (nDim, nNodes). These are the physical nodes in the background mesh.</span>
+<span class="sd">        C (np.ndarray): Control points matrix, shape (nDim, nControlPts).</span>
+<span class="sd">            Defines the geometric mapping via Bezier basis functions.</span>
+<span class="sd">        order (int, optional): Integration order (number of integration points).</span>
+<span class="sd">            Defaults to 4. Higher orders give more accurate integration.</span>
+<span class="sd">        method (str, optional): Quadrature rule. Defaults to "Gauss" for</span>
+<span class="sd">            Gauss-Legendre quadrature.</span>
+<span class="sd">        elemType (str, optional): Element type identifier (e.g., 'Line4', 'Line3').</span>
+<span class="sd">            If 'default', automatically detected from elemCoords shape.</span>
+<span class="sd">            Defaults to 'default'.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        elemShapeData: Container with integration point data. Attributes:</span>
+<span class="sd">            - sData: List of shapeData objects, one per integration point, each</span>
+<span class="sd">              containing:</span>
+<span class="sd">              - h: Physical coordinates at integration point (shape: (nDim,))</span>
+<span class="sd">              - dhdxi: Derivatives w.r.t. parametric coord (shape: (nDim, 1))</span>
+<span class="sd">              - dhdx: Derivatives w.r.t. physical coords (shape: (nDim, nDim))</span>
+<span class="sd">              - weight: Integration weight including Jacobian determinant</span>
+<span class="sd">              - xi: Parametric coordinate of integration point</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If elemType is unknown or not supported.</span>
+
+<span class="sd">    Notes:</span>
+<span class="sd">        Integration points are obtained from Line3 element quadrature rules.</span>
+<span class="sd">        The Jacobian is computed from the physical derivatives of shape functions.</span>
+<span class="sd">        The spatial derivatives (dhdx) are computed only for square Jacobians.</span>
+
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; # Control points for a curved quadratic line</span>
+<span class="sd">        &gt;&gt;&gt; C = np.array([[0, 0.5, 1.0], [0, 0.1, 0.0]])</span>
+<span class="sd">        &gt;&gt;&gt; elemCoords = np.array([[0, 1.0], [0, 0.0]])</span>
+<span class="sd">        &gt;&gt;&gt; elemData = getElemBezierData(elemCoords, C, order=2, elemType='Line2')</span>
+<span class="sd">        &gt;&gt;&gt; len(elemData.sData)  # Number of integration points</span>
+<span class="sd">        2</span>
+<span class="sd">        &gt;&gt;&gt; elemData.sData[0].weight &gt; 0  # Positive weight</span>
+<span class="sd">        True</span>
+<span class="sd">    """</span>
+    <span class="n">elemData</span> <span class="o">=</span> <span class="n">elemShapeData</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s1">'default'</span><span class="p">:</span>
+        <span class="n">elemType</span> <span class="o">=</span> <span class="n">getElemType</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">)</span>
+
+    <span class="p">(</span><span class="n">intCrds</span><span class="p">,</span> <span class="n">intWghts</span><span class="p">)</span> <span class="o">=</span> <span class="n">getIntegrationPoints</span><span class="p">(</span><span class="s2">"Line3"</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">xi</span><span class="p">,</span> <span class="n">intWeight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">intCrds</span><span class="p">),</span> <span class="n">intWghts</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">sData</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s1">'getBezier'</span> <span class="o">+</span> <span class="n">elemType</span> <span class="o">+</span> <span class="s1">'(xi,C)'</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Unknown type :'</span> <span class="o">+</span> <span class="n">elemType</span><span class="p">)</span>
+
+        <span class="n">jac</span> <span class="o">=</span> <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">elemCoords</span>
+
+        <span class="k">if</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdx</span> <span class="o">=</span> <span class="p">(</span><span class="n">inv</span><span class="p">(</span><span class="n">jac</span><span class="p">)</span> <span class="o">@</span> <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+
+        <span class="n">sData</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="n">calcWeight</span><span class="p">(</span><span class="n">jac</span><span class="p">)</span> <span class="o">*</span> <span class="n">intWeight</span>
+
+        <span class="n">elemData</span><span class="o">.</span><span class="n">sData</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sData</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">elemData</span></div>
+
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

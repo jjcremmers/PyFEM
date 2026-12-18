@@ -1,0 +1,491 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.SLSutils &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.SLSutils</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.SLSutils</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">outer</span><span class="p">,</span> <span class="n">ones</span><span class="p">,</span> <span class="n">eye</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">absolute</span><span class="p">,</span> <span class="n">linalg</span><span class="p">,</span><span class="n">cos</span><span class="p">,</span><span class="n">sin</span><span class="p">,</span><span class="n">cross</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigvals</span><span class="p">,</span><span class="n">inv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#   class SLSparameters</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="SLSparameters">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.SLSparameters">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SLSparameters</span><span class="p">:</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">nNod</span> <span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">nNod</span> <span class="o">==</span> <span class="mi">8</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span>   <span class="o">=</span> <span class="mi">28</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span>  <span class="o">=</span> <span class="mi">24</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">nodeDOF</span>  <span class="o">=</span> <span class="mi">3</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">midNodes</span> <span class="o">=</span> <span class="mi">4</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">extNodes</span> <span class="o">=</span> <span class="mi">8</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">intNodes</span> <span class="o">=</span> <span class="mi">4</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">ansFlag</span>  <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">elif</span> <span class="n">nNod</span> <span class="o">==</span> <span class="mi">16</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span>   <span class="o">=</span> <span class="mi">52</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span>  <span class="o">=</span> <span class="mi">48</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">nodeDOF</span>  <span class="o">=</span> <span class="mi">3</span>      
+      <span class="bp">self</span><span class="o">.</span><span class="n">midNodes</span> <span class="o">=</span> <span class="mi">8</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">extNodes</span> <span class="o">=</span> <span class="mi">16</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">intNodes</span> <span class="o">=</span> <span class="mi">4</span>      
+      <span class="bp">self</span><span class="o">.</span><span class="n">ansFlag</span>  <span class="o">=</span> <span class="kc">False</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getlam4">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.getlam4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getlam4</span><span class="p">(</span> <span class="n">lam</span> <span class="p">):</span>
+
+<span class="w">  </span><span class="sd">'''</span>
+<span class="sd">  Construct the lam4 operator</span>
+<span class="sd">  </span>
+<span class="sd">  Args:</span>
+<span class="sd">  </span>
+<span class="sd">  lam  input matrix (3,3)</span>
+<span class="sd">  </span>
+<span class="sd">  Output:</span>
+<span class="sd">  </span>
+<span class="sd">  lam4</span>
+<span class="sd">  '''</span>
+
+  <span class="n">lam4</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+
+  <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+      <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+          <span class="n">lam4</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">l</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">k</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="n">j</span><span class="p">,</span><span class="n">l</span><span class="p">]</span>
+
+  <span class="k">return</span> <span class="n">lam4</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="iso2locbase">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.iso2locbase">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">iso2locbase</span><span class="p">(</span> <span class="n">iso</span> <span class="p">,</span> <span class="n">lam4</span> <span class="p">):</span>
+
+  <span class="n">loc</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+  <span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  
+  <span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+
+  <span class="n">loc</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+  
+  <span class="n">loc</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  
+  <span class="n">loc</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+  
+  <span class="n">loc</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">=</span><span class="n">iso</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">+</span> \
+    <span class="n">iso</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">*</span><span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+		<span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">lam4</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+
+  <span class="k">return</span> <span class="n">loc</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="iso2loc">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.iso2loc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">iso2loc</span><span class="p">(</span> <span class="n">iso</span> <span class="p">,</span> <span class="n">lam</span> <span class="p">):</span>
+
+  <span class="k">if</span> <span class="n">iso</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">iso2locbase</span><span class="p">(</span> <span class="n">iso</span> <span class="p">,</span> <span class="n">getlam4</span><span class="p">(</span> <span class="n">lam</span> <span class="p">)</span> <span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">iso</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">col</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">iso</span><span class="o">.</span><span class="n">T</span><span class="p">):</span>
+      <span class="n">loc</span><span class="p">[:,</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">iso2locbase</span><span class="p">(</span> <span class="n">col</span> <span class="p">,</span> <span class="n">getlam4</span><span class="p">(</span> <span class="n">lam</span> <span class="p">)</span> <span class="p">)</span>
+
+  <span class="k">return</span> <span class="n">loc</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  sigma2oomega</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="sigma2omega">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.sigma2omega">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sigma2omega</span><span class="p">(</span> <span class="n">sigma</span> <span class="p">,</span> <span class="n">lam</span> <span class="p">):</span>
+
+<span class="w">  </span><span class="sd">'''</span>
+<span class="sd">  Transformation of the stresses as obtained from the material manager into the SLS</span>
+<span class="sd">  local frame of reference.</span>
+<span class="sd">  </span>
+<span class="sd">  args:</span>
+<span class="sd">  </span>
+<span class="sd">  sigma   Input stress</span>
+<span class="sd">  lam     deformation operator for the given integration point.</span>
+<span class="sd">  </span>
+<span class="sd">  output:</span>
+<span class="sd">  omega   transformed stress</span>
+<span class="sd">  '''</span>
+
+  <span class="n">omega</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+  <span class="n">omega</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+      
+  <span class="n">omega</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+  
+  <span class="n">omega</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span><span class="o">+</span> \
+    <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+
+  <span class="n">omega</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    
+  <span class="n">omega</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+  <span class="n">omega</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">+</span> \
+    <span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">lam</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">sigma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+  <span class="k">return</span> <span class="n">omega</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Layer">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.Layer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Layer</span><span class="p">:</span> 
+  <span class="k">pass</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  LayerData</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="LayerData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.LayerData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LayerData</span><span class="p">:</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">layers</span>   <span class="o">=</span> <span class="p">[]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">totThick</span> <span class="o">=</span> <span class="mf">0.</span>
+
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"layers"</span> <span class="p">):</span>
+      <span class="k">for</span> <span class="n">layID</span> <span class="ow">in</span> <span class="n">props</span><span class="o">.</span><span class="n">layers</span><span class="p">:</span>
+        <span class="n">layprops</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="n">layID</span> <span class="p">)</span>
+       
+        <span class="n">layer</span>          <span class="o">=</span>  <span class="n">Layer</span><span class="p">()</span>
+        <span class="n">layer</span><span class="o">.</span><span class="n">thick</span>    <span class="o">=</span>  <span class="n">layprops</span><span class="o">.</span><span class="n">thickness</span>
+        <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>    <span class="o">=</span>  <span class="n">layprops</span><span class="o">.</span><span class="n">theta</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mi">180</span>
+        
+        <span class="k">if</span> <span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"MultiMaterial"</span><span class="p">:</span>      
+          <span class="n">layer</span><span class="o">.</span><span class="n">matID</span>  <span class="o">=</span>  <span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">layprops</span><span class="o">.</span><span class="n">material</span><span class="p">)</span>          
+          <span class="n">matprops</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="p">,</span><span class="n">layprops</span><span class="o">.</span><span class="n">material</span><span class="p">)</span>
+          <span class="n">layer</span><span class="o">.</span><span class="n">rho</span>    <span class="o">=</span>  <span class="n">matprops</span><span class="o">.</span><span class="n">rho</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="n">layer</span><span class="o">.</span><span class="n">matID</span>  <span class="o">=</span> <span class="mi">0</span>
+          <span class="n">layer</span><span class="o">.</span><span class="n">rho</span>    <span class="o">=</span>  <span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">rho</span>
+                              
+        <span class="bp">self</span><span class="o">.</span><span class="n">totThick</span> <span class="o">+=</span> <span class="n">layprops</span><span class="o">.</span><span class="n">thickness</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">layer</span> <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">layer</span>         <span class="o">=</span> <span class="n">Layer</span><span class="p">()</span>
+      <span class="n">layer</span><span class="o">.</span><span class="n">thick</span>   <span class="o">=</span> <span class="mf">1.0</span>
+      
+      <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="s2">"theta"</span> <span class="p">):</span>
+        <span class="n">layer</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">theta</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="n">layer</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="mf">0.0</span>
+        
+      <span class="n">layer</span><span class="o">.</span><span class="n">matID</span>   <span class="o">=</span> <span class="mi">0</span>
+      
+      <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span><span class="o">.</span><span class="n">material</span> <span class="p">,</span> <span class="s2">"rho"</span> <span class="p">):</span>
+        <span class="n">layer</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">rho</span>
+        
+      <span class="bp">self</span><span class="o">.</span><span class="n">totThick</span> <span class="o">=</span> <span class="mf">1.0</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">layer</span> <span class="p">)</span>
+      
+  <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span> <span class="p">)</span>  
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">)</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  StressContainer </span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="StressContainer">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.StressContainer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StressContainer</span><span class="p">:</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">param</span> <span class="p">):</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    </span>
+<span class="sd">    '''</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">nLay</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">nLay</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nMid</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">midNodes</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nNod</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">extNodes</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+<div class="viewcode-block" id="StressContainer.reset">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.StressContainer.reset">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">nStr</span> <span class="o">=</span> <span class="mi">6</span> <span class="p">):</span>
+<span class="w">  </span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Erases all outputdata and sets weights to zero.</span>
+<span class="sd">    '''</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">nStr</span>    <span class="o">=</span> <span class="n">nStr</span>
+      
+    <span class="bp">self</span><span class="o">.</span><span class="n">data</span>    <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">nLay</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nStr</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nNod</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">nLay</span> <span class="p">)</span></div>
+
+    
+
+<div class="viewcode-block" id="StressContainer.store">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.StressContainer.store">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">store</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">matData</span> <span class="p">,</span> <span class="n">iLay</span> <span class="p">,</span> <span class="n">iIntZeta</span> <span class="p">):</span>
+<span class="w">  </span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Stores the material data in the correct array. In case of a 1 layer element, the</span>
+<span class="sd">    material data in the bottom integration points is stored in the bottom nodes and</span>
+<span class="sd">    the data for the top integration points in the top nodes. In case of a </span>
+<span class="sd">    multi-layered model, all material data is stored with separate labels for all nodes.</span>
+<span class="sd">    '''</span>
+          
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nStr</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">matData</span><span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span> <span class="nb">len</span><span class="p">(</span><span class="n">matData</span><span class="p">)</span> <span class="p">)</span>
+      
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nLay</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">iIntZeta</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span> <span class="mi">0</span><span class="p">,:,:</span><span class="bp">self</span><span class="o">.</span><span class="n">nMid</span><span class="p">]</span> <span class="o">+=</span> <span class="n">outer</span><span class="p">(</span> <span class="n">matData</span> <span class="p">,</span> <span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nMid</span><span class="p">)</span> <span class="p">)</span>       
+        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span> <span class="mi">0</span> <span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+      <span class="k">elif</span> <span class="n">iIntZeta</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span> <span class="mi">0</span> <span class="p">,</span> <span class="p">:</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMid</span><span class="p">:</span> <span class="p">]</span> <span class="o">+=</span> <span class="n">outer</span><span class="p">(</span> <span class="n">matData</span> <span class="p">,</span> <span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nMid</span><span class="p">)</span> <span class="p">)</span>            
+    <span class="k">else</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span> <span class="n">iLay</span> <span class="p">,</span> <span class="p">:</span> <span class="p">,</span> <span class="p">:</span> <span class="p">]</span> <span class="o">+=</span> <span class="n">outer</span><span class="p">(</span> <span class="n">matData</span> <span class="p">,</span> <span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nNod</span><span class="p">)</span> <span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span> <span class="n">iLay</span> <span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="StressContainer.getData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.StressContainer.getData">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getData</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+<span class="w">  </span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Returns the weight averaged data of all nodes.</span>
+<span class="sd">    '''</span>
+
+    <span class="k">for</span> <span class="n">iLay</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nLay</span><span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">iLay</span><span class="p">,:,:]</span> <span class="o">*=</span> <span class="mf">1.0</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">iLay</span><span class="p">]</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nLay</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">nStr</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">nNod</span><span class="p">)</span><span class="o">.</span><span class="n">T</span></div>
+
+
+<div class="viewcode-block" id="StressContainer.getLabels">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.SLSutils.html#pyfem.elements.SLSutils.StressContainer.getLabels">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getLabels</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+<span class="w">  </span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Returns the labels of the data inthe container.</span>
+<span class="sd">    '''</span>
+      
+    <span class="n">origlabel</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"s11"</span><span class="p">,</span><span class="s2">"s22"</span><span class="p">,</span><span class="s2">"s33"</span><span class="p">,</span><span class="s2">"s13"</span><span class="p">,</span><span class="s2">"s23"</span><span class="p">,</span><span class="s2">"s12"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nLay</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">origlabel</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
+      <span class="k">for</span> <span class="n">iLay</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nLay</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">ll</span> <span class="ow">in</span> <span class="n">origlabel</span><span class="p">:</span>
+          <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="s2">"lay"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">iLay</span><span class="p">)</span><span class="o">+</span><span class="s2">"-"</span><span class="o">+</span><span class="n">ll</span><span class="p">)</span>
+      <span class="k">return</span> <span class="n">labels</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.BeamUtil &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.BeamUtil</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.BeamUtil</h1><div class="highlight"><pre>
+<span></span><span class="c1">################################################################################</span>
+<span class="c1">#  This Python file is part of PyFEM, the code that accompanies the book:      #</span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#    'Non-Linear Finite Element Analysis of Solids and Structures'             #</span>
+<span class="c1">#    R. de Borst, M.A. Crisfield, J.J.C. Remmers and C.V. Verhoosel            #</span>
+<span class="c1">#    John Wiley and Sons, 2012, ISBN 978-0470666449                            #</span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#  Copyright (C) 2011-2023. The code is written in 2011-2012 by                #</span>
+<span class="c1">#  Joris J.C. Remmers, Clemens V. Verhoosel and Rene de Borst and since        #</span>
+<span class="c1">#  then augmented and maintained by Joris J.C. Remmers.                        #</span>
+<span class="c1">#  All rights reserved.                                                        #</span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#  A github repository, with the most up to date version of the code,          #</span>
+<span class="c1">#  can be found here:                                                          #</span>
+<span class="c1">#     https://github.com/jjcremmers/PyFEM/                                     #</span>
+<span class="c1">#     https://pyfem.readthedocs.io/                                            #	</span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#  The original code can be downloaded from the web-site:                      #</span>
+<span class="c1">#     http://www.wiley.com/go/deborst                                          #</span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#  The code is open source and intended for educational and scientific         #</span>
+<span class="c1">#  purposes only. If you use PyFEM in your research, the developers would      #</span>
+<span class="c1">#  be grateful if you could cite the book.                                     #    </span>
+<span class="c1">#                                                                              #</span>
+<span class="c1">#  Disclaimer:                                                                 #</span>
+<span class="c1">#  The authors reserve all rights but do not guarantee that the code is        #</span>
+<span class="c1">#  free from errors. Furthermore, the authors shall not be liable in any       #</span>
+<span class="c1">#  event caused by the use of the program.                                     #</span>
+<span class="c1">################################################################################</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">eye</span><span class="p">,</span> <span class="n">cross</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.utilFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor2array</span><span class="p">,</span> <span class="n">array2tensor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.utilFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">sintot</span><span class="p">,</span> <span class="n">costot2</span><span class="p">,</span> <span class="n">sintot3</span>
+
+<span class="c1">#===============================================================================</span>
+<span class="c1">#</span>
+<span class="c1">#===============================================================================</span>
+
+
+<div class="viewcode-block" id="BeamRotation">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.BeamUtil.html#pyfem.elements.BeamUtil.BeamRotation">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">BeamRotation</span><span class="p">:</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">nItm</span> <span class="p">):</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">lamNew</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">nItm</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">nItm</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omeNew</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">nItm</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omeOld</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">nItm</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">iItm</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nItm</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">iItm</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">iItm</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iItm</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="BeamRotation.update">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.BeamUtil.html#pyfem.elements.BeamUtil.BeamRotation.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">iInt</span> <span class="p">,</span> <span class="n">kin</span> <span class="p">):</span>
+    
+        <span class="n">tnorm</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">kin</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
+
+        <span class="n">theta_tensor</span> <span class="o">=</span> <span class="n">array2tensor</span><span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">theta</span> <span class="p">)</span>
+        <span class="n">theta_tensor2</span> <span class="o">=</span> <span class="n">theta_tensor</span> <span class="o">@</span> <span class="n">theta_tensor</span>
+
+        <span class="n">texp</span> <span class="o">=</span> <span class="n">sintot</span><span class="p">(</span> <span class="n">tnorm</span> <span class="p">)</span> <span class="o">*</span> <span class="n">theta_tensor</span> <span class="o">+</span> <span class="n">costot2</span><span class="p">(</span> <span class="n">tnorm</span> <span class="p">)</span> <span class="o">*</span> <span class="n">theta_tensor2</span> <span class="o">+</span> <span class="n">eye</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+
+        <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span> <span class="o">=</span> <span class="n">texp</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">iInt</span><span class="p">]</span>
+
+        <span class="n">g</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">dtheta</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">theta</span> <span class="p">)</span>
+        <span class="n">gv</span> <span class="o">=</span> <span class="n">cross</span><span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">dtheta</span><span class="p">,</span> <span class="n">kin</span><span class="o">.</span><span class="n">theta</span> <span class="p">)</span>
+
+        <span class="n">ka</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">sintot</span><span class="p">(</span> <span class="n">tnorm</span> <span class="p">)</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">dtheta</span>
+            <span class="o">+</span> <span class="n">costot2</span><span class="p">(</span> <span class="n">tnorm</span> <span class="p">)</span> <span class="o">*</span> <span class="n">gv</span>
+            <span class="o">+</span> <span class="n">sintot3</span><span class="p">(</span> <span class="n">tnorm</span> <span class="p">)</span> <span class="o">*</span> <span class="n">g</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">theta</span>
+        <span class="p">)</span>
+
+        <span class="n">kappa_tensor</span> <span class="o">=</span> <span class="n">array2tensor</span><span class="p">(</span> <span class="n">ka</span> <span class="p">)</span>
+        <span class="n">omega_tensor</span> <span class="o">=</span> <span class="n">array2tensor</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">omeOld</span><span class="p">[:,</span> <span class="n">iInt</span><span class="p">]</span> <span class="p">)</span>
+
+        <span class="n">kappa_tensor</span> <span class="o">=</span> <span class="p">(</span> <span class="n">kappa_tensor</span> <span class="o">+</span> <span class="n">omega_tensor</span> <span class="p">)</span> <span class="o">@</span> <span class="n">texp</span><span class="o">.</span><span class="n">T</span>
+        <span class="n">kappa_tensor</span> <span class="o">=</span> <span class="n">texp</span> <span class="o">@</span> <span class="n">kappa_tensor</span>
+
+        <span class="n">omearr</span> <span class="o">=</span> <span class="n">tensor2array</span><span class="p">(</span> <span class="n">kappa_tensor</span> <span class="p">)</span>
+        <span class="n">kin</span><span class="o">.</span><span class="n">kappa</span> <span class="o">=</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">omearr</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">lamNew</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">iInt</span><span class="p">]</span> <span class="o">=</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omeNew</span><span class="p">[:,</span> <span class="n">iInt</span><span class="p">]</span>    <span class="o">=</span> <span class="n">omearr</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="BeamRotation.commit">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.BeamUtil.html#pyfem.elements.BeamUtil.BeamRotation.commit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">lamOld</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lamNew</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omeOld</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">omeNew</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+</div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="glob2loc">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.BeamUtil.html#pyfem.elements.BeamUtil.glob2loc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">glob2loc</span><span class="p">(</span><span class="n">loc</span><span class="p">,</span> <span class="n">trans</span><span class="p">,</span> <span class="n">glob</span><span class="p">):</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="n">loc</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">trans</span> <span class="o">@</span> <span class="n">glob</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="loc2glob">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.BeamUtil.html#pyfem.elements.BeamUtil.loc2glob">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">loc2glob</span><span class="p">(</span><span class="n">glob</span><span class="p">,</span> <span class="n">trans</span><span class="p">,</span> <span class="n">loc</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">loc</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">glob</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">trans</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">loc</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">elif</span> <span class="n">loc</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">tt</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+    
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">tt</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">:</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">trans</span>
+            
+        <span class="n">glob</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">tt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">loc</span> <span class="o">@</span> <span class="n">tt</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,909 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.Crystal &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.Crystal</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.Crystal</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Crystal plasticity material model for single crystals.</span>
+
+<span class="sd">This module implements a crystal plasticity constitutive model based on the</span>
+<span class="sd">Schmid law for plastic slip in single crystals. The implementation supports:</span>
+<span class="sd">- Multiple slip systems (up to 3 sets)</span>
+<span class="sd">- Cubic crystal structures</span>
+<span class="sd">- Rate-dependent plasticity (power-law viscoplasticity)</span>
+<span class="sd">- Self- and latent-hardening</span>
+<span class="sd">- Finite rotation and finite strain (optional)</span>
+<span class="sd">- Implicit integration with Newton-Raphson iteration</span>
+
+<span class="sd">The model is based on the classical crystal plasticity formulation by</span>
+<span class="sd">Peirce, Shih and Needleman (1984) and incorporates the Bassani and Wu</span>
+<span class="sd">hardening law with corrections by Kysar (1997).</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">array</span><span class="p">,</span> <span class="n">outer</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span> <span class="nb">abs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span><span class="p">,</span> <span class="n">solve</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform2To3</span><span class="p">,</span> <span class="n">transform3To2</span>
+
+
+<div class="viewcode-block" id="Crystal">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.Crystal.html#pyfem.materials.Crystal.Crystal">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Crystal</span><span class="p">(</span><span class="n">BaseMaterial</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Crystal plasticity constitutive model for single crystals.</span>
+<span class="sd">    </span>
+<span class="sd">    This class implements a rate-dependent crystal plasticity model with</span>
+<span class="sd">    multiple slip systems. The plastic deformation occurs through crystallographic</span>
+<span class="sd">    slip on specific slip planes in specific slip directions (Schmid's law).</span>
+<span class="sd">    </span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    props : object</span>
+<span class="sd">        Properties object containing material parameters:</span>
+<span class="sd">        </span>
+<span class="sd">        Elastic properties:</span>
+<span class="sd">        - E : float, Young's modulus (for isotropic)</span>
+<span class="sd">        - nu : float, Poisson's ratio (for isotropic)</span>
+<span class="sd">        - c11, c12, c44 : float, elastic constants (for cubic)</span>
+<span class="sd">        </span>
+<span class="sd">        Slip system parameters:</span>
+<span class="sd">        - nsets : int, number of slip system sets (1-3)</span>
+<span class="sd">        - plane1, dir1 : array, slip plane normal and direction for set 1</span>
+<span class="sd">        - plane2, dir2 : array, slip plane normal and direction for set 2 (optional)</span>
+<span class="sd">        - plane3, dir3 : array, slip plane normal and direction for set 3 (optional)</span>
+<span class="sd">        </span>
+<span class="sd">        Crystal orientation:</span>
+<span class="sd">        - orient1_local, orient1_global : array, first orientation vector</span>
+<span class="sd">        - orient2_local, orient2_global : array, second orientation vector</span>
+<span class="sd">        </span>
+<span class="sd">        Viscoplasticity parameters:</span>
+<span class="sd">        - gamma0 : float, reference shear strain rate</span>
+<span class="sd">        - m : float, rate sensitivity exponent</span>
+<span class="sd">        </span>
+<span class="sd">        Hardening parameters:</span>
+<span class="sd">        - tau0 : float, initial critical resolved shear stress</span>
+<span class="sd">        - h0 : float, initial hardening modulus</span>
+<span class="sd">        - taus : float, saturation stress</span>
+<span class="sd">        - a : float, hardening exponent</span>
+<span class="sd">        - qab : float, latent hardening ratio</span>
+<span class="sd">        </span>
+<span class="sd">        Integration parameters:</span>
+<span class="sd">        - theta : float, implicit integration parameter (0.5 recommended)</span>
+<span class="sd">        - nlgeom : bool, use finite deformation (default: False)</span>
+<span class="sd">        - maxiter : int, maximum Newton-Raphson iterations (default: 20)</span>
+<span class="sd">        - tol : float, convergence tolerance (default: 1e-6)</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize the crystal plasticity material model."""</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># Implicit integration parameter</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nlgeom</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># Finite deformation flag</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxiter</span> <span class="o">=</span> <span class="mi">20</span>  <span class="c1"># Max iterations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="mf">1e-6</span>  <span class="c1"># Convergence tolerance</span>
+
+        <span class="n">BaseMaterial</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+      
+        <span class="c1"># Elastic properties</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_setupElasticProperties</span><span class="p">()</span>
+        
+        <span class="c1"># Crystal orientation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_setupCrystalOrientation</span><span class="p">()</span>
+        
+        <span class="c1"># Slip systems</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_setupSlipSystems</span><span class="p">()</span>
+        
+        <span class="c1"># Viscoplasticity parameters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gamma0</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'gamma0'</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">)</span>  <span class="c1"># Reference strain rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'m'</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">)</span>  <span class="c1"># Rate sensitivity exponent</span>
+        
+        <span class="c1"># Hardening parameters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tau0</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'tau0'</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># Initial CRSS</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">h0</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'h0'</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># Initial hardening modulus</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">taus</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'taus'</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>  <span class="c1"># Saturation stress</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'a'</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># Hardening exponent</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">qab</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s1">'qab'</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">)</span>  <span class="c1"># Latent hardening ratio</span>
+        
+        <span class="c1"># Initialize history variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_initializeHistory</span><span class="p">()</span>
+        
+        <span class="c1"># Set output labels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_setupOutput</span><span class="p">()</span>
+        
+    <span class="k">def</span><span class="w"> </span><span class="nf">_setupElasticProperties</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Setup elastic stiffness matrix."""</span>
+        
+        <span class="c1"># Check if cubic crystal constants are provided</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'c11'</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'c12'</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'c44'</span><span class="p">):</span>
+            <span class="c1"># Cubic crystal</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+            
+            <span class="c1"># Diagonal terms (normal stresses)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c12</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">c11</span><span class="p">)</span>
+            
+            <span class="c1"># Shear terms</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c44</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Isotropic material (as fallback)</span>
+            <span class="n">E</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span>
+            <span class="n">nu</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">E</span> <span class="o">*</span> <span class="n">nu</span> <span class="o">/</span> <span class="p">((</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">nu</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">nu</span><span class="p">))</span>
+            <span class="n">mu</span>  <span class="o">=</span> <span class="n">E</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">nu</span><span class="p">))</span>
+            
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+            
+            <span class="c1"># Diagonal terms (normal stresses)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">lam</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="n">lam</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">mu</span><span class="p">)</span>
+            
+            <span class="c1"># Shear terms</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_setupCrystalOrientation</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Setup crystal orientation rotation matrix."""</span>
+        
+        <span class="c1"># Get orientation vectors if provided</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'orient1_local'</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'orient1_global'</span><span class="p">):</span>
+            <span class="c1"># Compute rotation matrix from local to global</span>
+            <span class="n">v1_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orient1_local</span><span class="p">)</span>
+            <span class="n">v1_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orient1_global</span><span class="p">)</span>
+            
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'orient2_local'</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'orient2_global'</span><span class="p">):</span>
+                <span class="n">v2_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orient2_local</span><span class="p">)</span>
+                <span class="n">v2_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">orient2_global</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Use default second vector</span>
+                <span class="n">v2_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+                <span class="n">v2_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+            
+            <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeRotationMatrix</span><span class="p">(</span><span class="n">v1_local</span><span class="p">,</span> <span class="n">v1_global</span><span class="p">,</span> 
+                                                   <span class="n">v2_local</span><span class="p">,</span> <span class="n">v2_global</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Identity rotation (no crystal orientation)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        
+        <span class="c1"># Transform elastic matrix to global coordinates</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_transformElasticMatrix</span><span class="p">()</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeRotationMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v1_local</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v1_global</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                                <span class="n">v2_local</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v2_global</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute rotation matrix from two non-parallel vectors.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        v1_local, v1_global : ndarray</span>
+<span class="sd">            First vector in local and global systems</span>
+<span class="sd">        v2_local, v2_global : ndarray</span>
+<span class="sd">            Second vector in local and global systems</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        R : ndarray (3x3)</span>
+<span class="sd">            Rotation matrix from local to global coordinates</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Normalize vectors using helper function</span>
+        <span class="n">v1_local</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">v1_local</span><span class="p">)</span>
+        <span class="n">v1_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">v1_global</span><span class="p">)</span>
+        <span class="n">v2_local</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">v2_local</span><span class="p">)</span>
+        <span class="n">v2_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">v2_global</span><span class="p">)</span>
+        
+        <span class="c1"># Create local coordinate system</span>
+        <span class="n">e1_local</span> <span class="o">=</span> <span class="n">v1_local</span>
+        <span class="n">e3_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">v1_local</span><span class="p">,</span> <span class="n">v2_local</span><span class="p">)</span>
+        <span class="n">e3_local</span> <span class="o">=</span> <span class="n">e3_local</span> <span class="o">/</span> <span class="n">norm</span><span class="p">(</span><span class="n">e3_local</span><span class="p">)</span>
+        <span class="n">e2_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">e3_local</span><span class="p">,</span> <span class="n">e1_local</span><span class="p">)</span>
+        
+        <span class="c1"># Create global coordinate system</span>
+        <span class="n">e1_global</span> <span class="o">=</span> <span class="n">v1_global</span>
+        <span class="n">e3_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">v1_global</span><span class="p">,</span> <span class="n">v2_global</span><span class="p">)</span>
+        <span class="n">e3_global</span> <span class="o">=</span> <span class="n">e3_global</span> <span class="o">/</span> <span class="n">norm</span><span class="p">(</span><span class="n">e3_global</span><span class="p">)</span>
+        <span class="n">e2_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">e3_global</span><span class="p">,</span> <span class="n">e1_global</span><span class="p">)</span>
+        
+        <span class="c1"># Local basis matrix (columns are basis vectors)</span>
+        <span class="n">A_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">e1_local</span><span class="p">,</span> <span class="n">e2_local</span><span class="p">,</span> <span class="n">e3_local</span><span class="p">])</span>
+        <span class="n">A_global</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">e1_global</span><span class="p">,</span> <span class="n">e2_global</span><span class="p">,</span> <span class="n">e3_global</span><span class="p">])</span>
+        
+        <span class="c1"># Rotation matrix: R = A_global * A_local^T</span>
+        <span class="n">R</span> <span class="o">=</span> <span class="n">A_global</span> <span class="o">@</span> <span class="n">A_local</span><span class="o">.</span><span class="n">T</span>
+        
+        <span class="k">return</span> <span class="n">R</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_transformElasticMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Transform elastic matrix from local to global coordinates."""</span>
+        
+        <span class="c1"># Transformation matrix for 4th order tensor (Voigt notation)</span>
+        <span class="n">T</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_getVoigtTransformation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">)</span>
+        
+        <span class="c1"># Transform: D_global = T * D_local * T^T</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">Dlocal</span> <span class="o">@</span> <span class="n">T</span><span class="o">.</span><span class="n">T</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_getVoigtTransformation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">R</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get transformation matrix for 4th order tensor in Voigt notation.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        R : ndarray (3x3)</span>
+<span class="sd">            Rotation matrix</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        T : ndarray (6x6)</span>
+<span class="sd">            Transformation matrix in Voigt notation</span>
+<span class="sd">        """</span>
+        
+        <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+        
+        <span class="c1"># Normal-normal components</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="o">**</span><span class="mi">2</span>
+        
+        <span class="c1"># Shear-shear components using vectorized operations</span>
+        <span class="n">shear_indices</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>  <span class="c1"># Index pairs for shear components</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shear_indices</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">ii</span><span class="p">,</span> <span class="p">(</span><span class="n">jj</span><span class="p">,</span> <span class="n">kk</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shear_indices</span><span class="p">):</span>
+                <span class="n">T</span><span class="p">[</span><span class="mi">3</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">ii</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="n">jj</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="n">kk</span><span class="p">]</span> <span class="o">+</span> <span class="n">R</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="n">kk</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="n">jj</span><span class="p">]</span>
+        
+        <span class="c1"># Normal-shear coupling using vectorized operations</span>
+        <span class="c1"># T[i, 3:6] components for normal stresses (i=0,1,2)</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># Normal to shear 23</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># Normal to shear 13</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># Normal to shear 12</span>
+        
+        <span class="c1"># T[3:6, j] components for shear stresses (j=0,1,2)</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># Shear 23 to normal</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># Shear 13 to normal</span>
+        <span class="n">T</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># Shear 12 to normal</span>
+        
+        <span class="k">return</span> <span class="n">T</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_setupSlipSystems</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Setup slip systems based on crystal structure."""</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">nsets</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'nsets'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">slipSystems</span> <span class="o">=</span> <span class="p">[]</span>
+        
+        <span class="c1"># Setup slip system sets</span>
+        <span class="k">for</span> <span class="n">iset</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nsets</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">iset</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">plane</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'plane1'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+                <span class="n">direction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'dir1'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+            <span class="k">elif</span> <span class="n">iset</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">plane</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'plane2'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+                <span class="n">direction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'dir2'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+            <span class="k">elif</span> <span class="n">iset</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">plane</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'plane3'</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+                <span class="n">direction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'dir3'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+            
+            <span class="c1"># Generate all slip systems for this set</span>
+            <span class="n">systems</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_generateSlipSystems</span><span class="p">(</span><span class="n">plane</span><span class="p">,</span> <span class="n">direction</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">slipSystems</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">systems</span><span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">nslip</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">slipSystems</span><span class="p">)</span>
+        
+        <span class="c1"># Compute Schmid factors (slip deformation tensors)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_computeSchmidFactors</span><span class="p">()</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_generateSlipSystems</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plane_normal</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                              <span class="n">slip_direction</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Generate all slip systems for a given plane and direction.</span>
+<span class="sd">        </span>
+<span class="sd">        For cubic crystals, this generates symmetrically equivalent systems.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        plane_normal : ndarray</span>
+<span class="sd">            Normal to slip plane</span>
+<span class="sd">        slip_direction : ndarray</span>
+<span class="sd">            Slip direction</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        systems : list</span>
+<span class="sd">            List of tuples (slip_direction, plane_normal)</span>
+<span class="sd">        """</span>
+        
+        <span class="n">systems</span> <span class="o">=</span> <span class="p">[]</span>
+        
+        <span class="c1"># Generate symmetrically equivalent systems for cubic crystals</span>
+        <span class="c1"># This is a simplified version - full implementation would generate</span>
+        <span class="c1"># all 12 systems for {110}&lt;111&gt;, 24 for {111}&lt;110&gt;, etc.</span>
+        
+        <span class="c1"># Normalize</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">plane_normal</span> <span class="o">/</span> <span class="n">norm</span><span class="p">(</span><span class="n">plane_normal</span><span class="p">)</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">slip_direction</span> <span class="o">/</span> <span class="n">norm</span><span class="p">(</span><span class="n">slip_direction</span><span class="p">)</span>
+        
+        <span class="c1"># Transform to global coordinates</span>
+        <span class="n">n_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">n</span>
+        <span class="n">s_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">s</span>
+        
+        <span class="c1"># For now, just add the primary system</span>
+        <span class="c1"># A full implementation would add all symmetrically equivalent systems</span>
+        <span class="n">systems</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s_global</span><span class="p">,</span> <span class="n">n_global</span><span class="p">))</span>
+        
+        <span class="c1"># Example: add a few more systems by permutation for {110}&lt;111&gt;</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mf">1e-6</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
+            <span class="c1"># {110} type plane</span>
+            <span class="n">perms</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+                <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+                <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+                <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+                <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+                <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+            <span class="p">]</span>
+            
+            <span class="k">for</span> <span class="n">pn</span><span class="p">,</span> <span class="n">ps</span> <span class="ow">in</span> <span class="n">perms</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>  <span class="c1"># Skip first as it's already added</span>
+                <span class="n">n_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pn</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+                <span class="n">s_local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+                <span class="n">n_local</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">n_local</span><span class="p">)</span>
+                <span class="n">s_local</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">s_local</span><span class="p">)</span>
+                
+                <span class="n">n_g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">n_local</span>
+                <span class="n">s_g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">s_local</span>
+                <span class="n">systems</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s_g</span><span class="p">,</span> <span class="n">n_g</span><span class="p">))</span>
+        
+        <span class="k">return</span> <span class="n">systems</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeSchmidFactors</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute Schmid factors for all slip systems."""</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">slipSystems</span><span class="p">):</span>
+            <span class="c1"># Schmid tensor: symmetric part of s ⊗ n (Voigt notation)</span>
+            <span class="c1"># For Voigt notation: [11, 22, 33, 23, 13, 12]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>                    <span class="c1"># σ11</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>                    <span class="c1"># σ22</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>                    <span class="c1"># σ33</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>     <span class="c1"># σ23 (factor 1 for strain)</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>     <span class="c1"># σ13</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>      <span class="c1"># σ12</span>
+            <span class="p">]</span>
+            
+            <span class="c1"># Spin tensor: antisymmetric part of s ⊗ n</span>
+            <span class="c1"># Components: [ω12, ω31, ω23]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">spin</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>     <span class="c1"># ω12</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>     <span class="c1"># ω31</span>
+                <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># ω23</span>
+            <span class="p">])</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_initializeHistory</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize history variables."""</span>
+        
+        <span class="c1"># Current slip system strength</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'tau_c'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="c1"># Shear strain in each slip system</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="c1"># Resolved shear stress in each slip system</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'tau'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="c1"># Cumulative shear strain in each slip system</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="c1"># Total cumulative shear strain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_total'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        
+        <span class="c1"># Stress</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'stress'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        
+        <span class="c1"># Commit initial state</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_setupOutput</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Setup output labels and data."""</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'S11'</span><span class="p">,</span> <span class="s1">'S22'</span><span class="p">,</span> <span class="s1">'S33'</span><span class="p">,</span> <span class="s1">'S23'</span><span class="p">,</span> <span class="s1">'S13'</span><span class="p">,</span> <span class="s1">'S12'</span><span class="p">,</span> 
+                          <span class="s1">'GammaTotal'</span><span class="p">]</span>
+        
+        <span class="c1"># Add slip system outputs</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">,</span> <span class="mi">5</span><span class="p">)):</span>  <span class="c1"># Limit output to first 5 systems</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Gamma</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Tau</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span><span class="p">))</span>
+    
+<div class="viewcode-block" id="Crystal.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.Crystal.html#pyfem.materials.Crystal.Crystal.getStress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kinematics</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute stress and tangent stiffness matrix.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        kinematics : object</span>
+<span class="sd">            Kinematics object containing strain increment (kinematics.dstrain)</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Cauchy stress tensor (Voigt notation)</span>
+<span class="sd">        tang : ndarray (6x6)</span>
+<span class="sd">            Material tangent stiffness matrix</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Get history variables</span>
+        <span class="n">tau_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'tau_c'</span><span class="p">)</span>
+        <span class="n">gamma</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma'</span><span class="p">)</span>
+        <span class="n">tau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'tau'</span><span class="p">)</span>
+        <span class="n">gamma_cum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">)</span>
+        <span class="n">gamma_total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_total'</span><span class="p">)</span>
+        <span class="n">stress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'stress'</span><span class="p">)</span>
+
+        <span class="c1"># Internally the crystal model operates in 3D Voigt notation.</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+            <span class="n">is_2d</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">transform2To3</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span>
+            <span class="n">is_2d</span> <span class="o">=</span> <span class="kc">True</span>
+        
+        <span class="c1"># Time increment.</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solverStat</span><span class="p">,</span> <span class="s1">'dtime'</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        
+        <span class="c1"># Trial elastic stress increment</span>
+        <span class="n">dstress_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="n">dstrain</span>
+        <span class="n">stress_trial</span> <span class="o">=</span> <span class="n">stress</span> <span class="o">+</span> <span class="n">dstress_trial</span>
+        
+        <span class="c1"># Compute resolved shear stress on each slip system</span>
+        <span class="n">tau_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">stress_trial</span>
+        
+        <span class="c1"># Shear strain rates (initial guess)</span>
+        <span class="n">gamma_dot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeSlipRates</span><span class="p">(</span><span class="n">tau_trial</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">)</span>
+        
+        <span class="c1"># Implicit integration with Newton-Raphson iteration</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">dgamma</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">tau_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_implicitIntegration</span><span class="p">(</span>
+                <span class="n">stress_trial</span><span class="p">,</span> <span class="n">tau_trial</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">,</span> <span class="n">gamma_dot</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">dstrain</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Explicit integration</span>
+            <span class="n">dgamma</span> <span class="o">=</span> <span class="n">gamma_dot</span> <span class="o">*</span> <span class="n">dt</span>
+            <span class="n">stress</span><span class="p">,</span> <span class="n">tau_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_explicitIntegration</span><span class="p">(</span>
+                <span class="n">stress_trial</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">,</span> <span class="n">dgamma</span><span class="p">,</span> <span class="n">dt</span>
+            <span class="p">)</span>
+        
+        <span class="c1"># Update history variables</span>
+        <span class="n">gamma</span> <span class="o">+=</span> <span class="n">dgamma</span>
+        <span class="n">gamma_cum</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span>
+        <span class="n">gamma_total</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">))</span>
+        <span class="n">tau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">stress</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'stress'</span><span class="p">,</span> <span class="n">stress</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'tau_c'</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma'</span><span class="p">,</span> <span class="n">gamma</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'tau'</span><span class="p">,</span> <span class="n">tau</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">,</span> <span class="n">gamma_cum</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_total'</span><span class="p">,</span> <span class="n">gamma_total</span><span class="p">)</span>
+        
+        <span class="c1"># Compute tangent stiffness</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeTangent</span><span class="p">(</span><span class="n">stress</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">,</span> <span class="n">dgamma</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+        
+        <span class="c1"># Store output data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_storeOutput</span><span class="p">(</span><span class="n">stress</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">gamma_total</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="n">is_2d</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform3To2</span><span class="p">(</span><span class="n">stress</span><span class="p">,</span> <span class="n">tang</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">stress</span><span class="p">,</span> <span class="n">tang</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeSlipRates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute shear strain rates using power law.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        tau : ndarray</span>
+<span class="sd">            Resolved shear stress in slip systems</span>
+<span class="sd">        tau_c : ndarray</span>
+<span class="sd">            Critical resolved shear stress</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        gamma_dot : ndarray</span>
+<span class="sd">            Shear strain rates</span>
+<span class="sd">        """</span>
+        
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">tau_c</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-12</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">tau</span> <span class="o">/</span> <span class="n">tau_c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">gamma_dot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">tau</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">m</span>
+        
+        <span class="k">return</span> <span class="n">gamma_dot</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeHardeningMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gamma_cum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute self- and latent-hardening matrix.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        gamma_cum : ndarray</span>
+<span class="sd">            Cumulative shear strain in each slip system</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        H : ndarray (nslip x nslip)</span>
+<span class="sd">            Hardening matrix</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Create hardening matrix using broadcasting</span>
+        <span class="c1"># Start with latent hardening for all entries</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">qab</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">h0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">taus</span><span class="p">)</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        
+        <span class="c1"># Overwrite diagonal with self-hardening (q = 1.0)</span>
+        <span class="n">h_self</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">h0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">taus</span><span class="p">)</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">h_self</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">H</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_implicitIntegration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress_trial</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau_trial</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                              <span class="n">tau_c0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">gamma_dot0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                              <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dstrain</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Implicit integration with Newton-Raphson iteration.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress_trial : ndarray</span>
+<span class="sd">            Trial stress</span>
+<span class="sd">        tau_trial : ndarray</span>
+<span class="sd">            Trial resolved shear stress</span>
+<span class="sd">        tau_c0 : ndarray</span>
+<span class="sd">            Critical resolved shear stress at start of increment</span>
+<span class="sd">        gamma_dot0 : ndarray</span>
+<span class="sd">            Initial shear strain rates</span>
+<span class="sd">        dt : float</span>
+<span class="sd">            Time increment</span>
+<span class="sd">        dstrain : ndarray</span>
+<span class="sd">            Strain increment</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dgamma : ndarray</span>
+<span class="sd">            Shear strain increments</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Updated stress</span>
+<span class="sd">        tau_c : ndarray</span>
+<span class="sd">            Updated critical resolved shear stress</span>
+<span class="sd">        """</span>
+        
+        <span class="n">dgamma</span> <span class="o">=</span> <span class="n">gamma_dot0</span> <span class="o">*</span> <span class="n">dt</span>
+        <span class="n">stress</span> <span class="o">=</span> <span class="n">stress_trial</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">tau_c</span> <span class="o">=</span> <span class="n">tau_c0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        
+        <span class="k">for</span> <span class="nb">iter</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">maxiter</span><span class="p">):</span>
+            <span class="c1"># Current resolved shear stress</span>
+            <span class="n">tau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">stress</span>
+            
+            <span class="c1"># Current shear strain rates</span>
+            <span class="n">gamma_dot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeSlipRates</span><span class="p">(</span><span class="n">tau</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">)</span>
+            
+            <span class="c1"># Residual</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">dgamma</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">*</span> <span class="n">gamma_dot</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">*</span> <span class="n">gamma_dot0</span>
+            
+            <span class="c1"># Check convergence</span>
+            <span class="k">if</span> <span class="n">norm</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma0</span> <span class="o">*</span> <span class="n">dt</span><span class="p">:</span>
+                <span class="k">break</span>
+            
+            <span class="c1"># Jacobian</span>
+            <span class="n">J</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeJacobian</span><span class="p">(</span><span class="n">stress</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+            
+            <span class="c1"># Newton update</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">ddgamma</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="o">-</span><span class="n">res</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="c1"># If singular, use smaller update</span>
+                <span class="n">ddgamma</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">res</span>
+            
+            <span class="n">dgamma</span> <span class="o">=</span> <span class="n">dgamma</span> <span class="o">+</span> <span class="n">ddgamma</span>
+            
+            <span class="c1"># Update stress</span>
+            <span class="n">dstress_plastic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">):</span>
+                <span class="n">dstress_plastic</span> <span class="o">=</span> <span class="n">dstress_plastic</span> <span class="o">+</span> <span class="n">ddgamma</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span>
+            
+            <span class="n">stress</span> <span class="o">=</span> <span class="n">stress</span> <span class="o">-</span> <span class="n">dstress_plastic</span>
+            
+            <span class="c1"># Update hardening</span>
+            <span class="n">gamma_cum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">)</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span>
+            <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeHardeningMatrix</span><span class="p">(</span><span class="n">gamma_cum</span><span class="p">)</span>
+            <span class="n">dtau_c</span> <span class="o">=</span> <span class="n">H</span> <span class="o">@</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span>
+            <span class="n">tau_c</span> <span class="o">=</span> <span class="n">tau_c0</span> <span class="o">+</span> <span class="n">dtau_c</span>
+        
+        <span class="k">return</span> <span class="n">dgamma</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">tau_c</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_explicitIntegration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress_trial</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau_c0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                              <span class="n">dgamma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Explicit integration (forward Euler).</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress_trial : ndarray</span>
+<span class="sd">            Trial stress</span>
+<span class="sd">        tau_c0 : ndarray</span>
+<span class="sd">            Critical resolved shear stress at start</span>
+<span class="sd">        dgamma : ndarray</span>
+<span class="sd">            Shear strain increments</span>
+<span class="sd">        dt : float</span>
+<span class="sd">            Time increment</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Updated stress</span>
+<span class="sd">        tau_c : ndarray</span>
+<span class="sd">            Updated critical resolved shear stress</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Plastic stress correction</span>
+        <span class="n">stress</span> <span class="o">=</span> <span class="n">stress_trial</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">schmid</span> <span class="o">@</span> <span class="n">dgamma</span><span class="p">)</span>
+        
+        <span class="c1"># Update hardening</span>
+        <span class="n">gamma_cum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">)</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeHardeningMatrix</span><span class="p">(</span><span class="n">gamma_cum</span><span class="p">)</span>
+        <span class="n">tau_c</span> <span class="o">=</span> <span class="n">tau_c0</span> <span class="o">+</span> <span class="n">H</span> <span class="o">@</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">stress</span><span class="p">,</span> <span class="n">tau_c</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeJacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                          <span class="n">tau_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute Jacobian matrix for Newton-Raphson iteration.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Current stress</span>
+<span class="sd">        tau : ndarray</span>
+<span class="sd">            Resolved shear stress</span>
+<span class="sd">        tau_c : ndarray</span>
+<span class="sd">            Critical resolved shear stress</span>
+<span class="sd">        dt : float</span>
+<span class="sd">            Time increment</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        J : ndarray (nslip x nslip)</span>
+<span class="sd">            Jacobian matrix</span>
+<span class="sd">        """</span>
+        
+        <span class="n">J</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">)</span>
+        
+        <span class="n">gamma_cum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'gamma_cum'</span><span class="p">)</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeHardeningMatrix</span><span class="p">(</span><span class="n">gamma_cum</span><span class="p">)</span>
+        
+        <span class="c1"># Compute derivative of slip rate w.r.t. resolved shear stress</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">tau_c</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-12</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">tau</span> <span class="o">/</span> <span class="n">tau_c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        
+        <span class="n">mask_nonzero</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-12</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">mask</span>
+        <span class="n">dfdtau</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask_nonzero</span><span class="p">,</span> 
+                  <span class="bp">self</span><span class="o">.</span><span class="n">gamma0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau_c</span><span class="p">,</span>
+                  <span class="mf">0.0</span><span class="p">)</span>
+        
+        <span class="c1"># Compute stress change contributions: dtau_dgamma[i,j] = -schmid[i]^T D schmid[j]</span>
+        <span class="n">dtau_dgamma</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="p">)</span>
+        
+        <span class="c1"># Compute hardening contributions: dtauc_dgamma[i,j] = H[i,j] * sign(tau[j])</span>
+        <span class="n">dtauc_dgamma</span> <span class="o">=</span> <span class="n">H</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">tau</span><span class="p">)[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:]</span>
+        
+        <span class="c1"># Compute ratio tau/tau_c safely</span>
+        <span class="n">tau_ratio</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">tau</span> <span class="o">/</span> <span class="n">tau_c</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        
+        <span class="c1"># Compute full Jacobian using broadcasting</span>
+        <span class="c1"># J[i,j] -= theta * dt * dfdtau[i] * (dtau_dgamma[i,j] - tau_ratio[i] * dtauc_dgamma[i,j])</span>
+        <span class="n">J</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">*</span> <span class="n">dfdtau</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">dtau_dgamma</span> <span class="o">-</span> <span class="n">tau_ratio</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">*</span> <span class="n">dtauc_dgamma</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">J</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_computeTangent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                         <span class="n">tau_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dgamma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute consistent tangent stiffness matrix.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Current stress</span>
+<span class="sd">        tau : ndarray</span>
+<span class="sd">            Resolved shear stress</span>
+<span class="sd">        tau_c : ndarray</span>
+<span class="sd">            Critical resolved shear stress</span>
+<span class="sd">        dgamma : ndarray</span>
+<span class="sd">            Shear strain increments</span>
+<span class="sd">        dt : float</span>
+<span class="sd">            Time increment</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tang : ndarray (6x6)</span>
+<span class="sd">            Tangent stiffness matrix</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Check if plastic</span>
+        <span class="n">is_plastic</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">dgamma</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma0</span> <span class="o">*</span> <span class="n">dt</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_plastic</span><span class="p">:</span>
+            <span class="c1"># Elastic tangent</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span>
+        
+        <span class="c1"># Compute consistent tangent (algorithmic tangent)</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_computeJacobian</span><span class="p">(</span><span class="n">stress</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">tau_c</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+        
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">Jinv</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">))</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="c1"># Use elastic tangent if Jacobian is singular</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span>
+        
+        <span class="c1"># Consistent tangent</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        
+        <span class="c1"># Compute D @ schmid for all slip systems at once</span>
+        <span class="n">DS</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span>  <span class="c1"># (6, nslip)</span>
+        
+        <span class="c1"># Compute consistent tangent using broadcasting</span>
+        <span class="c1"># tang -= sum_ij Jinv[i,j] * (D @ schmid_i) @ (schmid_j^T @ D)</span>
+        <span class="c1"># = DS @ Jinv @ schmid^T @ D</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="n">tang</span> <span class="o">-</span> <span class="n">DS</span> <span class="o">@</span> <span class="n">Jinv</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">schmid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">D</span>
+        
+        <span class="k">return</span> <span class="n">tang</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">_storeOutput</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> 
+                      <span class="n">gamma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">gamma_total</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Store output data for visualization."""</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">stress</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">gamma_total</span>
+        
+        <span class="n">idx</span> <span class="o">=</span> <span class="mi">7</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nslip</span><span class="p">,</span> <span class="mi">5</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">gamma</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">tau</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">idx</span> <span class="o">+=</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Normalize a vector.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        v : ndarray</span>
+<span class="sd">            Input vector</span>
+<span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        v_norm : ndarray</span>
+<span class="sd">            Normalized vector (unit length)</span>
+<span class="sd">        """</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cannot normalize zero vector"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span> <span class="o">/</span> <span class="n">n</span>        </div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

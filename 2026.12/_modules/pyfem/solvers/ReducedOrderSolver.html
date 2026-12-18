@@ -1,0 +1,340 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.solvers.ReducedOrderSolver &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.solvers.ReducedOrderSolver</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.solvers.ReducedOrderSolver</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011-2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">sparse</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.fem.Assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">assembleExternalForce</span><span class="p">,</span> <span class="n">assembleTangentStiffness</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.BaseModule</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModule</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="ReducedOrderSolver">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.ReducedOrderSolver.html#pyfem.solvers.ReducedOrderSolver.ReducedOrderSolver">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReducedOrderSolver</span><span class="p">(</span><span class="n">BaseModule</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Solve the nonlinear equilibrium equations in a reduced subspace.</span>
+
+<span class="sd">    The solver projects the tangent matrix and residual onto a precomputed ROM</span>
+<span class="sd">    basis and performs Newton iterations on the reduced coordinates. The full</span>
+<span class="sd">    state vector is reconstructed after every reduced solve step.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize the reduced-order nonlinear solver.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            props: Solver configuration properties.</span>
+<span class="sd">            globdat: Global data object containing the DOF space and solver</span>
+<span class="sd">                status.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RuntimeError: If the loaded basis size does not match the number of</span>
+<span class="sd">                global degrees of freedom.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="mf">1.0e-3</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">iterMax</span> <span class="o">=</span> <span class="mi">10</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">maxsize</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxLam</span> <span class="o">=</span> <span class="mf">1.0e20</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dtime</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">loadFunc</span> <span class="o">=</span> <span class="s2">"t"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modeCount</span> <span class="o">=</span> <span class="mi">5</span>
+
+        <span class="n">BaseModule</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxLam</span> <span class="o">&gt;</span> <span class="mf">1.0e19</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">==</span> <span class="n">sys</span><span class="o">.</span><span class="n">maxsize</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">=</span> <span class="mi">5</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">dtime</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dtime</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span>
+            <span class="s2">"lambda t : "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loadFunc</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"loadTable"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span><span class="p">)</span>
+            <span class="n">load_table</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">load_table</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span> <span class="o">=</span> <span class="n">load_table</span>
+
+        <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">modes</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">V</span> <span class="o">=</span> <span class="n">h5file</span><span class="p">[</span><span class="s2">"modes"</span><span class="p">][:,</span> <span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">modeCount</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Number of DOFs does not coincide"</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Starting reduced-order solver ........."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    modes file       : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">modes</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    basis size       : </span><span class="si">%i</span><span class="s2"> x </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    requested modes  : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">modeCount</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    tolerance        : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    max iterations   : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterMax</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    time step        : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dtime</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    max cycles       : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    max lambda       : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxLam</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    load function    : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadFunc</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"loadTable"</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    load table size  : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    extra load cases : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span><span class="p">))</span>
+
+<div class="viewcode-block" id="ReducedOrderSolver.run">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.ReducedOrderSolver.html#pyfem.solvers.ReducedOrderSolver.ReducedOrderSolver.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Advance one nonlinear ROM load step.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            props: Solver configuration properties.</span>
+<span class="sd">            globdat: Global data object containing the current state, solver</span>
+<span class="sd">                status, and assembled model data.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RuntimeError: If the Newton-Raphson iterations do not converge</span>
+<span class="sd">                within ``iterMax`` iterations.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">writeHeader</span><span class="p">()</span>
+
+        <span class="n">stat</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span>
+        <span class="n">stat</span><span class="o">.</span><span class="n">increaseStep</span><span class="p">()</span>
+        <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="n">dof_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">)</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">state</span>
+        <span class="n">state_increment</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">Dstate</span>
+
+        <span class="n">state_increment</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">dof_count</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Nonlinear ROM solver ............"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    ============================================="</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    Load step </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">cycle</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    ============================================="</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    active dofs       : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="n">dof_count</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    reduced modes     : </span><span class="si">%i</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    Newton-Raphson   : L2-norm residual"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">setLoadAndConstraints</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="n">tangent</span><span class="p">,</span> <span class="n">internal_force</span> <span class="o">=</span> <span class="n">assembleTangentStiffness</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">setLoadAndConstraints</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+        <span class="n">external_force</span> <span class="o">=</span> <span class="n">assembleExternalForce</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+        <span class="n">error</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="n">initial_residual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">external_force</span> <span class="o">-</span> <span class="n">internal_force</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    load factor       : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    load increment    : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"    initial residual  : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">initial_residual</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">:</span>
+            <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="n">reduced_tangent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csr_matrix</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">tangent</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="p">)</span>
+            <span class="n">reduced_residual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">external_force</span> <span class="o">-</span> <span class="n">internal_force</span><span class="p">)</span>
+
+            <span class="n">reduced_increment</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">reduced_tangent</span><span class="p">,</span> <span class="n">reduced_residual</span><span class="p">)</span>
+            <span class="n">full_increment</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span> <span class="o">@</span> <span class="n">reduced_increment</span>
+
+            <span class="n">state_increment</span><span class="p">[:]</span> <span class="o">+=</span> <span class="n">full_increment</span><span class="p">[:]</span>
+            <span class="n">state</span><span class="p">[:]</span> <span class="o">+=</span> <span class="n">full_increment</span><span class="p">[:]</span>
+
+            <span class="n">tangent</span><span class="p">,</span> <span class="n">internal_force</span> <span class="o">=</span> <span class="n">assembleTangentStiffness</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="n">error</span> <span class="o">=</span> <span class="n">reduced_increment</span> <span class="o">@</span> <span class="n">reduced_increment</span>
+
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"    Iteration </span><span class="si">%4i</span><span class="s2">   : </span><span class="si">%6.4e</span><span class="s2"> (|dq|=</span><span class="si">%6.4e</span><span class="s2">, |du|=</span><span class="si">%6.4e</span><span class="s2">)"</span><span class="p">,</span>
+                <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span><span class="p">,</span>
+                <span class="n">error</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">reduced_increment</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">full_increment</span><span class="p">),</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterMax</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Newton-Raphson iterations did not converge!"</span><span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+
+        <span class="n">state_increment</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">fint</span> <span class="o">=</span> <span class="n">internal_force</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    converged in      : </span><span class="si">%i</span><span class="s2"> iterations"</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">iiter</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    final load factor : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    final residual    : </span><span class="si">%6.4e</span><span class="s2">"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">stat</span><span class="o">.</span><span class="n">cycle</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxCycle</span> <span class="ow">or</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxLam</span><span class="p">:</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">globdat</span><span class="o">.</span><span class="n">active</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    solver status     : stopping after this step"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">writeFooter</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReducedOrderSolver.setLoadAndConstraints">
+<a class="viewcode-back" href="../../../_api/pyfem.solvers.ReducedOrderSolver.html#pyfem.solvers.ReducedOrderSolver.ReducedOrderSolver.setLoadAndConstraints">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setLoadAndConstraints</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update load factors and prescribed constraints for the current step.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            globdat: Global data object containing solver status and degree of</span>
+<span class="sd">                freedom information.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"loadTable"</span><span class="p">):</span>
+            <span class="n">cycle</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">cycle</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span><span class="p">[</span><span class="n">cycle</span><span class="p">]</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span><span class="p">[</span><span class="n">cycle</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadTable</span><span class="p">[</span><span class="n">cycle</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span><span class="p">)</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span>
+            <span class="k">return</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+        <span class="n">lam0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadfunc</span><span class="p">(</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">time</span> <span class="o">-</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">dtime</span>
+        <span class="p">)</span>
+
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span> <span class="o">-</span> <span class="n">lam0</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span><span class="p">)</span>
+        <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"  ---- main load -------------------------"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"    loadFactor       : </span><span class="si">%4.2f</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">lam</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"    incr. loadFactor : </span><span class="si">%4.2f</span><span class="s2">"</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dlam</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">load_case</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">loadCases</span><span class="p">:</span>
+            <span class="n">load_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">myProps</span><span class="p">,</span> <span class="n">load_case</span><span class="p">)</span>
+            <span class="n">loadfunc</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s2">"lambda t : "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">load_props</span><span class="o">.</span><span class="n">loadFunc</span><span class="p">))</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">loadfunc</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+            <span class="n">lam0</span> <span class="o">=</span> <span class="n">loadfunc</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">time</span> <span class="o">-</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">dtime</span><span class="p">)</span>
+            <span class="n">dlam</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">-</span> <span class="n">lam0</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">setConstrainFactor</span><span class="p">(</span><span class="n">dlam</span><span class="p">,</span> <span class="n">load_props</span><span class="o">.</span><span class="n">nodeTable</span><span class="p">)</span>
+
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"  ---- </span><span class="si">%s</span><span class="s2"> ---------------------"</span><span class="p">,</span> <span class="n">load_case</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"    loadFactor       : </span><span class="si">%4.2f</span><span class="s2">"</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"    incr. loadFactor : </span><span class="si">%4.2f</span><span class="s2">"</span><span class="p">,</span> <span class="n">dlam</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

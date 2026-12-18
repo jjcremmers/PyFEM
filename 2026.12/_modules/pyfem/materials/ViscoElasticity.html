@@ -1,0 +1,348 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.ViscoElasticity &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.ViscoElasticity</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.ViscoElasticity</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Viscoelastic material model using generalized Maxwell model.</span>
+
+<span class="sd">This module implements a linear viscoelastic material based on the generalized</span>
+<span class="sd">Maxwell model (Prony series representation). The material behavior is modeled</span>
+<span class="sd">as a spring in parallel with multiple Maxwell elements (spring-dashpot pairs).</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform3To2</span><span class="p">,</span> <span class="n">transform2To3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">array</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
+
+
+<div class="viewcode-block" id="ViscoElasticity">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.ViscoElasticity.html#pyfem.materials.ViscoElasticity.ViscoElasticity">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ViscoElasticity</span><span class="p">(</span><span class="n">BaseMaterial</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Viscoelastic material model using generalized Maxwell model.</span>
+<span class="sd">    </span>
+<span class="sd">    This class implements a linear viscoelastic constitutive model based on</span>
+<span class="sd">    the generalized Maxwell model (Prony series). The material consists of</span>
+<span class="sd">    an elastic spring in parallel with N Maxwell elements, each having a</span>
+<span class="sd">    relaxation time and modulus.</span>
+<span class="sd">    </span>
+<span class="sd">    The relaxation modulus is expressed as:</span>
+<span class="sd">    E(t) = E_inf + sum_i E_i * exp(-t/tau_i)</span>
+<span class="sd">    </span>
+<span class="sd">    where:</span>
+<span class="sd">    - E_inf: long-term (equilibrium) modulus</span>
+<span class="sd">    - E_i: modulus of Maxwell element i</span>
+<span class="sd">    - tau_i: relaxation time of Maxwell element i</span>
+<span class="sd">    </span>
+<span class="sd">    Required Properties</span>
+<span class="sd">    -------------------</span>
+<span class="sd">    E : float</span>
+<span class="sd">        Instantaneous Young's modulus (total modulus at t=0).</span>
+<span class="sd">    nu : float</span>
+<span class="sd">        Poisson's ratio (assumed constant).</span>
+<span class="sd">    Einf : float, optional</span>
+<span class="sd">        Long-term equilibrium modulus. Default: 0.1*E</span>
+<span class="sd">    nMaxwell : int, optional</span>
+<span class="sd">        Number of Maxwell elements. Default: 3</span>
+<span class="sd">    relaxTimes : list of float, optional</span>
+<span class="sd">        Relaxation times for each Maxwell element [tau_1, tau_2, ...].</span>
+<span class="sd">        If not provided, logarithmically spaced times are used.</span>
+<span class="sd">    relaxModuli : list of float, optional</span>
+<span class="sd">        Relaxation moduli for each Maxwell element [E_1, E_2, ...].</span>
+<span class="sd">        If not provided, equal distribution is used.</span>
+<span class="sd">    </span>
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Material properties in input file:</span>
+<span class="sd">    </span>
+<span class="sd">    &lt;Material&gt;</span>
+<span class="sd">        type = "ViscoElasticity";</span>
+<span class="sd">        E = 1000.0;</span>
+<span class="sd">        nu = 0.3;</span>
+<span class="sd">        Einf = 100.0;</span>
+<span class="sd">        nMaxwell = 2;</span>
+<span class="sd">        relaxTimes = [1.0, 10.0];</span>
+<span class="sd">        relaxModuli = [300.0, 600.0];</span>
+<span class="sd">    &lt;/Material&gt;</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the viscoelastic material model.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Material properties object containing E, nu, and optional viscoelastic</span>
+<span class="sd">            parameters.</span>
+<span class="sd">        """</span>
+        <span class="n">BaseMaterial</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+
+        <span class="c1"># Set default values for viscoelastic parameters</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'Einf'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Einf</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'nMaxwell'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span> <span class="o">=</span> <span class="mi">3</span>
+
+        <span class="c1"># Calculate relaxation moduli if not provided</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'relaxModuli'</span><span class="p">):</span>
+            <span class="c1"># Equal distribution of relaxation moduli</span>
+            <span class="n">E_relax_total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">Einf</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">relaxModuli</span> <span class="o">=</span> <span class="p">[</span><span class="n">E_relax_total</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span>
+        
+        <span class="c1"># Calculate relaxation times if not provided</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'relaxTimes'</span><span class="p">):</span>
+            <span class="c1"># Logarithmically spaced relaxation times</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">relaxTimes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">))</span>
+
+        <span class="c1"># Validate input</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">relaxModuli</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Length of relaxModuli (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">relaxModuli</span><span class="p">)</span><span class="si">}</span><span class="s2">) must equal nMaxwell (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">relaxTimes</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Length of relaxTimes (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">relaxTimes</span><span class="p">)</span><span class="si">}</span><span class="s2">) must equal nMaxwell (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+        <span class="c1"># Compute elastic constants</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Einf</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Einf</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">nu</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eg</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elam</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ebulk3</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span><span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+        <span class="c1"># Construct long-term elastic stiffness matrix</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">elam</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eg</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+
+        <span class="c1"># Initialize history variables for each Maxwell element</span>
+        <span class="c1"># Store internal strain for each Maxwell element</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="sa">f</span><span class="s1">'eps_i_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+
+        <span class="c1"># Set output labels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"S11"</span><span class="p">,</span> <span class="s2">"S22"</span><span class="p">,</span> <span class="s2">"S33"</span><span class="p">,</span> <span class="s2">"S23"</span><span class="p">,</span> <span class="s2">"S13"</span><span class="p">,</span> <span class="s2">"S12"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ViscoElasticity.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.ViscoElasticity.html#pyfem.materials.ViscoElasticity.ViscoElasticity.getStress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kinematics</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">array</span><span class="p">,</span> <span class="n">array</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute stress and tangent stiffness for the viscoelastic model.</span>
+<span class="sd">        </span>
+<span class="sd">        Uses a generalized Maxwell model with multiple relaxation times to</span>
+<span class="sd">        compute the stress from the strain history. The algorithm integrates</span>
+<span class="sd">        the evolution equations for the internal strains of each Maxwell element</span>
+<span class="sd">        using an exponential time integration scheme.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        kinematics : Kinematics</span>
+<span class="sd">            Kinematics object containing strain tensor and time step information.</span>
+<span class="sd">            Required attributes:</span>
+<span class="sd">            - dstrain: strain increment (3 or 6 components)</span>
+<span class="sd">            - strain: total strain (optional, for debugging)</span>
+<span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        sigma : ndarray</span>
+<span class="sd">            Stress tensor (3 or 6 components, depending on input).</span>
+<span class="sd">        tang : ndarray</span>
+<span class="sd">            Tangent stiffness matrix (3x3 or 6x6).</span>
+<span class="sd">        </span>
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The stress is computed as:</span>
+<span class="sd">        sigma = C_inf : (epsilon - sum_i eps_i)</span>
+<span class="sd">        </span>
+<span class="sd">        where eps_i are the internal strains of each Maxwell element, evolved as:</span>
+<span class="sd">        d(eps_i)/dt = (epsilon - eps_i) / tau_i</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Get history variables</span>
+        <span class="n">time_old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">)</span>
+        <span class="n">sigma</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">)</span>
+
+        <span class="c1"># Get current time</span>
+        <span class="n">time_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solverStat</span><span class="o">.</span><span class="n">time</span>
+        <span class="n">dtime</span> <span class="o">=</span> <span class="n">time_new</span> <span class="o">-</span> <span class="n">time_old</span>
+
+        <span class="c1"># Convert strain to 6 components if needed</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">transform2To3</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span>
+
+        <span class="c1"># Initialize stress with long-term elastic response</span>
+        <span class="n">sigma_elastic</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">,</span> <span class="n">dstrain</span><span class="p">)</span>
+        <span class="n">sigma</span> <span class="o">+=</span> <span class="n">sigma_elastic</span>
+
+        <span class="c1"># Initialize tangent with long-term elastic stiffness</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="c1"># Update internal strains for each Maxwell element</span>
+        <span class="k">if</span> <span class="n">dtime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nMaxwell</span><span class="p">):</span>
+                <span class="n">eps_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="sa">f</span><span class="s1">'eps_i_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+                <span class="n">tau_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">relaxTimes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                <span class="n">E_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">relaxModuli</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+                <span class="c1"># Compute relaxation factor</span>
+                <span class="n">exp_factor</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">dtime</span> <span class="o">/</span> <span class="n">tau_i</span><span class="p">)</span>
+
+                <span class="c1"># Update internal strain using exponential integrator</span>
+                <span class="c1"># eps_i^{n+1} = exp(-dt/tau) * eps_i^n + (1 - exp(-dt/tau)) * epsilon^{n+1}</span>
+                <span class="n">deps_i</span> <span class="o">=</span> <span class="n">exp_factor</span> <span class="o">*</span> <span class="n">eps_i</span> <span class="o">+</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">exp_factor</span><span class="p">)</span> <span class="o">*</span> <span class="n">dstrain</span>
+
+                <span class="c1"># Compute contribution to stress</span>
+                <span class="c1"># sigma += E_i/Einf * C_inf : (epsilon - eps_i)</span>
+                <span class="n">factor</span> <span class="o">=</span> <span class="n">E_i</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">Einf</span>
+                <span class="n">stress_contribution</span> <span class="o">=</span> <span class="n">factor</span> <span class="o">*</span> <span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span><span class="p">,</span> <span class="n">dstrain</span> <span class="o">-</span> <span class="n">deps_i</span><span class="p">)</span>
+                <span class="n">sigma</span> <span class="o">+=</span> <span class="n">stress_contribution</span>
+
+                <span class="c1"># Update tangent: add contribution from this Maxwell element</span>
+                <span class="c1"># C_eff = C_inf * (1 + sum_i E_i/Einf * (1 - exp(-dt/tau_i)))</span>
+                <span class="n">tang_factor</span> <span class="o">=</span> <span class="n">factor</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">exp_factor</span><span class="p">)</span>
+                <span class="n">tang</span> <span class="o">+=</span> <span class="n">tang_factor</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Cinf</span>
+
+                <span class="c1"># Store updated internal strain</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="sa">f</span><span class="s1">'eps_i_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">deps_i</span><span class="p">)</span>
+
+        <span class="c1"># Update history</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="n">time_new</span><span class="p">)</span>
+
+        <span class="c1"># Store output data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span>
+
+        <span class="c1"># Return stress and tangent in appropriate format</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform3To2</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

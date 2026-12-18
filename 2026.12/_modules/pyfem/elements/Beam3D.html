@@ -1,0 +1,774 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.Beam3D &mdash; PyFEM 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=67e3fa0a"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.Beam3D</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.Beam3D</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Element</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">atan2</span><span class="p">,</span> <span class="n">sin</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">tan</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.elements.BeamUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob2loc</span><span class="p">,</span><span class="n">loc2glob</span><span class="p">,</span><span class="n">BeamRotation</span>
+
+
+<span class="c1">#===============================================================================</span>
+<span class="c1">#</span>
+<span class="c1">#===============================================================================</span>
+
+<div class="viewcode-block" id="ShapeFunc">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.ShapeFunc">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ShapeFunc</span><span class="p">():</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span>       <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dn</span>      <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reduced</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+ 
+<div class="viewcode-block" id="Kinematic">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Kinematic">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Kinematic</span><span class="p">:</span>
+    <span class="k">pass</span>    </div>
+
+
+<div class="viewcode-block" id="Beam3D">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Beam3D</span> <span class="p">(</span> <span class="n">Element</span> <span class="p">):</span>
+
+    <span class="c1">#dofs per element</span>
+    <span class="n">dofTypes</span> <span class="o">=</span> <span class="p">[</span> <span class="s1">'u'</span> <span class="p">,</span> <span class="s1">'v'</span> <span class="p">,</span> <span class="s1">'w'</span> <span class="p">,</span> <span class="s1">'rx'</span> <span class="p">,</span> <span class="s1">'ry'</span> <span class="p">,</span> <span class="s1">'rz'</span> <span class="p">]</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elnodes</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
+    
+        <span class="n">Element</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elnodes</span> <span class="p">,</span> <span class="n">props</span> <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">length</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">referenceCoords</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">referenceInitialized</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"orientation"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffness</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">buildSectionStiffness</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessReduced</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffness</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessCurvature</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffness</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="mi">3</span><span class="p">:]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">massPerLength</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">polarRotaryInertia</span><span class="p">,</span>
+        <span class="p">)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">buildMassProperties</span><span class="p">()</span>
+    
+        <span class="n">gsr</span> <span class="o">=</span> <span class="p">(</span> <span class="o">-</span><span class="mf">5.77350269189626e-1</span> <span class="p">,</span> <span class="mf">5.77350269189626e-1</span> <span class="p">,</span> <span class="mf">0.0</span> <span class="p">)</span>
+        <span class="n">gsa</span> <span class="o">=</span> <span class="p">(</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">2.0</span> <span class="p">)</span>
+    
+        <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span> <span class="o">=</span> <span class="p">[</span><span class="n">ShapeFunc</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+    
+        <span class="k">for</span> <span class="n">iInt</span><span class="p">,</span><span class="n">shp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">):</span>
+    
+            <span class="n">shp</span><span class="o">.</span><span class="n">s</span> <span class="o">=</span> <span class="n">gsr</span><span class="p">[</span><span class="n">iInt</span><span class="p">]</span>
+        
+            <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">shp</span><span class="o">.</span><span class="n">s</span><span class="p">)</span>
+            <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">shp</span><span class="o">.</span><span class="n">s</span><span class="p">)</span>
+        
+            <span class="k">if</span> <span class="n">iInt</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">shp</span><span class="o">.</span><span class="n">reduced</span> <span class="o">=</span> <span class="kc">True</span>
+                          
+        <span class="bp">self</span><span class="o">.</span><span class="n">beamRot</span> <span class="o">=</span> <span class="n">BeamRotation</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+                                  
+        <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">=</span> <span class="s2">"BEAM"</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__type__</span> <span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.initializeReferenceGeometry">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.initializeReferenceGeometry">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">initializeReferenceGeometry</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">coords</span> <span class="p">):</span>
+
+        <span class="n">t</span> <span class="o">=</span> <span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">length</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span> <span class="n">t</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D requires a non-zero element length."</span> <span class="p">)</span>
+
+        <span class="n">t</span> <span class="o">=</span> <span class="n">t</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span>
+
+        <span class="n">nx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLocalXAxis</span><span class="p">(</span> <span class="n">t</span> <span class="p">)</span>
+        <span class="n">ny</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span> <span class="n">t</span><span class="p">,</span> <span class="n">nx</span> <span class="p">)</span>
+        <span class="n">ny</span> <span class="o">/=</span> <span class="n">norm</span><span class="p">(</span> <span class="n">ny</span> <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">trans</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">nx</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trans</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">ny</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trans</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">t</span>
+
+        <span class="k">for</span> <span class="n">iInt</span><span class="p">,</span><span class="n">shp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">):</span>
+            <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span>
+            <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="o">=</span>  <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span>
+            <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span>  <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span> <span class="o">*</span> <span class="p">(</span> <span class="mf">2.0</span> <span class="k">if</span> <span class="n">iInt</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mf">1.0</span> <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">referenceCoords</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">referenceInitialized</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.ensureReferenceGeometry">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.ensureReferenceGeometry">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ensureReferenceGeometry</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">coords</span> <span class="p">):</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">referenceInitialized</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">initializeReferenceGeometry</span><span class="p">(</span> <span class="n">coords</span> <span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">norm</span><span class="p">(</span> <span class="n">coords</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">referenceCoords</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0e-12</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"Beam3D reference geometry changed after initialization."</span>
+            <span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getLocalXAxis">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getLocalXAxis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getLocalXAxis</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">t</span> <span class="p">):</span>
+
+        <span class="n">ref_vec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getOrientationVector</span><span class="p">(</span> <span class="n">t</span> <span class="p">)</span>
+
+        <span class="n">nx</span> <span class="o">=</span> <span class="n">ref_vec</span> <span class="o">-</span> <span class="p">(</span> <span class="n">ref_vec</span> <span class="o">@</span> <span class="n">t</span> <span class="p">)</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">nx_norm</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span> <span class="n">nx</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">nx_norm</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D failed to construct a local x-axis."</span> <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">nx</span> <span class="o">/</span> <span class="n">nx_norm</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getOrientationVector">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getOrientationVector">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getOrientationVector</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">t</span> <span class="p">):</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D orientation must contain three components."</span> <span class="p">)</span>
+
+            <span class="n">ref_vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+            <span class="n">ref_vec</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">[:]</span>
+            <span class="n">ref_norm</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span> <span class="n">ref_vec</span> <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">ref_norm</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D orientation vector must be non-zero."</span> <span class="p">)</span>
+
+            <span class="n">ref_vec</span> <span class="o">/=</span> <span class="n">ref_norm</span>
+
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span> <span class="n">ref_vec</span> <span class="o">@</span> <span class="n">t</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1.0e-8</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"Beam3D orientation vector must not be parallel to the beam axis."</span>
+                <span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">ref_vec</span>
+
+        <span class="n">seed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
+        <span class="n">seed</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span> <span class="n">t</span> <span class="o">@</span> <span class="n">seed</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.99</span><span class="p">:</span>
+            <span class="n">seed</span><span class="p">[:]</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="n">seed</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+        <span class="k">return</span> <span class="n">seed</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.buildSectionStiffness">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.buildSectionStiffness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">buildSectionStiffness</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"sectionStiffness"</span> <span class="p">):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffness</span>
+
+            <span class="n">section</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span> <span class="p">)</span> <span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span> <span class="n">data</span> <span class="p">)</span> <span class="o">==</span> <span class="mi">36</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span> <span class="mi">6</span> <span class="p">):</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span> <span class="mi">6</span> <span class="p">):</span>
+                        <span class="n">section</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="n">j</span><span class="p">]</span>
+            <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span> <span class="n">data</span> <span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span> <span class="mi">6</span> <span class="p">):</span>
+                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="p">)</span> <span class="o">!=</span> <span class="mi">6</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                            <span class="s2">"Beam3D sectionStiffness must be a 6 x 6 matrix."</span>
+                        <span class="p">)</span>
+
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span> <span class="mi">6</span> <span class="p">):</span>
+                        <span class="n">section</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"Beam3D sectionStiffness must contain 36 values or define "</span>
+                    <span class="s2">"a 6 x 6 matrix."</span>
+                <span class="p">)</span>
+
+            <span class="n">coupling</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span> <span class="p">)</span> <span class="p">)</span>
+            <span class="n">coupling</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">section</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">:]</span>
+
+            <span class="k">if</span> <span class="n">norm</span><span class="p">(</span> <span class="n">coupling</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0e-12</span> <span class="ow">or</span> <span class="n">norm</span><span class="p">(</span> <span class="n">section</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.0e-12</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"Beam3D sectionStiffness coupling between strain and curvature "</span>
+                    <span class="s2">"blocks is not supported by the current reduced/full integration."</span>
+                <span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">section</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">EA</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"EA"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">GAy</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"GAy"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">GAz</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"GAz"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">EIy</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"EIy"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">EIz</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"EIz"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">GJ</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"GJ"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">J</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">GAy</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"ky"</span> <span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">GAy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ky</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">GAy</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">GAz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"kz"</span> <span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">GAz</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kz</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">GAz</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">EIy</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">EIy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Iy</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">EIz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">EIz</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ix</span>
+
+        <span class="n">section</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span> <span class="p">)</span> <span class="p">)</span>
+
+        <span class="n">section</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">GAy</span>
+        <span class="n">section</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">GAz</span>
+        <span class="n">section</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">EA</span>
+        <span class="n">section</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">EIy</span>
+        <span class="n">section</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">EIz</span>
+        <span class="n">section</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">GJ</span>
+
+        <span class="k">return</span> <span class="n">section</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.buildMassProperties">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.buildMassProperties">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">buildMassProperties</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+        <span class="n">mass_per_length</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"massPerLength"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="n">rotary_inertia_1</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rotaryInertia1"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="n">rotary_inertia_2</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rotaryInertia2"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+        <span class="n">polar_rotary_inertia</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"polarRotaryInertia"</span><span class="p">,</span> <span class="kc">None</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">mass_per_length</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">mass_per_length</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rhoA"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">rotary_inertia_1</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">rotary_inertia_1</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rhoIx"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ix</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">rotary_inertia_2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">rotary_inertia_2</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rhoIy"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">Iy</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">polar_rotary_inertia</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">polar_rotary_inertia</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="s2">"rhoJ"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">J</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">mass_per_length</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D massPerLength must be positive."</span> <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">rotary_inertia_1</span> <span class="o">&lt;</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">rotary_inertia_2</span> <span class="o">&lt;</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">polar_rotary_inertia</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span> <span class="s2">"Beam3D rotary inertia terms must be non-negative."</span> <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">mass_per_length</span><span class="p">,</span> <span class="n">rotary_inertia_1</span><span class="p">,</span> <span class="n">rotary_inertia_2</span><span class="p">,</span> <span class="n">polar_rotary_inertia</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  getTangentStiffness</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getTangentStiffness">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getTangentStiffness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getTangentStiffness</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">ensureReferenceGeometry</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span> <span class="p">)</span>
+
+        <span class="n">kin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">glob2loc</span><span class="p">(</span> <span class="n">elemdat</span> <span class="p">)</span>
+        
+        <span class="n">fint</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+        <span class="n">stiff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">12</span><span class="p">))</span>
+    
+        <span class="k">for</span> <span class="n">iInt</span><span class="p">,</span><span class="n">shp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">):</span>
+    
+            <span class="bp">self</span><span class="o">.</span><span class="n">updateKinematics</span><span class="p">(</span> <span class="n">iInt</span> <span class="p">,</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">kin</span> <span class="p">)</span>
+
+            <span class="n">xi1</span> <span class="p">,</span> <span class="n">xi2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getXi</span><span class="p">(</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span> <span class="p">)</span>
+        
+            <span class="n">nmspat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getNMspat</span> <span class="p">(</span> <span class="n">kin</span> <span class="p">,</span> <span class="n">shp</span><span class="o">.</span><span class="n">reduced</span> <span class="p">)</span>
+        
+            <span class="n">fint</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi1</span> <span class="o">@</span> <span class="n">nmspat</span><span class="p">)</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>
+            <span class="n">fint</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi2</span> <span class="o">@</span> <span class="n">nmspat</span><span class="p">)</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>        
+        
+            <span class="n">cspat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getCspat</span> <span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span> <span class="p">,</span> <span class="n">shp</span><span class="o">.</span><span class="n">reduced</span> <span class="p">)</span>
+        
+            <span class="n">stiff</span><span class="p">[:</span><span class="mi">6</span><span class="p">,:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi1</span> <span class="o">@</span> <span class="p">(</span><span class="n">cspat</span> <span class="o">@</span> <span class="n">xi1</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[:</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi1</span> <span class="o">@</span> <span class="p">(</span><span class="n">cspat</span> <span class="o">@</span> <span class="n">xi2</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[</span><span class="mi">6</span><span class="p">:,:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi2</span> <span class="o">@</span> <span class="p">(</span><span class="n">cspat</span> <span class="o">@</span> <span class="n">xi1</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[</span><span class="mi">6</span><span class="p">:,</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi2</span> <span class="o">@</span> <span class="p">(</span><span class="n">cspat</span> <span class="o">@</span> <span class="n">xi2</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>
+        
+            <span class="n">psi1</span> <span class="p">,</span> <span class="n">psi2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getPsi</span><span class="p">(</span> <span class="n">shp</span> <span class="p">)</span>
+        
+            <span class="n">b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getGeomStiff</span><span class="p">(</span> <span class="n">nmspat</span> <span class="p">,</span> <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span> <span class="p">)</span>
+        
+            <span class="n">stiff</span><span class="p">[:</span><span class="mi">6</span><span class="p">,:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">psi1</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">@</span> <span class="n">psi1</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[:</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">psi1</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">@</span> <span class="n">psi2</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[</span><span class="mi">6</span><span class="p">:,:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">psi2</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">@</span> <span class="n">psi1</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span> 
+            <span class="n">stiff</span><span class="p">[</span><span class="mi">6</span><span class="p">:,</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">psi2</span> <span class="o">@</span> <span class="p">(</span><span class="n">b</span> <span class="o">@</span> <span class="n">psi2</span><span class="o">.</span><span class="n">T</span><span class="p">))</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>    
+        
+        <span class="n">loc2glob</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>  <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">fint</span>  <span class="p">)</span>
+        <span class="n">loc2glob</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">stiff</span> <span class="p">)</span>   </div>
+
+            
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  getInternalForce</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getInternalForce">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getInternalForce">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getInternalForce</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ensureReferenceGeometry</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span> <span class="p">)</span>
+
+        <span class="n">kin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">glob2loc</span><span class="p">(</span> <span class="n">elemdat</span> <span class="p">)</span>
+            
+        <span class="n">fint</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+    
+        <span class="k">for</span> <span class="n">iInt</span><span class="p">,</span><span class="n">shp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">):</span>
+    
+            <span class="bp">self</span><span class="o">.</span><span class="n">updateKinematics</span><span class="p">(</span> <span class="n">iInt</span> <span class="p">,</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">kin</span> <span class="p">)</span>
+
+            <span class="n">xi1</span> <span class="p">,</span> <span class="n">xi2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getXi</span><span class="p">(</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span> <span class="p">)</span>
+        
+            <span class="n">nmspat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getNMspat</span> <span class="p">(</span> <span class="n">kin</span> <span class="p">,</span> <span class="n">shp</span><span class="o">.</span><span class="n">reduced</span> <span class="p">)</span>
+        
+            <span class="n">fint</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi1</span> <span class="o">@</span> <span class="n">nmspat</span><span class="p">)</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>
+            <span class="n">fint</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">xi2</span> <span class="o">@</span> <span class="n">nmspat</span><span class="p">)</span> <span class="o">*</span> <span class="n">shp</span><span class="o">.</span><span class="n">weight</span>        
+                
+        <span class="n">loc2glob</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>  <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">fint</span>  <span class="p">)</span></div>
+
+        
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.commit">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.commit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commit</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">beamRot</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>        </div>
+
+         
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  getCspat</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+    
+<div class="viewcode-block" id="Beam3D.getCspat">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getCspat">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getCspat</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">lambda_</span> <span class="p">,</span> <span class="n">reduced</span> <span class="p">):</span>
+
+        <span class="n">pi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+
+        <span class="n">pi</span><span class="p">[:</span><span class="mi">3</span><span class="p">,:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">lambda_</span>
+        <span class="n">pi</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="n">lambda_</span>
+    
+        <span class="n">cmat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+  
+        <span class="k">if</span> <span class="n">reduced</span><span class="p">:</span>
+            <span class="n">cmat</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessReduced</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">cmat</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessCurvature</span>
+  
+        <span class="k">return</span> <span class="n">pi</span> <span class="o">@</span> <span class="p">(</span><span class="n">cmat</span> <span class="o">@</span> <span class="n">pi</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>  </div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getNMspat</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="Beam3D.getNMspat">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getNMspat">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getNMspat</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">kin</span> <span class="p">,</span> <span class="n">reduced</span> <span class="p">):</span>
+
+        <span class="n">pi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+
+        <span class="n">pi</span><span class="p">[:</span><span class="mi">3</span><span class="p">,:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span>
+        <span class="n">pi</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span>
+       
+        <span class="n">nmmat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+     
+        <span class="k">if</span> <span class="n">reduced</span><span class="p">:</span>
+            <span class="n">nmmat</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessReduced</span> <span class="o">@</span> <span class="n">kin</span><span class="o">.</span><span class="n">gamma</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">nmmat</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectionStiffnessCurvature</span> <span class="o">@</span> <span class="n">kin</span><span class="o">.</span><span class="n">kappa</span>
+ 
+  
+        <span class="k">return</span> <span class="n">pi</span> <span class="o">@</span> <span class="n">nmmat</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#  getGeomStiff</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getGeomStiff">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getGeomStiff">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getGeomStiff</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">nmspat</span><span class="p">,</span> <span class="n">dphi</span> <span class="p">):</span>
+
+        <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="mi">9</span><span class="p">))</span>
+    
+        <span class="n">ndotp</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">@</span> <span class="n">dphi</span>
+
+        <span class="n">b</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">b</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">nmspat</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span>  <span class="n">nmspat</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+
+        <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">ndotp</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">ndotp</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="n">nmspat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">ndotp</span>
+
+        <span class="k">return</span> <span class="n">b</span></div>
+
+ 
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getXi</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getXi">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getXi">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getXi</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">dphi</span> <span class="p">):</span>
+    
+        <span class="n">xi1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        <span class="n">xi2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+            <span class="n">xi1</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">xi1</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+   
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+            <span class="n">xi2</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">xi2</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span>  <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">dphi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        
+        <span class="k">return</span> <span class="n">xi1</span><span class="p">,</span><span class="n">xi2</span></div>
+
+        
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getPsi</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getPsi">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getPsi">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getPsi</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">shp</span> <span class="p">):</span>
+    
+        <span class="n">psi1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">9</span><span class="p">))</span>
+        <span class="n">psi2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">9</span><span class="p">))</span>
+        
+   
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+            <span class="n">psi1</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">psi1</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">psi1</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">psi1</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+       
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+            <span class="n">psi2</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">psi2</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">psi2</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">psi2</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">]</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        
+        <span class="k">return</span> <span class="n">psi1</span><span class="p">,</span><span class="n">psi2</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  updateKinematics</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.updateKinematics">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.updateKinematics">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">updateKinematics</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">iInt</span> <span class="p">,</span> <span class="n">shp</span> <span class="p">,</span> <span class="n">kin</span> <span class="p">):</span>
+    
+         <span class="n">kin</span><span class="o">.</span><span class="n">theta</span>  <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+</span> <span class="n">shp</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span><span class="p">[</span><span class="mi">9</span><span class="p">:]</span>
+         <span class="n">kin</span><span class="o">.</span><span class="n">dtheta</span> <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span><span class="p">[</span><span class="mi">9</span><span class="p">:]</span>
+    
+         <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span>   <span class="o">=</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">disp</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="n">shp</span><span class="o">.</span><span class="n">dn</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">kin</span><span class="o">.</span><span class="n">disp</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span>
+         <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1.0</span>
+
+         <span class="bp">self</span><span class="o">.</span><span class="n">beamRot</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">iInt</span><span class="p">,</span> <span class="n">kin</span> <span class="p">)</span>
+
+         <span class="n">kin</span><span class="o">.</span><span class="n">gamma</span>    <span class="o">=</span> <span class="n">kin</span><span class="o">.</span><span class="n">lambda_</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">kin</span><span class="o">.</span><span class="n">dphi</span>
+         <span class="n">kin</span><span class="o">.</span><span class="n">gamma</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="mf">1.0</span>                  </div>
+
+         
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  glob2loc</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+        
+<div class="viewcode-block" id="Beam3D.glob2loc">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.glob2loc">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">glob2loc</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+    
+        <span class="n">kin</span> <span class="o">=</span> <span class="n">Kinematic</span><span class="p">()</span>
+            
+        <span class="n">kin</span><span class="o">.</span><span class="n">disp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+        <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+        
+        <span class="n">glob2loc</span><span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">disp</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">state</span>  <span class="p">)</span>
+        <span class="n">glob2loc</span><span class="p">(</span> <span class="n">kin</span><span class="o">.</span><span class="n">ddis</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">Dstate</span> <span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">kin</span></div>
+
+        
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getMassMatrix</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Beam3D.getMassMatrix">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.Beam3D.html#pyfem.elements.Beam3D.Beam3D.getMassMatrix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getMassMatrix</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ensureReferenceGeometry</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span> <span class="p">)</span>
+        
+        <span class="n">l</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span>
+        <span class="n">l2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">length</span>
+        <span class="n">mu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">massPerLength</span>
+
+        <span class="n">mass</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">12</span><span class="p">)</span> <span class="p">)</span>
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">1.</span><span class="o">/</span><span class="mf">3.</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">13.</span><span class="o">/</span><span class="mf">35.</span> <span class="o">+</span> <span class="mf">6.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">5.</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l2</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">13.</span><span class="o">/</span><span class="mf">35.</span> <span class="o">+</span> <span class="mf">6.</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">5.</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l2</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">polarRotaryInertia</span><span class="o">/</span><span class="p">(</span><span class="mf">3.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>   <span class="o">=</span> <span class="n">l2</span><span class="o">/</span><span class="mf">105.0</span> <span class="o">+</span> <span class="mf">2.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">15.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>   <span class="o">=</span> <span class="n">l2</span><span class="o">/</span><span class="mf">105.0</span> <span class="o">+</span> <span class="mf">2.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">15.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span><span class="mi">9</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">]</span> <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">11</span><span class="p">]</span> <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">1.</span><span class="o">/</span><span class="mf">6.</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">6</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+        
+        <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">11.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">210.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>       
+        <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">9.0</span><span class="o">/</span><span class="mf">70.0</span> <span class="o">-</span> <span class="mf">6.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">5.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l2</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>  <span class="o">=</span> <span class="o">-</span><span class="mf">13.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">420.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">11</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>        
+        
+        <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>   <span class="o">=</span> <span class="o">-</span><span class="mf">11.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">210.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>     
+        <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">9.0</span><span class="o">/</span><span class="mf">70.0</span> <span class="o">-</span> <span class="mf">6.0</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">5.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l2</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>          
+        <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>  <span class="o">=</span> <span class="mf">13.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">420.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">10</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+        
+        <span class="n">mass</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">polarRotaryInertia</span><span class="o">/</span><span class="p">(</span><span class="mf">6.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">9</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>   <span class="o">=</span> <span class="o">-</span><span class="mf">13.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">420.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>  <span class="o">=</span> <span class="o">-</span><span class="n">l2</span><span class="o">/</span><span class="mf">140.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">30.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">10</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>   <span class="o">=</span> <span class="mf">13.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">420.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span>   <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>  <span class="o">=</span> <span class="o">-</span><span class="n">l2</span><span class="o">/</span><span class="mf">140.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">30.0</span><span class="o">*</span><span class="n">mu</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">11</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">5</span><span class="p">]</span>
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span>  <span class="o">=</span> <span class="o">-</span><span class="mf">11.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">210.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia1</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">11</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">11</span><span class="p">,</span><span class="mi">7</span><span class="p">]</span>       
+
+        <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>  <span class="o">=</span> <span class="mf">11.0</span><span class="o">*</span><span class="n">l</span><span class="o">/</span><span class="mf">210.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotaryInertia2</span><span class="o">/</span><span class="p">(</span><span class="mf">10.0</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">l</span><span class="p">)</span>
+        <span class="n">mass</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">10</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mass</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>
+
+        <span class="n">mass</span> <span class="o">*=</span> <span class="n">mu</span><span class="o">*</span><span class="n">l</span>
+
+        <span class="n">loc2glob</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">mass</span> <span class="p">)</span>
+
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">lumped</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span><span class="p">)</span></div>
+</div>
+
+        
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
