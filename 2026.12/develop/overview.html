@@ -340,15 +340,45 @@ https://github.com/jjcremmers/PyFEM</p>
 <td><p>manual of a release, for example <code class="docutils literal notranslate"><span class="pre">2026.12/</span></code></p></td>
 <td><p>the push that makes the release</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference external" href="https://jjcremmers.github.io/PyFEM/">https://jjcremmers.github.io/PyFEM/</a></p></td>
-<td><p>landing page with links to Latest and every release</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/versions.json</span></code></p></td>
+<td><p>list of Latest and every release</p></td>
 <td><p>both</p></td>
 </tr>
 </tbody>
 </table>
+<p>Each manual is also built as a PDF (<code class="docutils literal notranslate"><span class="pre">tools/build_pdf.sh</span></code>, with XeLaTeX) and
+stored as a file of a GitHub release (<code class="docutils literal notranslate"><span class="pre">tools/upload_pdf.sh</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>PDF</p></th>
+<th class="head"><p>Stored in</p></th>
+<th class="head"><p>Replaced</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PyFEM-latest.pdf</span></code></p></td>
+<td><p>the pre-release <code class="docutils literal notranslate"><span class="pre">manual-latest</span></code>, which only holds this file</p></td>
+<td><p>on every push to <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PyFEM-&lt;version&gt;.pdf</span></code></p></td>
+<td><p>the GitHub release <code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span></code>, created with generated notes if it does not exist</p></td>
+<td><p>when the release is overridden</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">versions.json</span></code> lists the download address of each PDF, and the versions page
+links to it. When a PDF cannot be built or uploaded, the HTML manual is still
+published, without a PDF link, and the workflow run fails. To build a PDF
+locally, run <code class="docutils literal notranslate"><span class="pre">tools/build_pdf.sh</span> <span class="pre">latest</span></code>; this needs a TeX installation with
+<code class="docutils literal notranslate"><span class="pre">xelatex</span></code> and <code class="docutils literal notranslate"><span class="pre">latexmk</span></code>.</p>
+<p>The overview of all versions is a page of the website,
+<a class="reference external" href="https://jorisremmers.com/pyfem/versions/">https://jorisremmers.com/pyfem/versions/</a> (<code class="docutils literal notranslate"><span class="pre">_pages/pyfem-versions.md</span></code> in the
+repository <code class="docutils literal notranslate"><span class="pre">jjcremmers.github.io</span></code>). It reads <code class="docutils literal notranslate"><span class="pre">versions.json</span></code>, so a new release
+appears there without a change to the website; only the book edition (1.0) is
+fixed in that page. <a class="reference external" href="https://jjcremmers.github.io/PyFEM/">https://jjcremmers.github.io/PyFEM/</a> forwards to it.</p>
 <p>The workflow <code class="docutils literal notranslate"><span class="pre">.github/workflows/publish-docs.yml</span></code> does this with
 <code class="docutils literal notranslate"><span class="pre">tools/publish_docs.sh</span></code>, which builds the manual, copies it into <code class="docutils literal notranslate"><span class="pre">latest/</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&lt;version&gt;/</span></code> of the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, regenerates the landing page, and
+<code class="docutils literal notranslate"><span class="pre">&lt;version&gt;/</span></code> of the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, regenerates <code class="docutils literal notranslate"><span class="pre">versions.json</span></code>, and
 commits and pushes the branch. The workflow <code class="docutils literal notranslate"><span class="pre">documentation.yml</span></code> only checks
 that the manual builds, also for pull requests.</p>
 <p>A release is scheduled with <code class="docutils literal notranslate"><span class="pre">make_release.sh</span></code> and made by the workflow on the

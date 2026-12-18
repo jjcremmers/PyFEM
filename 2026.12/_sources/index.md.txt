@@ -1,6 +1,6 @@
 # PyFEM Documentation
 
-Version: **{sub-ref}`release`** · [all versions](https://jjcremmers.github.io/PyFEM/)
+Version: **{sub-ref}`release`** · [all versions](https://jorisremmers.com/pyfem/versions/)
 
 PyFEM is an open-source finite element code for teaching, research, and
 prototyping in computational solid mechanics. It accompanies the textbook
