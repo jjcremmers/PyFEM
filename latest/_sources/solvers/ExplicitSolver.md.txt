@@ -324,7 +324,7 @@ apply element loads, add `assembleExternalForce` to the right-hand side. See
   with a lumped mass.
 - [GraphWriter](../io/GraphWriter.md), [MeshWriter](../io/MeshWriter.md):
   output of time histories and fields.
-- [Solvers overview](overview.md).
+- [Solvers](#modules-solvers).
 - [Developing solvers](../develop/solvers_dev.md).
 
 ### Textbook

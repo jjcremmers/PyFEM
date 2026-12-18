@@ -67,6 +67,7 @@ parameters and their physical interpretation.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 crystal.md
 hookeslaw.md
@@ -104,6 +105,7 @@ adjacent continuum parts.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 dummy.md
 powerlawmodei.md
@@ -127,6 +129,7 @@ material with `failureType`; see
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 larc03.md
 MaxStrain.md

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InputReader &mdash; PyFEM latest documentation</title>
+  <title>7.3.1. InputReader &mdash; PyFEM latest documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=32e84219" />
@@ -23,8 +23,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="MeshWriter" href="MeshWriter.html" />
-    <link rel="prev" title="HDF5Writer" href="HDF5Writer.html" /> 
+    <link rel="next" title="7.3.2. DataDump" href="DataDump.html" />
+    <link rel="prev" title="7.2.6. ROMSnapshotWriter" href="ROMSnapshotWriter.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -45,83 +45,36 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Modules</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../modules.html#introduction">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">Solvers</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#i-o-modules">I/O Modules</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="ContourWriter.html">ContourWriter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="DataDump.html">DataDump</a></li>
-<li class="toctree-l3"><a class="reference internal" href="GraphWriter.html">GraphWriter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="HDF5Writer.html">HDF5Writer</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">InputReader</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#algorithm">Algorithm</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#degrees-of-freedom">Degrees of freedom</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#restart-from-a-dump-file">Restart from a dump file</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#output">Output</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">4. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">7. Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#solvers">7.1. Solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#output-writers">7.2. Output writers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules.html#input-and-restart">7.3. Input and restart</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">7.3.1. InputReader</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">7.3.1.1. Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-property-file">7.3.1.2. The property file</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">7.3.1.3. Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-mesh-file">7.3.1.4. The mesh file</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">7.3.1.5. Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#developer-notes">7.3.1.6. Developer notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">7.3.1.7. See also</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="#the-property-file">The property file</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#syntax">Syntax</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#comments">Comments</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#other-pitfalls">Other pitfalls</a></li>
-</ul>
-</li>
-<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#top-level-keys">Top-level keys</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#command-line-options">Command-line options</a></li>
-</ul>
-</li>
-<li class="toctree-l4"><a class="reference internal" href="#the-mesh-file">The mesh file</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#nodes">Nodes</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#elements">Elements</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#node-groups">Node groups</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#node-constraints">Node constraints</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#external-forces">External forces</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#gmsh-meshes">Gmsh meshes</a></li>
-</ul>
-</li>
-<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#example-1-patch-test">Example 1: patch test</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#example-2-nodal-force">Example 2: nodal force</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#example-3-node-groups">Example 3: node groups</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#example-4-gmsh-mesh">Example 4: Gmsh mesh</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#example-5-a-named-constraint-table">Example 5: a named constraint table</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#example-6-overriding-keys-on-the-command-line">Example 6: overriding keys on the command line</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#additional-examples">Additional examples</a></li>
-</ul>
-</li>
-<li class="toctree-l4"><a class="reference internal" href="#developer-notes">Developer notes</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#source-and-classes">Source and classes</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#the-property-tree">The property tree</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#parser">Parser</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#mesh-readers">Mesh readers</a></li>
-<li class="toctree-l5"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
-</ul>
-</li>
-<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#textbook">Textbook</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DataDump.html">7.3.2. DataDump</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="MeshWriter.html">MeshWriter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="OutputWriter.html">OutputWriter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ROMSnapshotWriter.html">ROMSnapshotWriter</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">8. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">9. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">10. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -138,8 +91,8 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../modules.html">Modules</a></li>
-      <li class="breadcrumb-item active">InputReader</li>
+          <li class="breadcrumb-item"><a href="../modules.html"><span class="section-number">7. </span>Modules</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">7.3.1. </span>InputReader</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/io/InputReader.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -150,7 +103,7 @@
            <div itemprop="articleBody">
              
   <section class="tex2jax_ignore mathjax_ignore" id="inputreader">
-<h1>InputReader<a class="headerlink" href="#inputreader" title="Link to this heading"></a></h1>
+<h1><span class="section-number">7.3.1. </span>InputReader<a class="headerlink" href="#inputreader" title="Link to this heading"></a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">InputReader</span></code> reads the input of an analysis and builds the two objects that
 all other parts of PyFEM work with: <code class="docutils literal notranslate"><span class="pre">props</span></code>, the tree of input parameters, and
 <code class="docutils literal notranslate"><span class="pre">globdat</span></code>, the global data (mesh, degrees of freedom, constraints, loads and
@@ -176,9 +129,9 @@ Remmers and Verhoosel, 2nd edition, 2012). Section 2.6 (pp. 53–62) of the
 book presents a linear finite element code and the patch tests whose input
 files are used in <a class="reference internal" href="#inputreader-example-1">Example 1</a>.</p>
 <section id="implementation">
-<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<h2><span class="section-number">7.3.1.1. </span>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
 <section id="algorithm">
-<h3>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.1.1. </span>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">InputRead(</span> <span class="pre">fname</span> <span class="pre">,</span> <span class="pre">dname</span> <span class="pre">,</span> <span class="pre">parameters</span> <span class="pre">)</span></code> performs these steps:</p>
 <ol class="arabic simple">
 <li><p>If a dump file <code class="docutils literal notranslate"><span class="pre">dname</span></code> is given, it is loaded with <code class="docutils literal notranslate"><span class="pre">pickle</span></code>, and <code class="docutils literal notranslate"><span class="pre">props</span></code>
@@ -210,7 +163,7 @@ created.</p></li>
 sections; text outside these sections is ignored.</p>
 </section>
 <section id="degrees-of-freedom">
-<h3>Degrees of freedom<a class="headerlink" href="#degrees-of-freedom" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.1.2. </span>Degrees of freedom<a class="headerlink" href="#degrees-of-freedom" title="Link to this heading"></a></h3>
 <p>The degree-of-freedom types are collected from the elements (for example
 <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> for 2D continuum elements, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code> in 3D, <code class="docutils literal notranslate"><span class="pre">phase</span></code> or <code class="docutils literal notranslate"><span class="pre">temp</span></code>
 for coupled elements), in the order in which they first occur. <strong>Every node
@@ -219,7 +172,7 @@ type. The degrees of freedom are numbered per node, in the order in which
 the nodes are read and, within a node, in the order of the types.</p>
 </section>
 <section id="restart-from-a-dump-file">
-<span id="inputreader-restart"></span><h3>Restart from a dump file<a class="headerlink" href="#restart-from-a-dump-file" title="Link to this heading"></a></h3>
+<span id="inputreader-restart"></span><h3><span class="section-number">7.3.1.1.3. </span>Restart from a dump file<a class="headerlink" href="#restart-from-a-dump-file" title="Link to this heading"></a></h3>
 <p>A dump file written by <a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a> contains <code class="docutils literal notranslate"><span class="pre">props</span></code> and
 <code class="docutils literal notranslate"><span class="pre">globdat</span></code> at the end of a cycle. With, for example,</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>-d<span class="w"> </span>PatchTest4_3.dump
@@ -239,7 +192,7 @@ with the prefix stored in the dump. A dump written in the last cycle has
 <code class="docutils literal notranslate"><span class="pre">globdat.active</span> <span class="pre">=</span> <span class="pre">False</span></code>, and a restart from it stops immediately.</p>
 </section>
 <section id="output">
-<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.1.4. </span>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">InputRead</span></code> returns <code class="docutils literal notranslate"><span class="pre">props</span></code> and <code class="docutils literal notranslate"><span class="pre">globdat</span></code>. The log shows the number of nodes
 and elements, the node and element groups with their sizes, and the models.</p>
 <table class="docutils align-default">
@@ -287,9 +240,9 @@ and elements, the node and element groups with their sizes, and the models.</p>
 </section>
 </section>
 <section id="the-property-file">
-<span id="inputreader-pro"></span><h2>The property file<a class="headerlink" href="#the-property-file" title="Link to this heading"></a></h2>
+<span id="inputreader-pro"></span><h2><span class="section-number">7.3.1.2. </span>The property file<a class="headerlink" href="#the-property-file" title="Link to this heading"></a></h2>
 <section id="syntax">
-<h3>Syntax<a class="headerlink" href="#syntax" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.2.1. </span>Syntax<a class="headerlink" href="#syntax" title="Link to this heading"></a></h3>
 <p>The property file is a list of assignments, each ending with a semicolon:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>key = value;
 
@@ -363,7 +316,7 @@ page of that class for the variables they may use.</p>
 string.</p>
 </section>
 <section id="comments">
-<h3>Comments<a class="headerlink" href="#comments" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.2.2. </span>Comments<a class="headerlink" href="#comments" title="Link to this heading"></a></h3>
 <p>The only safe comment is a line that starts with <code class="docutils literal notranslate"><span class="pre">#</span></code> (leading spaces are
 allowed):</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Young's modulus and Poisson's ratio
@@ -392,7 +345,7 @@ the block is read at the wrong level and the parser stops at its <code class="do
 </div>
 </section>
 <section id="other-pitfalls">
-<h3>Other pitfalls<a class="headerlink" href="#other-pitfalls" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.2.3. </span>Other pitfalls<a class="headerlink" href="#other-pitfalls" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>A missing <code class="docutils literal notranslate"><span class="pre">;</span></code> after a value makes the next assignment part of the value:
 <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">1.0</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">2.0;</span></code> gives the string <code class="docutils literal notranslate"><span class="pre">&quot;1.0e=2.0&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">d</span></code>.</p></li>
@@ -407,9 +360,9 @@ used.</p></li>
 </section>
 </section>
 <section id="parameters">
-<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<h2><span class="section-number">7.3.1.3. </span>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
 <section id="top-level-keys">
-<h3>Top-level keys<a class="headerlink" href="#top-level-keys" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.3.1. </span>Top-level keys<a class="headerlink" href="#top-level-keys" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -462,7 +415,7 @@ a message. An element group block without <code class="docutils literal notransl
 <code class="docutils literal notranslate"><span class="pre">Missing</span> <span class="pre">type</span> <span class="pre">for</span> <span class="pre">model</span> <span class="pre">&lt;name&gt;</span></code>.</p>
 </section>
 <section id="command-line-options">
-<span id="inputreader-cli"></span><h3>Command-line options<a class="headerlink" href="#command-line-options" title="Link to this heading"></a></h3>
+<span id="inputreader-cli"></span><h3><span class="section-number">7.3.1.3.2. </span>Command-line options<a class="headerlink" href="#command-line-options" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span><span class="o">[</span>input_file<span class="o">]</span><span class="w"> </span><span class="o">[</span>-i<span class="w"> </span>INPUT<span class="o">]</span><span class="w"> </span><span class="o">[</span>-d<span class="w"> </span>DUMP<span class="o">]</span><span class="w"> </span><span class="o">[</span>-p<span class="w"> </span><span class="nv">NAME</span><span class="o">=</span>VALUE<span class="w"> </span>...<span class="o">]</span><span class="w"> </span><span class="o">[</span>--version<span class="o">]</span>
 </pre></div>
 </div>
@@ -501,7 +454,7 @@ no element reads.</p>
 </section>
 </section>
 <section id="the-mesh-file">
-<span id="inputreader-mesh"></span><h2>The mesh file<a class="headerlink" href="#the-mesh-file" title="Link to this heading"></a></h2>
+<span id="inputreader-mesh"></span><h2><span class="section-number">7.3.1.4. </span>The mesh file<a class="headerlink" href="#the-mesh-file" title="Link to this heading"></a></h2>
 <p>The mesh file contains sections between tags such as <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> and
 <code class="docutils literal notranslate"><span class="pre">&lt;/Nodes&gt;</span></code>. Text outside the sections is ignored, so a header of <code class="docutils literal notranslate"><span class="pre">#</span></code> lines is
 allowed. Node and element IDs are integers; they need not be contiguous or
@@ -555,7 +508,7 @@ after <code class="docutils literal notranslate"><span class="pre">Reading</span
 next sections as elements and stop with a <code class="docutils literal notranslate"><span class="pre">NameError</span></code>.</p>
 </div>
 <section id="nodes">
-<h3>Nodes<a class="headerlink" href="#nodes" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.4.1. </span>Nodes<a class="headerlink" href="#nodes" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
   ID  x  y  [z] ;
 &lt;/Nodes&gt;
@@ -575,7 +528,7 @@ characters, between the values. The same holds for <code class="docutils literal
 </div>
 </section>
 <section id="elements">
-<h3>Elements<a class="headerlink" href="#elements" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.4.2. </span>Elements<a class="headerlink" href="#elements" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Elements&gt;
   ID  "group"  node1  node2  ...  ;
 &lt;/Elements&gt;
@@ -591,7 +544,7 @@ and the page of the element). A node that does not exist stops with
 <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file are skipped.</p>
 </section>
 <section id="node-groups">
-<h3>Node groups<a class="headerlink" href="#node-groups" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.4.3. </span>Node groups<a class="headerlink" href="#node-groups" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeGroup name="Left"&gt;
   0 10 20 30
 &lt;/NodeGroup&gt;
@@ -606,7 +559,7 @@ groups are used in <code class="docutils literal notranslate"><span class="pre">
 <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a>.</p>
 </section>
 <section id="node-constraints">
-<span id="inputreader-nodeconstraints"></span><h3>Node constraints<a class="headerlink" href="#node-constraints" title="Link to this heading"></a></h3>
+<span id="inputreader-nodeconstraints"></span><h3><span class="section-number">7.3.1.4.4. </span>Node constraints<a class="headerlink" href="#node-constraints" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
   dof[node] = value;
 &lt;/NodeConstraints&gt;
@@ -652,7 +605,7 @@ be used.</p></li>
 </div>
 </section>
 <section id="external-forces">
-<h3>External forces<a class="headerlink" href="#external-forces" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.4.5. </span>External forces<a class="headerlink" href="#external-forces" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;ExternalForces&gt;
   dof[node] = value;
 &lt;/ExternalForces&gt;
@@ -668,7 +621,7 @@ comments also apply here. The
 section can be empty or left out.</p>
 </section>
 <section id="gmsh-meshes">
-<span id="inputreader-gmsh"></span><h3>Gmsh meshes<a class="headerlink" href="#gmsh-meshes" title="Link to this heading"></a></h3>
+<span id="inputreader-gmsh"></span><h3><span class="section-number">7.3.1.4.6. </span>Gmsh meshes<a class="headerlink" href="#gmsh-meshes" title="Link to this heading"></a></h3>
 <p>Instead of <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;Elements&gt;</span></code>, the mesh file can refer to a Gmsh
 mesh in its first column:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gmsh = "two_fibres.msh"
@@ -699,9 +652,9 @@ shows the complete workflow.</p>
 </section>
 </section>
 <section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<h2><span class="section-number">7.3.1.5. </span>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
 <section id="example-1-patch-test">
-<span id="inputreader-example-1"></span><h3>Example 1: patch test<a class="headerlink" href="#example-1-patch-test" title="Link to this heading"></a></h3>
+<span id="inputreader-example-1"></span><h3><span class="section-number">7.3.1.5.1. </span>Example 1: patch test<a class="headerlink" href="#example-1-patch-test" title="Link to this heading"></a></h3>
 <p>The patch tests of Section 2.6 of the book. From
 <a class="reference download internal" download="" href="../_downloads/143868a4fc2eb6b9ada9d1e46e4e44cd/PatchTest4.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest4.pro</span></code></span></a>,
 without the header of <code class="docutils literal notranslate"><span class="pre">#</span></code> lines:</p>
@@ -789,7 +742,7 @@ at the start of an entry only disables that line):</p>
 group block in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file.</p>
 </section>
 <section id="example-2-nodal-force">
-<h3>Example 2: nodal force<a class="headerlink" href="#example-2-nodal-force" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.2. </span>Example 2: nodal force<a class="headerlink" href="#example-2-nodal-force" title="Link to this heading"></a></h3>
 <p>From <a class="reference download internal" download="" href="../_downloads/3810a8953468d4ffc226930d3e4486cc/cantilever8.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch03/cantilever8.dat</span></code></span></a>,
 a cantilever beam with eight-node elements, loaded by a vertical force on
 node 48 (single quotes around the group name are also allowed; lines left
@@ -807,7 +760,7 @@ out):</p>
 </div>
 </section>
 <section id="example-3-node-groups">
-<h3>Example 3: node groups<a class="headerlink" href="#example-3-node-groups" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.3. </span>Example 3: node groups<a class="headerlink" href="#example-3-node-groups" title="Link to this heading"></a></h3>
 <p>From <a class="reference download internal" download="" href="../_downloads/27588bd0fd9fd382730db1777d7d0f87/rve_test01.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/models/rve/rve_test01.dat</span></code></span></a>,
 where the <a class="reference internal" href="../models/rve.html"><span class="std std-doc">RVE</span></a> model uses the node groups <code class="docutils literal notranslate"><span class="pre">Left</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Right</span></code>, <code class="docutils literal notranslate"><span class="pre">Top</span></code> and <code class="docutils literal notranslate"><span class="pre">Bottom</span></code> of a unit cell:</p>
@@ -842,7 +795,7 @@ rve =
 </div>
 </section>
 <section id="example-4-gmsh-mesh">
-<h3>Example 4: Gmsh mesh<a class="headerlink" href="#example-4-gmsh-mesh" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.4. </span>Example 4: Gmsh mesh<a class="headerlink" href="#example-4-gmsh-mesh" title="Link to this heading"></a></h3>
 <p>From <a class="reference download internal" download="" href="../_downloads/f7b884fc1b8aa88eb4cf92b132e09b16/two_fibres.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/gmsh/two_fibres.dat</span></code></span></a>,
 the complete mesh file:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gmsh = "two_fibres.msh"
@@ -883,7 +836,7 @@ be run from <code class="docutils literal notranslate"><span class="pre">example
 the working directory.</p>
 </section>
 <section id="example-5-a-named-constraint-table">
-<h3>Example 5: a named constraint table<a class="headerlink" href="#example-5-a-named-constraint-table" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.5. </span>Example 5: a named constraint table<a class="headerlink" href="#example-5-a-named-constraint-table" title="Link to this heading"></a></h3>
 <p>From
 <a class="reference download internal" download="" href="../_downloads/fb51fcc56b5cf459588f11070bd7a289/Dogbone9new.dat"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/elements/phasefield/dogbone/Dogbone9new.dat</span></code></span></a>,
 a table without a name with the supports, and a table <code class="docutils literal notranslate"><span class="pre">nodes1</span></code> with the
@@ -924,7 +877,7 @@ scales the table <code class="docutils literal notranslate"><span class="pre">no
 </div>
 </section>
 <section id="example-6-overriding-keys-on-the-command-line">
-<h3>Example 6: overriding keys on the command line<a class="headerlink" href="#example-6-overriding-keys-on-the-command-line" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.6. </span>Example 6: overriding keys on the command line<a class="headerlink" href="#example-6-overriding-keys-on-the-command-line" title="Link to this heading"></a></h3>
 <p>This is an illustration. The patch test of Example 1 with another Young’s
 modulus, and a run with another mesh file:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-p<span class="w"> </span>ContElem.material.E<span class="o">=</span><span class="m">2</span>.e6
@@ -933,7 +886,7 @@ pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-p<span class
 </div>
 </section>
 <section id="additional-examples">
-<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.5.7. </span>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Other patch tests, in 2D and 3D:
 <a class="reference download internal" download="" href="../_downloads/16022e7f1d9cad88b09c13d6cdec5b20/PatchTest3.pro"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/ch02/PatchTest3.pro</span></code></span></a>,
@@ -949,9 +902,9 @@ pyfem<span class="w"> </span>PatchTest4.pro<span class="w"> </span>-p<span class
 </section>
 </section>
 <section id="developer-notes">
-<h2>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<h2><span class="section-number">7.3.1.6. </span>Developer notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
 <section id="source-and-classes">
-<h3>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.6.1. </span>Source and classes<a class="headerlink" href="#source-and-classes" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">pyfem/io/InputReader.py</span></code>: the functions
 <a class="reference internal" href="../_api/pyfem.io.InputReader.html#pyfem.io.InputReader.InputRead" title="pyfem.io.InputReader.InputRead"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.io.InputReader.InputRead()</span></code></a> (the reader),
@@ -978,7 +931,7 @@ micro model with it.</p></li>
 </ul>
 </section>
 <section id="the-property-tree">
-<h3>The property tree<a class="headerlink" href="#the-property-tree" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.6.2. </span>The property tree<a class="headerlink" href="#the-property-tree" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">Properties</span></code> stores every key as an attribute; <code class="docutils literal notranslate"><span class="pre">props.solver.type</span></code> is the
 key <code class="docutils literal notranslate"><span class="pre">type</span></code> in the block <code class="docutils literal notranslate"><span class="pre">solver</span></code>. Iteration (<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">name,</span> <span class="pre">val</span> <span class="pre">in</span> <span class="pre">props</span></code>) uses
 <code class="docutils literal notranslate"><span class="pre">dir()</span></code>: the keys come in alphabetical order, not in the order of the file,
@@ -992,7 +945,7 @@ shared <code class="docutils literal notranslate"><span class="pre">solverStatus
 <code class="docutils literal notranslate"><span class="pre">props.currentModule</span></code> while they are created (see <code class="docutils literal notranslate"><span class="pre">BaseModule</span></code>).</p>
 </section>
 <section id="parser">
-<h3>Parser<a class="headerlink" href="#parser" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.6.3. </span>Parser<a class="headerlink" href="#parser" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">fileParser</span></code> removes the comment lines and the whitespace, and calls
 <code class="docutils literal notranslate"><span class="pre">readBlock</span></code>, which splits the text at the first <code class="docutils literal notranslate"><span class="pre">=</span></code>. A value starting with
 <code class="docutils literal notranslate"><span class="pre">{</span></code> gives a recursive call to <code class="docutils literal notranslate"><span class="pre">readBlock</span></code> for a new <code class="docutils literal notranslate"><span class="pre">Properties</span></code> object;
@@ -1004,7 +957,7 @@ the names imported there (<code class="docutils literal notranslate"><span class
 built-ins are values too.</p>
 </section>
 <section id="mesh-readers">
-<h3>Mesh readers<a class="headerlink" href="#mesh-readers" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.6.4. </span>Mesh readers<a class="headerlink" href="#mesh-readers" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Data</p></th>
@@ -1042,7 +995,7 @@ rows. A new section of the mesh file needs its own reader, called from
 <code class="docutils literal notranslate"><span class="pre">readNodeTable</span></code>.</p>
 </section>
 <section id="pitfalls">
-<h3>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.6.5. </span>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">deepFileParser</span></code> (the <code class="docutils literal notranslate"><span class="pre">include</span></code> statement) ends with <code class="docutils literal notranslate"><span class="pre">ln.close()</span></code> on a
 string, so every include stops with an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>; the included file
@@ -1073,7 +1026,7 @@ directory of the mesh file as <code class="docutils literal notranslate"><span c
 </section>
 </section>
 <section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<h2><span class="section-number">7.3.1.7. </span>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="DataDump.html"><span class="std std-doc">DataDump</span></a>: writes the dump files for a restart.</p></li>
 <li><p><a class="reference internal" href="../tutorials/gmsh_input_tutorial.html"><span class="std std-doc">Gmsh tutorial</span></a>.</p></li>
@@ -1085,7 +1038,7 @@ directory of the mesh file as <code class="docutils literal notranslate"><span c
 API reference.</p></li>
 </ul>
 <section id="textbook">
-<h3>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
+<h3><span class="section-number">7.3.1.7.1. </span>Textbook<a class="headerlink" href="#textbook" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Section 1.6, pp. 25–29: the PyFEM finite element library.</p></li>
 <li><p>Section 2.6, pp. 53–62: a linear finite element code and the patch tests.</p></li>
@@ -1098,8 +1051,8 @@ API reference.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="HDF5Writer.html" class="btn btn-neutral float-left" title="HDF5Writer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="MeshWriter.html" class="btn btn-neutral float-right" title="MeshWriter" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ROMSnapshotWriter.html" class="btn btn-neutral float-left" title="7.2.6. ROMSnapshotWriter" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DataDump.html" class="btn btn-neutral float-right" title="7.3.2. DataDump" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
