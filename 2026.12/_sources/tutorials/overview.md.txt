@@ -1,11 +1,13 @@
 # Tutorials
 
-A few tutorials. The list will be expanded soon.
+Step-by-step tutorials that build and run complete analyses. For a first run
+of PyFEM, start with the [quickstart](../introduction/quickstart.md). The list
+of tutorials will be expanded.
 
 ```{toctree}
-:maxdepth: -1
+:maxdepth: 1
+:titlesonly:
 
-dissnrg_tutorial.md
 gmsh_input_tutorial.md
-quickstart.md
+dissnrg_tutorial.md
 ```

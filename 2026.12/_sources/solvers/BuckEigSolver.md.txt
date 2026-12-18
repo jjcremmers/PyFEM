@@ -282,7 +282,7 @@ increment.
 - [BeamNL](../elements/beamnl.md),
   [ReissnerMindlinShell](../elements/reissnermindlinshell.md): elements
   used in the examples.
-- [Solvers overview](overview.md).
+- [Solvers](#modules-solvers).
 - [Developing solvers](../develop/solvers_dev.md).
 
 ### Textbook

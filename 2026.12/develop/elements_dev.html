@@ -6,10 +6,10 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Developing Element Classes &mdash; PyFEM 2026.12 documentation</title>
+  <title>10.3.1. Developing Element Classes &mdash; PyFEM 2026.12 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=32e84219" />
 
   
     <link rel="shortcut icon" href="../_static/pyfem.ico"/>
@@ -22,7 +22,9 @@
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
-    <link rel="search" title="Search" href="../search.html" /> 
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="10.3.2. Developing Material Models" href="materials_dev.html" />
+    <link rel="prev" title="10. Developer’s Guide" href="overview.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -30,13 +32,11 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
-
-          
-          
-          <a href="../index.html" class="icon icon-home">
-            PyFEM
-              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
-          </a>
+  <a href="../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">2026.12</div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
@@ -45,17 +45,53 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="overview.html">Developer’s Guide</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">4. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">7. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">8. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">9. API Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">10. Developer’s Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#overview">10.1. Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#theoretical-foundation">10.2. Theoretical Foundation</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#development-topics">10.3. Development Topics</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">10.3.1. Developing Element Classes</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">10.3.1.1. Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#element-class-structure">10.3.1.2. Element Class Structure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation-example">10.3.1.3. Implementation Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#registration-and-usage">10.3.1.4. Registration and Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#testing-and-validation">10.3.1.5. Testing and Validation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#integration-with-existing-code">10.3.1.6. Integration with Existing Code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#best-practices">10.3.1.7. Best Practices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#common-pitfalls">10.3.1.8. Common Pitfalls</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#references">10.3.1.9. References</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">10.3.1.10. See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials_dev.html">10.3.2. Developing Material Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers_dev.html">10.3.3. Developing Solver Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io_dev.html">10.3.4. Developing I/O Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="overview.html#element-development">10.3.5. Element Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="overview.html#material-model-development">10.3.6. Material Model Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="overview.html#solver-development">10.3.7. Solver Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="overview.html#i-o-module-development">10.3.8. I/O Module Development</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#getting-started">10.4. Getting Started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#code-style-and-conventions">10.5. Code Style and Conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#testing-guidelines">10.6. Testing Guidelines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contributing">10.7. Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#releases-and-the-published-manual">10.8. Releases and the published manual</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additional-resources">10.9. Additional Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#references">10.10. References</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#support-and-contact">10.11. Support and Contact</a></li>
+</ul>
+</li>
 </ul>
 
         </div>
@@ -72,7 +108,8 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Developing Element Classes</li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">10. </span>Developer’s Guide</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">10.3.1. </span>Developing Element Classes</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/develop/elements_dev.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -83,13 +120,13 @@
            <div itemprop="articleBody">
              
   <section class="tex2jax_ignore mathjax_ignore" id="developing-element-classes">
-<h1>Developing Element Classes<a class="headerlink" href="#developing-element-classes" title="Link to this heading"></a></h1>
+<h1><span class="section-number">10.3.1. </span>Developing Element Classes<a class="headerlink" href="#developing-element-classes" title="Link to this heading"></a></h1>
 <p>This guide explains how to implement new finite element formulations in PyFEM.
 Element classes define the computational core of finite element analysis,
 including shape functions, strain-displacement relations, and element-level
 matrix assembly.</p>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.1. </span>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
 <p>Elements in PyFEM inherit from the <code class="docutils literal notranslate"><span class="pre">Element</span></code> base class and implement methods
 for computing:</p>
 <ul class="simple">
@@ -108,12 +145,12 @@ for computing:</p>
 </ol>
 </section>
 <section id="element-class-structure">
-<h2>Element Class Structure<a class="headerlink" href="#element-class-structure" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.2. </span>Element Class Structure<a class="headerlink" href="#element-class-structure" title="Link to this heading"></a></h2>
 <p>All element classes must inherit from the <code class="docutils literal notranslate"><span class="pre">Element</span></code> base class located in
 <code class="docutils literal notranslate"><span class="pre">pyfem/elements/Element.py</span></code>. The base class provides common functionality
 for managing element data, material models, and output.</p>
 <section id="required-methods">
-<h3>Required Methods<a class="headerlink" href="#required-methods" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.2.1. </span>Required Methods<a class="headerlink" href="#required-methods" title="Link to this heading"></a></h3>
 <p>An element class must implement at minimum:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyElement</span><span class="p">(</span><span class="n">Element</span><span class="p">):</span>
 
@@ -134,7 +171,7 @@ for managing element data, material models, and output.</p>
 </div>
 </section>
 <section id="optional-methods">
-<h3>Optional Methods<a class="headerlink" href="#optional-methods" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.2.2. </span>Optional Methods<a class="headerlink" href="#optional-methods" title="Link to this heading"></a></h3>
 <p>For specialized functionality:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">getMassMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compute element mass matrix for dynamic analysis."""</span>
@@ -148,12 +185,12 @@ for managing element data, material models, and output.</p>
 </section>
 </section>
 <section id="implementation-example">
-<h2>Implementation Example<a class="headerlink" href="#implementation-example" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.3. </span>Implementation Example<a class="headerlink" href="#implementation-example" title="Link to this heading"></a></h2>
 <p>Here’s a complete example implementing a 2D small-strain continuum element,
 following the formulation presented in Chapter 4 of the book <em>“Non-Linear
 Finite Element Analysis of Solids and Structures”</em> by de Borst et al.</p>
 <section id="basic-structure">
-<h3>Basic Structure<a class="headerlink" href="#basic-structure" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.3.1. </span>Basic Structure<a class="headerlink" href="#basic-structure" title="Link to this heading"></a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
 <span class="c1"># Copyright (c) 2011–2026 Your Name</span>
 
@@ -190,7 +227,7 @@ Finite Element Analysis of Solids and Structures”</em> by de Borst et al.</p>
 </div>
 </section>
 <section id="tangent-stiffness-method">
-<h3>Tangent Stiffness Method<a class="headerlink" href="#tangent-stiffness-method" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.3.2. </span>Tangent Stiffness Method<a class="headerlink" href="#tangent-stiffness-method" title="Link to this heading"></a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">getTangentStiffness</span></code> method computes the element stiffness matrix and
 internal force vector. Following equation (4.42) in the book:</p>
 <div class="math notranslate nohighlight">
@@ -238,7 +275,7 @@ internal force vector. Following equation (4.42) in the book:</p>
 </div>
 </section>
 <section id="internal-force-method">
-<h3>Internal Force Method<a class="headerlink" href="#internal-force-method" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.3.3. </span>Internal Force Method<a class="headerlink" href="#internal-force-method" title="Link to this heading"></a></h3>
 <p>For explicit dynamics or when only forces are needed:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">getInternalForce</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compute internal force vector only (no stiffness).</span>
@@ -263,7 +300,7 @@ internal force vector. Following equation (4.42) in the book:</p>
 </div>
 </section>
 <section id="b-matrix-computation">
-<h3>B-Matrix Computation<a class="headerlink" href="#b-matrix-computation" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.3.4. </span>B-Matrix Computation<a class="headerlink" href="#b-matrix-computation" title="Link to this heading"></a></h3>
 <p>The strain-displacement matrix (B-matrix) relates nodal displacements to
 strains. For 2D small strains (from Section 4.3 of the book):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">getBmatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dhdx</span><span class="p">):</span>
@@ -307,7 +344,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </div>
 </section>
 <section id="mass-matrix-optional">
-<h3>Mass Matrix (Optional)<a class="headerlink" href="#mass-matrix-optional" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.3.5. </span>Mass Matrix (Optional)<a class="headerlink" href="#mass-matrix-optional" title="Link to this heading"></a></h3>
 <p>For dynamic analysis, implement mass matrix computation:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">getMassMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compute consistent element mass matrix.</span>
@@ -338,9 +375,9 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </section>
 </section>
 <section id="registration-and-usage">
-<h2>Registration and Usage<a class="headerlink" href="#registration-and-usage" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.4. </span>Registration and Usage<a class="headerlink" href="#registration-and-usage" title="Link to this heading"></a></h2>
 <section id="file-location">
-<h3>File Location<a class="headerlink" href="#file-location" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.4.1. </span>File Location<a class="headerlink" href="#file-location" title="Link to this heading"></a></h3>
 <p>Place your new element class in the appropriate directory:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">pyfem/elements/</span></code> for general elements</p></li>
@@ -348,7 +385,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </ul>
 </section>
 <section id="import-in-init-py">
-<h3>Import in <strong>init</strong>.py<a class="headerlink" href="#import-in-init-py" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.4.2. </span>Import in <strong>init</strong>.py<a class="headerlink" href="#import-in-init-py" title="Link to this heading"></a></h3>
 <p>Add your element to <code class="docutils literal notranslate"><span class="pre">pyfem/elements/__init__.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">.MySmallStrainElement</span><span class="w"> </span><span class="kn">import</span> <span class="n">MySmallStrainElement</span>
 
@@ -360,7 +397,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </div>
 </section>
 <section id="using-in-input-files">
-<h3>Using in Input Files<a class="headerlink" href="#using-in-input-files" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.4.3. </span>Using in Input Files<a class="headerlink" href="#using-in-input-files" title="Link to this heading"></a></h3>
 <p>Users can now reference your element in <code class="docutils literal notranslate"><span class="pre">.pro</span></code> files:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">MyElemGroup</span> <span class="o">=</span>
 <span class="p">{</span>
@@ -378,9 +415,9 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </section>
 </section>
 <section id="testing-and-validation">
-<h2>Testing and Validation<a class="headerlink" href="#testing-and-validation" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.5. </span>Testing and Validation<a class="headerlink" href="#testing-and-validation" title="Link to this heading"></a></h2>
 <section id="patch-tests">
-<h3>Patch Tests<a class="headerlink" href="#patch-tests" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.5.1. </span>Patch Tests<a class="headerlink" href="#patch-tests" title="Link to this heading"></a></h3>
 <p>Always verify your element implementation with standard patch tests:</p>
 <ol class="arabic simple">
 <li><p><strong>Constant stress patch test</strong> - Element should reproduce uniform stress</p></li>
@@ -404,9 +441,9 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </section>
 </section>
 <section id="integration-with-existing-code">
-<h2>Integration with Existing Code<a class="headerlink" href="#integration-with-existing-code" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.6. </span>Integration with Existing Code<a class="headerlink" href="#integration-with-existing-code" title="Link to this heading"></a></h2>
 <section id="material-interface">
-<h3>Material Interface<a class="headerlink" href="#material-interface" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.6.1. </span>Material Interface<a class="headerlink" href="#material-interface" title="Link to this heading"></a></h3>
 <p>Your element should call material models through the standard interface:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Material returns stress and tangent modulus</span>
 <span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">getStress</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">kin</span><span class="p">)</span>
@@ -418,7 +455,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </div>
 </section>
 <section id="shape-functions">
-<h3>Shape Functions<a class="headerlink" href="#shape-functions" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.6.2. </span>Shape Functions<a class="headerlink" href="#shape-functions" title="Link to this heading"></a></h3>
 <p>Use the utility functions in <code class="docutils literal notranslate"><span class="pre">pyfem/util/shapeFunctions.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.shapeFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">getElemShapeData</span>
 
@@ -433,7 +470,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </div>
 </section>
 <section id="output-data">
-<h3>Output Data<a class="headerlink" href="#output-data" title="Link to this heading"></a></h3>
+<h3><span class="section-number">10.3.1.6.3. </span>Output Data<a class="headerlink" href="#output-data" title="Link to this heading"></a></h3>
 <p>Provide element output for visualization:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Store nodal output (averaged to nodes)</span>
 <span class="bp">self</span><span class="o">.</span><span class="n">appendNodalOutput</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
@@ -445,7 +482,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </section>
 </section>
 <section id="best-practices">
-<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.7. </span>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p><strong>Follow naming conventions</strong>: Use descriptive class names</p></li>
 <li><p><strong>Document thoroughly</strong>: Include docstrings for all methods</p></li>
@@ -457,7 +494,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </ol>
 </section>
 <section id="common-pitfalls">
-<h2>Common Pitfalls<a class="headerlink" href="#common-pitfalls" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.8. </span>Common Pitfalls<a class="headerlink" href="#common-pitfalls" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p><strong>Inconsistent coordinate systems</strong>: Always use global coordinates</p></li>
 <li><p><strong>Integration order</strong>: Ensure sufficient quadrature points</p></li>
@@ -467,7 +504,7 @@ strains. For 2D small strains (from Section 4.3 of the book):</p>
 </ol>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.9. </span>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
 <p>The theoretical foundation for element implementation can be found in:</p>
 <p><em>“Non-Linear Finite Element Analysis of Solids and Structures”</em>
 by R. de Borst, M.A. Crisfield, J.J.C. Remmers and C.V. Verhoosel
@@ -480,7 +517,7 @@ John Wiley &amp; Sons, 2012, ISBN 978-0470666449</p>
 </ul>
 </section>
 <section id="see-also">
-<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<h2><span class="section-number">10.3.1.10. </span>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="materials_dev.html"><span class="std std-doc">materials_dev.md</span></a> - Implementing material models</p></li>
 <li><p><a class="reference internal" href="solvers_dev.html"><span class="std std-doc">solvers_dev.md</span></a> - Implementing solution algorithms</p></li>
@@ -493,7 +530,10 @@ John Wiley &amp; Sons, 2012, ISBN 978-0470666449</p>
 
            </div>
           </div>
-          <footer>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="overview.html" class="btn btn-neutral float-left" title="10. Developer’s Guide" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="materials_dev.html" class="btn btn-neutral float-right" title="10.3.2. Developing Material Models" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
 
   <hr/>
 

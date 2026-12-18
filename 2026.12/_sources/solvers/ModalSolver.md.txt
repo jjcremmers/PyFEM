@@ -85,5 +85,5 @@ the simplest change is to derive it from `DynEigSolver` or to remove it.
 ## See also
 
 - [DynEigSolver](DynEigSolver.md): the working eigenfrequency solver.
-- [Solvers overview](overview.md).
+- [Solvers](#modules-solvers).
 - [Developing solvers](../develop/solvers_dev.md).

@@ -22,6 +22,7 @@ of the analysis.
 
 ```{toctree}
 :maxdepth: 1
+:titlesonly:
 
 contact.md
 rve.md

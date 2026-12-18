@@ -243,7 +243,7 @@ loaded state, for example of a pre-stressed structure. `DynEigSolver` sets
   solver.
 - [MeshWriter](../io/MeshWriter.md), [HDF5Writer](../io/HDF5Writer.md):
   output of the modes.
-- [Solvers overview](overview.md).
+- [Solvers](#modules-solvers).
 - [Developing solvers](../develop/solvers_dev.md).
 
 ### Textbook
