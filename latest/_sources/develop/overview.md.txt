@@ -206,7 +206,7 @@ The manual is published on GitHub Pages, from the branch `gh-pages`:
 | Address | Contents | Published when |
 | --- | --- | --- |
 | <https://jjcremmers.github.io/PyFEM/latest/> | manual of the newest commit on `main` | every push to `main` |
-| `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | a release tag is pushed |
+| `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | the push that makes the release |
 | <https://jjcremmers.github.io/PyFEM/> | landing page with links to Latest and every release | both |
 
 The workflow `.github/workflows/publish-docs.yml` does this with
@@ -215,30 +215,36 @@ The workflow `.github/workflows/publish-docs.yml` does this with
 commits and pushes the branch. The workflow `documentation.yml` only checks
 that the manual builds, also for pull requests.
 
-A release is made from an up-to-date, clean `main` with
+A release is scheduled with `make_release.sh` and made by the workflow on the
+next push:
 
 ```bash
-./make_release.sh            # version from the current date, e.g. 2026.12
-./make_release.sh 2026.12.1  # a second release in the same month
+./make_release.sh            # schedule release YYYY.MM of the current month
+git commit -m "..."          # the scheduled files are staged
+git push                     # the workflow tags and publishes the release
 ```
 
-The script sets `__version__` in `pyfem/__init__.py` and the version and date
-in `CITATION.cff`, commits this as "Release 2026.12", creates the annotated
-tag `2026.12`, and pushes `main` and the tag. The tag starts the workflow that
-publishes the manual of the release.
+`make_release.sh` writes the version to the file `.release`, sets
+`__version__` in `pyfem/__init__.py` and the version and date in
+`CITATION.cff`, and stages the three files; it does not commit, tag or push.
+On a push to `main` whose commits change `.release`, the workflow tags the
+pushed commit with the version, pushes the tag, and publishes the manual of
+the release, in addition to `latest/`. A push that does not change `.release`
+only publishes `latest/`.
 
-A release can be overridden, for example to correct its manual:
+- `./make_release.sh 2026.12.1` schedules a second release in a month.
+- `./make_release.sh --force 2026.12` overrides an existing release: the
+  workflow moves the tag `2026.12` to the pushed commit and replaces the
+  published `2026.12/`.
+- `./make_release.sh --cancel` cancels a release that is scheduled but not
+  committed yet.
+- To republish the manual of a release without changing it, run the workflow
+  `publish-docs` by hand on the tag (GitHub: Actions > publish-docs > Run
+  workflow, and choose the tag).
 
-```bash
-./make_release.sh --force 2026.12
-```
-
-This moves the tag `2026.12` to the current commit of `main` and force-pushes
-it; the workflow then replaces the published `2026.12/` completely. To only
-republish the manual of a release without moving its tag, run the workflow
-`publish-docs` by hand on the tag (GitHub: Actions > publish-docs > Run
-workflow, and choose the tag). Use `NO_PUSH=1` for a dry run that
-commits and tags locally only; `./make_release.sh --help` lists all options.
+When the workflow cannot make a scheduled release (the version in `.release`
+differs from `__version__`, or the release exists and `force` is not set), the
+run fails with a message, after publishing `latest/`.
 
 ## Additional Resources
 
