@@ -330,7 +330,7 @@ https://github.com/jjcremmers/PyFEM</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/&lt;version&gt;/</span></code></p></td>
 <td><p>manual of a release, for example <code class="docutils literal notranslate"><span class="pre">2026.12/</span></code></p></td>
-<td><p>a release tag is pushed</p></td>
+<td><p>the push that makes the release</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference external" href="https://jjcremmers.github.io/PyFEM/">https://jjcremmers.github.io/PyFEM/</a></p></td>
 <td><p>landing page with links to Latest and every release</p></td>
@@ -343,25 +343,34 @@ https://github.com/jjcremmers/PyFEM</p>
 <code class="docutils literal notranslate"><span class="pre">&lt;version&gt;/</span></code> of the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, regenerates the landing page, and
 commits and pushes the branch. The workflow <code class="docutils literal notranslate"><span class="pre">documentation.yml</span></code> only checks
 that the manual builds, also for pull requests.</p>
-<p>A release is made from an up-to-date, clean <code class="docutils literal notranslate"><span class="pre">main</span></code> with</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./make_release.sh<span class="w">            </span><span class="c1"># version from the current date, e.g. 2026.12</span>
-./make_release.sh<span class="w"> </span><span class="m">2026</span>.12.1<span class="w">  </span><span class="c1"># a second release in the same month</span>
+<p>A release is scheduled with <code class="docutils literal notranslate"><span class="pre">make_release.sh</span></code> and made by the workflow on the
+next push:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./make_release.sh<span class="w">            </span><span class="c1"># schedule release YYYY.MM of the current month</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"..."</span><span class="w">          </span><span class="c1"># the scheduled files are staged</span>
+git<span class="w"> </span>push<span class="w">                     </span><span class="c1"># the workflow tags and publishes the release</span>
 </pre></div>
 </div>
-<p>The script sets <code class="docutils literal notranslate"><span class="pre">__version__</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/__init__.py</span></code> and the version and date
-in <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code>, commits this as “Release 2026.12”, creates the annotated
-tag <code class="docutils literal notranslate"><span class="pre">2026.12</span></code>, and pushes <code class="docutils literal notranslate"><span class="pre">main</span></code> and the tag. The tag starts the workflow that
-publishes the manual of the release.</p>
-<p>A release can be overridden, for example to correct its manual:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./make_release.sh<span class="w"> </span>--force<span class="w"> </span><span class="m">2026</span>.12
-</pre></div>
-</div>
-<p>This moves the tag <code class="docutils literal notranslate"><span class="pre">2026.12</span></code> to the current commit of <code class="docutils literal notranslate"><span class="pre">main</span></code> and force-pushes
-it; the workflow then replaces the published <code class="docutils literal notranslate"><span class="pre">2026.12/</span></code> completely. To only
-republish the manual of a release without moving its tag, run the workflow
+<p><code class="docutils literal notranslate"><span class="pre">make_release.sh</span></code> writes the version to the file <code class="docutils literal notranslate"><span class="pre">.release</span></code>, sets
+<code class="docutils literal notranslate"><span class="pre">__version__</span></code> in <code class="docutils literal notranslate"><span class="pre">pyfem/__init__.py</span></code> and the version and date in
+<code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code>, and stages the three files; it does not commit, tag or push.
+On a push to <code class="docutils literal notranslate"><span class="pre">main</span></code> whose commits change <code class="docutils literal notranslate"><span class="pre">.release</span></code>, the workflow tags the
+pushed commit with the version, pushes the tag, and publishes the manual of
+the release, in addition to <code class="docutils literal notranslate"><span class="pre">latest/</span></code>. A push that does not change <code class="docutils literal notranslate"><span class="pre">.release</span></code>
+only publishes <code class="docutils literal notranslate"><span class="pre">latest/</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">./make_release.sh</span> <span class="pre">2026.12.1</span></code> schedules a second release in a month.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">./make_release.sh</span> <span class="pre">--force</span> <span class="pre">2026.12</span></code> overrides an existing release: the
+workflow moves the tag <code class="docutils literal notranslate"><span class="pre">2026.12</span></code> to the pushed commit and replaces the
+published <code class="docutils literal notranslate"><span class="pre">2026.12/</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">./make_release.sh</span> <span class="pre">--cancel</span></code> cancels a release that is scheduled but not
+committed yet.</p></li>
+<li><p>To republish the manual of a release without changing it, run the workflow
 <code class="docutils literal notranslate"><span class="pre">publish-docs</span></code> by hand on the tag (GitHub: Actions &gt; publish-docs &gt; Run
-workflow, and choose the tag). Use <code class="docutils literal notranslate"><span class="pre">NO_PUSH=1</span></code> for a dry run that
-commits and tags locally only; <code class="docutils literal notranslate"><span class="pre">./make_release.sh</span> <span class="pre">--help</span></code> lists all options.</p>
+workflow, and choose the tag).</p></li>
+</ul>
+<p>When the workflow cannot make a scheduled release (the version in <code class="docutils literal notranslate"><span class="pre">.release</span></code>
+differs from <code class="docutils literal notranslate"><span class="pre">__version__</span></code>, or the release exists and <code class="docutils literal notranslate"><span class="pre">force</span></code> is not set), the
+run fails with a message, after publishing <code class="docutils literal notranslate"><span class="pre">latest/</span></code>.</p>
 </section>
 <section id="additional-resources">
 <h2>Additional Resources<a class="headerlink" href="#additional-resources" title="Link to this heading"></a></h2>
