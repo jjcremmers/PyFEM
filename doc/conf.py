@@ -97,6 +97,8 @@ html_theme_options = {
 # superscript/subscript characters).  XeLaTeX handles these directly, while
 # pdfLaTeX stops at the first unsupported character.
 latex_engine = 'xelatex'
+# Copied into the LaTeX build folder, for the title page.
+latex_additional_files = ['_static/pyfem_logo.png']
 # xindy is not available in all TeX installations; makeindex is sufficient
 # for the generated API index and is included in the standard distribution.
 latex_use_xindy = False
@@ -115,18 +117,21 @@ latex_elements = {
         \begin{titlepage}
             \centering
             \vspace*{1.5cm}
-            \includegraphics[width=0.55\textwidth]{../../_static/pyfem_logo.png}
+            \includegraphics[width=0.55\textwidth]{pyfem_logo.png}
             \vspace{2cm}
 
             {\Huge\normalfont PyFEM Documentation\par}
             \vspace{1cm}
             {\Large\normalfont Joris Remmers\par}
             \vspace{0.5cm}
-            {\large\normalfont Version %s\par}
+            % \py@release is "Version <version>", the version given with
+            % -D release=... (tools/build_pdf.sh: latest or the release).
+            \makeatletter{\large\normalfont \py@release\par}\makeatother
             \vfill
             {\large\normalfont \today\par}
         \end{titlepage}
-    ''' % __version__,
+    ''',
+    'releasename': 'Version',
     'figure_align': 'htbp',
 }
 

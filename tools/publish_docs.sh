@@ -40,6 +40,8 @@
 #   MANUAL_HTML   built HTML manual                     (default: <pyfem>/doc/_build/html)
 #   NO_BUILD=1    do not build; require MANUAL_HTML to exist
 #   NO_PUSH=1     commit locally but do not push (dry run)
+#   PDF_URL       download address of the PDF of this manual (made with
+#                 tools/build_pdf.sh); listed in versions.json
 #==============================================================================
 
 set -euo pipefail
@@ -54,6 +56,7 @@ NO_BUILD="${NO_BUILD:-0}"
 NO_PUSH="${NO_PUSH:-0}"
 SITE_URL="${SITE_URL:-https://jjcremmers.github.io/PyFEM}"
 VERSIONS_URL="${VERSIONS_URL:-https://jorisremmers.com/pyfem/versions/}"
+PDF_URL="${PDF_URL:-}"
 
 die()  { echo "error: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
@@ -147,14 +150,16 @@ copy_html() {   # $1 = target directory
 # 4. (Re)generate the landing page listing Latest and every release
 #------------------------------------------------------------------------------
 write_index() {
-  local v commit date sep releases
+  local v commit date pdf sep releases
   mapfile -t releases < <(find "${DEST}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
                            | grep -E '^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$' | sort -rV)
 
-  # stamp <dir> <tag>: sets commit and date from <dir>/.commit; for a release
-  # published before .commit was written, falls back to the date of its tag.
+  # stamp <dir> <tag>: sets commit and date from <dir>/.commit, and pdf from
+  # <dir>/.pdf; for a release published before .commit was written, the date
+  # falls back to the date of its tag.
   stamp() {
-    commit="" date=""
+    commit="" date="" pdf=""
+    [[ -f "$1/.pdf" ]] && read -r pdf < "$1/.pdf"
     if [[ -f "$1/.commit" ]]; then
       read -r commit date < "$1/.commit"
     elif [[ -n "$2" ]]; then
@@ -170,13 +175,13 @@ write_index() {
     echo '{'
     echo "  \"updated\": \"${TODAY}\","
     echo "  \"repository\": \"https://github.com/jjcremmers/PyFEM\","
-    echo "  \"latest\": {\"path\": \"latest/\", \"commit\": \"${commit}\", \"date\": \"${date}\"},"
+    echo "  \"latest\": {\"path\": \"latest/\", \"commit\": \"${commit}\", \"date\": \"${date}\", \"pdf\": \"${pdf}\"},"
     echo '  "releases": ['
     sep=""
     for v in "${releases[@]}"; do
       stamp "${DEST}/${v}" "${v}"
-      printf '%s    {"version": "%s", "path": "%s/", "commit": "%s", "date": "%s"}' \
-             "${sep}" "${v}" "${v}" "${commit}" "${date}"
+      printf '%s    {"version": "%s", "path": "%s/", "commit": "%s", "date": "%s", "pdf": "%s"}' \
+             "${sep}" "${v}" "${v}" "${commit}" "${date}" "${pdf}"
       sep=$',\n'
     done
     [[ -z "${sep}" ]] || echo
@@ -224,10 +229,12 @@ publish_tree() {
     info "Publishing the manual to ${PAGES_SUBDIR}/${VERSION}/"
     copy_html "${DEST}/${VERSION}"
     echo "${COMMIT} ${TODAY}" > "${DEST}/${VERSION}/.commit"
+    [[ -z "${PDF_URL}" ]] || echo "${PDF_URL}" > "${DEST}/${VERSION}/.pdf"
   else
     info "Publishing the manual to ${PAGES_SUBDIR}/latest/"
     copy_html "${DEST}/latest"
     echo "${COMMIT} ${TODAY}" > "${DEST}/latest/.commit"
+    [[ -z "${PDF_URL}" ]] || echo "${PDF_URL}" > "${DEST}/latest/.pdf"
   fi
   write_index
   pages add -A "${PAGES_SUBDIR}" .nojekyll
