@@ -225,7 +225,19 @@ A release is made from an up-to-date, clean `main` with
 The script sets `__version__` in `pyfem/__init__.py` and the version and date
 in `CITATION.cff`, commits this as "Release 2026.12", creates the annotated
 tag `2026.12`, and pushes `main` and the tag. The tag starts the workflow that
-publishes the manual of the release. Use `NO_PUSH=1` for a dry run that
+publishes the manual of the release.
+
+A release can be overridden, for example to correct its manual:
+
+```bash
+./make_release.sh --force 2026.12
+```
+
+This moves the tag `2026.12` to the current commit of `main` and force-pushes
+it; the workflow then replaces the published `2026.12/` completely. To only
+republish the manual of a release without moving its tag, run the workflow
+`publish-docs` by hand on the tag (GitHub: Actions > publish-docs > Run
+workflow, and choose the tag). Use `NO_PUSH=1` for a dry run that
 commits and tags locally only; `./make_release.sh --help` lists all options.
 
 ## Additional Resources
