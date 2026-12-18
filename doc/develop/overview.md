@@ -201,19 +201,19 @@ https://github.com/jjcremmers/PyFEM
 
 ## Releases and the published manual
 
-The manual is published on <https://jjcremmers.github.io/pyfem/>:
+The manual is published on GitHub Pages, from the branch `gh-pages`:
 
-| Address | Contents | Updated by |
+| Address | Contents | Published when |
 | --- | --- | --- |
-| `pyfem/latest/` | manual of the newest commit on `main` | the workflow `.github/workflows/publish-docs.yml`, on every push to `main` |
-| `pyfem/<version>/` | manual of a release, for example `pyfem/2026.12/` | `make_release.sh` |
-| `pyfem/` | landing page with links to Latest and every release | both |
+| <https://jjcremmers.github.io/PyFEM/latest/> | manual of the newest commit on `main` | every push to `main` |
+| `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | a release tag is pushed |
+| <https://jjcremmers.github.io/PyFEM/> | landing page with links to Latest and every release | both |
 
-Both use `tools/publish_docs.sh`, which builds the manual, copies it into the
-folder `pyfem/` of the website repository `jjcremmers/jjcremmers.github.io`,
-regenerates the landing page, and commits and pushes it. The workflow needs
-the secret `PAGES_DEPLOY_KEY`; its setup is described at the top of the
-workflow file.
+The workflow `.github/workflows/publish-docs.yml` does this with
+`tools/publish_docs.sh`, which builds the manual, copies it into `latest/` or
+`<version>/` of the `gh-pages` branch, regenerates the landing page, and
+commits and pushes the branch. The workflow `documentation.yml` only checks
+that the manual builds, also for pull requests.
 
 A release is made from an up-to-date, clean `main` with
 
@@ -224,11 +224,9 @@ A release is made from an up-to-date, clean `main` with
 
 The script sets `__version__` in `pyfem/__init__.py` and the version and date
 in `CITATION.cff`, commits this as "Release 2026.12", creates the annotated
-tag `2026.12`, pushes `main` and the tag, and publishes the manual of the
-release. It expects a clone of the website repository in
-`~/Git/jjcremmers.github.io` (or set `PAGES_REPO`). Use `NO_PUSH=1` for a dry
-run that commits and tags locally only; `./make_release.sh --help` lists all
-options.
+tag `2026.12`, and pushes `main` and the tag. The tag starts the workflow that
+publishes the manual of the release. Use `NO_PUSH=1` for a dry run that
+commits and tags locally only; `./make_release.sh --help` lists all options.
 
 ## Additional Resources
 

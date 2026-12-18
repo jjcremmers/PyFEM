@@ -3,7 +3,7 @@ name: documentation
 on: [push, pull_request, workflow_dispatch]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   docs:
@@ -18,11 +18,6 @@ jobs:
       - name: Sphinx build
         run: |
           sphinx-build doc _build
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: _build/
-          force_orphan: true
+      # Publishing on GitHub Pages (PyFEM/latest/ and PyFEM/<version>/) is
+      # done by publish-docs.yml. This workflow only checks that the manual
+      # builds, for pushes and pull requests.

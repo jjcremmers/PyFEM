@@ -1,77 +1,61 @@
-# Publish the manual of every commit on main to
-#   https://jjcremmers.github.io/pyfem/latest/
-# by committing it into the website repository jjcremmers/jjcremmers.github.io
-# (folder pyfem/latest/), with tools/publish_docs.sh. Releases are published
-# by make_release.sh into pyfem/<version>/.
+# Publish the PyFEM manual on GitHub Pages (branch gh-pages):
 #
-# One-time setup:
-#   1. ssh-keygen -t ed25519 -N "" -C "pyfem-docs" -f pyfem_docs_key
-#   2. jjcremmers.github.io > Settings > Deploy keys > Add deploy key:
-#      paste pyfem_docs_key.pub and tick "Allow write access".
-#   3. PyFEM > Settings > Secrets and variables > Actions > New repository
-#      secret: name PAGES_DEPLOY_KEY, value the contents of pyfem_docs_key.
-# Without the secret the workflow only prints a notice.
+#   push to main           -> https://jjcremmers.github.io/PyFEM/latest/
+#   push of a release tag  -> https://jjcremmers.github.io/PyFEM/<tag>/
+#                             (tags such as 2026.12, made by make_release.sh)
+#
+# Both also refresh the landing page https://jjcremmers.github.io/PyFEM/.
+# The work is done by tools/publish_docs.sh; no secrets are needed.
 
 name: publish-docs
 
 on:
   push:
     branches: [main]
+    tags: ["20[0-9][0-9].*"]
   workflow_dispatch:
 
-# Publish one commit at a time, in order.
+# Publish one run at a time, so that runs do not overwrite each other.
 concurrency:
   group: publish-docs
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  latest:
+  publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Check for the deploy key
-        id: key
-        env:
-          KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
-        run: |
-          if [ -n "$KEY" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::PAGES_DEPLOY_KEY is not set; the manual is not published (see .github/workflows/publish-docs.yml)."
-          fi
-
       - name: Checkout PyFEM
-        if: steps.key.outputs.ok == 'true'
         uses: actions/checkout@v4
 
-      - name: Checkout the website
-        if: steps.key.outputs.ok == 'true'
+      - name: Checkout gh-pages
         uses: actions/checkout@v4
         with:
-          repository: jjcremmers/jjcremmers.github.io
-          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
-          path: _website
+          ref: gh-pages
+          path: _gh-pages
           fetch-depth: 0
 
       - name: Setup Python
-        if: steps.key.outputs.ok == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install dependencies
-        if: steps.key.outputs.ok == 'true'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[docs]"
 
-      - name: Build and publish pyfem/latest
-        if: steps.key.outputs.ok == 'true'
+      - name: Build and publish
         env:
-          PAGES_REPO: ${{ github.workspace }}/_website
+          PAGES_REPO: ${{ github.workspace }}/_gh-pages
+          PRUNE: "1"
         run: |
-          git -C _website config user.name  "github-actions[bot]"
-          git -C _website config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tools/publish_docs.sh latest
+          git -C _gh-pages config user.name  "github-actions[bot]"
+          git -C _gh-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tools/publish_docs.sh release "${GITHUB_REF_NAME}"
+          else
+            tools/publish_docs.sh latest
+          fi

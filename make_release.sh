@@ -17,18 +17,18 @@
 #   2. sets the version in pyfem/__init__.py and CITATION.cff and commits
 #      this as "Release <version>";
 #   3. creates the annotated tag <version>;
-#   4. pushes main and the tag to origin;
-#   5. publishes the manual with tools/publish_docs.sh: the permanent copy in
-#      pyfem/<version>/ on jjcremmers.github.io, pyfem/latest/, and the
-#      landing page pyfem/index.html that lists all releases.
+#   4. pushes main and the tag to origin.
+#
+# Pushing the tag starts the workflow .github/workflows/publish-docs.yml,
+# which publishes the manual of the release permanently at
+# https://jjcremmers.github.io/PyFEM/<version>/ and adds it to the landing
+# page https://jjcremmers.github.io/PyFEM/. The push of main refreshes
+# https://jjcremmers.github.io/PyFEM/latest/.
 #
 # Environment overrides:
 #   RELEASE_REMOTE   remote to push the commit and tag to (default: origin)
 #   RELEASE_BRANCH   branch to release from               (default: main)
-#   NO_PUSH=1        commit and tag locally, publish the manual into the
-#                    local website clone, but push nothing (dry run)
-#   NO_DOCS=1        do not publish the manual
-# Variables of tools/publish_docs.sh (PAGES_REPO, ...) are passed on.
+#   NO_PUSH=1        commit and tag locally, but push nothing (dry run)
 #==============================================================================
 
 set -euo pipefail
@@ -37,7 +37,6 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REMOTE="${RELEASE_REMOTE:-origin}"
 RELEASE_BRANCH="${RELEASE_BRANCH:-main}"
 NO_PUSH="${NO_PUSH:-0}"
-NO_DOCS="${NO_DOCS:-0}"
 
 die()  { echo "error: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
@@ -74,11 +73,6 @@ if ! ((NO_PUSH)); then
   fi
   [[ "$(repo rev-list --count "HEAD..${REMOTE}/${RELEASE_BRANCH}")" == 0 ]] \
     || die "${RELEASE_BRANCH} is behind ${REMOTE}/${RELEASE_BRANCH}; pull first"
-fi
-
-if ! ((NO_DOCS)); then
-  command -v sphinx-build > /dev/null \
-    || die "sphinx-build not found; install doc/requirements.txt (or set NO_DOCS=1)"
 fi
 
 #------------------------------------------------------------------------------
@@ -120,14 +114,10 @@ else
   repo push --quiet "${REMOTE}" "refs/tags/${VERSION}"
 fi
 
-#------------------------------------------------------------------------------
-# 5. Publish the manual
-#------------------------------------------------------------------------------
-if ((NO_DOCS)); then
-  info "NO_DOCS=1: not publishing the manual"
-else
-  NO_PUSH="${NO_PUSH}" "${ROOT_DIR}/tools/publish_docs.sh" release "${VERSION}"
-fi
-
 echo
 echo "Released PyFEM ${VERSION} (tag ${VERSION}, commit $(repo rev-parse --short HEAD))."
+if ! ((NO_PUSH)); then
+  echo "The workflow publish-docs publishes the manual in a few minutes at"
+  echo "  https://jjcremmers.github.io/PyFEM/${VERSION}/"
+  echo "Progress: https://github.com/jjcremmers/PyFEM/actions/workflows/publish-docs.yml"
+fi

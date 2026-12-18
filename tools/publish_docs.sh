@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
 #==============================================================================
-# publish_docs.sh — publish the PyFEM manual (HTML) on jjcremmers.github.io
+# publish_docs.sh — publish the PyFEM manual (HTML) on GitHub Pages
 #
-# Publishes the Sphinx manual into the repository of the personal website,
-# under a "pyfem/" folder:
+# Publishes the Sphinx manual into a checkout of the gh-pages branch of
+# PyFEM, which GitHub Pages serves at https://jjcremmers.github.io/PyFEM/:
 #
-#   pyfem/latest/       the manual of the newest commit on main; overwritten
-#                       on every call (CI runs this on every push to main)
-#   pyfem/<version>/    a permanent manual per release, e.g. pyfem/2026.12/
-#   pyfem/index.html    a landing page linking Latest and every release
+#   latest/       the manual of the newest commit on main; overwritten on
+#                 every push to main
+#   <version>/    a permanent manual per release, e.g. 2026.12/
+#   index.html    a landing page linking Latest and every release
+#
+# The workflow .github/workflows/publish-docs.yml runs this script on every
+# push to main (latest) and on every release tag (release <tag>).
 #
 # Usage:
 #
 #   tools/publish_docs.sh latest
-#       Refresh pyfem/latest/ and the landing page.
+#       Refresh latest/ and the landing page.
 #
 #   tools/publish_docs.sh release [<version>]
-#       Refresh pyfem/latest/, add the permanent pyfem/<version>/ and update
-#       the landing page. <version> defaults to pyfem.__version__.
-#       Normally called by make_release.sh.
+#       Add the permanent <version>/ and refresh the landing page.
+#       <version> defaults to pyfem.__version__.
 #
-# The script commits and pushes the website repository. The website's own
-# deploy workflow copies pyfem/ unchanged into the published site.
+# The script commits and pushes the gh-pages checkout.
 #
-# Environment overrides:
-#   PAGES_REPO    local clone of the website repo (default: ~/Git/jjcremmers.github.io)
-#   PAGES_REMOTE  remote to push to                (default: origin)
-#   PAGES_BRANCH  branch to publish on             (default: the clone's current branch)
-#   PAGES_SUBDIR  folder inside the website repo   (default: pyfem)
-#   MANUAL_HTML   built HTML manual                (default: <pyfem>/doc/_build/html)
+# Environment:
+#   PAGES_REPO    checkout of the gh-pages branch (required), e.g. made with
+#                 git worktree add ../PyFEM-gh-pages gh-pages
+#   PAGES_REMOTE  remote to push to                     (default: origin)
+#   PAGES_BRANCH  branch to publish on                  (default: the checkout's branch)
+#   PAGES_SUBDIR  folder inside PAGES_REPO              (default: . , the root)
+#   PRUNE=1       remove everything else from PAGES_SUBDIR (old files of the
+#                 single-manual layout); only latest/, release folders,
+#                 index.html, .nojekyll and CNAME are kept
+#   SITE_URL      URL of PAGES_REPO                     (default: https://jjcremmers.github.io/PyFEM)
+#   MANUAL_HTML   built HTML manual                     (default: <pyfem>/doc/_build/html)
 #   NO_BUILD=1    do not build; require MANUAL_HTML to exist
 #   NO_PUSH=1     commit locally but do not push (dry run)
 #==============================================================================
@@ -36,13 +42,14 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PAGES_REPO="${PAGES_REPO:-${HOME}/Git/jjcremmers.github.io}"
+PAGES_REPO="${PAGES_REPO:-}"
 PAGES_REMOTE="${PAGES_REMOTE:-origin}"
-PAGES_SUBDIR="${PAGES_SUBDIR:-pyfem}"
+PAGES_SUBDIR="${PAGES_SUBDIR:-.}"
+PRUNE="${PRUNE:-0}"
 MANUAL_HTML="${MANUAL_HTML:-${ROOT_DIR}/doc/_build/html}"
 NO_BUILD="${NO_BUILD:-0}"
 NO_PUSH="${NO_PUSH:-0}"
-SITE_URL="${SITE_URL:-https://jjcremmers.github.io}"
+SITE_URL="${SITE_URL:-https://jjcremmers.github.io/PyFEM}"
 
 die()  { echo "error: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
@@ -90,39 +97,40 @@ fi
 [[ -f "${MANUAL_HTML}/index.html" ]] || die "no index.html in ${MANUAL_HTML}"
 
 #------------------------------------------------------------------------------
-# 2. Prepare the website working copy
+# 2. Prepare the gh-pages checkout
 #------------------------------------------------------------------------------
-[[ -d "${PAGES_REPO}/.git" ]] \
-  || die "PAGES_REPO is not a git clone: ${PAGES_REPO}
-Clone it first, e.g.:  git clone git@github.com:jjcremmers/jjcremmers.github.io.git ${PAGES_REPO}"
+[[ -n "${PAGES_REPO}" ]] \
+  || die "set PAGES_REPO to a checkout of the gh-pages branch, e.g. after
+  git worktree add ../PyFEM-gh-pages gh-pages"
+[[ -e "${PAGES_REPO}/.git" ]] || die "PAGES_REPO is not a git checkout: ${PAGES_REPO}"
 
 pages() { git -C "${PAGES_REPO}" "$@"; }
 
-info "Updating website repo ${PAGES_REPO}"
+info "Updating gh-pages checkout ${PAGES_REPO}"
 BRANCH="${PAGES_BRANCH:-$(pages rev-parse --abbrev-ref HEAD)}"
 pages checkout --quiet "${BRANCH}"
 
 # The script may reset the clone to the remote when a concurrent publish
 # conflicts, so it must not hold work of its own.
 [[ -z "$(pages status --porcelain --untracked-files=no)" ]] \
-  || die "the website repo has uncommitted changes; commit or stash them first"
+  || die "the gh-pages checkout has uncommitted changes; commit or stash them first"
 if ! ((NO_PUSH)); then
   pages fetch --quiet "${PAGES_REMOTE}" "${BRANCH}"
   [[ "$(pages rev-list --count FETCH_HEAD..HEAD)" == 0 ]] \
-    || die "the website repo has unpushed commits on ${BRANCH}; push them first"
+    || die "the gh-pages checkout has unpushed commits on ${BRANCH}; push them first"
   pages merge --quiet --ff-only FETCH_HEAD
 fi
 
 DEST="${PAGES_REPO}/${PAGES_SUBDIR}"
 
 if [[ "${MODE}" == release ]]; then
-  MSG="Publish PyFEM manual ${VERSION} (release + latest)"
+  MSG="Publish PyFEM manual ${VERSION}"
 else
   MSG="Publish PyFEM manual (latest, ${COMMIT}, ${TODAY})"
 fi
 
 #------------------------------------------------------------------------------
-# 3. Copy the manual into latest/ (always) and <version>/ (release only)
+# 3. Copy the manual into latest/ (latest) or <version>/ (release)
 #------------------------------------------------------------------------------
 copy_html() {   # $1 = target directory
   rm -rf "$1"
@@ -135,8 +143,13 @@ copy_html() {   # $1 = target directory
 # 4. (Re)generate the landing page listing Latest and every release
 #------------------------------------------------------------------------------
 write_index() {
-  local latest_commit latest_date v releases
-  read -r latest_commit latest_date < "${DEST}/latest/.commit"
+  local latest_commit="" latest_date="" latest_note v releases
+  if [[ -f "${DEST}/latest/.commit" ]]; then
+    read -r latest_commit latest_date < "${DEST}/latest/.commit"
+    latest_note="main branch, commit <code>${latest_commit}</code>, ${latest_date}"
+  else
+    latest_note="main branch"
+  fi
   mapfile -t releases < <(find "${DEST}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
                            | grep -E '^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$' | sort -rV)
   {
@@ -168,7 +181,7 @@ solver and output module, and the implementation of each of them.</p>
 <h2>Manuals</h2>
 <ul>
 HTML
-    echo "<li><a href=\"latest/\">Latest</a> <span class=\"muted\">(main branch, commit <code>${latest_commit}</code>, ${latest_date})</span></li>"
+    echo "<li><a href=\"latest/\">Latest</a> <span class=\"muted\">(${latest_note})</span></li>"
     for v in "${releases[@]}"; do
       echo "<li><a href=\"${v}/\">${v}</a></li>"
     done
@@ -178,7 +191,7 @@ HTML
 <ul>
 <li><a href="https://github.com/jjcremmers/PyFEM">Source code on GitHub</a></li>
 <li><a href="https://github.com/jjcremmers/PyFEM/releases">Releases</a></li>
-<li><a href="/software/pyfem/">PyFEM project page</a></li>
+<li><a href="https://jjcremmers.github.io/software/pyfem/">PyFEM project page</a></li>
 </ul>
 <p class="muted">Updated ${TODAY}.</p>
 </body>
@@ -189,16 +202,30 @@ HTML
 
 # Steps 3 and 4 plus the commit. Returns 1 when nothing changed.
 publish_tree() {
+  local e
   mkdir -p "${DEST}"
-  info "Publishing manual to ${PAGES_SUBDIR}/latest/"
-  copy_html "${DEST}/latest"
-  echo "${COMMIT} ${TODAY}" > "${DEST}/latest/.commit"
+  if ((PRUNE)); then
+    for e in "${DEST}"/* "${DEST}"/.[!.]*; do
+      [[ -e "${e}" ]] || continue
+      case "$(basename "${e}")" in
+        latest|index.html|.nojekyll|CNAME|.git) ;;
+        *) [[ "$(basename "${e}")" =~ ^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$ ]] || rm -rf "${e}" ;;
+      esac
+    done
+  fi
+  # GitHub Pages runs Jekyll on a branch unless .nojekyll exists; Jekyll
+  # would drop Sphinx's _static/ and _sources/ folders.
+  touch "${PAGES_REPO}/.nojekyll"
   if [[ "${MODE}" == release ]]; then
-    info "Publishing permanent manual to ${PAGES_SUBDIR}/${VERSION}/"
+    info "Publishing the manual to ${PAGES_SUBDIR}/${VERSION}/"
     copy_html "${DEST}/${VERSION}"
+  else
+    info "Publishing the manual to ${PAGES_SUBDIR}/latest/"
+    copy_html "${DEST}/latest"
+    echo "${COMMIT} ${TODAY}" > "${DEST}/latest/.commit"
   fi
   write_index
-  pages add -A "${PAGES_SUBDIR}"
+  pages add -A "${PAGES_SUBDIR}" .nojekyll
   if pages diff --cached --quiet; then
     return 1
   fi
@@ -216,9 +243,9 @@ fi
 if ((NO_PUSH)); then
   info "Committed locally (NO_PUSH=1); not pushing."
 else
-  # CI (latest) and make_release.sh may publish at the same time. On a
-  # rejected push, rebase; if that conflicts (both rewrote latest/ or the
-  # landing page), reset to the remote and publish again on top of it.
+  # Two publishes (a push to main and a release tag) may overlap. On a
+  # rejected push, rebase; if that conflicts (both rewrote the landing
+  # page), reset to the remote and publish again on top of it.
   for attempt in 1 2 3 4 5; do
     pages push --quiet "${PAGES_REMOTE}" "HEAD:${BRANCH}" && break
     ((attempt < 5)) || die "push failed after ${attempt} attempts"
@@ -238,8 +265,11 @@ fi
 
 echo
 echo "Published: ${MSG}"
-echo "  latest : ${SITE_URL}/${PAGES_SUBDIR}/latest/"
+BASE="${SITE_URL}"
+[[ "${PAGES_SUBDIR}" == "." ]] || BASE="${SITE_URL}/${PAGES_SUBDIR}"
 if [[ "${MODE}" == release ]]; then
-  echo "  ${VERSION}: ${SITE_URL}/${PAGES_SUBDIR}/${VERSION}/"
+  echo "  ${VERSION}: ${BASE}/${VERSION}/"
+else
+  echo "  latest : ${BASE}/latest/"
 fi
-echo "  index  : ${SITE_URL}/${PAGES_SUBDIR}/"
+echo "  index  : ${BASE}/"
