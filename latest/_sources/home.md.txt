@@ -1,5 +1,7 @@
 # PyFEM Documentation
 
+Version: **{sub-ref}`release`** · [all versions](https://jjcremmers.github.io/PyFEM/)
+
 PyFEM is an open-source finite element code for teaching, research, and
 prototyping in computational solid mechanics. It accompanies the textbook
 [Non-Linear Finite Element Analysis of Solids and Structures](https://www.wiley.com/en-us/Nonlinear+Finite+Element+Analysis+of+Solids+and+Structures%2C+2nd+Edition-p-9780470666449)
