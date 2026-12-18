@@ -175,8 +175,15 @@ write_index() {
   .logo { display: block; width: 260px; max-width: 70%; height: auto; margin: 0 0 1rem; }
   h1 { font-size: 1.6rem; margin: .5rem 0; }
   h2 { font-size: 1.2rem; margin-top: 2.2rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
-  h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
-  .date { font-weight: normal; color: #666; font-size: .9rem; margin-left: .4rem; }
+  h3 { font-size: 1.15rem; margin: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center;
+          gap: .8rem; margin-bottom: .3rem; }
+  .pill { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
+          border-radius: 999px; padding: .2rem .65rem; white-space: nowrap; }
+  .pill-blue   { background: rgba(10, 134, 240, .14); color: #075fae; }
+  .pill-green  { background: rgba(61, 170, 53, .16);  color: #2a7a24; }
+  .pill-yellow { background: rgba(255, 200, 30, .28); color: #7a5a00; }
+  .pill-grey   { background: rgba(0, 0, 0, .07);      color: #555; }
   .card { border: 1px solid #ddd; border-radius: 6px; padding: .8rem 1rem; margin: 1rem 0; }
   .card p { margin: .3rem 0; }
   .card.latest { border-left: 4px solid #0088f0; }
@@ -202,13 +209,12 @@ module, and how each of them is implemented. The source code is on GitHub at
 HTML
     stamp "${DEST}/latest" ""
     echo '<div class="card latest">'
-    echo "<h3>PyFEM latest${date:+ <span class=\"date\">updated ${date}</span>}</h3>"
+    echo '<div class="head"><h3>Latest</h3><span class="pill pill-blue">main branch</span></div>'
+    echo '<p>The newest code. The manual is rebuilt on every change.</p>'
     if [[ -n "${commit}" ]]; then
-      echo "<p class=\"muted\">The main branch at commit <a href=\"${repo_url}/commit/${commit}\"><code>${commit}</code></a>; updated on every push to main.</p>"
-    else
-      echo '<p class="muted">The main branch; updated on every push to main.</p>'
+      echo "<p class=\"muted\">Commit <a href=\"${repo_url}/commit/${commit}\"><code>${commit}</code></a>${date:+, ${date}}.</p>"
     fi
-    echo "<p><a href=\"latest/\">Manual</a> &middot; <a href=\"${repo_url}/tree/main\">Browse on GitHub</a></p>"
+    echo "<p><a href=\"latest/\">Manual</a> &middot; <a href=\"${repo_url}/tree/main\">Browse code</a></p>"
     echo "<pre><code>git clone ${repo_url}.git</code></pre>"
     echo '</div>'
 
@@ -217,15 +223,31 @@ HTML
       echo '<p class="muted">No releases yet.</p>'
     else
       echo '<p class="muted">Each release keeps its own manual, matching the code of its tag.</p>'
+      local first=1 month
       for v in "${releases[@]}"; do
         stamp "${DEST}/${v}" "${v}"
+        # 2026.12 and 2026.12.1 -> "December 2026"
+        month="$(LC_ALL=C date -d "$(cut -d. -f1-2 <<<"${v}" | tr . -)-01" '+%B %Y' 2>/dev/null || true)"
         echo '<div class="card">'
-        echo "<h3>PyFEM ${v}${date:+ <span class=\"date\">released ${date}</span>}</h3>"
-        echo "<p><a href=\"${v}/\">Manual</a> &middot; <a href=\"${repo_url}/tree/${v}\">Browse on GitHub</a> &middot; <a href=\"${repo_url}/archive/refs/tags/${v}.zip\">Download (zip)</a></p>"
+        if ((first)); then
+          echo "<div class=\"head\"><h3>${v}</h3><span class=\"pill pill-green\">current release</span></div>"
+        else
+          echo "<div class=\"head\"><h3>${v}</h3><span class=\"pill pill-grey\">previous release</span></div>"
+        fi
+        first=0
+        echo "<p>Stable release${month:+ of ${month}}${date:+ <span class=\"muted\">(published ${date})</span>}.</p>"
+        echo "<p><a href=\"${v}/\">Manual</a> &middot; <a href=\"${repo_url}/releases/tag/${v}\">Release notes</a> &middot; <a href=\"${repo_url}/archive/refs/tags/${v}.zip\">Download (zip)</a></p>"
         echo "<pre><code>git clone -b ${v} ${repo_url}.git</code></pre>"
         echo '</div>'
       done
     fi
+    cat <<HTML
+<div class="card">
+<div class="head"><h3>1.0</h3><span class="pill pill-yellow">book edition, 2012</span></div>
+<p>The original version, as published with the book, kept unchanged for reference.</p>
+<p><a href="${repo_url}/tree/main/v1">Code &amp; PDF manual</a> &middot; <a href="https://www.wiley.com/legacy/wileychi/deborst/material.html">Wiley companion site</a></p>
+</div>
+HTML
 
     echo '<h2>About the book</h2>'
     echo '<div class="card book">'
