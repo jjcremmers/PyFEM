@@ -1,0 +1,728 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.util.shapeFunctions module &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pyfem.util.transformations module" href="pyfem.util.transformations.html" />
+    <link rel="prev" title="pyfem.util.plotUtils module" href="pyfem.util.plotUtils.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="modules.html">pyfem</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="pyfem.html">pyfem package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.run"><code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.NodeSet"><code class="docutils literal notranslate"><span class="pre">NodeSet</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.ElementSet"><code class="docutils literal notranslate"><span class="pre">ElementSet</span></code></a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="pyfem.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l5"><a class="reference internal" href="pyfem.core.html">pyfem.core package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.elements.html">pyfem.elements package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.fem.html">pyfem.fem package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.gui.html">pyfem.gui package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.io.html">pyfem.io package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.materials.html">pyfem.materials package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.models.html">pyfem.models package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.solvers.html">pyfem.solvers package</a></li>
+<li class="toctree-l5 current"><a class="reference internal" href="pyfem.util.html">pyfem.util package</a><ul class="current">
+<li class="toctree-l6 current"><a class="reference internal" href="pyfem.util.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.BaseModule.html">pyfem.util.BaseModule module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.BezierShapeFunctions.html">pyfem.util.BezierShapeFunctions module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.dataStructures.html">pyfem.util.dataStructures module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.fileParser.html">pyfem.util.fileParser module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.itemList.html">pyfem.util.itemList module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.kinematics.html">pyfem.util.kinematics module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.logger.html">pyfem.util.logger module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.matrixUtils.html">pyfem.util.matrixUtils module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.plotUtils.html">pyfem.util.plotUtils module</a></li>
+<li class="toctree-l7 current"><a class="current reference internal" href="#">pyfem.util.shapeFunctions module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData"><code class="docutils literal notranslate"><span class="pre">shapeData</span></code></a><ul>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.h"><code class="docutils literal notranslate"><span class="pre">shapeData.h</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.dhdxi"><code class="docutils literal notranslate"><span class="pre">shapeData.dhdxi</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.dhdx"><code class="docutils literal notranslate"><span class="pre">shapeData.dhdx</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.xi"><code class="docutils literal notranslate"><span class="pre">shapeData.xi</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.x"><code class="docutils literal notranslate"><span class="pre">shapeData.x</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData.weight"><code class="docutils literal notranslate"><span class="pre">shapeData.weight</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.elemShapeData"><code class="docutils literal notranslate"><span class="pre">elemShapeData</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeLine2"><code class="docutils literal notranslate"><span class="pre">getShapeLine2()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeLine3"><code class="docutils literal notranslate"><span class="pre">getShapeLine3()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeTria3"><code class="docutils literal notranslate"><span class="pre">getShapeTria3()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeQuad4"><code class="docutils literal notranslate"><span class="pre">getShapeQuad4()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeTria6"><code class="docutils literal notranslate"><span class="pre">getShapeTria6()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeQuad8"><code class="docutils literal notranslate"><span class="pre">getShapeQuad8()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeQuad9"><code class="docutils literal notranslate"><span class="pre">getShapeQuad9()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeTetra4"><code class="docutils literal notranslate"><span class="pre">getShapeTetra4()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapePyramid5"><code class="docutils literal notranslate"><span class="pre">getShapePyramid5()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapePrism6"><code class="docutils literal notranslate"><span class="pre">getShapePrism6()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapePrism18"><code class="docutils literal notranslate"><span class="pre">getShapePrism18()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeHexa8"><code class="docutils literal notranslate"><span class="pre">getShapeHexa8()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getElemType"><code class="docutils literal notranslate"><span class="pre">getElemType()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.tria_scheme"><code class="docutils literal notranslate"><span class="pre">tria_scheme()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.tetra_scheme"><code class="docutils literal notranslate"><span class="pre">tetra_scheme()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.pyramid_scheme"><code class="docutils literal notranslate"><span class="pre">pyramid_scheme()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getIntegrationPoints"><code class="docutils literal notranslate"><span class="pre">getIntegrationPoints()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.calcWeightandDerivatives"><code class="docutils literal notranslate"><span class="pre">calcWeightandDerivatives()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getElemShapeData"><code class="docutils literal notranslate"><span class="pre">getElemShapeData()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.util.shapeFunctions.getShapeData"><code class="docutils literal notranslate"><span class="pre">getShapeData()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.transformations.html">pyfem.util.transformations module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.utilFunctions.html">pyfem.util.utilFunctions module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.util.vtkUtils.html">pyfem.util.vtkUtils module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="modules.html">pyfem</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.html">pyfem package</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.util.html">pyfem.util package</a></li>
+      <li class="breadcrumb-item active">pyfem.util.shapeFunctions module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_api/pyfem.util.shapeFunctions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pyfem.util.shapeFunctions">
+<span id="pyfem-util-shapefunctions-module"></span><h1>pyfem.util.shapeFunctions module<a class="headerlink" href="#module-pyfem.util.shapeFunctions" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">shapeData</span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#shapeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container for shape function data at a single integration point.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.h">
+<span class="sig-name descname"><span class="pre">h</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.h" title="Link to this definition"></a></dt>
+<dd><p>Shape function values at the integration point</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.dhdxi">
+<span class="sig-name descname"><span class="pre">dhdxi</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.dhdxi" title="Link to this definition"></a></dt>
+<dd><p>Derivatives of shape functions w.r.t. parent coordinates</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.dhdx">
+<span class="sig-name descname"><span class="pre">dhdx</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.dhdx" title="Link to this definition"></a></dt>
+<dd><p>Derivatives of shape functions w.r.t. physical coordinates</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.xi">
+<span class="sig-name descname"><span class="pre">xi</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.xi" title="Link to this definition"></a></dt>
+<dd><p>Coordinates in parent element</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.x">
+<span class="sig-name descname"><span class="pre">x</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.x" title="Link to this definition"></a></dt>
+<dd><p>Coordinates in physical element</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.shapeData.weight">
+<span class="sig-name descname"><span class="pre">weight</span></span><a class="headerlink" href="#pyfem.util.shapeFunctions.shapeData.weight" title="Link to this definition"></a></dt>
+<dd><p>Integration weight</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.elemShapeData">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">elemShapeData</span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#elemShapeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.elemShapeData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container for shape function data for an entire element.</p>
+<p>Stores shape data for all integration points and provides iteration
+capability over the integration points.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeLine2">
+<span class="sig-name descname"><span class="pre">getShapeLine2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeLine2"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeLine2" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 1D linear line element with 2 nodes (Line2).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of the integration point in parent element</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not a float (1D only)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeLine3">
+<span class="sig-name descname"><span class="pre">getShapeLine3</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeLine3"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeLine3" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 1D quadratic line element with 3 nodes (Line3).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of the integration point in parent element</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not a float (1D only)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeTria3">
+<span class="sig-name descname"><span class="pre">getShapeTria3</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeTria3"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeTria3" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 2D triangular element with 3 nodes (Tria3).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 2</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 2D (length != 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeQuad4">
+<span class="sig-name descname"><span class="pre">getShapeQuad4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeQuad4"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeQuad4" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 2D quadrilateral element with 4 nodes (Quad4).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 2</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 2D (length != 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeTria6">
+<span class="sig-name descname"><span class="pre">getShapeTria6</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeTria6"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeTria6" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 2D triangular element with 6 nodes (Tria6).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 2</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 2D (length != 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeQuad8">
+<span class="sig-name descname"><span class="pre">getShapeQuad8</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeQuad8"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeQuad8" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 2D quadrilateral element with 8 nodes (Quad8).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 2</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 2D (length != 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeQuad9">
+<span class="sig-name descname"><span class="pre">getShapeQuad9</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeQuad9"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeQuad9" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 2D quadrilateral element with 9 nodes (Quad9).</p>
+<p>Computes shape functions and derivatives at a single integration point
+using tensor product of Line3 functions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 2</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 2D (length != 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeTetra4">
+<span class="sig-name descname"><span class="pre">getShapeTetra4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeTetra4"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeTetra4" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 3D tetrahedral element with 4 nodes (Tetra4).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 3</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 3D (length != 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapePyramid5">
+<span class="sig-name descname"><span class="pre">getShapePyramid5</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapePyramid5"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapePyramid5" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 3D pyramid element with 5 nodes (Pyramid5).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 3</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 3D (length != 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapePrism6">
+<span class="sig-name descname"><span class="pre">getShapePrism6</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapePrism6"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapePrism6" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 3D prismatic element with 6 nodes (Prism6).</p>
+<p>Computes shape functions using tensor product of Line2 and Tria3 functions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 3</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 3D (length != 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapePrism18">
+<span class="sig-name descname"><span class="pre">getShapePrism18</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapePrism18"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapePrism18" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 3D prismatic element with 18 nodes (Prism18).</p>
+<p>Computes shape functions using tensor product of Line3 and Tria6 functions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 3</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 3D (length != 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeHexa8">
+<span class="sig-name descname"><span class="pre">getShapeHexa8</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeHexa8"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeHexa8" title="Link to this definition"></a></dt>
+<dd><p>Shape functions for 3D hexahedral element with 8 nodes (Hexa8).</p>
+<p>Computes shape functions and derivatives at a single integration point
+in the parent coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xi</strong> – Location of integration point as ndarray of length 3</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing h, dhdxi, and xi</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData">shapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If input is not 3D (length != 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getElemType">
+<span class="sig-name descname"><span class="pre">getElemType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemCoords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getElemType"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getElemType" title="Link to this definition"></a></dt>
+<dd><p>Determine element type from nodal coordinates.</p>
+<p>Returns the element type name based on the shape and number of nodes
+in the element.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>elemCoords</strong> – Array of nodal coordinates with shape (nNodes, nDimensions)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Element type name</dt><dd><ul class="simple">
+<li><p>1D: ‘Line2’, ‘Line3’</p></li>
+<li><p>2D: ‘Tria3’, ‘Tria6’, ‘Quad4’, ‘Quad8’, ‘Quad9’</p></li>
+<li><p>3D: ‘Tetra4’, ‘Pyramid5’, ‘Prism6’, ‘Prism18’, ‘Hexa8’</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If element type not supported or rank is not 1, 2, or 3</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.tria_scheme">
+<span class="sig-name descname"><span class="pre">tria_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#tria_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.tria_scheme" title="Link to this definition"></a></dt>
+<dd><p>Integration scheme for 2D triangular elements.</p>
+<p>Returns integration point coordinates and weights for triangular elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>order</strong> – Integration order (1, 3, or 7 integration points)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>List of integration point coordinates in parent element</p></li>
+<li><p>List of corresponding integration weights</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple of</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If order is not 1, 3, or 7</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.tetra_scheme">
+<span class="sig-name descname"><span class="pre">tetra_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#tetra_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.tetra_scheme" title="Link to this definition"></a></dt>
+<dd><p>Integration scheme for 3D tetrahedral elements.</p>
+<p>Returns integration point coordinates and weights for tetrahedral elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>order</strong> – Integration order (1 for single integration point)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>List of integration point coordinates in parent element</p></li>
+<li><p>List of corresponding integration weights</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple of</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If order is not 1</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.pyramid_scheme">
+<span class="sig-name descname"><span class="pre">pyramid_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#pyramid_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.pyramid_scheme" title="Link to this definition"></a></dt>
+<dd><p>Integration scheme for 3D pyramid elements.</p>
+<p>Returns integration point coordinates and weights for pyramid elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>order</strong> – Integration order (1 for single integration point)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>List of integration point coordinates in parent element</p></li>
+<li><p>List of corresponding integration weights</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple of</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If order is not 1</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getIntegrationPoints">
+<span class="sig-name descname"><span class="pre">getIntegrationPoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getIntegrationPoints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getIntegrationPoints" title="Link to this definition"></a></dt>
+<dd><p>Get integration points and weights for any element type.</p>
+<p>Returns integration scheme (coordinates and weights) for any supported element
+type. Allows modification of standard integration order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>elemType</strong> – Element type name
+- 1D: ‘Line2’, ‘Line3’
+- 2D: ‘Tria3’, ‘Tria6’, ‘Quad4’, ‘Quad8’, ‘Quad9’
+- 3D: ‘Tetra4’, ‘Pyramid5’, ‘Prism6’, ‘Prism18’, ‘Hexa8’</p></li>
+<li><p><strong>order</strong> – Integration order adjustment
+- 0: Standard integration for element type
+- +1: Higher order integration
+- -1: Lower order integration</p></li>
+<li><p><strong>scheme</strong> – Integration scheme name (e.g., ‘Gauss’)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>List of integration point coordinates</p></li>
+<li><p>List of integration weights</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple of</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If element type is unknown</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.calcWeightandDerivatives">
+<span class="sig-name descname"><span class="pre">calcWeightandDerivatives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemCoords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sData</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pyfem.util.shapeFunctions.shapeData" title="pyfem.util.shapeFunctions.shapeData"><span class="pre">shapeData</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#calcWeightandDerivatives"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.calcWeightandDerivatives" title="Link to this definition"></a></dt>
+<dd><p>Calculate physical derivatives and integration weight.</p>
+<p>Computes the derivatives of shape functions with respect to physical coordinates
+and the weighted integration weight using the Jacobian transformation.
+Results are stored in sData.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>elemCoords</strong> – Array of nodal coordinates (nNodes, nDimensions)</p></li>
+<li><p><strong>sData</strong> – Shape data object containing dhdxi and xi</p></li>
+<li><p><strong>weight</strong> – Integration weight in parent element</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="simple">
+<dt>Modifies:</dt><dd><p>sData.dhdx: Derivatives w.r.t. physical coordinates
+sData.weight: Integration weight in physical element</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getElemShapeData">
+<span class="sig-name descname"><span class="pre">getElemShapeData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemCoords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Gauss'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elemType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.elemShapeData" title="pyfem.util.shapeFunctions.elemShapeData"><span class="pre">elemShapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getElemShapeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getElemShapeData" title="Link to this definition"></a></dt>
+<dd><p>Get shape function and integration data for an element.</p>
+<p>Determines element type, generates integration points, and computes
+shape functions and physical derivatives at each integration point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>elemCoords</strong> – Array of nodal coordinates (nNodes, nDimensions)</p></li>
+<li><p><strong>order</strong> – Integration order adjustment (default 0)</p></li>
+<li><p><strong>method</strong> – Integration scheme name, e.g., ‘Gauss’ (default)</p></li>
+<li><p><strong>elemType</strong> – Element type name. If ‘Default’, determined from elemCoords</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing shape data for all integration points</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.elemShapeData" title="pyfem.util.shapeFunctions.elemShapeData">elemShapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If element type is unknown</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.util.shapeFunctions.getShapeData">
+<span class="sig-name descname"><span class="pre">getShapeData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Gauss'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elemType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pyfem.util.shapeFunctions.elemShapeData" title="pyfem.util.shapeFunctions.elemShapeData"><span class="pre">elemShapeData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/util/shapeFunctions.html#getShapeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.util.shapeFunctions.getShapeData" title="Link to this definition"></a></dt>
+<dd><p>Get shape function and integration data for an element type.</p>
+<p>Generates integration points and computes shape functions and parent element
+derivatives at each integration point. Does not compute physical derivatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>order</strong> – Integration order adjustment (default 0)</p></li>
+<li><p><strong>method</strong> – Integration scheme name, e.g., ‘Gauss’ (default)</p></li>
+<li><p><strong>elemType</strong> – Element type name (required)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Object containing shape data for all integration points</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pyfem.util.shapeFunctions.elemShapeData" title="pyfem.util.shapeFunctions.elemShapeData">elemShapeData</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If element type is unknown</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pyfem.util.plotUtils.html" class="btn btn-neutral float-left" title="pyfem.util.plotUtils module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pyfem.util.transformations.html" class="btn btn-neutral float-right" title="pyfem.util.transformations module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

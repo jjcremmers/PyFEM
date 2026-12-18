@@ -1,0 +1,203 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.core.metaData &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.core.metaData</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.core.metaData</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011-2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Analysis metadata helpers."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">os</span><span class="w"> </span><span class="kn">import</span> <span class="n">environ</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">subprocess</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEVNULL</span><span class="p">,</span> <span class="n">CalledProcessError</span><span class="p">,</span> <span class="n">check_output</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.dataStructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Properties</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span><span class="p">,</span> <span class="n">separator</span>
+
+
+<div class="viewcode-block" id="get_github_build">
+<a class="viewcode-back" href="../../../_api/pyfem.core.metaData.html#pyfem.core.metaData.get_github_build">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_github_build</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return GitHub Actions build metadata or the local Git commit.</span>
+
+<span class="sd">    :returns: GitHub build identifier, local Git commit hash, or ``"unknown"``.</span>
+<span class="sd">    """</span>
+    <span class="n">github_run</span> <span class="o">=</span> <span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"GITHUB_RUN_NUMBER"</span><span class="p">)</span>
+    <span class="n">github_attempt</span> <span class="o">=</span> <span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"GITHUB_RUN_ATTEMPT"</span><span class="p">)</span>
+    <span class="n">github_sha</span> <span class="o">=</span> <span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"GITHUB_SHA"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">github_run</span> <span class="ow">and</span> <span class="n">github_sha</span><span class="p">:</span>
+        <span class="n">build</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"github-run-</span><span class="si">{</span><span class="n">github_run</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">github_attempt</span><span class="p">:</span>
+            <span class="n">build</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">github_attempt</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">build</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">github_sha</span><span class="p">[:</span><span class="mi">12</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">check_output</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"rev-parse"</span><span class="p">,</span> <span class="s2">"HEAD"</span><span class="p">],</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"unknown"</span></div>
+
+
+
+<div class="viewcode-block" id="get_wall_clock_time">
+<a class="viewcode-back" href="../../../_api/pyfem.core.metaData.html#pyfem.core.metaData.get_wall_clock_time">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_wall_clock_time</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the current local wall-clock time.</span>
+
+<span class="sd">    :returns: Timezone-aware local wall-clock timestamp.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="store_analysis_metadata">
+<a class="viewcode-back" href="../../../_api/pyfem.core.metaData.html#pyfem.core.metaData.store_analysis_metadata">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">store_analysis_metadata</span><span class="p">(</span><span class="n">globdat</span><span class="p">,</span> <span class="n">wall_clock_time</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Store wall-clock and build metadata on the global data object.</span>
+
+<span class="sd">    :param globdat: Global data object receiving the ``metadata`` attribute.</span>
+<span class="sd">    :param wall_clock_time: Wall-clock timestamp captured at CLI startup.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">wall_clock_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">wall_clock_time</span> <span class="o">=</span> <span class="n">get_wall_clock_time</span><span class="p">()</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="n">Properties</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"wallClockTime"</span><span class="p">:</span> <span class="n">wall_clock_time</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">),</span>
+            <span class="s2">"githubBuild"</span><span class="p">:</span> <span class="n">get_github_build</span><span class="p">(),</span>
+            <span class="s2">"pyfemVersion"</span><span class="p">:</span> <span class="n">__version__</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="print_analysis_metadata">
+<a class="viewcode-back" href="../../../_api/pyfem.core.metaData.html#pyfem.core.metaData.print_analysis_metadata">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_analysis_metadata</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Print analysis metadata stored on the global data object.</span>
+
+<span class="sd">    :param globdat: Global data object containing a ``metadata`` attribute.</span>
+<span class="sd">    """</span>
+    <span class="n">metadata</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">metadata</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
+
+    <span class="n">separator</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  Analysis metadata"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    Wall clock time ......... : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">.</span><span class="n">wallClockTime</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    GitHub build ............ : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">.</span><span class="n">githubBuild</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"    PyFEM version ........... : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">.</span><span class="n">pyfemVersion</span><span class="p">)</span>
+    <span class="n">separator</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.core.cli &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.core.cli</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.core.cli</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Command-line entry point for running a PyFEM analysis.</span>
+
+<span class="sd">This module provides the `main` function used by the console script to</span>
+<span class="sd">initialize input/output managers and the selected solver and then execute the</span>
+<span class="sd">analysis loop until completion.</span>
+
+<span class="sd">The function intentionally keeps orchestration logic minimal: input parsing</span>
+<span class="sd">and object factories are delegated to `InputReader`, `Solver` and</span>
+<span class="sd">`OutputManager`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">argparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArgumentParser</span><span class="p">,</span> <span class="n">Namespace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.core.metaData</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">get_wall_clock_time</span><span class="p">,</span>
+    <span class="n">print_analysis_metadata</span><span class="p">,</span>
+    <span class="n">store_analysis_metadata</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.io.InputReader</span><span class="w">   </span><span class="kn">import</span> <span class="n">InputRead</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.io.OutputManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutputManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.solvers.Solver</span><span class="w">   </span><span class="kn">import</span> <span class="n">Solver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">setLogger</span>
+
+
+<div class="viewcode-block" id="run_tests">
+<a class="viewcode-back" href="../../../_api/pyfem.core.cli.html#pyfem.core.cli.run_tests">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_tests</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run the test suite and create an HTML coverage report."""</span>
+    <span class="n">repository_root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"coverage"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Coverage is not installed. Install it with: python -m pip install coverage"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="n">test_status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pytest"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">],</span>
+        <span class="n">cwd</span><span class="o">=</span><span class="n">repository_root</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">html_status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"html"</span><span class="p">],</span>
+        <span class="n">cwd</span><span class="o">=</span><span class="n">repository_root</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">test_status</span> <span class="k">if</span> <span class="n">test_status</span> <span class="k">else</span> <span class="n">html_status</span></div>
+
+
+
+<div class="viewcode-block" id="run_coverage">
+<a class="viewcode-back" href="../../../_api/pyfem.core.cli.html#pyfem.core.cli.run_coverage">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_coverage</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run the test suite, print coverage, and create an HTML report."""</span>
+    <span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"coverage"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Coverage is not installed. Install it with: python -m pip install coverage"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="n">repository_root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">test_status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pytest"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">],</span>
+        <span class="n">cwd</span><span class="o">=</span><span class="n">repository_root</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">report_status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"report"</span><span class="p">],</span>
+        <span class="n">cwd</span><span class="o">=</span><span class="n">repository_root</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">html_status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">,</span> <span class="s2">"html"</span><span class="p">],</span>
+        <span class="n">cwd</span><span class="o">=</span><span class="n">repository_root</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">test_status</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">test_status</span>
+    <span class="k">return</span> <span class="n">report_status</span> <span class="k">if</span> <span class="n">report_status</span> <span class="k">else</span> <span class="n">html_status</span></div>
+
+
+
+<div class="viewcode-block" id="parse_arguments">
+<a class="viewcode-back" href="../../../_api/pyfem.core.cli.html#pyfem.core.cli.parse_arguments">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_arguments</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Namespace</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Parse command-line arguments for the PyFEM executable."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">ArgumentParser</span><span class="p">(</span>
+        <span class="n">prog</span><span class="o">=</span><span class="s2">"pyfem"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Run a PyFEM analysis using the specified input file."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"input_file"</span><span class="p">,</span>
+        <span class="n">nargs</span><span class="o">=</span><span class="s2">"?"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to the PyFEM .pro input file."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-i"</span><span class="p">,</span>
+        <span class="s2">"--input"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"input_option"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to the PyFEM .pro input file."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-d"</span><span class="p">,</span>
+        <span class="s2">"--dump"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"dump_file"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Restart from a PyFEM dump file."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-p"</span><span class="p">,</span>
+        <span class="s2">"--param"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"parameters"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"append"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">[],</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"NAME=VALUE"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Override an input parameter. May be supplied multiple times."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-test"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"run_tests"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Run the unit tests and create an HTML coverage report."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-coverage"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"run_coverage"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Run the unit tests, print coverage, and create an HTML report."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--version"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"version"</span><span class="p">,</span>
+        <span class="n">version</span><span class="o">=</span><span class="sa">f</span><span class="s2">"PyFEM </span><span class="si">{</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">input_file</span> <span class="ow">and</span> <span class="n">args</span><span class="o">.</span><span class="n">input_option</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"provide the input file either positionally or with -i/--input, not both"</span><span class="p">)</span>
+
+    <span class="n">args</span><span class="o">.</span><span class="n">input_file</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">input_option</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">input_file</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_tests</span> <span class="ow">and</span> <span class="n">args</span><span class="o">.</span><span class="n">run_coverage</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"choose either -test or -coverage, not both"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">run_tests</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">run_coverage</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">input_file</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">dump_file</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"an input file or dump file is required"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">args</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../_api/pyfem.core.cli.html#pyfem.core.cli.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run a PyFEM analysis from the command line.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        argv: Optional list of command-line arguments. If `None`, the program</span>
+<span class="sd">            will use `sys.argv`.</span>
+
+<span class="sd">    Notes:</span>
+<span class="sd">        This function is an orchestration entry point; it does not perform any</span>
+<span class="sd">        heavy computation itself. The created `props` and `globdat` objects are</span>
+<span class="sd">        used to instantiate the `Solver` and `OutputManager` which perform the</span>
+<span class="sd">        analysis and output duties respectively.</span>
+<span class="sd">    """</span>
+
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parse_arguments</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_tests</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">run_tests</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_coverage</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">run_coverage</span><span class="p">())</span>
+
+    <span class="n">wall_clock_time</span> <span class="o">=</span> <span class="n">get_wall_clock_time</span><span class="p">()</span>
+    <span class="n">props</span><span class="p">,</span> <span class="n">globdat</span> <span class="o">=</span> <span class="n">InputRead</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">input_file</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">dump_file</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span>
+    <span class="n">setLogger</span><span class="p">(</span><span class="n">props</span><span class="p">)</span>
+    <span class="n">store_analysis_metadata</span><span class="p">(</span><span class="n">globdat</span><span class="p">,</span> <span class="n">wall_clock_time</span><span class="p">)</span>
+    <span class="n">print_analysis_metadata</span><span class="p">(</span><span class="n">globdat</span><span class="p">)</span>
+
+    <span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">OutputManager</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="n">globdat</span><span class="o">.</span><span class="n">active</span><span class="p">:</span>
+        <span class="n">solver</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+        <span class="n">output</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

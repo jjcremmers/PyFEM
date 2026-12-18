@@ -1,0 +1,594 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.fem.Assembly &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.fem.Assembly</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.fem.Assembly</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">ones</span><span class="p">,</span> <span class="n">ix_</span><span class="p">,</span> <span class="n">append</span><span class="p">,</span> <span class="n">repeat</span><span class="p">,</span> <span class="n">array</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">coo_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.dataStructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Properties</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.dataStructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">elementData</span>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Matrix builder</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="MatrixBuilder">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.MatrixBuilder">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MatrixBuilder</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Incrementally build sparse matrix data in COO format for finite element assembly.</span>
+<span class="sd">    Also stores a global vector B and a scalar c for additional model data.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        nDofs (int): Number of global degrees of freedom.</span>
+<span class="sd">        val (np.ndarray): Values of the matrix entries.</span>
+<span class="sd">        row (np.ndarray): Row indices for COO format.</span>
+<span class="sd">        col (np.ndarray): Column indices for COO format.</span>
+<span class="sd">        B (np.ndarray): Global vector (initialized to zeros).</span>
+<span class="sd">        c (float): Scalar value (initialized to 0.0).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nDofs</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize a new builder for a system with nDofs.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nDofs (int): Number of global degrees of freedom.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">nDofs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+<div class="viewcode-block" id="MatrixBuilder.clear">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.MatrixBuilder.clear">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reset stored row/col/value arrays, B, and c.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">val</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]</span> <span class="o">=</span> <span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">]</span> <span class="o">=</span> <span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">col</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">]</span> <span class="o">=</span> <span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">c</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span></div>
+
+
+<div class="viewcode-block" id="MatrixBuilder.append">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.MatrixBuilder.append">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">append</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">],</span> <span class="n">dofs</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Append element matrix `a` using associated dof indices.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            a (np.ndarray): Element matrix (square, shape [n, n]).</span>
+<span class="sd">            dofs (np.ndarray): DOF indices for the element (length n).</span>
+<span class="sd">        """</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dofs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">row</span> <span class="o">=</span> <span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="n">repeat</span><span class="p">(</span><span class="n">dofs</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">col</span> <span class="o">=</span> <span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">col</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">dofs</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">val</span> <span class="o">=</span> <span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="MatrixBuilder.getMatrix">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.MatrixBuilder.getMatrix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">coo_matrix</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the assembled COO sparse matrix.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            scipy.sparse.coo_matrix: Assembled sparse matrix.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">coo_matrix</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">col</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">))</span></div>
+</div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Prepare</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="prepare">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.prepare">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Commit element states by calling the element 'commit' method.</span>
+
+<span class="sd">    This function is called after a successful time step or load step to</span>
+<span class="sd">    finalize and store the current element states (e.g., history variables,</span>
+<span class="sd">    plastic strains, damage parameters).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"prepare"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Assemble Internal force</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="assembleInternalForce">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.assembleInternalForce">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assembleInternalForce</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Assemble and return the global internal force vector.</span>
+
+<span class="sd">    Computes the internal force vector by calling the 'getInternalForce'</span>
+<span class="sd">    method on all elements and assembling their contributions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        np.ndarray: The assembled internal force vector.</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span> <span class="o">=</span> <span class="n">MatrixBuilder</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">resetNodalOutput</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getInternalForce"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">getInternalForce</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">]</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"getInternalForce"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Assemble Internal force</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="assembleExternalForce">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.assembleExternalForce">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assembleExternalForce</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Assemble and return the global external force vector.</span>
+
+<span class="sd">    Computes the external force vector by calling the 'getExternalForce'</span>
+<span class="sd">    method on all elements and assembling their contributions. The external</span>
+<span class="sd">    force returned includes contributions assembled from elements plus any</span>
+<span class="sd">    scaled forcing term stored on ``globdat``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        np.ndarray: The assembled external force vector, including</span>
+<span class="sd">        the scaled load factor contribution (globdat.fhat * globdat.solverStatus.lam).</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span> <span class="o">=</span> <span class="n">MatrixBuilder</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">resetNodalOutput</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getExternalForce"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">getExternalForce</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">]</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"getExternalForce"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span> <span class="o">+</span> <span class="n">globdat</span><span class="o">.</span><span class="n">fhat</span> <span class="o">*</span> <span class="n">globdat</span><span class="o">.</span><span class="n">solverStatus</span><span class="o">.</span><span class="n">lam</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Assemble Dissipation</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+  
+  
+<div class="viewcode-block" id="assembleDissipation">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.assembleDissipation">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assembleDissipation</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">],</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Assemble and return dissipation contributions.</span>
+
+<span class="sd">    Computes dissipation by calling the 'getDissipation' method on all elements.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple[np.ndarray, float]:</span>
+<span class="sd">            - dissipation_vector: Assembled dissipation force vector</span>
+<span class="sd">            - accumulated_dissipation: Total scalar dissipation from all elements</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span> <span class="o">=</span> <span class="n">MatrixBuilder</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">resetNodalOutput</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getDissipation"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">getDissipation</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">]</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">c</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">diss</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"getDissipation"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">,</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">c</span></div>
+
+ 
+ 
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Assemble Tangent stiffness</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="assembleTangentStiffness">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.assembleTangentStiffness">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assembleTangentStiffness</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">coo_matrix</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Assemble and return the global tangent stiffness matrix and residual.</span>
+
+<span class="sd">    Computes the tangent stiffness matrix by calling the 'getTangentStiffness'</span>
+<span class="sd">    method on all elements and assembling their contributions into a sparse matrix.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple[scipy.sparse.coo_matrix, np.ndarray]:</span>
+<span class="sd">            - stiff_matrix: Global tangent stiffness matrix in COO sparse format</span>
+<span class="sd">            - residual_vector: Assembled internal force residual vector</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span> <span class="o">=</span> <span class="n">MatrixBuilder</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">resetNodalOutput</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getTangentStiffness"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">getTangentStiffness</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span><span class="p">,</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">)</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">]</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"getTangentStiffness"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">getMatrix</span><span class="p">(),</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Assemble Mass Matrix</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="assembleMassMatrix">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.assembleMassMatrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assembleMassMatrix</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">coo_matrix</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Assemble and return the global mass matrix and lumped mass vector.</span>
+
+<span class="sd">    Computes the mass matrix by calling the 'getMassMatrix' method on all</span>
+<span class="sd">    elements and assembling their contributions into a sparse matrix.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple[scipy.sparse.coo_matrix, np.ndarray]:</span>
+<span class="sd">            - mass_matrix: Global mass matrix in COO sparse format</span>
+<span class="sd">            - lumped_mass_vector: Assembled lumped mass vector (diagonal approximation)</span>
+<span class="sd">    """</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span> <span class="o">=</span> <span class="n">MatrixBuilder</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="p">))</span>
+    <span class="n">globdat</span><span class="o">.</span><span class="n">resetNodalOutput</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>    
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getMassMatrix"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">getMassMatrix</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span><span class="p">,</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">)</span>
+            <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span><span class="p">]</span> <span class="o">+=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">lumped</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"getMassMatrix"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">getMatrix</span><span class="p">(),</span> <span class="n">globdat</span><span class="o">.</span><span class="n">mbuilder</span><span class="o">.</span><span class="n">B</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  Commit</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="commit">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.commit">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Commit element states by calling the element 'commit' method.</span>
+
+<span class="sd">    This function is called after a successful time step or load step to</span>
+<span class="sd">    finalize and store the current element states (e.g., history variables,</span>
+<span class="sd">    plastic strains, damage parameters).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+<span class="sd">    """</span>
+
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">iElm</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">)):</span>
+            <span class="n">elemdat</span> <span class="o">=</span> <span class="n">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">el_props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"mat"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">mat</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"commit"</span><span class="p">):</span>
+                <span class="n">element</span><span class="o">.</span><span class="n">commit</span><span class="p">(</span><span class="n">elemdat</span><span class="p">)</span>
+
+    <span class="n">globdat</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">takeAction</span><span class="p">(</span> <span class="s2">"commit"</span> <span class="p">,</span> <span class="n">props</span> <span class="p">,</span> <span class="n">globdat</span> <span class="p">)</span>
+
+    <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getAllConstraints</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="getAllConstraints">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.getAllConstraints">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getAllConstraints</span><span class="p">(</span><span class="n">props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Invoke 'getConstraints' on all elements to collect constraint data.</span>
+
+<span class="sd">    This function iterates over all element groups and elements, calling their</span>
+<span class="sd">    'getConstraints' method if available. This is typically used for multi-point</span>
+<span class="sd">    constraints, contact constraints, or other element-level constraint definitions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        props (Properties): Global properties container.</span>
+<span class="sd">        globdat (Any): Global data/state object.</span>
+
+<span class="sd">    Note:</span>
+<span class="sd">        The current implementation creates a minimal elemdat structure for each</span>
+<span class="sd">        element. This mirrors the original behavior and intentionally does not</span>
+<span class="sd">        change the logic.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Loop over all element groups</span>
+    <span class="k">for</span> <span class="n">elementGroup</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterGroupNames</span><span class="p">():</span>
+
+        <span class="c1"># Get the properties corresponding to the element group</span>
+        <span class="n">el_props</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">elementGroup</span><span class="p">)</span>
+
+        <span class="c1"># Pre-create a placeholder element data container so that</span>
+        <span class="c1"># calls to element.getConstraints can always receive an object</span>
+        <span class="n">elemdat</span> <span class="o">=</span> <span class="n">elementData</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([]),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([]))</span>
+
+        <span class="c1"># Loop over all elements in the element group</span>
+        <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">globdat</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">iterElementGroup</span><span class="p">(</span><span class="n">elementGroup</span><span class="p">):</span>
+
+            <span class="c1"># Get the element node indices</span>
+            <span class="n">el_nodes</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">getNodes</span><span class="p">()</span>
+
+            <span class="c1"># Populate element data with nodes and properties</span>
+            <span class="n">elemdat</span><span class="o">.</span><span class="n">nodes</span> <span class="o">=</span> <span class="n">el_nodes</span>
+            <span class="n">elemdat</span><span class="o">.</span><span class="n">props</span> <span class="o">=</span> <span class="n">el_props</span>
+
+            <span class="c1"># Call the getConstraints method if it exists on the element</span>
+            <span class="nb">getattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"getConstraints"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)(</span><span class="n">elemdat</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  getElementData</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="getElementData">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Assembly.html#pyfem.fem.Assembly.getElementData">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getElementData</span><span class="p">(</span><span class="n">iElm</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">element</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">el_props</span><span class="p">:</span> <span class="n">Properties</span><span class="p">,</span> <span class="n">globdat</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">elementData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create and populate an elementData instance for an element.</span>
+
+<span class="sd">    This helper function gathers all necessary data for an element from the</span>
+<span class="sd">    global data structure, including:</span>
+<span class="sd">        - Node indices and coordinates</span>
+<span class="sd">        - Degree of freedom indices and values</span>
+<span class="sd">        - Current state vector and state increment</span>
+<span class="sd">        - Element properties and material properties</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        iElm (int): Element index in the group.</span>
+<span class="sd">        element (Any): The element object for which to gather data.</span>
+<span class="sd">        el_props (Properties): Properties object for the element's group.</span>
+<span class="sd">        globdat (Any): Global data/state object containing mesh, DOFs, and state.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        elementData: An instance populated with all element-specific information</span>
+<span class="sd">        needed for element computations.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Get element node indices</span>
+    <span class="n">el_nodes</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">getNodes</span><span class="p">()</span>
+
+    <span class="c1"># Get element node coordinates from global node array</span>
+    <span class="n">el_coords</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">getNodeCoords</span><span class="p">(</span><span class="n">el_nodes</span><span class="p">)</span>
+
+    <span class="c1"># Get element DOF indices based on node indices and DOF types</span>
+    <span class="n">el_dofs</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">getForTypes</span><span class="p">(</span><span class="n">el_nodes</span><span class="p">,</span> <span class="n">element</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">)</span>
+
+    <span class="c1"># Extract current state and state increment for element DOFs</span>
+    <span class="n">el_a</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="n">el_dofs</span><span class="p">]</span>
+    <span class="n">el_Da</span> <span class="o">=</span> <span class="n">globdat</span><span class="o">.</span><span class="n">Dstate</span><span class="p">[</span><span class="n">el_dofs</span><span class="p">]</span>
+
+    <span class="c1"># Create elementData object with state vectors</span>
+    <span class="n">elemdat</span> <span class="o">=</span> <span class="n">elementData</span><span class="p">(</span><span class="n">el_a</span><span class="p">,</span> <span class="n">el_Da</span><span class="p">)</span>
+
+    <span class="c1"># Populate elementData with additional information</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span> <span class="o">=</span> <span class="n">el_coords</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">nodes</span> <span class="o">=</span> <span class="n">el_nodes</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">props</span> <span class="o">=</span> <span class="n">el_props</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">el_dofs</span> <span class="o">=</span> <span class="n">el_dofs</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">iElm</span>    <span class="o">=</span> <span class="n">iElm</span>
+
+    <span class="c1"># Attach global data to element for access if needed</span>
+    <span class="n">element</span><span class="o">.</span><span class="n">globdat</span> <span class="o">=</span> <span class="n">globdat</span>
+
+    <span class="c1"># Add material properties if element has them</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s2">"matProps"</span><span class="p">):</span>
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">matprops</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">matProps</span>
+
+    <span class="k">return</span> <span class="n">elemdat</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

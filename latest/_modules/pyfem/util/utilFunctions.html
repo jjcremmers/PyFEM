@@ -1,0 +1,427 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.util.utilFunctions &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.util.utilFunctions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.util.utilFunctions</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">sin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<div class="viewcode-block" id="macauley">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.macauley">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">macauley</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute the Macaulay bracket operation on a value.</span>
+<span class="sd">    </span>
+<span class="sd">    The Macaulay operation returns the input value when positive and zero</span>
+<span class="sd">    when negative. Commonly used in mechanics for stress and strain calculations.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        x: The input value (int or float)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        The Macauley value: x if x &gt;= 0, else 0</span>
+<span class="sd">        </span>
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; macauley(5.0)</span>
+<span class="sd">        5.0</span>
+<span class="sd">        &gt;&gt;&gt; macauley(-3.0)</span>
+<span class="sd">        0</span>
+<span class="sd">        &gt;&gt;&gt; macauley(0.0)</span>
+<span class="sd">        0.0</span>
+<span class="sd">    """</span>
+    
+    <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="mf">0.</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">x</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="sign">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.sign">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sign</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the sign of a value.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns 1.0 for positive or zero values, and -1.0 for negative values.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        x: The input value (int or float)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        The sign: 1.0 if x &gt;= 0, else -1.0</span>
+<span class="sd">        </span>
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; sign(5.0)</span>
+<span class="sd">        1.0</span>
+<span class="sd">        &gt;&gt;&gt; sign(-3.0)</span>
+<span class="sd">        -1.0</span>
+<span class="sd">        &gt;&gt;&gt; sign(0.0)</span>
+<span class="sd">        1.0</span>
+<span class="sd">    """</span>
+    
+    <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mf">0.</span><span class="p">:</span>
+        <span class="k">return</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="k">else</span><span class="p">:</span> 
+        <span class="k">return</span> <span class="mf">1.0</span></div>
+
+
+
+<div class="viewcode-block" id="sin_over_x">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.sin_over_x">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sin_over_x</span><span class="p">(</span><span class="n">x_val</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return sin(x) / x using a series expansion near zero.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        x_val: Input value.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The value of sin(x) / x.</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x_val</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-12</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">x_val</span> <span class="o">*</span> <span class="n">x_val</span> <span class="o">/</span> <span class="mf">6.0</span>
+
+    <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">x_val</span><span class="p">)</span> <span class="o">/</span> <span class="n">x_val</span></div>
+
+
+
+<div class="viewcode-block" id="one_minus_cos_over_x2">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.one_minus_cos_over_x2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">one_minus_cos_over_x2</span><span class="p">(</span><span class="n">x_val</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return (1 - cos(x)) / x^2 using a series expansion near zero.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        x_val: Input value.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The value of (1 - cos(x)) / x^2.</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x_val</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-12</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.5</span> <span class="o">-</span> <span class="n">x_val</span> <span class="o">*</span> <span class="n">x_val</span> <span class="o">/</span> <span class="mf">24.0</span>
+
+    <span class="k">return</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">cos</span><span class="p">(</span><span class="n">x_val</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">x_val</span> <span class="o">*</span> <span class="n">x_val</span><span class="p">)</span></div>
+
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="array2tensor">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.array2tensor">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">array2tensor</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    
+    <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span>  <span class="mf">0.0</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span>  <span class="n">a</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">a</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span>  <span class="mf">0.0</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span>  <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span>  <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span>  <span class="mf">0.0</span>
+    
+    <span class="k">return</span> <span class="n">b</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------  </span>
+
+<div class="viewcode-block" id="tensor2array">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.tensor2array">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tensor2array</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    
+    <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+    <span class="n">a</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+    
+    <span class="k">return</span> <span class="n">a</span>   </div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="tosint">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.tosint">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tosint</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+
+    <span class="k">assert</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Input t should be non-negative"</span>
+    
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">t2</span> <span class="o">/</span> <span class="mf">6.0</span>
+        <span class="n">t4</span> <span class="o">=</span> <span class="n">t2</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">7.0</span> <span class="o">*</span> <span class="n">t4</span> <span class="o">/</span> <span class="mf">360.0</span>
+        <span class="n">t6</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">31.0</span> <span class="o">*</span> <span class="n">t6</span> <span class="o">/</span> <span class="mf">15120.0</span>
+        <span class="n">t8</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">127.0</span> <span class="o">*</span> <span class="n">t8</span> <span class="o">/</span> <span class="mf">604800.0</span>
+        <span class="n">t10</span> <span class="o">=</span> <span class="n">t6</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">73.0</span> <span class="o">*</span> <span class="n">t10</span> <span class="o">/</span> <span class="mf">3421440.0</span>
+        <span class="n">t12</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">1414477.0</span> <span class="o">*</span> <span class="n">t12</span> <span class="o">/</span> <span class="mf">653837184000.0</span>
+        <span class="n">t14</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t6</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">8191.0</span> <span class="o">*</span> <span class="n">t14</span> <span class="o">/</span> <span class="mf">37362124800.0</span>
+        <span class="n">t16</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">16931177.0</span> <span class="o">*</span> <span class="n">t16</span> <span class="o">/</span> <span class="mf">762187345920000.0</span>
+        <span class="n">t18</span> <span class="o">=</span> <span class="n">t10</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">5749691557.0</span> <span class="o">*</span> <span class="n">t18</span> <span class="o">/</span> <span class="mf">2554547108585472000.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">t</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+    
+<div class="viewcode-block" id="tantot">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.tantot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tantot</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+
+    <span class="k">assert</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Input t should be non-negative"</span>
+    
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">t2</span> <span class="o">/</span> <span class="mf">3.0</span>
+        <span class="n">t4</span> <span class="o">=</span> <span class="n">t2</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">t4</span> <span class="o">/</span> <span class="mf">15.0</span>
+        <span class="n">t6</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">17.0</span> <span class="o">*</span> <span class="n">t6</span> <span class="o">/</span> <span class="mf">315.0</span>
+        <span class="n">t8</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">62.0</span> <span class="o">*</span> <span class="n">t8</span> <span class="o">/</span> <span class="mf">2835.0</span>
+        <span class="n">t10</span> <span class="o">=</span> <span class="n">t6</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">1382.0</span> <span class="o">*</span> <span class="n">t10</span> <span class="o">/</span> <span class="mf">155925.0</span>
+        <span class="n">t12</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">21844.0</span> <span class="o">*</span> <span class="n">t12</span> <span class="o">/</span> <span class="mf">6081075.0</span>
+        <span class="n">t14</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t6</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">929569.0</span> <span class="o">*</span> <span class="n">t14</span> <span class="o">/</span> <span class="mf">638512875.0</span>
+        <span class="n">t16</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">6404582.0</span> <span class="o">*</span> <span class="n">t16</span> <span class="o">/</span> <span class="mf">10854718875.0</span>
+        <span class="n">t18</span> <span class="o">=</span> <span class="n">t10</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="mf">443861162.0</span> <span class="o">*</span> <span class="n">t18</span> <span class="o">/</span> <span class="mf">1856156927625.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="sintot">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.sintot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sintot</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+
+    <span class="k">assert</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Input t should be non-negative"</span>
+    
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">t2</span> <span class="o">/</span> <span class="mf">6.0</span>
+        <span class="n">t4</span> <span class="o">=</span> <span class="n">t2</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t4</span> <span class="o">/</span> <span class="mf">120.0</span>
+        <span class="n">t6</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t6</span> <span class="o">/</span> <span class="mf">5040.0</span>
+        <span class="n">t8</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t8</span> <span class="o">/</span> <span class="mf">362880.0</span>
+        <span class="n">t10</span> <span class="o">=</span> <span class="n">t6</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t10</span> <span class="o">/</span> <span class="mf">39916800.0</span>
+        <span class="n">t12</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t12</span> <span class="o">/</span> <span class="mf">6227020800.0</span>
+        <span class="n">t14</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t6</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t14</span> <span class="o">/</span> <span class="mf">1307674368000.0</span>
+        <span class="n">t16</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t16</span> <span class="o">/</span> <span class="mf">355687428096000.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="costot2">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.costot2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">costot2</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+
+    <span class="k">assert</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Input t should be non-negative"</span>
+    
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">-</span> <span class="n">t2</span> <span class="o">/</span> <span class="mf">24.0</span>
+        <span class="n">t4</span> <span class="o">=</span> <span class="n">t2</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t4</span> <span class="o">/</span> <span class="mf">720.0</span>
+        <span class="n">t6</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t6</span> <span class="o">/</span> <span class="mf">40320.0</span>
+        <span class="n">t8</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t8</span> <span class="o">/</span> <span class="mf">3628800.0</span>
+        <span class="n">t10</span> <span class="o">=</span> <span class="n">t6</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t10</span> <span class="o">/</span> <span class="mf">479001600.0</span>
+        <span class="n">t12</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t12</span> <span class="o">/</span> <span class="mf">87178291200.0</span>
+        <span class="n">t14</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t6</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t14</span> <span class="o">/</span> <span class="mf">20922789888000.0</span>
+        <span class="n">t16</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t16</span> <span class="o">/</span> <span class="mf">6402373705728000.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="sintot3">
+<a class="viewcode-back" href="../../../_api/pyfem.util.utilFunctions.html#pyfem.util.utilFunctions.sintot3">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sintot3</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+
+    <span class="k">assert</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Input t should be non-negative"</span>
+    
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="o">-</span> <span class="n">t2</span> <span class="o">/</span> <span class="mf">120.0</span>
+        <span class="n">t4</span> <span class="o">=</span> <span class="n">t2</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t4</span> <span class="o">/</span> <span class="mf">5040.0</span>
+        <span class="n">t6</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t2</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t6</span> <span class="o">/</span> <span class="mf">362880.0</span>
+        <span class="n">t8</span> <span class="o">=</span> <span class="n">t4</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t8</span> <span class="o">/</span> <span class="mf">39916800.0</span>
+        <span class="n">t10</span> <span class="o">=</span> <span class="n">t6</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t10</span> <span class="o">/</span> <span class="mf">6227020800.0</span>
+        <span class="n">t12</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t4</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t12</span> <span class="o">/</span> <span class="mf">1307674368000.0</span>
+        <span class="n">t14</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t6</span>
+        <span class="n">result</span> <span class="o">-=</span> <span class="n">t14</span> <span class="o">/</span> <span class="mf">355687428096000.0</span>
+        <span class="n">t16</span> <span class="o">=</span> <span class="n">t8</span> <span class="o">*</span> <span class="n">t8</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">t16</span> <span class="o">/</span> <span class="mf">121645100408832000.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="n">t</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

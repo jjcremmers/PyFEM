@@ -1,0 +1,1232 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.util.shapeFunctions &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.util.shapeFunctions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.util.shapeFunctions</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span><span class="p">,</span> <span class="n">det</span><span class="p">,</span> <span class="n">inv</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># For newer versions of scipy</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">p_roots</span> <span class="k">as</span> <span class="n">gauss_scheme</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="c1"># For older versions of scipy</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special.orthogonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">p_roots</span> <span class="k">as</span> <span class="n">gauss_scheme</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span>
+
+
+<div class="viewcode-block" id="shapeData">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.shapeData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Container for shape function data at a single integration point.</span>
+<span class="sd">    </span>
+<span class="sd">    Attributes:</span>
+<span class="sd">        h: Shape function values at the integration point</span>
+<span class="sd">        dhdxi: Derivatives of shape functions w.r.t. parent coordinates</span>
+<span class="sd">        dhdx: Derivatives of shape functions w.r.t. physical coordinates</span>
+<span class="sd">        xi: Coordinates in parent element</span>
+<span class="sd">        x: Coordinates in physical element</span>
+<span class="sd">        weight: Integration weight</span>
+<span class="sd">    """</span>
+    <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="elemShapeData">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.elemShapeData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">elemShapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Container for shape function data for an entire element.</span>
+<span class="sd">    </span>
+<span class="sd">    Stores shape data for all integration points and provides iteration</span>
+<span class="sd">    capability over the integration points.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize empty list of shape data."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sData</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">shapeData</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Iterate over integration points in the element."""</span>
+        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sData</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the number of integration points in the element."""</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sData</span><span class="p">)</span></div>
+
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeLine2">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeLine2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeLine2</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 1D linear line element with 2 nodes (Line2).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of the integration point in parent element</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not a float (1D only)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'1D only: xi is of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">)</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeLine3">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeLine3">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeLine3</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 1D quadratic line element with 3 nodes (Line3).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of the integration point in parent element</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not a float (1D only)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'1D only: xi is of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">xi</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">xi</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">xi</span><span class="p">)</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">xi</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">xi</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeTria3">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeTria3">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeTria3</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 2D triangular element with 3 nodes (Tria3).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 2</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 2D (length != 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'2D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#-------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeQuad4">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeQuad4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeQuad4</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 2D quadrilateral element with 4 nodes (Quad4).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 2</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 2D (length != 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'2D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#-------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeTria6">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeTria6">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeTria6</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 2D triangular element with 6 nodes (Tria6).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 2</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 2D (length != 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'2D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#-------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeQuad8">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeQuad8">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeQuad8</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 2D quadrilateral element with 8 nodes (Quad8).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 2</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 2D (length != 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'2D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#-------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeQuad9">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeQuad9">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeQuad9</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 2D quadrilateral element with 9 nodes (Quad9).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    using tensor product of Line3 functions.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 2</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 2D (length != 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'2D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="n">nodeMap</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+
+    <span class="n">s0</span> <span class="o">=</span> <span class="n">getShapeLine3</span><span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">s1</span> <span class="o">=</span> <span class="n">getShapeLine3</span><span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="n">iNod</span> <span class="o">=</span> <span class="n">nodeMap</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+
+            <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">iNod</span><span class="p">]</span> <span class="o">=</span> <span class="n">s0</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">s1</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">iNod</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">s0</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">s1</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">iNod</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">s0</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">s1</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeTetra4">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeTetra4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeTetra4</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 3D tetrahedral element with 4 nodes (Tetra4).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 3</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 3D (length != 3)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'3D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapePyramid5">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapePyramid5">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapePyramid5</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 3D pyramid element with 5 nodes (Pyramid5).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 3</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 3D (length != 3)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'3D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="c1"># Set length of lists</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapePrism6">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapePrism6">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapePrism6</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 3D prismatic element with 6 nodes (Prism6).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions using tensor product of Line2 and Tria3 functions.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 3</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 3D (length != 3)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'3D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="n">sDataLine2</span> <span class="o">=</span> <span class="n">getShapeLine2</span><span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sDataTria3</span> <span class="o">=</span> <span class="n">getShapeTria3</span><span class="p">(</span><span class="n">xi</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine2</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria3</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine2</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria3</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine2</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria3</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine2</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria3</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapePrism18">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapePrism18">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapePrism18</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 3D prismatic element with 18 nodes (Prism18).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions using tensor product of Line3 and Tria6 functions.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 3</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 3D (length != 3)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'3D only'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">18</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="n">sDataLine3</span> <span class="o">=</span> <span class="n">getShapeLine3</span><span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sDataTria6</span> <span class="o">=</span> <span class="n">getShapeTria6</span><span class="p">(</span><span class="n">xi</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine3</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria6</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine3</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria6</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine3</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria6</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">j</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">sDataLine3</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">sDataTria6</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeHexa8">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeHexa8">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeHexa8</span><span class="p">(</span><span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">shapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shape functions for 3D hexahedral element with 8 nodes (Hexa8).</span>
+<span class="sd">    </span>
+<span class="sd">    Computes shape functions and derivatives at a single integration point</span>
+<span class="sd">    in the parent coordinate system.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        xi: Location of integration point as ndarray of length 3</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        shapeData: Object containing h, dhdxi, and xi</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If input is not 3D (length != 3)</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'The isoparametric coordinate should be 3D.'</span><span class="p">)</span>
+
+    <span class="n">sData</span> <span class="o">=</span> <span class="n">shapeData</span><span class="p">()</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span>
+
+    <span class="c1"># Calculate shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="c1"># Calculate derivatives of shape functions</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.125</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">xi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="n">sData</span></div>
+
+
+<span class="c1">#----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getElemType">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getElemType">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getElemType</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Determine element type from nodal coordinates.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns the element type name based on the shape and number of nodes</span>
+<span class="sd">    in the element.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        elemCoords: Array of nodal coordinates with shape (nNodes, nDimensions)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        str: Element type name</span>
+<span class="sd">            - 1D: 'Line2', 'Line3'</span>
+<span class="sd">            - 2D: 'Tria3', 'Tria6', 'Quad4', 'Quad8', 'Quad9'</span>
+<span class="sd">            - 3D: 'Tetra4', 'Pyramid5', 'Prism6', 'Prism18', 'Hexa8'</span>
+<span class="sd">            </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If element type not supported or rank is not 1, 2, or 3</span>
+<span class="sd">    """</span>
+
+    <span class="n">nNel</span> <span class="o">=</span> <span class="n">elemCoords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">rank</span> <span class="o">=</span> <span class="n">elemCoords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">rank</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Line2"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Line3"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'No 1D element with '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">nNel</span><span class="p">)</span> <span class="o">+</span> <span class="s1">' nodes available'</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">rank</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Tria3"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Quad4"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Tria6"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">8</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Quad8"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">9</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Quad9"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'No 2D element with '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">nNel</span><span class="p">)</span> <span class="o">+</span> <span class="s1">' nodes available'</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">rank</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Tetra4"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Pyramid5"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Prism6"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">8</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Hexa8"</span>
+        <span class="k">elif</span> <span class="n">nNel</span> <span class="o">==</span> <span class="mi">18</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Prism18"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'No 3D element with '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">nNel</span><span class="p">)</span> <span class="o">+</span> <span class="s1">' nodes available'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Rank must be 1, 2, or 3'</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="tria_scheme">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.tria_scheme">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tria_scheme</span><span class="p">(</span><span class="n">order</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Integration scheme for 2D triangular elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns integration point coordinates and weights for triangular elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        order: Integration order (1, 3, or 7 integration points)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of:</span>
+<span class="sd">            - List of integration point coordinates in parent element</span>
+<span class="sd">            - List of corresponding integration weights</span>
+<span class="sd">            </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If order is not 1, 3, or 7</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">]]</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">r1</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">6.0</span>
+        <span class="n">r2</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[[</span><span class="n">r1</span><span class="p">,</span> <span class="n">r1</span><span class="p">],</span> <span class="p">[</span><span class="n">r2</span><span class="p">,</span> <span class="n">r1</span><span class="p">],</span> <span class="p">[</span><span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">]]</span>
+
+        <span class="n">w1</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">6.0</span>
+
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="n">w1</span><span class="p">,</span> <span class="n">w1</span><span class="p">,</span> <span class="n">w1</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">7</span><span class="p">:</span>
+        <span class="n">r1</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="mf">0.1012865073235</span>
+        <span class="n">r2</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="mf">0.7974269853531</span>
+        <span class="n">r4</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="mf">0.4701420641051</span>
+        <span class="n">r6</span> <span class="o">=</span> <span class="mf">0.0597158717898</span>
+        <span class="n">r7</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[[</span><span class="n">r1</span><span class="p">,</span> <span class="n">r1</span><span class="p">],</span> <span class="p">[</span><span class="n">r2</span><span class="p">,</span> <span class="n">r1</span><span class="p">],</span> <span class="p">[</span><span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">],</span> <span class="p">[</span><span class="n">r4</span><span class="p">,</span> <span class="n">r6</span><span class="p">],</span> <span class="p">[</span><span class="n">r4</span><span class="p">,</span> <span class="n">r4</span><span class="p">],</span> <span class="p">[</span><span class="n">r6</span><span class="p">,</span> <span class="n">r4</span><span class="p">],</span> <span class="p">[</span><span class="n">r7</span><span class="p">,</span> <span class="n">r7</span><span class="p">]]</span>
+
+        <span class="n">w1</span> <span class="o">=</span> <span class="mf">0.1259391805448</span>
+        <span class="n">w4</span> <span class="o">=</span> <span class="mf">0.1323941527885</span>
+        <span class="n">w7</span> <span class="o">=</span> <span class="mf">0.225</span>
+
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="n">w1</span><span class="p">,</span> <span class="n">w1</span><span class="p">,</span> <span class="n">w1</span><span class="p">,</span> <span class="n">w4</span><span class="p">,</span> <span class="n">w4</span><span class="p">,</span> <span class="n">w4</span><span class="p">,</span> <span class="n">w7</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Order must be 1, 3, or 7'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="tetra_scheme">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.tetra_scheme">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tetra_scheme</span><span class="p">(</span><span class="n">order</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Integration scheme for 3D tetrahedral elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns integration point coordinates and weights for tetrahedral elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        order: Integration order (1 for single integration point)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of:</span>
+<span class="sd">            - List of integration point coordinates in parent element</span>
+<span class="sd">            - List of corresponding integration weights</span>
+<span class="sd">            </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If order is not 1</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">third</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[[</span><span class="n">third</span><span class="p">,</span> <span class="n">third</span><span class="p">,</span> <span class="n">third</span><span class="p">]]</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">third</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Only order 1 integration implemented'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="pyramid_scheme">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.pyramid_scheme">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pyramid_scheme</span><span class="p">(</span><span class="n">order</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Integration scheme for 3D pyramid elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns integration point coordinates and weights for pyramid elements.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        order: Integration order (1 for single integration point)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of:</span>
+<span class="sd">            - List of integration point coordinates in parent element</span>
+<span class="sd">            - List of corresponding integration weights</span>
+<span class="sd">            </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If order is not 1</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">]]</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">[</span><span class="mf">128.0</span> <span class="o">/</span> <span class="mf">27.0</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Only order 1 integration implemented'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span></div>
+
+
+<span class="c1">#-----------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getIntegrationPoints">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getIntegrationPoints">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getIntegrationPoints</span><span class="p">(</span><span class="n">elemType</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Get integration points and weights for any element type.</span>
+<span class="sd">    </span>
+<span class="sd">    Returns integration scheme (coordinates and weights) for any supported element</span>
+<span class="sd">    type. Allows modification of standard integration order.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        elemType: Element type name</span>
+<span class="sd">            - 1D: 'Line2', 'Line3'</span>
+<span class="sd">            - 2D: 'Tria3', 'Tria6', 'Quad4', 'Quad8', 'Quad9'</span>
+<span class="sd">            - 3D: 'Tetra4', 'Pyramid5', 'Prism6', 'Prism18', 'Hexa8'</span>
+<span class="sd">        order: Integration order adjustment</span>
+<span class="sd">            - 0: Standard integration for element type</span>
+<span class="sd">            - +1: Higher order integration</span>
+<span class="sd">            - -1: Lower order integration</span>
+<span class="sd">        scheme: Integration scheme name (e.g., 'Gauss')</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of:</span>
+<span class="sd">            - List of integration point coordinates</span>
+<span class="sd">            - List of integration weights</span>
+<span class="sd">            </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If element type is unknown</span>
+<span class="sd">    """</span>
+
+    <span class="n">xi</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Line"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Line2"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">2</span>
+        <span class="k">elif</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Line3"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="n">gauss_scheme</span><span class="p">(</span><span class="n">stdOrder</span> <span class="o">+</span> <span class="n">order</span><span class="p">)</span>
+        <span class="n">xi</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">real</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">xi</span><span class="p">]</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Tria"</span><span class="p">:</span>
+        <span class="n">orderArray</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Tria3"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">elif</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Tria6"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="n">tria_scheme</span><span class="p">(</span><span class="n">orderArray</span><span class="p">[</span><span class="n">stdOrder</span> <span class="o">+</span> <span class="n">order</span><span class="p">])</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Tetra"</span><span class="p">:</span>
+        <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="n">tetra_scheme</span><span class="p">(</span><span class="n">stdOrder</span> <span class="o">+</span> <span class="n">order</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Pyramid5"</span><span class="p">:</span>
+        <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="n">pyramid_scheme</span><span class="p">(</span><span class="n">stdOrder</span> <span class="o">+</span> <span class="n">order</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Quad"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Quad4"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">2</span>
+        <span class="k">elif</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Quad8"</span> <span class="ow">or</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Quad9"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">stdOrder</span> <span class="o">+=</span> <span class="n">order</span>
+
+        <span class="n">ip</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">gauss_scheme</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+                <span class="n">xi</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">)])</span>
+                <span class="n">weight</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Hexa"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Hexa8"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">2</span>
+
+        <span class="n">stdOrder</span> <span class="o">+=</span> <span class="n">order</span>
+
+        <span class="n">ip</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">gauss_scheme</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+                    <span class="n">xi</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">)])</span>
+                    <span class="n">weight</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+
+    <span class="k">elif</span> <span class="n">elemType</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Prism"</span><span class="p">:</span>
+        <span class="n">orderArray</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Prism6"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">2</span>
+        <span class="k">elif</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s2">"Prism18"</span><span class="p">:</span>
+            <span class="n">stdOrder</span> <span class="o">=</span> <span class="mi">3</span>
+
+        <span class="n">stdOrder</span> <span class="o">+=</span> <span class="n">order</span>
+
+        <span class="n">ip0</span><span class="p">,</span> <span class="n">w0</span> <span class="o">=</span> <span class="n">tria_scheme</span><span class="p">(</span><span class="n">orderArray</span><span class="p">[</span><span class="n">stdOrder</span><span class="p">])</span>
+        <span class="n">ip1</span><span class="p">,</span> <span class="n">w1</span> <span class="o">=</span> <span class="n">gauss_scheme</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">orderArray</span><span class="p">[</span><span class="n">stdOrder</span><span class="p">]):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">stdOrder</span><span class="p">):</span>
+                <span class="n">xi</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">ip0</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ip0</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ip1</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="p">)])</span>
+                <span class="n">weight</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w0</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">w1</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Element type not known.'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="calcWeightandDerivatives">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.calcWeightandDerivatives">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calcWeightandDerivatives</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sData</span><span class="p">:</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate physical derivatives and integration weight.</span>
+<span class="sd">    </span>
+<span class="sd">    Computes the derivatives of shape functions with respect to physical coordinates</span>
+<span class="sd">    and the weighted integration weight using the Jacobian transformation.</span>
+<span class="sd">    Results are stored in sData.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        elemCoords: Array of nodal coordinates (nNodes, nDimensions)</span>
+<span class="sd">        sData: Shape data object containing dhdxi and xi</span>
+<span class="sd">        weight: Integration weight in parent element</span>
+<span class="sd">        </span>
+<span class="sd">    Modifies:</span>
+<span class="sd">        sData.dhdx: Derivatives w.r.t. physical coordinates</span>
+<span class="sd">        sData.weight: Integration weight in physical element</span>
+<span class="sd">    """</span>
+
+    <span class="n">jac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">elemCoords</span><span class="o">.</span><span class="n">transpose</span><span class="p">(),</span> <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">sData</span><span class="o">.</span><span class="n">dhdx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">,</span> <span class="n">inv</span><span class="p">(</span><span class="n">jac</span><span class="p">))</span>
+        <span class="n">sData</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">det</span><span class="p">(</span><span class="n">jac</span><span class="p">))</span> <span class="o">*</span> <span class="n">weight</span>
+
+    <span class="k">elif</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">sData</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">jac</span> <span class="o">*</span> <span class="n">jac</span><span class="p">)))</span> <span class="o">*</span> <span class="n">weight</span>
+
+    <span class="k">elif</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">jac</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">jac3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+        <span class="n">jac3</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">jac</span>
+
+        <span class="n">dA</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+        <span class="n">dA</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">jac3</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">jac3</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]))</span>
+        <span class="n">dA</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">jac3</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">jac3</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]))</span>
+        <span class="n">dA</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">jac3</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">jac3</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]))</span>
+
+        <span class="n">sData</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">dA</span><span class="p">)</span> <span class="o">*</span> <span class="n">weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getElemShapeData">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getElemShapeData">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getElemShapeData</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="n">elemType</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Default'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">elemShapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Get shape function and integration data for an element.</span>
+<span class="sd">    </span>
+<span class="sd">    Determines element type, generates integration points, and computes</span>
+<span class="sd">    shape functions and physical derivatives at each integration point.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        elemCoords: Array of nodal coordinates (nNodes, nDimensions)</span>
+<span class="sd">        order: Integration order adjustment (default 0)</span>
+<span class="sd">        method: Integration scheme name, e.g., 'Gauss' (default)</span>
+<span class="sd">        elemType: Element type name. If 'Default', determined from elemCoords</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        elemShapeData: Object containing shape data for all integration points</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If element type is unknown</span>
+<span class="sd">    """</span>
+
+    <span class="n">elemData</span> <span class="o">=</span> <span class="n">elemShapeData</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">elemType</span> <span class="o">==</span> <span class="s1">'Default'</span><span class="p">:</span>
+        <span class="n">elemType</span> <span class="o">=</span> <span class="n">getElemType</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">)</span>
+
+    <span class="p">(</span><span class="n">intCrds</span><span class="p">,</span> <span class="n">intWghts</span><span class="p">)</span> <span class="o">=</span> <span class="n">getIntegrationPoints</span><span class="p">(</span><span class="n">elemType</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">intCrds</span><span class="p">,</span> <span class="n">intWghts</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">sData</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s1">'getShape'</span> <span class="o">+</span> <span class="n">elemType</span> <span class="o">+</span> <span class="s1">'(xi)'</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Unknown type: '</span> <span class="o">+</span> <span class="n">elemType</span><span class="p">)</span>
+
+        <span class="n">calcWeightandDerivatives</span><span class="p">(</span><span class="n">elemCoords</span><span class="p">,</span> <span class="n">sData</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
+
+        <span class="n">sData</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">sData</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="n">elemCoords</span><span class="p">)</span>
+
+        <span class="n">elemData</span><span class="o">.</span><span class="n">sData</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sData</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">elemData</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="getShapeData">
+<a class="viewcode-back" href="../../../_api/pyfem.util.shapeFunctions.html#pyfem.util.shapeFunctions.getShapeData">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">getShapeData</span><span class="p">(</span><span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="n">elemType</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Default'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">elemShapeData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Get shape function and integration data for an element type.</span>
+<span class="sd">    </span>
+<span class="sd">    Generates integration points and computes shape functions and parent element</span>
+<span class="sd">    derivatives at each integration point. Does not compute physical derivatives.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        order: Integration order adjustment (default 0)</span>
+<span class="sd">        method: Integration scheme name, e.g., 'Gauss' (default)</span>
+<span class="sd">        elemType: Element type name (required)</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        elemShapeData: Object containing shape data for all integration points</span>
+<span class="sd">        </span>
+<span class="sd">    Raises:</span>
+<span class="sd">        NotImplementedError: If element type is unknown</span>
+<span class="sd">    """</span>
+
+    <span class="n">shpData</span> <span class="o">=</span> <span class="n">elemShapeData</span><span class="p">()</span>
+
+    <span class="p">(</span><span class="n">intCrds</span><span class="p">,</span> <span class="n">intWghts</span><span class="p">)</span> <span class="o">=</span> <span class="n">getIntegrationPoints</span><span class="p">(</span><span class="n">elemType</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">intCrds</span><span class="p">,</span> <span class="n">intWghts</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">sData</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s1">'getShape'</span> <span class="o">+</span> <span class="n">elemType</span> <span class="o">+</span> <span class="s1">'(xi)'</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'Unknown type: '</span> <span class="o">+</span> <span class="n">elemType</span><span class="p">)</span>
+
+        <span class="n">sData</span><span class="o">.</span><span class="n">dhdx</span> <span class="o">=</span> <span class="n">sData</span><span class="o">.</span><span class="n">dhdxi</span>
+        <span class="n">sData</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="n">weight</span>
+
+        <span class="n">shpData</span><span class="o">.</span><span class="n">sData</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sData</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">shpData</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

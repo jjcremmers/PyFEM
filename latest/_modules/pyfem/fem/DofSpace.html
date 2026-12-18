@@ -1,0 +1,659 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.fem.DofSpace &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.fem.DofSpace</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.fem.DofSpace</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">array</span><span class="p">,</span>  <span class="n">where</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.linalg</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">spsolve</span><span class="p">,</span> <span class="n">eigsh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.itemList</span><span class="w"> </span><span class="kn">import</span> <span class="n">itemList</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.fileParser</span><span class="w"> </span><span class="kn">import</span> <span class="n">readNodeTable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span><span class="p">,</span> <span class="n">separator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.fem.Constrainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Constrainer</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="DofSpace">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DofSpace</span><span class="p">:</span>
+
+<span class="w">    </span><span class="sd">"""Representation of the global degrees-of-freedom space.</span>
+
+<span class="sd">    The class maps node identifiers and DOF types to global DOF indices and</span>
+<span class="sd">    provides utility routines for constraint handling, solves and eigenvalue</span>
+<span class="sd">    computations in the constrained subspace.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elements</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create a DofSpace from an elements container.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            elements: Element container providing ``nodes`` and ``getDofTypes()``.</span>
+<span class="sd">        """</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span> <span class="o">=</span> <span class="n">elements</span><span class="o">.</span><span class="n">getDofTypes</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span> <span class="o">=</span> <span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">elements</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">))))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span>
+            <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">elements</span><span class="o">.</span><span class="n">nodes</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">))</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span> <span class="o">=</span> <span class="n">elements</span><span class="o">.</span><span class="n">nodes</span>
+
+        <span class="c1"># Create the ID map</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span> <span class="o">=</span> <span class="n">itemList</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">ind</span><span class="p">,</span> <span class="n">ID</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">elements</span><span class="o">.</span><span class="n">nodes</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">ID</span><span class="p">,</span> <span class="n">ind</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">allConstrainedDofs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of the DOF array."""</span>
+
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">)</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the total number of global DOFs."""</span>
+
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">flatten</span><span class="p">())</span>
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.setConstrainFactor">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.setConstrainFactor">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setConstrainFactor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fac</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">loadCase</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"All_"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set constraint scaling factor for all or a specific load case."""</span>
+
+        <span class="k">if</span> <span class="n">loadCase</span> <span class="o">==</span> <span class="s2">"All_"</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">fac</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">loadCase</span><span class="p">]</span> <span class="o">=</span> <span class="n">fac</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+    
+<div class="viewcode-block" id="DofSpace.readFromFile">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.readFromFile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">readFromFile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fname</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Read constraint definitions from a file and create a Constrainer.</span>
+
+<span class="sd">        The file is parsed with :func:`pyfem.util.fileParser.readNodeTable` and</span>
+<span class="sd">        passed to :meth:`createConstrainer`.</span>
+<span class="sd">        """</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Reading constraints"</span><span class="p">)</span>
+        <span class="n">separator</span><span class="p">()</span>
+
+        <span class="n">nodeTable</span> <span class="o">=</span> <span class="n">readNodeTable</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="s2">"NodeConstraints"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">createConstrainer</span><span class="p">(</span><span class="n">nodeTable</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+              
+<div class="viewcode-block" id="DofSpace.createConstrainer">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.createConstrainer">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createConstrainer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nodeTables</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Constrainer</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create and return a :class:`Constrainer` from parsed node tables.</span>
+
+<span class="sd">        If ``nodeTables`` is None a default main constraint group is created.</span>
+<span class="sd">        Otherwise the function iterates over provided node tables and registers</span>
+<span class="sd">        constraints accordingly.</span>
+<span class="sd">        """</span>
+
+        <span class="n">cons</span> <span class="o">=</span> <span class="n">Constrainer</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">nodeTables</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+
+            <span class="n">label</span> <span class="o">=</span> <span class="s2">"main"</span>
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">cons</span> <span class="o">=</span> <span class="n">cons</span>
+            <span class="k">return</span> <span class="n">cons</span>
+
+        <span class="k">for</span> <span class="n">nodeTable</span> <span class="ow">in</span> <span class="n">nodeTables</span><span class="p">:</span>
+
+            <span class="n">label</span> <span class="o">=</span> <span class="n">nodeTable</span><span class="o">.</span><span class="n">subLabel</span>
+
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">cons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+            <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">nodeTable</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+
+                <span class="n">nodeID</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">dofType</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">val</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">nodeID</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Node ID "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">nodeID</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" does not exist"</span><span class="p">)</span>
+
+                <span class="n">ind</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nodeID</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">dofType</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'DOF type "'</span> <span class="o">+</span> <span class="n">dofType</span> <span class="o">+</span> <span class="s1">'" does not exist'</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                    <span class="n">dofID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="n">ind</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofType</span><span class="p">)]</span>
+
+                    <span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofID</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">slaveNodeID</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+                    <span class="n">slaveDofType</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+                    <span class="n">factor</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">slaveNodeID</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Node ID "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">slaveNodeID</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" does not exist"</span><span class="p">)</span>
+
+                    <span class="n">slaveInd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">slaveNodeID</span><span class="p">)</span>
+
+                    <span class="k">if</span> <span class="n">slaveDofType</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'DOF type "'</span> <span class="o">+</span> <span class="n">slaveDofType</span> <span class="o">+</span> <span class="s1">'" does not exist'</span><span class="p">)</span>
+
+                    <span class="n">slaveDof</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="n">slaveInd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">slaveDofType</span><span class="p">)]</span>
+
+                    <span class="n">dofID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="n">ind</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofType</span><span class="p">)]</span>
+
+                    <span class="n">cons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofID</span><span class="p">,</span> <span class="p">[</span><span class="n">val</span><span class="p">,</span> <span class="n">slaveDof</span><span class="p">,</span> <span class="n">factor</span><span class="p">],</span> <span class="n">label</span><span class="p">)</span>
+
+        <span class="c1"># Check for all tyings whether master of slave is not slave itself</span>
+        <span class="n">cons</span><span class="o">.</span><span class="n">checkConstraints</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nodeTables</span><span class="p">)</span>
+
+        <span class="n">cons</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">cons</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.getForType">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getForType">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getForType</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nodeIDs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">dofType</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">array</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return DOF indices for a given DOF type and node ID(s).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodeIDs : Sequence[Any] or int</span>
+<span class="sd">            Single node ID or sequence of node IDs.</span>
+<span class="sd">        dofType : str</span>
+<span class="sd">            DOF type name (e.g., 'u', 'v', 'w').</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Array of global DOF indices.</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nodeIDs</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofType</span><span class="p">)]</span></div>
+
+      
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.getForTypes">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getForTypes">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getForTypes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nodeIDs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">dofTypes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return DOF indices for multiple DOF types and multiple nodes.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodeIDs : Sequence[Any]</span>
+<span class="sd">            Sequence of node IDs.</span>
+<span class="sd">        dofTypes : Sequence[str]</span>
+<span class="sd">            Sequence of DOF type names.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        List[int]</span>
+<span class="sd">            Flat list of global DOF indices ordered by node, then by DOF type.</span>
+<span class="sd">        """</span>
+
+        <span class="n">dofs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodeIDs</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">dofType</span> <span class="ow">in</span> <span class="n">dofTypes</span><span class="p">:</span>
+                <span class="n">dofs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofType</span><span class="p">)])</span>
+
+        <span class="k">return</span> <span class="n">dofs</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.getDofName">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getDofName">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getDofName</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a human readable name for a DOF, e.g. 'u[14]'."""</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">getTypeName</span><span class="p">(</span><span class="n">dofID</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'['</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">getNodeID</span><span class="p">(</span><span class="n">dofID</span><span class="p">))</span> <span class="o">+</span> <span class="s1">']'</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+   
+<div class="viewcode-block" id="DofSpace.getNodeID">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getNodeID">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getNodeID</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the node identifier associated with a DOF index."""</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">findID</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofs</span> <span class="o">==</span> <span class="n">dofID</span><span class="p">)[</span><span class="mi">0</span><span class="p">]))</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.getType">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getType">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getType</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the local DOF type index for a global DOF id."""</span>
+
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofs</span> <span class="o">==</span> <span class="n">dofID</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.getTypeName">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getTypeName">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getTypeName</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the DOF type name for a given DOF id."""</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">getType</span><span class="p">(</span><span class="n">dofID</span><span class="p">)]</span></div>
+
+
+<span class="c1">#</span>
+<span class="c1">#</span>
+<span class="c1">#</span>
+
+<div class="viewcode-block" id="DofSpace.hasType">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.hasType">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hasType</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofType</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Check if the given DOF type name exists in the DofSpace.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            dofType (str): The DOF type name to check.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: True if the DOF type exists, False otherwise.</span>
+<span class="sd">        """</span>
+        
+        <span class="k">return</span> <span class="n">dofType</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span>  </div>
+
+
+<div class="viewcode-block" id="DofSpace.getTypeIDs">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.getTypeIDs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getTypeIDs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofNames</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the type indices for a list of DOF type names, only if they exist in dofTypes.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            dofNames (Sequence[str]): List of DOF type names to look up.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            List[int]: List of type indices for the names that exist in dofTypes.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dofNames</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">]</span>  </div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.get">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.get">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nodeIDs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">array</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return all DOF indices for the provided node ID(s).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodeIDs : Sequence[Any], int, or np.integer</span>
+<span class="sd">            Single node ID or sequence of node IDs. Accepts both Python integers</span>
+<span class="sd">            and NumPy integer types.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Flattened array of all DOF indices for the specified nodes, in order.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nodeIDs</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)):</span>
+            <span class="n">nodeIDs</span> <span class="o">=</span> <span class="p">[</span><span class="n">nodeIDs</span><span class="p">]</span>
+            
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">IDmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nodeIDs</span><span class="p">)]</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.copyConstrainer">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.copyConstrainer">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copyConstrainer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofTypes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Constrainer</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a copy of the current constrainer with additional DOF types.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        dofTypes : Optional[Sequence[str] or str]</span>
+<span class="sd">            DOF type(s) to constrain to zero. If None, returns a simple copy.</span>
+<span class="sd">            Can be a single string or sequence of strings.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Constrainer</span>
+<span class="sd">            Deep copy of the constrainer with additional zero constraints applied.</span>
+<span class="sd">        """</span>
+
+        <span class="n">newCons</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">dofTypes</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">str</span><span class="p">:</span>
+            <span class="n">dofTypes</span> <span class="o">=</span> <span class="p">[</span><span class="n">dofTypes</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">dofTypes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">newCons</span>
+
+        <span class="k">for</span> <span class="n">dofType</span> <span class="ow">in</span> <span class="n">dofTypes</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">iDof</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">[:,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofType</span><span class="p">)]:</span>
+                <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">newCons</span><span class="o">.</span><span class="n">constrainedFac</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                    <span class="n">newCons</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">iDof</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+
+        <span class="n">newCons</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">newCons</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#  </span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.solve">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.solve">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">constrainer</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Constrainer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">array</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Solve the linear system Ax=b respecting constraints and return x.</span>
+
+<span class="sd">        For a matrix problem the constrained system is assembled and solved</span>
+<span class="sd">        in the reduced space. For a diagonal 'A' (len(A.shape)==1) the solve</span>
+<span class="sd">        is performed element-wise.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        A : numpy.ndarray</span>
+<span class="sd">            System matrix (2D) or diagonal elements (1D).</span>
+<span class="sd">        b : numpy.ndarray</span>
+<span class="sd">            Right-hand side vector.</span>
+<span class="sd">        constrainer : Optional[Constrainer]</span>
+<span class="sd">            Constrainer to use. If None, uses self.cons.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Solution vector x with constraints applied.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">constrainer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">constrainer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+
+            <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+
+            <span class="n">constrainer</span><span class="o">.</span><span class="n">addConstrainedValues</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+
+            <span class="n">A_constrained</span> <span class="o">=</span> <span class="n">constrainer</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">*</span> <span class="n">constrainer</span><span class="o">.</span><span class="n">C</span><span class="p">)</span>
+
+            <span class="n">b_constrained</span> <span class="o">=</span> <span class="n">constrainer</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">A</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span>
+
+            <span class="n">x_constrained</span> <span class="o">=</span> <span class="n">spsolve</span><span class="p">(</span><span class="n">A_constrained</span><span class="p">,</span> <span class="n">b_constrained</span><span class="p">)</span>
+
+            <span class="n">x</span> <span class="o">=</span> <span class="n">constrainer</span><span class="o">.</span><span class="n">C</span> <span class="o">*</span> <span class="n">x_constrained</span>
+
+            <span class="n">constrainer</span><span class="o">.</span><span class="n">addConstrainedValues</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">A</span>
+
+            <span class="n">constrainer</span><span class="o">.</span><span class="n">setConstrainedValues</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">x</span></div>
+
+    
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.eigensolve">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.eigensolve">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eigensolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">B</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">array</span><span class="p">,</span> <span class="n">array</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Compute the lowest ``count`` eigenpairs for the generalized problem A x = lambda B x.</span>
+
+<span class="sd">        The computation is performed in the constrained subspace and the eigenvectors</span>
+<span class="sd">        are expanded back to the full DOF space before returning.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        A : numpy.ndarray</span>
+<span class="sd">            Stiffness matrix.</span>
+<span class="sd">        B : numpy.ndarray</span>
+<span class="sd">            Mass matrix.</span>
+<span class="sd">        count : int, optional</span>
+<span class="sd">            Number of eigenpairs to compute (default: 5).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        eigvals : numpy.ndarray</span>
+<span class="sd">            Array of eigenvalues in ascending order.</span>
+<span class="sd">        eigvecs : numpy.ndarray</span>
+<span class="sd">            Matrix where each column is an eigenvector in the full DOF space.</span>
+<span class="sd">        """</span>
+
+        <span class="n">A_constrained</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span> <span class="n">A</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">C</span> <span class="p">)</span>
+        <span class="n">B_constrained</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span> <span class="n">B</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">C</span> <span class="p">)</span>
+
+        <span class="n">eigvals</span><span class="p">,</span> <span class="n">eigvecs</span> <span class="o">=</span> <span class="n">eigsh</span><span class="p">(</span><span class="n">A_constrained</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">B_constrained</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">"LM"</span><span class="p">)</span>
+
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="n">count</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">psi</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">eigvecs</span><span class="o">.</span><span class="n">T</span><span class="p">):</span>
+            <span class="n">x</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span><span class="o">.</span><span class="n">C</span> <span class="o">*</span> <span class="n">psi</span>
+
+        <span class="k">return</span> <span class="n">eigvals</span><span class="p">,</span> <span class="n">x</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.norm">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.norm">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">norm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">constrainer</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Constrainer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the norm of ``r`` excluding constrained DOFs.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        r : numpy.ndarray</span>
+<span class="sd">            Vector to compute the norm of.</span>
+<span class="sd">        constrainer : Optional[Constrainer]</span>
+<span class="sd">            Constrainer to use. If None, uses self.cons.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            L2 norm of the unconstrained portion of r.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">constrainer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">constrainer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span>
+
+        <span class="k">return</span> <span class="n">scipy</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">constrainer</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="DofSpace.maskPrescribed">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.DofSpace.html#pyfem.fem.DofSpace.DofSpace.maskPrescribed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">maskPrescribed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">constrainer</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Constrainer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">array</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Replace prescribed DOFs in ``a`` with ``val`` and return the array.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        a : numpy.ndarray</span>
+<span class="sd">            Array to modify.</span>
+<span class="sd">        val : float, optional</span>
+<span class="sd">            Value to set for prescribed DOFs (default: 0.0).</span>
+<span class="sd">        constrainer : Optional[Constrainer]</span>
+<span class="sd">            Constrainer to use. If None, uses self.cons.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Modified array with prescribed DOFs set to val.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">constrainer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">constrainer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cons</span>
+
+        <span class="n">a</span><span class="p">[</span><span class="n">constrainer</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="s2">"None"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">val</span>
+
+        <span class="k">return</span> <span class="n">a</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,435 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.fem.DofSpace module &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pyfem.fem.ElementSet module" href="pyfem.fem.ElementSet.html" />
+    <link rel="prev" title="pyfem.fem.Constrainer module" href="pyfem.fem.Constrainer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="modules.html">pyfem</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="pyfem.html">pyfem package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.run"><code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.NodeSet"><code class="docutils literal notranslate"><span class="pre">NodeSet</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.ElementSet"><code class="docutils literal notranslate"><span class="pre">ElementSet</span></code></a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="pyfem.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l5"><a class="reference internal" href="pyfem.core.html">pyfem.core package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.elements.html">pyfem.elements package</a></li>
+<li class="toctree-l5 current"><a class="reference internal" href="pyfem.fem.html">pyfem.fem package</a><ul class="current">
+<li class="toctree-l6 current"><a class="reference internal" href="pyfem.fem.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.Assembly.html">pyfem.fem.Assembly module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.Constrainer.html">pyfem.fem.Constrainer module</a></li>
+<li class="toctree-l7 current"><a class="current reference internal" href="#">pyfem.fem.DofSpace module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace"><code class="docutils literal notranslate"><span class="pre">DofSpace</span></code></a><ul>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.setConstrainFactor"><code class="docutils literal notranslate"><span class="pre">DofSpace.setConstrainFactor()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.readFromFile"><code class="docutils literal notranslate"><span class="pre">DofSpace.readFromFile()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.createConstrainer"><code class="docutils literal notranslate"><span class="pre">DofSpace.createConstrainer()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getForType"><code class="docutils literal notranslate"><span class="pre">DofSpace.getForType()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getForTypes"><code class="docutils literal notranslate"><span class="pre">DofSpace.getForTypes()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getDofName"><code class="docutils literal notranslate"><span class="pre">DofSpace.getDofName()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getNodeID"><code class="docutils literal notranslate"><span class="pre">DofSpace.getNodeID()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getType"><code class="docutils literal notranslate"><span class="pre">DofSpace.getType()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getTypeName"><code class="docutils literal notranslate"><span class="pre">DofSpace.getTypeName()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.hasType"><code class="docutils literal notranslate"><span class="pre">DofSpace.hasType()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.getTypeIDs"><code class="docutils literal notranslate"><span class="pre">DofSpace.getTypeIDs()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.get"><code class="docutils literal notranslate"><span class="pre">DofSpace.get()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.copyConstrainer"><code class="docutils literal notranslate"><span class="pre">DofSpace.copyConstrainer()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.solve"><code class="docutils literal notranslate"><span class="pre">DofSpace.solve()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.eigensolve"><code class="docutils literal notranslate"><span class="pre">DofSpace.eigensolve()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.norm"><code class="docutils literal notranslate"><span class="pre">DofSpace.norm()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.maskPrescribed"><code class="docutils literal notranslate"><span class="pre">DofSpace.maskPrescribed()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.ElementSet.html">pyfem.fem.ElementSet module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.NodeSet.html">pyfem.fem.NodeSet module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.gui.html">pyfem.gui package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.io.html">pyfem.io package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.materials.html">pyfem.materials package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.models.html">pyfem.models package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.solvers.html">pyfem.solvers package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.util.html">pyfem.util package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="modules.html">pyfem</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.html">pyfem package</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.fem.html">pyfem.fem package</a></li>
+      <li class="breadcrumb-item active">pyfem.fem.DofSpace module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_api/pyfem.fem.DofSpace.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pyfem.fem.DofSpace">
+<span id="pyfem-fem-dofspace-module"></span><h1>pyfem.fem.DofSpace module<a class="headerlink" href="#module-pyfem.fem.DofSpace" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DofSpace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elements</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representation of the global degrees-of-freedom space.</p>
+<p>The class maps node identifiers and DOF types to global DOF indices and
+provides utility routines for constraint handling, solves and eigenvalue
+computations in the constrained subspace.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.setConstrainFactor">
+<span class="sig-name descname"><span class="pre">setConstrainFactor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fac</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loadCase</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'All_'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.setConstrainFactor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.setConstrainFactor" title="Link to this definition"></a></dt>
+<dd><p>Set constraint scaling factor for all or a specific load case.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.readFromFile">
+<span class="sig-name descname"><span class="pre">readFromFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.readFromFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.readFromFile" title="Link to this definition"></a></dt>
+<dd><p>Read constraint definitions from a file and create a Constrainer.</p>
+<p>The file is parsed with <a class="reference internal" href="pyfem.util.fileParser.html#pyfem.util.fileParser.readNodeTable" title="pyfem.util.fileParser.readNodeTable"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyfem.util.fileParser.readNodeTable()</span></code></a> and
+passed to <a class="reference internal" href="#pyfem.fem.DofSpace.DofSpace.createConstrainer" title="pyfem.fem.DofSpace.DofSpace.createConstrainer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">createConstrainer()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.createConstrainer">
+<span class="sig-name descname"><span class="pre">createConstrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodeTables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><span class="pre">Constrainer</span></a></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.createConstrainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.createConstrainer" title="Link to this definition"></a></dt>
+<dd><p>Create and return a <code class="xref py py-class docutils literal notranslate"><span class="pre">Constrainer</span></code> from parsed node tables.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">nodeTables</span></code> is None a default main constraint group is created.
+Otherwise the function iterates over provided node tables and registers
+constraints accordingly.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getForType">
+<span class="sig-name descname"><span class="pre">getForType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodeIDs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dofType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">array</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getForType"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getForType" title="Link to this definition"></a></dt>
+<dd><p>Return DOF indices for a given DOF type and node ID(s).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodeIDs</strong> (<em>Sequence</em><em>[</em><em>Any</em><em>] or </em><em>int</em>) – Single node ID or sequence of node IDs.</p></li>
+<li><p><strong>dofType</strong> (<em>str</em>) – DOF type name (e.g., ‘u’, ‘v’, ‘w’).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Array of global DOF indices.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getForTypes">
+<span class="sig-name descname"><span class="pre">getForTypes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodeIDs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dofTypes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getForTypes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getForTypes" title="Link to this definition"></a></dt>
+<dd><p>Return DOF indices for multiple DOF types and multiple nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodeIDs</strong> (<em>Sequence</em><em>[</em><em>Any</em><em>]</em>) – Sequence of node IDs.</p></li>
+<li><p><strong>dofTypes</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>) – Sequence of DOF type names.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flat list of global DOF indices ordered by node, then by DOF type.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getDofName">
+<span class="sig-name descname"><span class="pre">getDofName</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getDofName"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getDofName" title="Link to this definition"></a></dt>
+<dd><p>Return a human readable name for a DOF, e.g. ‘u[14]’.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getNodeID">
+<span class="sig-name descname"><span class="pre">getNodeID</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getNodeID"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getNodeID" title="Link to this definition"></a></dt>
+<dd><p>Return the node identifier associated with a DOF index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getType">
+<span class="sig-name descname"><span class="pre">getType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getType"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getType" title="Link to this definition"></a></dt>
+<dd><p>Return the local DOF type index for a global DOF id.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getTypeName">
+<span class="sig-name descname"><span class="pre">getTypeName</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getTypeName"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getTypeName" title="Link to this definition"></a></dt>
+<dd><p>Return the DOF type name for a given DOF id.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.hasType">
+<span class="sig-name descname"><span class="pre">hasType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.hasType"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.hasType" title="Link to this definition"></a></dt>
+<dd><p>Check if the given DOF type name exists in the DofSpace.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dofType</strong> (<em>str</em>) – The DOF type name to check.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the DOF type exists, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.getTypeIDs">
+<span class="sig-name descname"><span class="pre">getTypeIDs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofNames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.getTypeIDs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.getTypeIDs" title="Link to this definition"></a></dt>
+<dd><p>Return the type indices for a list of DOF type names, only if they exist in dofTypes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dofNames</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>) – List of DOF type names to look up.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>List of type indices for the names that exist in dofTypes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodeIDs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">array</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.get" title="Link to this definition"></a></dt>
+<dd><p>Return all DOF indices for the provided node ID(s).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nodeIDs</strong> (<em>Sequence</em><em>[</em><em>Any</em><em>]</em><em>, </em><em>int</em><em>, or </em><em>np.integer</em>) – Single node ID or sequence of node IDs. Accepts both Python integers
+and NumPy integer types.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flattened array of all DOF indices for the specified nodes, in order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.copyConstrainer">
+<span class="sig-name descname"><span class="pre">copyConstrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dofTypes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><span class="pre">Constrainer</span></a></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.copyConstrainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.copyConstrainer" title="Link to this definition"></a></dt>
+<dd><p>Return a copy of the current constrainer with additional DOF types.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dofTypes</strong> (<em>Optional</em><em>[</em><em>Sequence</em><em>[</em><em>str</em><em>] or </em><em>str</em><em>]</em>) – DOF type(s) to constrain to zero. If None, returns a simple copy.
+Can be a single string or sequence of strings.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Deep copy of the constrainer with additional zero constraints applied.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer">Constrainer</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.solve">
+<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constrainer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><span class="pre">Constrainer</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">array</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.solve" title="Link to this definition"></a></dt>
+<dd><p>Solve the linear system Ax=b respecting constraints and return x.</p>
+<p>For a matrix problem the constrained system is assembled and solved
+in the reduced space. For a diagonal ‘A’ (len(A.shape)==1) the solve
+is performed element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A</strong> (<em>numpy.ndarray</em>) – System matrix (2D) or diagonal elements (1D).</p></li>
+<li><p><strong>b</strong> (<em>numpy.ndarray</em>) – Right-hand side vector.</p></li>
+<li><p><strong>constrainer</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><em>Constrainer</em></a><em>]</em>) – Constrainer to use. If None, uses self.cons.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Solution vector x with constraints applied.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.eigensolve">
+<span class="sig-name descname"><span class="pre">eigensolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">B</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">array</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">array</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.eigensolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.eigensolve" title="Link to this definition"></a></dt>
+<dd><p>Compute the lowest <code class="docutils literal notranslate"><span class="pre">count</span></code> eigenpairs for the generalized problem A x = lambda B x.</p>
+<p>The computation is performed in the constrained subspace and the eigenvectors
+are expanded back to the full DOF space before returning.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A</strong> (<em>numpy.ndarray</em>) – Stiffness matrix.</p></li>
+<li><p><strong>B</strong> (<em>numpy.ndarray</em>) – Mass matrix.</p></li>
+<li><p><strong>count</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of eigenpairs to compute (default: 5).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>eigvals</strong> (<em>numpy.ndarray</em>) – Array of eigenvalues in ascending order.</p></li>
+<li><p><strong>eigvecs</strong> (<em>numpy.ndarray</em>) – Matrix where each column is an eigenvector in the full DOF space.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.norm">
+<span class="sig-name descname"><span class="pre">norm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constrainer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><span class="pre">Constrainer</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.norm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.norm" title="Link to this definition"></a></dt>
+<dd><p>Return the norm of <code class="docutils literal notranslate"><span class="pre">r</span></code> excluding constrained DOFs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> (<em>numpy.ndarray</em>) – Vector to compute the norm of.</p></li>
+<li><p><strong>constrainer</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><em>Constrainer</em></a><em>]</em>) – Constrainer to use. If None, uses self.cons.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>L2 norm of the unconstrained portion of r.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.DofSpace.DofSpace.maskPrescribed">
+<span class="sig-name descname"><span class="pre">maskPrescribed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constrainer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><span class="pre">Constrainer</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">array</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/DofSpace.html#DofSpace.maskPrescribed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.DofSpace.DofSpace.maskPrescribed" title="Link to this definition"></a></dt>
+<dd><p>Replace prescribed DOFs in <code class="docutils literal notranslate"><span class="pre">a</span></code> with <code class="docutils literal notranslate"><span class="pre">val</span></code> and return the array.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>numpy.ndarray</em>) – Array to modify.</p></li>
+<li><p><strong>val</strong> (<em>float</em><em>, </em><em>optional</em>) – Value to set for prescribed DOFs (default: 0.0).</p></li>
+<li><p><strong>constrainer</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer" title="pyfem.fem.Constrainer.Constrainer"><em>Constrainer</em></a><em>]</em>) – Constrainer to use. If None, uses self.cons.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Modified array with prescribed DOFs set to val.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pyfem.fem.Constrainer.html" class="btn btn-neutral float-left" title="pyfem.fem.Constrainer module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pyfem.fem.ElementSet.html" class="btn btn-neutral float-right" title="pyfem.fem.ElementSet module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

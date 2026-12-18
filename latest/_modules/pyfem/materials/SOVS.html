@@ -1,0 +1,507 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.SOVS &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.SOVS</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.SOVS</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Skorohod-Olevsky viscous sintering model for ceramic materials.</span>
+
+<span class="sd">This module implements the Skorohod-Olevsky constitutive model for viscous</span>
+<span class="sd">sintering of ceramic powders. The model describes densification and deformation</span>
+<span class="sd">during sintering through viscous flow mechanisms, accounting for both</span>
+<span class="sd">densification-driven and stress-driven deformation.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">hydrostaticStress</span><span class="p">,</span> <span class="n">transform3To2</span><span class="p">,</span> <span class="n">transform2To3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">ones</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">array</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+
+
+<div class="viewcode-block" id="SkorohodOlevsky">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.SOVS.html#pyfem.materials.SOVS.SkorohodOlevsky">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkorohodOlevsky</span><span class="p">(</span><span class="n">BaseMaterial</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Skorohod-Olevsky viscous sintering model for ceramics.</span>
+<span class="sd">    </span>
+<span class="sd">    This class implements a constitutive model for viscous sintering of ceramic</span>
+<span class="sd">    powders. The model describes the densification and creep deformation during</span>
+<span class="sd">    sintering through viscous flow mechanisms.</span>
+<span class="sd">    </span>
+<span class="sd">    The model is based on two key concepts:</span>
+<span class="sd">    </span>
+<span class="sd">    1. **Densification (volumetric flow)**:</span>
+<span class="sd">       The rate of densification is driven by sintering stress and hydrostatic</span>
+<span class="sd">       stress:</span>
+<span class="sd">       </span>
+<span class="sd">       dρ/dt = (3ρ/2η_v) * (σ_sint - σ_m)</span>
+<span class="sd">       </span>
+<span class="sd">       where:</span>
+<span class="sd">       - ρ: relative density (current density / theoretical density)</span>
+<span class="sd">       - η_v: volumetric viscosity (depends on density and temperature)</span>
+<span class="sd">       - σ_sint: sintering stress (capillary-driven stress from surface tension)</span>
+<span class="sd">       - σ_m: mean (hydrostatic) stress = (σ₁₁ + σ₂₂ + σ₃₃)/3</span>
+<span class="sd">    </span>
+<span class="sd">    2. **Deviatoric deformation (shape change)**:</span>
+<span class="sd">       Viscous creep under deviatoric stress:</span>
+<span class="sd">       </span>
+<span class="sd">       ε̇_dev = s / (2η_s)</span>
+<span class="sd">       </span>
+<span class="sd">       where:</span>
+<span class="sd">       - s: deviatoric stress tensor</span>
+<span class="sd">       - η_s: shear viscosity</span>
+<span class="sd">    </span>
+<span class="sd">    The viscosities are temperature and density dependent:</span>
+<span class="sd">    - η_v = η₀ * f_v(ρ) * exp(Q/RT)</span>
+<span class="sd">    - η_s = η₀ * f_s(ρ) * exp(Q/RT)</span>
+<span class="sd">    </span>
+<span class="sd">    Required Properties</span>
+<span class="sd">    -------------------</span>
+<span class="sd">    eta0 : float</span>
+<span class="sd">        Reference viscosity at reference temperature (Pa·s).</span>
+<span class="sd">        Typical values: 1e10 - 1e14 Pa·s for ceramics at sintering temperatures.</span>
+<span class="sd">    Q : float</span>
+<span class="sd">        Activation energy for viscous flow (J/mol).</span>
+<span class="sd">        Typical values: 300000 - 700000 J/mol.</span>
+<span class="sd">    R : float, optional</span>
+<span class="sd">        Universal gas constant (J/(mol·K)). Default: 8.314</span>
+<span class="sd">    T : float</span>
+<span class="sd">        Temperature (K). For isothermal sintering analysis.</span>
+<span class="sd">        Typical sintering temperatures: 1400-1800 K for ceramics.</span>
+<span class="sd">    rho0 : float</span>
+<span class="sd">        Initial relative density (green density).</span>
+<span class="sd">        Typical values: 0.5 - 0.7 for powder compacts.</span>
+<span class="sd">    sigma_sint : float</span>
+<span class="sd">        Sintering stress (Pa). Related to surface tension and particle size:</span>
+<span class="sd">        σ_sint ≈ 3γ/r (γ: surface energy, r: particle radius).</span>
+<span class="sd">        Typical values: 1e5 - 1e7 Pa.</span>
+<span class="sd">    n_vol : float, optional</span>
+<span class="sd">        Viscosity exponent for volumetric flow. Default: 2.0</span>
+<span class="sd">    n_shear : float, optional</span>
+<span class="sd">        Viscosity exponent for shear flow. Default: 1.0</span>
+<span class="sd">    </span>
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Material properties for alumina sintering at 1600 K:</span>
+<span class="sd">    </span>
+<span class="sd">    &lt;Material&gt;</span>
+<span class="sd">        type = "SkorohodOlevsky";</span>
+<span class="sd">        eta0 = 1.0e12;          # Pa·s - reference viscosity</span>
+<span class="sd">        Q = 500000.0;           # J/mol - activation energy</span>
+<span class="sd">        T = 1600.0;             # K - sintering temperature</span>
+<span class="sd">        rho0 = 0.6;             # Initial relative density</span>
+<span class="sd">        sigma_sint = 1.0e6;     # Pa - sintering stress</span>
+<span class="sd">        n_vol = 2.0;            # Volumetric viscosity exponent</span>
+<span class="sd">        n_shear = 1.0;          # Shear viscosity exponent</span>
+<span class="sd">        R = 8.314;              # J/(mol·K) - gas constant</span>
+<span class="sd">    &lt;/Material&gt;</span>
+<span class="sd">    </span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Physical Interpretation:</span>
+<span class="sd">    - Relative density ρ increases from initial value (e.g., 0.6) towards 1.0</span>
+<span class="sd">    - Sintering stress drives densification even without external load</span>
+<span class="sd">    - Applied compressive stress accelerates densification</span>
+<span class="sd">    - Applied tensile stress can slow or reverse densification (swelling)</span>
+<span class="sd">    - Shear deformation occurs through grain boundary sliding</span>
+<span class="sd">    </span>
+<span class="sd">    The model captures:</span>
+<span class="sd">    - Free sintering (densification without applied stress)</span>
+<span class="sd">    - Pressure-assisted sintering (hot pressing)</span>
+<span class="sd">    - Creep deformation under stress</span>
+<span class="sd">    - Temperature-dependent sintering kinetics</span>
+<span class="sd">    </span>
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    - Skorohod, V.V. (1972). "Rheological basis of the theory of sintering."</span>
+<span class="sd">      Naukova Dumka, Kiev.</span>
+<span class="sd">    - Olevsky, E.A. (1998). "Theory of sintering: from discrete to continuum."</span>
+<span class="sd">      Materials Science and Engineering: R: Reports, 23(2), 41-100.</span>
+<span class="sd">    - Olevsky, E.A. and Froyen, L. (2006). "Constitutive modeling of spark-plasma</span>
+<span class="sd">      sintering of conductive materials." Scripta Materialia, 55(12), 1175-1178.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the Skorohod-Olevsky material model.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Material properties object containing eta0, Q, T, rho0, sigma_sint,</span>
+<span class="sd">            and optional parameters.</span>
+<span class="sd">        """</span>
+        <span class="n">BaseMaterial</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+
+        <span class="c1"># Set default values</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="mf">8.314</span>  <span class="c1"># J/(mol·K)</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'n_vol'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_vol</span> <span class="o">=</span> <span class="mf">2.0</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'n_shear'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_shear</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+        <span class="c1"># Validate required parameters</span>
+        <span class="n">required_params</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'eta0'</span><span class="p">,</span> <span class="s1">'Q'</span><span class="p">,</span> <span class="s1">'T'</span><span class="p">,</span> <span class="s1">'rho0'</span><span class="p">,</span> <span class="s1">'sigma_sint'</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">required_params</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Required parameter '</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">' must be specified for SkorohodOlevsky model"</span><span class="p">)</span>
+
+        <span class="c1"># Validate parameter ranges</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta0</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reference viscosity eta0 must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">eta0</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Activation energy Q must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Temperature T must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho0</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Initial relative density rho0 must be in (0, 1], got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rho0</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># Compute temperature-dependent reference viscosity</span>
+        <span class="c1"># eta_eff = eta0 * exp(Q / RT)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eta_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta0</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+
+        <span class="c1"># Initialize history variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'rho'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho0</span><span class="p">)</span>  <span class="c1"># Current relative density</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'strain'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'strain_visc'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>  <span class="c1"># Viscous strain</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">commitHistory</span><span class="p">()</span>
+
+        <span class="c1"># Set output labels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outLabels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"S11"</span><span class="p">,</span> <span class="s2">"S22"</span><span class="p">,</span> <span class="s2">"S33"</span><span class="p">,</span> <span class="s2">"S23"</span><span class="p">,</span> <span class="s2">"S13"</span><span class="p">,</span> <span class="s2">"S12"</span><span class="p">,</span> <span class="s2">"Density"</span><span class="p">,</span> <span class="s2">"VolumeStrain"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SkorohodOlevsky.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.SOVS.html#pyfem.materials.SOVS.SkorohodOlevsky.getStress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kinematics</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">array</span><span class="p">,</span> <span class="n">array</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute stress and tangent stiffness for the Skorohod-Olevsky model.</span>
+<span class="sd">        </span>
+<span class="sd">        The algorithm integrates the viscous sintering equations:</span>
+<span class="sd">        1. Update relative density from volumetric viscous flow</span>
+<span class="sd">        2. Compute deviatoric viscous strain increment</span>
+<span class="sd">        3. Calculate elastic response with density-dependent moduli</span>
+<span class="sd">        4. Assemble consistent tangent matrix</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        kinematics : Kinematics</span>
+<span class="sd">            Kinematics object containing strain information.</span>
+<span class="sd">            Required attributes:</span>
+<span class="sd">            - dstrain: strain increment (3 or 6 components)</span>
+<span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        sigma : ndarray</span>
+<span class="sd">            Stress tensor (3 or 6 components).</span>
+<span class="sd">        tang : ndarray</span>
+<span class="sd">            Tangent stiffness matrix (3x3 or 6x6).</span>
+<span class="sd">        </span>
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The densification rate follows:</span>
+<span class="sd">        dρ/dt = (3ρ/2η_v) * (σ_sint - σ_m)</span>
+<span class="sd">        </span>
+<span class="sd">        where η_v = η_ref * (1/ρ^n_vol - 1)</span>
+<span class="sd">        </span>
+<span class="sd">        The deviatoric viscous strain rate follows:</span>
+<span class="sd">        dε_dev/dt = s / (2η_s)</span>
+<span class="sd">        </span>
+<span class="sd">        where η_s = η_ref * (1/ρ^n_shear - 1)</span>
+<span class="sd">        """</span>
+        
+        <span class="c1"># Get history variables</span>
+        <span class="n">strain_old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'strain'</span><span class="p">)</span>
+        <span class="n">strain_visc_old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'strain_visc'</span><span class="p">)</span>
+        <span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'rho'</span><span class="p">)</span>
+        <span class="n">time_old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">)</span>
+
+        <span class="c1"># Get time increment</span>
+        <span class="n">time_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solverStat</span><span class="o">.</span><span class="n">time</span>
+        <span class="n">dtime</span> <span class="o">=</span> <span class="n">time_new</span> <span class="o">-</span> <span class="n">time_old</span>
+
+        <span class="c1"># Convert strain to 6 components if needed</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dstrain</span> <span class="o">=</span> <span class="n">transform2To3</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span>
+
+        <span class="c1"># Update total strain</span>
+        <span class="n">strain</span> <span class="o">=</span> <span class="n">strain_old</span> <span class="o">+</span> <span class="n">dstrain</span>
+
+        <span class="c1"># Compute density-dependent viscosities</span>
+        <span class="c1"># Skorohod function: η = η_ref * (1/ρ^n - 1)</span>
+        <span class="k">if</span> <span class="n">rho</span> <span class="o">&lt;</span> <span class="mf">0.999</span><span class="p">:</span>  <span class="c1"># Avoid singularity at full density</span>
+            <span class="n">eta_vol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta_ref</span> <span class="o">*</span> <span class="p">(</span><span class="n">rho</span> <span class="o">**</span> <span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">n_vol</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">eta_shear</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta_ref</span> <span class="o">*</span> <span class="p">(</span><span class="n">rho</span> <span class="o">**</span> <span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">n_shear</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Nearly full density - use very high viscosity (essentially elastic)</span>
+            <span class="n">eta_vol</span> <span class="o">=</span> <span class="mf">1.0e20</span>
+            <span class="n">eta_shear</span> <span class="o">=</span> <span class="mf">1.0e20</span>
+
+        <span class="c1"># Elastic trial stress (based on elastic strain = total - viscous)</span>
+        <span class="n">strain_elastic</span> <span class="o">=</span> <span class="n">strain</span> <span class="o">-</span> <span class="n">strain_visc_old</span>
+        
+        <span class="c1"># Compute density-dependent elastic moduli</span>
+        <span class="c1"># Simple model: E and bulk modulus scale with relative density</span>
+        <span class="c1"># More sophisticated models use (ρ - ρ0)^n / (1 - ρ0)^n</span>
+        <span class="n">rho_factor</span> <span class="o">=</span> <span class="n">rho</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho0</span>
+        
+        <span class="c1"># Effective moduli (simplified density dependence)</span>
+        <span class="c1"># For sintering, typically E ~ ρ^2 to ρ^3</span>
+        <span class="n">E_eff</span> <span class="o">=</span> <span class="mf">100.0e9</span> <span class="o">*</span> <span class="p">(</span><span class="n">rho_factor</span> <span class="o">**</span> <span class="mf">2.5</span><span class="p">)</span>  <span class="c1"># Effective Young's modulus</span>
+        <span class="n">nu_eff</span> <span class="o">=</span> <span class="mf">0.25</span>  <span class="c1"># Assumed constant</span>
+        
+        <span class="c1"># Compute elastic constants with current density</span>
+        <span class="n">ebulk3</span> <span class="o">=</span> <span class="n">E_eff</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">nu_eff</span><span class="p">)</span>
+        <span class="n">eg2</span> <span class="o">=</span> <span class="n">E_eff</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">nu_eff</span><span class="p">)</span>
+        <span class="n">eg</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">eg2</span>
+        <span class="n">elam</span> <span class="o">=</span> <span class="p">(</span><span class="n">ebulk3</span> <span class="o">-</span> <span class="n">eg2</span><span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
+
+        <span class="c1"># Construct elastic stiffness matrix</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+        <span class="n">C</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">elam</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">eg2</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">eg</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+        <span class="n">C</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+
+        <span class="c1"># Compute trial stress</span>
+        <span class="n">sigma_trial</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">strain_elastic</span><span class="p">)</span>
+
+        <span class="c1"># Extract hydrostatic and deviatoric components</span>
+        <span class="n">sigma_m</span> <span class="o">=</span> <span class="n">hydrostaticStress</span><span class="p">(</span><span class="n">sigma_trial</span><span class="p">)</span>  <span class="c1"># Mean stress</span>
+        <span class="n">sigma_dev</span> <span class="o">=</span> <span class="n">sigma_trial</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">sigma_dev</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma_dev</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">sigma_m</span> <span class="o">*</span> <span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># Deviatoric stress</span>
+
+        <span class="c1"># Initialize viscous strain increment</span>
+        <span class="n">dstrain_visc</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">dtime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># 1. VOLUMETRIC FLOW (Densification)</span>
+            <span class="c1"># dρ/dt = (3ρ/2η_v) * (σ_sint - σ_m)</span>
+            <span class="n">driving_stress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sigma_sint</span> <span class="o">-</span> <span class="n">sigma_m</span>
+            <span class="n">drho_dt</span> <span class="o">=</span> <span class="p">(</span><span class="mf">3.0</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">eta_vol</span><span class="p">))</span> <span class="o">*</span> <span class="n">driving_stress</span>
+            
+            <span class="c1"># Update density with limiter</span>
+            <span class="n">drho</span> <span class="o">=</span> <span class="n">drho_dt</span> <span class="o">*</span> <span class="n">dtime</span>
+            <span class="n">rho_new</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">rho</span> <span class="o">+</span> <span class="n">drho</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># Cannot exceed full density</span>
+            <span class="n">rho_new</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">rho_new</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho0</span><span class="p">)</span>  <span class="c1"># Cannot decrease below initial</span>
+            
+            <span class="c1"># Volumetric viscous strain (negative for densification)</span>
+            <span class="c1"># dε_vol = -dρ/ρ (approximate for small changes)</span>
+            <span class="n">dstrain_vol_visc</span> <span class="o">=</span> <span class="o">-</span><span class="n">drho</span> <span class="o">/</span> <span class="n">rho</span>
+            <span class="n">dstrain_visc</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">dstrain_vol_visc</span> <span class="o">/</span> <span class="mf">3.0</span>  <span class="c1"># Distribute to normal components</span>
+            
+            <span class="c1"># Update density</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'rho'</span><span class="p">,</span> <span class="n">rho_new</span><span class="p">)</span>
+
+            <span class="c1"># 2. DEVIATORIC FLOW (Shape change)</span>
+            <span class="c1"># dε_dev/dt = s / (2η_s)</span>
+            <span class="n">dstrain_dev_visc</span> <span class="o">=</span> <span class="n">sigma_dev</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">eta_shear</span><span class="p">)</span> <span class="o">*</span> <span class="n">dtime</span>
+            <span class="n">dstrain_visc</span> <span class="o">+=</span> <span class="n">dstrain_dev_visc</span>
+
+        <span class="c1"># Update viscous strain</span>
+        <span class="n">strain_visc</span> <span class="o">=</span> <span class="n">strain_visc_old</span> <span class="o">+</span> <span class="n">dstrain_visc</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'strain_visc'</span><span class="p">,</span> <span class="n">strain_visc</span><span class="p">)</span>
+
+        <span class="c1"># Recompute elastic strain and stress with updated viscous strain</span>
+        <span class="n">strain_elastic</span> <span class="o">=</span> <span class="n">strain</span> <span class="o">-</span> <span class="n">strain_visc</span>
+        <span class="n">sigma</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">strain_elastic</span><span class="p">)</span>
+
+        <span class="c1"># Compute tangent stiffness</span>
+        <span class="c1"># For viscous materials: C_tang = C / (1 + C * Δt / η)</span>
+        <span class="c1"># Simplified: use elastic stiffness (more complex tangent possible)</span>
+        <span class="n">tang</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        
+        <span class="c1"># Add viscous compliance contribution for consistent tangent</span>
+        <span class="k">if</span> <span class="n">dtime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># Volumetric part</span>
+            <span class="n">K</span> <span class="o">=</span> <span class="n">ebulk3</span> <span class="o">/</span> <span class="mf">3.0</span>  <span class="c1"># Bulk modulus</span>
+            <span class="n">K_tang</span> <span class="o">=</span> <span class="n">K</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">K</span> <span class="o">*</span> <span class="n">dtime</span> <span class="o">*</span> <span class="mf">3.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">eta_vol</span><span class="p">))</span>
+            
+            <span class="c1"># Shear part</span>
+            <span class="n">G</span> <span class="o">=</span> <span class="n">eg</span>  <span class="c1"># Shear modulus</span>
+            <span class="n">G_tang</span> <span class="o">=</span> <span class="n">G</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">G</span> <span class="o">*</span> <span class="n">dtime</span> <span class="o">/</span> <span class="n">eta_shear</span><span class="p">)</span>
+            
+            <span class="c1"># Reassemble tangent with viscous contributions</span>
+            <span class="n">lam_tang</span> <span class="o">=</span> <span class="n">K_tang</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">G_tang</span> <span class="o">/</span> <span class="mf">3.0</span>
+            <span class="n">tang</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">lam_tang</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">G_tang</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">tang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">tang</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">G_tang</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">G_tang</span>
+            <span class="n">tang</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">G_tang</span>
+
+        <span class="c1"># Update history variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'sigma'</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'strain'</span><span class="p">,</span> <span class="n">strain</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setHistoryParameter</span><span class="p">(</span><span class="s1">'time_old'</span><span class="p">,</span> <span class="n">time_new</span><span class="p">)</span>
+
+        <span class="c1"># Store output data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigma</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">rho</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">strain_elastic</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">strain_elastic</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">strain_elastic</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># Volumetric strain</span>
+
+        <span class="c1"># Return stress and tangent in appropriate format</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinematics</span><span class="o">.</span><span class="n">dstrain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform3To2</span><span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="n">tang</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SkorohodOlevsky.maximum_principal_stress">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.SOVS.html#pyfem.materials.SOVS.SkorohodOlevsky.maximum_principal_stress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">maximum_principal_stress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute maximum principal stress (alternative to von Mises).</span>
+<span class="sd">        </span>
+<span class="sd">        This is more appropriate for brittle materials like ceramics</span>
+<span class="sd">        that fail primarily under tensile loading.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Stress tensor in Voigt notation [σ11, σ22, σ33, σ23, σ13, σ12].</span>
+<span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Maximum principal stress (most tensile).</span>
+<span class="sd">        """</span>
+        <span class="c1"># For plane stress (σ33 = 0)</span>
+        <span class="n">s11</span><span class="p">,</span> <span class="n">s22</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">stress</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">s12</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">stress</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span> <span class="k">else</span> <span class="n">stress</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        
+        <span class="c1"># Principal stresses in 2D</span>
+        <span class="n">s_mean</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">s11</span> <span class="o">+</span> <span class="n">s22</span><span class="p">)</span>
+        <span class="n">s_dev</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">s11</span> <span class="o">-</span> <span class="n">s22</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">s12</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
+        
+        <span class="n">sigma1</span> <span class="o">=</span> <span class="n">s_mean</span> <span class="o">+</span> <span class="n">s_dev</span>
+        <span class="n">sigma2</span> <span class="o">=</span> <span class="n">s_mean</span> <span class="o">-</span> <span class="n">s_dev</span>
+        
+        <span class="c1"># Return maximum (most tensile)</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">sigma1</span><span class="p">,</span> <span class="n">sigma2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

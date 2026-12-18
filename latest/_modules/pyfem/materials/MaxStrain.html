@@ -1,0 +1,260 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.materials.MaxStrain &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.materials.MaxStrain</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.materials.MaxStrain</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""</span>
+<span class="sd">Maximum strain failure criterion for composite materials.</span>
+
+<span class="sd">This module implements the maximum strain failure criterion, which is commonly</span>
+<span class="sd">used for fiber-reinforced composite materials. Failure is predicted when any</span>
+<span class="sd">principal strain component exceeds its allowable limit.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseFailure</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseFailure</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndarray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
+
+<div class="viewcode-block" id="MaxStrain">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.MaxStrain.html#pyfem.materials.MaxStrain.MaxStrain">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MaxStrain</span><span class="p">(</span><span class="n">BaseFailure</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Maximum strain failure criterion.</span>
+<span class="sd">    </span>
+<span class="sd">    This criterion predicts failure when any strain component exceeds its</span>
+<span class="sd">    corresponding allowable strain. It is one of the simplest failure criteria</span>
+<span class="sd">    for orthotropic materials like fiber-reinforced composites.</span>
+<span class="sd">    </span>
+<span class="sd">    The failure index is computed as:</span>
+<span class="sd">    FI = max(ε₁/ε₁ᵗ, |ε₁|/ε₁ᶜ, ε₂/ε₂ᵗ, |ε₂|/ε₂ᶜ, |γ₁₂|/γ₁₂ᵘ)</span>
+<span class="sd">    </span>
+<span class="sd">    where:</span>
+<span class="sd">    - ε₁, ε₂: normal strains in principal material directions</span>
+<span class="sd">    - γ₁₂: shear strain</span>
+<span class="sd">    - Superscripts: t = tension, c = compression, u = ultimate</span>
+<span class="sd">    </span>
+<span class="sd">    Failure occurs when FI ≥ 1.0</span>
+<span class="sd">    </span>
+<span class="sd">    Required Properties</span>
+<span class="sd">    -------------------</span>
+<span class="sd">    eps1t : float</span>
+<span class="sd">        Maximum tensile strain in fiber direction (direction 1).</span>
+<span class="sd">    eps1c : float</span>
+<span class="sd">        Maximum compressive strain in fiber direction (magnitude, positive).</span>
+<span class="sd">    eps2t : float</span>
+<span class="sd">        Maximum tensile strain transverse to fibers (direction 2).</span>
+<span class="sd">    eps2c : float</span>
+<span class="sd">        Maximum compressive strain transverse to fibers (magnitude, positive).</span>
+<span class="sd">    gamma12u : float</span>
+<span class="sd">        Maximum shear strain (magnitude, positive).</span>
+<span class="sd">    </span>
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Typical values for carbon fiber/epoxy composite:</span>
+<span class="sd">    </span>
+<span class="sd">    &lt;Failure&gt;</span>
+<span class="sd">        type = "MaxStrain";</span>
+<span class="sd">        eps1t = 0.015;      # 1.5% tensile strain in fiber direction</span>
+<span class="sd">        eps1c = 0.012;      # 1.2% compressive strain</span>
+<span class="sd">        eps2t = 0.005;      # 0.5% transverse tensile strain</span>
+<span class="sd">        eps2c = 0.010;      # 1.0% transverse compressive strain</span>
+<span class="sd">        gamma12u = 0.020;   # 2.0% shear strain</span>
+<span class="sd">    &lt;/Failure&gt;</span>
+<span class="sd">    </span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    - This criterion does not account for interaction between strain components</span>
+<span class="sd">    - Conservative for combined loading conditions</span>
+<span class="sd">    - Simple to implement and computationally efficient</span>
+<span class="sd">    - Suitable for preliminary design and conservative estimates</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the MaxStrain failure criterion.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        props : Properties</span>
+<span class="sd">            Material properties object containing strain limits.</span>
+<span class="sd">        """</span>
+        <span class="n">BaseFailure</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+        
+        <span class="c1"># Validate that all required properties are present</span>
+        <span class="n">required_props</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'eps1t'</span><span class="p">,</span> <span class="s1">'eps1c'</span><span class="p">,</span> <span class="s1">'eps2t'</span><span class="p">,</span> <span class="s1">'eps2c'</span><span class="p">,</span> <span class="s1">'gamma12u'</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">prop</span> <span class="ow">in</span> <span class="n">required_props</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prop</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Required property '</span><span class="si">{</span><span class="n">prop</span><span class="si">}</span><span class="s2">' not found for MaxStrain failure criterion"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="MaxStrain.check">
+<a class="viewcode-back" href="../../../_api/pyfem.materials.MaxStrain.html#pyfem.materials.MaxStrain.MaxStrain.check">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stress</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">deformation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Evaluate the maximum strain failure criterion.</span>
+<span class="sd">        </span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stress : ndarray</span>
+<span class="sd">            Stress tensor (not used in this criterion, but kept for interface consistency).</span>
+<span class="sd">        deformation : object</span>
+<span class="sd">            Deformation object containing strain information.</span>
+<span class="sd">            Must have attribute 'strain' or 'eps'.</span>
+<span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Failure index (FI). FI ≥ 1.0 indicates failure.</span>
+<span class="sd">            FI &lt; 1.0 indicates safe condition.</span>
+<span class="sd">        </span>
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The strain tensor should be in engineering notation:</span>
+<span class="sd">        - For 2D: [ε₁, ε₂, γ₁₂]</span>
+<span class="sd">        - For 3D: [ε₁, ε₂, ε₃, γ₂₃, γ₁₃, γ₁₂]</span>
+<span class="sd">        </span>
+<span class="sd">        Shear strains are engineering shear strains (γ = 2ε₁₂).</span>
+<span class="sd">        """</span>
+        <span class="c1"># Get strain from deformation object</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">deformation</span><span class="p">,</span> <span class="s1">'strain'</span><span class="p">):</span>
+            <span class="n">strain</span> <span class="o">=</span> <span class="n">deformation</span><span class="o">.</span><span class="n">strain</span>
+        <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">deformation</span><span class="p">,</span> <span class="s1">'eps'</span><span class="p">):</span>
+            <span class="n">strain</span> <span class="o">=</span> <span class="n">deformation</span><span class="o">.</span><span class="n">eps</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s2">"Deformation object must have 'strain' or 'eps' attribute"</span><span class="p">)</span>
+
+        <span class="n">FI</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="c1"># Check normal strain in direction 1 (fiber direction)</span>
+        <span class="k">if</span> <span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps1t</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps1c</span>
+
+        <span class="c1"># Check normal strain in direction 2 (transverse direction)</span>
+        <span class="k">if</span> <span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps2t</span><span class="p">,</span> <span class="n">FI</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps2c</span><span class="p">,</span> <span class="n">FI</span><span class="p">)</span>
+
+        <span class="c1"># Check shear strain</span>
+        <span class="c1"># For 2D plane stress: strain[2] is γ₁₂</span>
+        <span class="c1"># For 3D: strain[5] is γ₁₂</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">strain</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma12u</span><span class="p">,</span> <span class="n">FI</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">FI</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">strain</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma12u</span><span class="p">,</span> <span class="n">FI</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">FI</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

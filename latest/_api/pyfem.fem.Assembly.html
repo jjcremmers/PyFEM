@@ -1,0 +1,502 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.fem.Assembly module &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pyfem.fem.Constrainer module" href="pyfem.fem.Constrainer.html" />
+    <link rel="prev" title="pyfem.fem package" href="pyfem.fem.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="modules.html">pyfem</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="pyfem.html">pyfem package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.run"><code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.NodeSet"><code class="docutils literal notranslate"><span class="pre">NodeSet</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.ElementSet"><code class="docutils literal notranslate"><span class="pre">ElementSet</span></code></a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="pyfem.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l5"><a class="reference internal" href="pyfem.core.html">pyfem.core package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.elements.html">pyfem.elements package</a></li>
+<li class="toctree-l5 current"><a class="reference internal" href="pyfem.fem.html">pyfem.fem package</a><ul class="current">
+<li class="toctree-l6 current"><a class="reference internal" href="pyfem.fem.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l7 current"><a class="current reference internal" href="#">pyfem.fem.Assembly module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder</span></code></a><ul>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.nDofs"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.nDofs</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.val"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.val</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.row"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.row</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.col"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.col</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.B"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.B</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.c"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.c</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.clear"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.clear()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.append"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.append()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.fem.Assembly.MatrixBuilder.getMatrix"><code class="docutils literal notranslate"><span class="pre">MatrixBuilder.getMatrix()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.prepare"><code class="docutils literal notranslate"><span class="pre">prepare()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.assembleInternalForce"><code class="docutils literal notranslate"><span class="pre">assembleInternalForce()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.assembleExternalForce"><code class="docutils literal notranslate"><span class="pre">assembleExternalForce()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.assembleDissipation"><code class="docutils literal notranslate"><span class="pre">assembleDissipation()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.assembleTangentStiffness"><code class="docutils literal notranslate"><span class="pre">assembleTangentStiffness()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.assembleMassMatrix"><code class="docutils literal notranslate"><span class="pre">assembleMassMatrix()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.commit"><code class="docutils literal notranslate"><span class="pre">commit()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.getAllConstraints"><code class="docutils literal notranslate"><span class="pre">getAllConstraints()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.fem.Assembly.getElementData"><code class="docutils literal notranslate"><span class="pre">getElementData()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.Constrainer.html">pyfem.fem.Constrainer module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.DofSpace.html">pyfem.fem.DofSpace module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.ElementSet.html">pyfem.fem.ElementSet module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.fem.NodeSet.html">pyfem.fem.NodeSet module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.gui.html">pyfem.gui package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.io.html">pyfem.io package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.materials.html">pyfem.materials package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.models.html">pyfem.models package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.solvers.html">pyfem.solvers package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.util.html">pyfem.util package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="modules.html">pyfem</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.html">pyfem package</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.fem.html">pyfem.fem package</a></li>
+      <li class="breadcrumb-item active">pyfem.fem.Assembly module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_api/pyfem.fem.Assembly.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pyfem.fem.Assembly">
+<span id="pyfem-fem-assembly-module"></span><h1>pyfem.fem.Assembly module<a class="headerlink" href="#module-pyfem.fem.Assembly" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MatrixBuilder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nDofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#MatrixBuilder"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Incrementally build sparse matrix data in COO format for finite element assembly.
+Also stores a global vector B and a scalar c for additional model data.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.nDofs">
+<span class="sig-name descname"><span class="pre">nDofs</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.nDofs" title="Link to this definition"></a></dt>
+<dd><p>Number of global degrees of freedom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.val">
+<span class="sig-name descname"><span class="pre">val</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.val" title="Link to this definition"></a></dt>
+<dd><p>Values of the matrix entries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.row">
+<span class="sig-name descname"><span class="pre">row</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.row" title="Link to this definition"></a></dt>
+<dd><p>Row indices for COO format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.col">
+<span class="sig-name descname"><span class="pre">col</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.col" title="Link to this definition"></a></dt>
+<dd><p>Column indices for COO format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.B">
+<span class="sig-name descname"><span class="pre">B</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.B" title="Link to this definition"></a></dt>
+<dd><p>Global vector (initialized to zeros).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.c">
+<span class="sig-name descname"><span class="pre">c</span></span><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.c" title="Link to this definition"></a></dt>
+<dd><p>Scalar value (initialized to 0.0).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.clear">
+<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#MatrixBuilder.clear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.clear" title="Link to this definition"></a></dt>
+<dd><p>Reset stored row/col/value arrays, B, and c.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.append">
+<span class="sig-name descname"><span class="pre">append</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">integer</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#MatrixBuilder.append"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.append" title="Link to this definition"></a></dt>
+<dd><p>Append element matrix <cite>a</cite> using associated dof indices.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>np.ndarray</em>) – Element matrix (square, shape [n, n]).</p></li>
+<li><p><strong>dofs</strong> (<em>np.ndarray</em>) – DOF indices for the element (length n).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.MatrixBuilder.getMatrix">
+<span class="sig-name descname"><span class="pre">getMatrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">coo_matrix</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#MatrixBuilder.getMatrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.MatrixBuilder.getMatrix" title="Link to this definition"></a></dt>
+<dd><p>Return the assembled COO sparse matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Assembled sparse matrix.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>scipy.sparse.coo_matrix</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.prepare">
+<span class="sig-name descname"><span class="pre">prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.prepare" title="Link to this definition"></a></dt>
+<dd><p>Commit element states by calling the element ‘commit’ method.</p>
+<p>This function is called after a successful time step or load step to
+finalize and store the current element states (e.g., history variables,
+plastic strains, damage parameters).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.assembleInternalForce">
+<span class="sig-name descname"><span class="pre">assembleInternalForce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#assembleInternalForce"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.assembleInternalForce" title="Link to this definition"></a></dt>
+<dd><p>Assemble and return the global internal force vector.</p>
+<p>Computes the internal force vector by calling the ‘getInternalForce’
+method on all elements and assembling their contributions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The assembled internal force vector.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.assembleExternalForce">
+<span class="sig-name descname"><span class="pre">assembleExternalForce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#assembleExternalForce"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.assembleExternalForce" title="Link to this definition"></a></dt>
+<dd><p>Assemble and return the global external force vector.</p>
+<p>Computes the external force vector by calling the ‘getExternalForce’
+method on all elements and assembling their contributions. The external
+force returned includes contributions assembled from elements plus any
+scaled forcing term stored on <code class="docutils literal notranslate"><span class="pre">globdat</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The assembled external force vector, including
+the scaled load factor contribution (globdat.fhat * globdat.solverStatus.lam).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.assembleDissipation">
+<span class="sig-name descname"><span class="pre">assembleDissipation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#assembleDissipation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.assembleDissipation" title="Link to this definition"></a></dt>
+<dd><p>Assemble and return dissipation contributions.</p>
+<p>Computes dissipation by calling the ‘getDissipation’ method on all elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>dissipation_vector: Assembled dissipation force vector</p></li>
+<li><p>accumulated_dissipation: Total scalar dissipation from all elements</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[np.ndarray, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.assembleTangentStiffness">
+<span class="sig-name descname"><span class="pre">assembleTangentStiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">coo_matrix</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#assembleTangentStiffness"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.assembleTangentStiffness" title="Link to this definition"></a></dt>
+<dd><p>Assemble and return the global tangent stiffness matrix and residual.</p>
+<p>Computes the tangent stiffness matrix by calling the ‘getTangentStiffness’
+method on all elements and assembling their contributions into a sparse matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>stiff_matrix: Global tangent stiffness matrix in COO sparse format</p></li>
+<li><p>residual_vector: Assembled internal force residual vector</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[scipy.sparse.coo_matrix, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.assembleMassMatrix">
+<span class="sig-name descname"><span class="pre">assembleMassMatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">coo_matrix</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#assembleMassMatrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.assembleMassMatrix" title="Link to this definition"></a></dt>
+<dd><p>Assemble and return the global mass matrix and lumped mass vector.</p>
+<p>Computes the mass matrix by calling the ‘getMassMatrix’ method on all
+elements and assembling their contributions into a sparse matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>mass_matrix: Global mass matrix in COO sparse format</p></li>
+<li><p>lumped_mass_vector: Assembled lumped mass vector (diagonal approximation)</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[scipy.sparse.coo_matrix, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.commit">
+<span class="sig-name descname"><span class="pre">commit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#commit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.commit" title="Link to this definition"></a></dt>
+<dd><p>Commit element states by calling the element ‘commit’ method.</p>
+<p>This function is called after a successful time step or load step to
+finalize and store the current element states (e.g., history variables,
+plastic strains, damage parameters).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.getAllConstraints">
+<span class="sig-name descname"><span class="pre">getAllConstraints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#getAllConstraints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.getAllConstraints" title="Link to this definition"></a></dt>
+<dd><p>Invoke ‘getConstraints’ on all elements to collect constraint data.</p>
+<p>This function iterates over all element groups and elements, calling their
+‘getConstraints’ method if available. This is typically used for multi-point
+constraints, contact constraints, or other element-level constraint definitions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Global properties container.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The current implementation creates a minimal elemdat structure for each
+element. This mirrors the original behavior and intentionally does not
+change the logic.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pyfem.fem.Assembly.getElementData">
+<span class="sig-name descname"><span class="pre">getElementData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iElm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">el_props</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><span class="pre">Properties</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">globdat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.elementData" title="pyfem.util.dataStructures.elementData"><span class="pre">elementData</span></a></span></span><a class="reference internal" href="../_modules/pyfem/fem/Assembly.html#getElementData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.fem.Assembly.getElementData" title="Link to this definition"></a></dt>
+<dd><p>Create and populate an elementData instance for an element.</p>
+<p>This helper function gathers all necessary data for an element from the
+global data structure, including:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Node indices and coordinates</p></li>
+<li><p>Degree of freedom indices and values</p></li>
+<li><p>Current state vector and state increment</p></li>
+<li><p>Element properties and material properties</p></li>
+</ul>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iElm</strong> (<em>int</em>) – Element index in the group.</p></li>
+<li><p><strong>element</strong> (<em>Any</em>) – The element object for which to gather data.</p></li>
+<li><p><strong>el_props</strong> (<a class="reference internal" href="pyfem.util.dataStructures.html#pyfem.util.dataStructures.Properties" title="pyfem.util.dataStructures.Properties"><em>Properties</em></a>) – Properties object for the element’s group.</p></li>
+<li><p><strong>globdat</strong> (<em>Any</em>) – Global data/state object containing mesh, DOFs, and state.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An instance populated with all element-specific information
+needed for element computations.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pyfem.elements.Element.html#pyfem.elements.Element.elementData" title="pyfem.elements.Element.elementData">elementData</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pyfem.fem.html" class="btn btn-neutral float-left" title="pyfem.fem package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pyfem.fem.Constrainer.html" class="btn btn-neutral float-right" title="pyfem.fem.Constrainer module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

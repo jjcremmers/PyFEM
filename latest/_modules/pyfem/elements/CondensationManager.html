@@ -1,0 +1,324 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.CondensationManager &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.CondensationManager</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.CondensationManager</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span><span class="n">dot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigvals</span><span class="p">,</span><span class="n">inv</span>
+
+<span class="c1">#==============================================================================</span>
+<span class="c1">#</span>
+<span class="c1">#==============================================================================</span>
+
+<div class="viewcode-block" id="CondensationManager">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CondensationManager</span><span class="p">():</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">condDOF</span> <span class="p">,</span> <span class="n">totDOF</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span> <span class="o">=</span> <span class="n">condDOF</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span>  <span class="o">=</span> <span class="n">totDOF</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwuold</span>    <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvold</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">fwold</span>     <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwunew</span>    <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvnew</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">fwnew</span>     <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">uold</span>      <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">wold</span>      <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="p">)</span>
+ 
+    <span class="bp">self</span><span class="o">.</span><span class="n">unew</span>      <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span> <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">wnew</span>      <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span>  <span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">activeFlag</span><span class="o">=</span> <span class="kc">False</span>
+  
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.decondensate">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.decondensate">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">decondensate</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">storeU</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">state</span> <span class="p">)</span>
+
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">state0</span> <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">state</span> <span class="o">-</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">Dstate</span>
+  
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">activeFlag</span><span class="p">:</span>
+      <span class="n">tmpArray</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">getKwu</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="p">,</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">Dstate</span> <span class="p">)</span>
+      <span class="n">tmpArray</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getFw</span><span class="p">()</span>
+
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">dw</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.</span><span class="o">*</span><span class="n">dot</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">getKwwinv</span><span class="p">()</span> <span class="p">,</span> <span class="n">tmpArray</span> <span class="p">)</span>
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">w</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getWold</span><span class="p">()</span>  <span class="o">+</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">dw</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">dw</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span>
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">w</span>  <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">intDOF</span> <span class="p">)</span>
+    
+    <span class="bp">self</span><span class="o">.</span><span class="n">storeW</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">w</span> <span class="p">)</span>
+
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="n">elemdat</span><span class="o">.</span><span class="n">fullfint</span>  <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">totDOF</span> <span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.condensate">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.condensate">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">condensate</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">elemdat</span> <span class="p">):</span>
+      
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">activeFlag</span><span class="p">:</span>      
+      <span class="n">kwwinv</span> <span class="o">=</span> <span class="n">inv</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:,</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:]</span> <span class="p">)</span>
+      <span class="n">kwu</span>    <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:,:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">]</span>
+      <span class="n">fw</span>     <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullfint</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:]</span>
+
+      <span class="bp">self</span><span class="o">.</span><span class="n">storeKwwinv</span><span class="p">(</span> <span class="n">kwwinv</span> <span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">storeKwu</span>   <span class="p">(</span> <span class="n">kwu</span> <span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">storeFw</span>    <span class="p">(</span> <span class="n">fw</span> <span class="p">)</span>
+   
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span> <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">,:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">]</span> <span class="o">-</span> \
+                        <span class="n">dot</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:]</span> <span class="p">,</span> \
+                        <span class="n">dot</span><span class="p">(</span> <span class="n">kwwinv</span> <span class="p">,</span> <span class="n">kwu</span> <span class="p">)</span> <span class="p">)</span>
+    
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>  <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullfint</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">]</span> <span class="o">-</span> \
+                        <span class="n">dot</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">:]</span> <span class="p">,</span> \
+                        <span class="n">dot</span><span class="p">(</span> <span class="n">kwwinv</span> <span class="p">,</span> <span class="n">fw</span> <span class="p">)</span> <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span> <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullstiff</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">,:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">]</span>
+      <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span>  <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">fullfint</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">condDOF</span><span class="p">]</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+ 
+<div class="viewcode-block" id="CondensationManager.commit">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.commit">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwuold</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwunew</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwunew</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwuold</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvold</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvnew</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvnew</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvold</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">fwold</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fwnew</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fwnew</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fwold</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">uold</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unew</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unew</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">uold</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">wold</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">wnew</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wnew</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">wold</span>
+ 
+    <span class="bp">self</span><span class="o">.</span><span class="n">activeFlag</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.storeU">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.storeU">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">storeU</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">u</span> <span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">unew</span> <span class="o">=</span> <span class="n">u</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.storeW">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.storeW">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">storeW</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">w</span> <span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">wnew</span> <span class="o">=</span> <span class="n">w</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.storeKwu">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.storeKwu">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">storeKwu</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">kwu</span> <span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwunew</span> <span class="o">=</span> <span class="n">kwu</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.storeKwwinv">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.storeKwwinv">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">storeKwwinv</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">kwwinv</span> <span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvnew</span> <span class="o">=</span> <span class="n">kwwinv</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.storeFw">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.storeFw">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">storeFw</span><span class="p">(</span> <span class="bp">self</span> <span class="p">,</span> <span class="n">fw</span> <span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">fwnew</span> <span class="o">=</span> <span class="n">fw</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.getUold">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.getUold">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getUold</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">uold</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.getWold">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.getWold">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getWold</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">wold</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+  
+<div class="viewcode-block" id="CondensationManager.getKwu">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.getKwu">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getKwu</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwuold</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+    
+<div class="viewcode-block" id="CondensationManager.getKwwinv">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.getKwwinv">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getKwwinv</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwwinvold</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="CondensationManager.getFw">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.CondensationManager.html#pyfem.elements.CondensationManager.CondensationManager.getFw">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">getFw</span><span class="p">(</span> <span class="bp">self</span> <span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fwold</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

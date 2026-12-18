@@ -1,0 +1,1153 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.ReissnerMindlinShell &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.ReissnerMindlinShell</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.elements.ReissnerMindlinShell</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011-2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Reissner-Mindlin shell element implementation."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">array</span><span class="p">,</span> <span class="n">cross</span><span class="p">,</span> <span class="n">eye</span><span class="p">,</span> <span class="nb">sum</span><span class="p">,</span> <span class="n">zeros</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.elements.Composite</span><span class="w"> </span><span class="kn">import</span> <span class="n">Laminate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.matrixUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">skew</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.shapeFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">getShapeData</span><span class="p">,</span> <span class="n">getShapeQuad4</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.utilFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">one_minus_cos_over_x2</span><span class="p">,</span> <span class="n">sin_over_x</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Element</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="CurrentBasisData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.CurrentBasisData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CurrentBasisData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Container for the current shell basis vectors."""</span></div>
+
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="KinematicOperatorData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.KinematicOperatorData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">KinematicOperatorData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Container for the kinematic operators used in linearization."""</span></div>
+
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReferenceBasisData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReferenceBasisData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReferenceBasisData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Container for the reference shell basis vectors and mappings."""</span></div>
+
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReissnerMindlinShell</span><span class="p">(</span><span class="n">Element</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Four-node Reissner-Mindlin shell element with layered laminate support."""</span>
+
+    <span class="n">dofTypes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"rx"</span><span class="p">,</span> <span class="s2">"ry"</span><span class="p">,</span> <span class="s2">"rz"</span><span class="p">]</span>
+    <span class="n">outputLabels</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"S11_top"</span><span class="p">,</span>
+        <span class="s2">"S22_top"</span><span class="p">,</span>
+        <span class="s2">"S12_top"</span><span class="p">,</span>
+        <span class="s2">"S13_top"</span><span class="p">,</span>
+        <span class="s2">"S23_top"</span><span class="p">,</span>
+        <span class="s2">"S11_bot"</span><span class="p">,</span>
+        <span class="s2">"S22_bot"</span><span class="p">,</span>
+        <span class="s2">"S12_bot"</span><span class="p">,</span>
+        <span class="s2">"S13_bot"</span><span class="p">,</span>
+        <span class="s2">"S23_bot"</span><span class="p">,</span>
+    <span class="p">]</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elnodes</span><span class="p">,</span> <span class="n">props</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the shell element and its laminate properties.</span>
+
+<span class="sd">        :param elnodes: Element node numbers.</span>
+<span class="sd">        :param props: Element property container with laminate and shell options.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">elnodes</span><span class="p">,</span> <span class="n">props</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">material</span> <span class="o">=</span> <span class="n">Laminate</span><span class="p">(</span><span class="n">props</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">=</span> <span class="s2">"SHELL"</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">tangentEps</span> <span class="o">=</span> <span class="mf">1.0e-7</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s2">"tangentPerturbation"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tangentEps</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">tangentPerturbation</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">zetaSample</span> <span class="o">=</span> <span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.5773502691896257</span><span class="p">,</span> <span class="mf">0.5773502691896257</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">zetaWeight</span> <span class="o">=</span> <span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">drillingScale</span> <span class="o">=</span> <span class="mf">1.0e-6</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s2">"drillingScale"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">drillingScale</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">drillingScale</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">reducedShearIntegration</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="s2">"reducedShearIntegration"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">reducedShearIntegration</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">reducedShearIntegration</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">inertia</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">getMassInertia</span><span class="p">()</span>
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getTangentStiffness">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getTangentStiffness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getTangentStiffness</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Assemble the element internal force vector and tangent stiffness.</span>
+
+<span class="sd">        :param elemdat: Element data object containing coordinates, state,</span>
+<span class="sd">            internal force vector, and stiffness matrix.</span>
+<span class="sd">        """</span>
+        <span class="n">rot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getElementRotation</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">transform</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getElementTransformation</span><span class="p">(</span><span class="n">rot</span><span class="p">)</span>
+        <span class="n">local_coords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLocalCoordinates</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">rot</span><span class="p">)</span>
+        <span class="n">local_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toElementCoordinates</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">transform</span><span class="p">)</span>
+
+        <span class="n">local_fint</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+        <span class="n">local_stiff</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">assembleElement</span><span class="p">(</span>
+            <span class="n">local_coords</span><span class="p">,</span>
+            <span class="n">local_state</span><span class="p">,</span>
+            <span class="n">local_fint</span><span class="p">,</span>
+            <span class="n">local_stiff</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">addDrillingContribution</span><span class="p">(</span><span class="n">local_stiff</span><span class="p">,</span> <span class="n">local_fint</span><span class="p">,</span> <span class="n">local_coords</span><span class="p">,</span> <span class="n">local_state</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"globdat"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">appendShellOutput</span><span class="p">(</span><span class="n">local_coords</span><span class="p">,</span> <span class="n">local_state</span><span class="p">)</span>
+
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toGlobalCoordinates</span><span class="p">(</span><span class="n">local_fint</span><span class="p">,</span> <span class="n">transform</span><span class="p">)</span>
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span><span class="p">[:,</span> <span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toGlobalCoordinates</span><span class="p">(</span><span class="n">local_stiff</span><span class="p">,</span> <span class="n">transform</span><span class="p">)</span>
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span><span class="p">[:,</span> <span class="p">:]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span> <span class="o">+</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">stiff</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getInternalForce">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getInternalForce">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getInternalForce</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Compute the element internal force vector.</span>
+
+<span class="sd">        :param elemdat: Element data object containing coordinates, state, and</span>
+<span class="sd">            the internal force vector to update.</span>
+<span class="sd">        """</span>
+        <span class="n">rot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getElementRotation</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">transform</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getElementTransformation</span><span class="p">(</span><span class="n">rot</span><span class="p">)</span>
+        <span class="n">local_coords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLocalCoordinates</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">rot</span><span class="p">)</span>
+        <span class="n">local_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toElementCoordinates</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">transform</span><span class="p">)</span>
+        <span class="n">local_fint</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLocalInternalForce</span><span class="p">(</span><span class="n">local_coords</span><span class="p">,</span> <span class="n">local_state</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"globdat"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">appendShellOutput</span><span class="p">(</span><span class="n">local_coords</span><span class="p">,</span> <span class="n">local_state</span><span class="p">)</span>
+
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">fint</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toGlobalCoordinates</span><span class="p">(</span><span class="n">local_fint</span><span class="p">,</span> <span class="n">transform</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getMassMatrix">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMassMatrix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getMassMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">elemdat</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Assemble the consistent and lumped element mass matrices.</span>
+
+<span class="sd">        :param elemdat: Element data object containing coordinates and receiving</span>
+<span class="sd">            the mass and lumped mass entries.</span>
+<span class="sd">        """</span>
+        <span class="n">s_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getShapeData</span><span class="p">()</span>
+
+        <span class="n">n_nel</span> <span class="o">=</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">n_dof</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">)</span> <span class="o">*</span> <span class="n">n_nel</span>
+
+        <span class="n">mass</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_dof</span><span class="p">,</span> <span class="n">n_dof</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">shape_data</span> <span class="ow">in</span> <span class="n">s_data</span><span class="p">:</span>
+            <span class="n">weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getShapeWeight</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">shape_data</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_nel</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">j_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_nel</span><span class="p">):</span>
+                    <span class="n">shp</span> <span class="o">=</span> <span class="n">shape_data</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span> <span class="o">*</span> <span class="n">shape_data</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">j_nod</span><span class="p">]</span> <span class="o">*</span> <span class="n">weight</span>
+
+                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+                        <span class="n">mass</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">j_nod</span> <span class="o">+</span> <span class="n">k</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inertia</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">shp</span>
+
+                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+                        <span class="n">mass</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">j_nod</span> <span class="o">+</span> <span class="n">k</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inertia</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">shp</span>
+
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span> <span class="o">=</span> <span class="n">mass</span>
+        <span class="n">elemdat</span><span class="o">.</span><span class="n">lumped</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getLocalInternalForce">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalInternalForce">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getLocalInternalForce</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the local internal force vector for the given state.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :returns: Local internal force vector.</span>
+<span class="sd">        """</span>
+        <span class="n">n_nel</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">fint</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">)</span> <span class="o">*</span> <span class="n">n_nel</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">assembleElement</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">fint</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">addDrillingContribution</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">fint</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">fint</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.assembleElement">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.assembleElement">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">assembleElement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">fint</span><span class="p">,</span> <span class="n">stiff</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Assemble local element vectors and matrices following the Dawn formulation.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :param fint: Local internal force vector to assemble into.</span>
+<span class="sd">        :param stiff: Local stiffness matrix to assemble into, or ``None`` when</span>
+<span class="sd">            only the internal force is required.</span>
+<span class="sd">        """</span>
+        <span class="n">s_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getShapeData</span><span class="p">()</span>
+        <span class="n">shear_point</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReducedShearPoint</span><span class="p">()</span>
+        <span class="n">node_directors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceDirectors</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+
+        <span class="n">n_dof</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dofTypes</span><span class="p">)</span> <span class="o">*</span> <span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">stiff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">stiff</span><span class="p">[:,</span> <span class="p">:]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="n">fint</span><span class="p">[:]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="k">for</span> <span class="n">i_lay</span><span class="p">,</span> <span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">zeta_data</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">iterateLayers</span><span class="p">()):</span>
+            <span class="n">c_mat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLayerMatrix</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">shape_data</span> <span class="ow">in</span> <span class="n">s_data</span><span class="p">:</span>
+                <span class="n">surf_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getShapeWeight</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">shape_data</span><span class="p">)</span>
+                <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceBasis</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">node_directors</span><span class="p">,</span> <span class="n">shape_data</span><span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">zeta</span><span class="p">,</span> <span class="n">thick_weight</span> <span class="ow">in</span> <span class="n">zeta_data</span><span class="p">:</span>
+                    <span class="n">weight</span> <span class="o">=</span> <span class="n">surf_weight</span> <span class="o">*</span> <span class="n">thick_weight</span>
+                    <span class="n">cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getCurrentBasis</span><span class="p">(</span>
+                        <span class="n">coords</span><span class="p">,</span>
+                        <span class="n">node_directors</span><span class="p">,</span>
+                        <span class="n">ref</span><span class="p">,</span>
+                        <span class="n">shape_data</span><span class="p">,</span>
+                        <span class="n">state</span><span class="p">,</span>
+                        <span class="n">zeta</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">op</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getKinematicOperators</span><span class="p">(</span>
+                        <span class="n">shape_data</span><span class="p">,</span>
+                        <span class="n">ref</span><span class="p">,</span>
+                        <span class="n">cur</span><span class="p">,</span>
+                        <span class="n">state</span><span class="p">,</span>
+                        <span class="n">node_directors</span><span class="p">,</span>
+                        <span class="n">zeta</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">strain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStrainFromBasis</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+                    <span class="n">stress</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reducedShearIntegration</span><span class="p">:</span>
+                        <span class="n">stress</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">c_mat</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">@</span> <span class="n">strain</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">stress</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">c_mat</span> <span class="o">@</span> <span class="n">strain</span>
+
+                    <span class="n">fint</span> <span class="o">+=</span> <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">stress</span> <span class="o">*</span> <span class="n">weight</span>
+
+                    <span class="k">if</span> <span class="n">stiff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reducedShearIntegration</span><span class="p">:</span>
+                            <span class="n">stiff</span> <span class="o">+=</span> <span class="p">(</span>
+                                <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">c_mat</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:])</span>
+                                <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">getGeometricStiffness</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">n_dof</span><span class="p">)</span>
+                            <span class="p">)</span> <span class="o">*</span> <span class="n">weight</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">stiff</span> <span class="o">+=</span> <span class="p">(</span>
+                                <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">c_mat</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">)</span>
+                                <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">getGeometricStiffness</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">n_dof</span><span class="p">)</span>
+                            <span class="p">)</span> <span class="o">*</span> <span class="n">weight</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reducedShearIntegration</span><span class="p">:</span>
+                <span class="n">shear_zeta</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">layer</span><span class="o">.</span><span class="n">z0</span> <span class="o">+</span> <span class="n">layer</span><span class="o">.</span><span class="n">z1</span><span class="p">)</span>
+                <span class="n">shear_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getShapeWeight</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">shear_point</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="n">layer</span><span class="o">.</span><span class="n">z1</span> <span class="o">-</span> <span class="n">layer</span><span class="o">.</span><span class="n">z0</span>
+                <span class="p">)</span>
+                <span class="n">shear_ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceBasis</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">node_directors</span><span class="p">,</span> <span class="n">shear_point</span><span class="p">)</span>
+                <span class="n">shear_cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getCurrentBasis</span><span class="p">(</span>
+                    <span class="n">coords</span><span class="p">,</span>
+                    <span class="n">node_directors</span><span class="p">,</span>
+                    <span class="n">shear_ref</span><span class="p">,</span>
+                    <span class="n">shear_point</span><span class="p">,</span>
+                    <span class="n">state</span><span class="p">,</span>
+                    <span class="n">shear_zeta</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">shear_op</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getKinematicOperators</span><span class="p">(</span>
+                    <span class="n">shear_point</span><span class="p">,</span>
+                    <span class="n">shear_ref</span><span class="p">,</span>
+                    <span class="n">shear_cur</span><span class="p">,</span>
+                    <span class="n">state</span><span class="p">,</span>
+                    <span class="n">node_directors</span><span class="p">,</span>
+                    <span class="n">shear_zeta</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">shear_strain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStrainFromBasis</span><span class="p">(</span><span class="n">shear_cur</span><span class="p">)</span>
+                <span class="n">shear_stress</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+                <span class="n">shear_stress</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="n">c_mat</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="mi">3</span><span class="p">:]</span> <span class="o">@</span> <span class="n">shear_strain</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span>
+
+                <span class="n">fint</span> <span class="o">+=</span> <span class="n">shear_op</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shear_stress</span> <span class="o">*</span> <span class="n">shear_weight</span>
+
+                <span class="k">if</span> <span class="n">stiff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">stiff</span> <span class="o">+=</span> <span class="p">(</span>
+                        <span class="n">shear_op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="p">:]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">c_mat</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="mi">3</span><span class="p">:]</span> <span class="o">@</span> <span class="n">shear_op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="p">:])</span>
+                        <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">getGeometricStiffness</span><span class="p">(</span><span class="n">shear_op</span><span class="p">,</span> <span class="n">shear_stress</span><span class="p">,</span> <span class="n">n_dof</span><span class="p">)</span>
+                    <span class="p">)</span> <span class="o">*</span> <span class="n">shear_weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getStrainVector">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainVector">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStrainVector</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">nodeDirectors</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">zeta</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Compute the generalized strain vector at a thickness coordinate.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param nodeDirectors: Reference director vector at each node.</span>
+<span class="sd">        :param ref: Reference shell basis data at the integration point.</span>
+<span class="sd">        :param shapeData: Shape-function data at the integration point.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :param zeta: Through-thickness coordinate.</span>
+<span class="sd">        :returns: Generalized shell strain vector.</span>
+<span class="sd">        """</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getCurrentBasis</span><span class="p">(</span>
+            <span class="n">coords</span><span class="p">,</span>
+            <span class="n">nodeDirectors</span><span class="p">,</span>
+            <span class="n">ref</span><span class="p">,</span>
+            <span class="n">shapeData</span><span class="p">,</span>
+            <span class="n">state</span><span class="p">,</span>
+            <span class="n">zeta</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStrainFromBasis</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getStrainFromBasis">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainFromBasis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStrainFromBasis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cur</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Build the generalized shell strain vector from basis vectors.</span>
+
+<span class="sd">        :param cur: Current shell basis data.</span>
+<span class="sd">        :returns: Generalized shell strain vector.</span>
+<span class="sd">        """</span>
+        <span class="n">strain</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+        <span class="n">strain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">cur</span><span class="o">.</span><span class="n">a1</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">strain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">@</span> <span class="n">cur</span><span class="o">.</span><span class="n">a2</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">strain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">cur</span><span class="o">.</span><span class="n">a2</span>
+        <span class="n">strain</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">cur</span><span class="o">.</span><span class="n">d</span>
+        <span class="n">strain</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">@</span> <span class="n">cur</span><span class="o">.</span><span class="n">d</span>
+
+        <span class="k">return</span> <span class="n">strain</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getCurrentBasis">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getCurrentBasis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getCurrentBasis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">nodeDirectors</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">zeta</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Construct the current covariant basis vectors and director.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param nodeDirectors: Reference director vector at each node.</span>
+<span class="sd">        :param ref: Reference shell basis data at the integration point.</span>
+<span class="sd">        :param shapeData: Shape-function data at the integration point.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :param zeta: Through-thickness coordinate.</span>
+<span class="sd">        :returns: Current shell basis data.</span>
+<span class="sd">        """</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="n">CurrentBasisData</span><span class="p">()</span>
+
+        <span class="n">g1</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">g2</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">dd1</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">dd2</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">dvec</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shapeData</span><span class="o">.</span><span class="n">h</span><span class="p">)):</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span>
+
+            <span class="n">x_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="p">:]</span> <span class="o">+</span> <span class="n">state</span><span class="p">[</span><span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">3</span><span class="p">]</span>
+            <span class="n">director</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getDirector</span><span class="p">(</span>
+                <span class="n">state</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="mi">3</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">],</span>
+                <span class="n">nodeDirectors</span><span class="p">[</span><span class="n">i_nod</span><span class="p">],</span>
+            <span class="p">)</span>
+
+            <span class="n">g1</span> <span class="o">+=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x_vec</span>
+            <span class="n">g2</span> <span class="o">+=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">x_vec</span>
+            <span class="n">dd1</span> <span class="o">+=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">director</span>
+            <span class="n">dd2</span> <span class="o">+=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">director</span>
+            <span class="n">dvec</span> <span class="o">+=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span> <span class="o">*</span> <span class="n">director</span>
+
+        <span class="n">g1</span> <span class="o">+=</span> <span class="n">zeta</span> <span class="o">*</span> <span class="n">dd1</span>
+        <span class="n">g2</span> <span class="o">+=</span> <span class="n">zeta</span> <span class="o">*</span> <span class="n">dd2</span>
+
+        <span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">c1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">g1</span> <span class="o">+</span> <span class="n">ref</span><span class="o">.</span><span class="n">c1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">g2</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">c2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">g1</span> <span class="o">+</span> <span class="n">ref</span><span class="o">.</span><span class="n">c2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">g2</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">d</span> <span class="o">=</span> <span class="n">dvec</span>
+
+        <span class="k">return</span> <span class="n">cur</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getKinematicOperators">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getKinematicOperators">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getKinematicOperators</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">shapeData</span><span class="p">,</span>
+        <span class="n">ref</span><span class="p">,</span>
+        <span class="n">cur</span><span class="p">,</span>
+        <span class="n">state</span><span class="p">,</span>
+        <span class="n">nodeDirectors</span><span class="p">,</span>
+        <span class="n">zeta</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Build the linearized kinematic operators for the shell element.</span>
+
+<span class="sd">        :param shapeData: Shape-function data at the integration point.</span>
+<span class="sd">        :param ref: Reference shell basis data at the integration point.</span>
+<span class="sd">        :param cur: Current shell basis data at the integration point.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :param nodeDirectors: Reference director vector at each node.</span>
+<span class="sd">        :param zeta: Through-thickness coordinate.</span>
+<span class="sd">        :returns: Kinematic operator data containing strain-displacement and</span>
+<span class="sd">            geometric linearization matrices.</span>
+<span class="sd">        """</span>
+        <span class="n">n_nel</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">shapeData</span><span class="o">.</span><span class="n">h</span><span class="p">)</span>
+        <span class="n">n_dof</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">n_nel</span>
+
+        <span class="n">op</span> <span class="o">=</span> <span class="n">KinematicOperatorData</span><span class="p">()</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">B</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_dof</span><span class="p">))</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">A1</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">A2</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">D</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_nel</span><span class="p">):</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span>
+
+            <span class="n">dmat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getDirectorJacobian</span><span class="p">(</span>
+                <span class="n">state</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="mi">3</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">],</span>
+                <span class="n">nodeDirectors</span><span class="p">[</span><span class="n">i_nod</span><span class="p">],</span>
+            <span class="p">)</span>
+
+            <span class="n">alpha1</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">ref</span><span class="o">.</span><span class="n">c1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+                <span class="o">+</span> <span class="n">ref</span><span class="o">.</span><span class="n">c1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">alpha2</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">ref</span><span class="o">.</span><span class="n">c2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+                <span class="o">+</span> <span class="n">ref</span><span class="o">.</span><span class="n">c2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="p">)</span>
+
+            <span class="n">a1_mat</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+            <span class="n">a2_mat</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+            <span class="n">d_mat</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+
+            <span class="n">a1_mat</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">alpha1</span> <span class="o">*</span> <span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">a2_mat</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">alpha2</span> <span class="o">*</span> <span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+            <span class="n">a1_mat</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">zeta</span> <span class="o">*</span> <span class="n">alpha1</span> <span class="o">*</span> <span class="n">dmat</span>
+            <span class="n">a2_mat</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">zeta</span> <span class="o">*</span> <span class="n">alpha2</span> <span class="o">*</span> <span class="n">dmat</span>
+            <span class="n">d_mat</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span> <span class="o">*</span> <span class="n">dmat</span>
+
+            <span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a1_mat</span><span class="p">)</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a2_mat</span><span class="p">)</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">D</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d_mat</span><span class="p">)</span>
+
+            <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">a1_mat</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">@</span> <span class="n">a2_mat</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">@</span> <span class="n">a1_mat</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">a2_mat</span><span class="p">)</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">d</span> <span class="o">@</span> <span class="n">a1_mat</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">a1</span> <span class="o">@</span> <span class="n">d_mat</span><span class="p">)</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">d</span> <span class="o">@</span> <span class="n">a2_mat</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">a2</span> <span class="o">@</span> <span class="n">d_mat</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">op</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getGeometricStiffness">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getGeometricStiffness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getGeometricStiffness</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">nDof</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Assemble the stress-dependent geometric stiffness contribution.</span>
+
+<span class="sd">        :param op: Kinematic operator data.</span>
+<span class="sd">        :param stress: Generalized shell stress vector.</span>
+<span class="sd">        :param nDof: Number of element degrees of freedom.</span>
+<span class="sd">        :returns: Geometric stiffness matrix.</span>
+<span class="sd">        """</span>
+        <span class="n">stiff</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">nDof</span><span class="p">,</span> <span class="n">nDof</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">)):</span>
+            <span class="n">i_base</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span>
+            <span class="k">for</span> <span class="n">j_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">)):</span>
+                <span class="n">j_base</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">j_nod</span>
+
+                <span class="n">block</span> <span class="o">=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                <span class="n">block</span> <span class="o">+=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                <span class="n">block</span> <span class="o">+=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                    <span class="o">+</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                <span class="p">)</span>
+                <span class="n">block</span> <span class="o">+=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                    <span class="o">+</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A1</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                <span class="p">)</span>
+                <span class="n">block</span> <span class="o">+=</span> <span class="n">stress</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                    <span class="o">+</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">D</span><span class="p">[</span><span class="n">i_nod</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">op</span><span class="o">.</span><span class="n">A2</span><span class="p">[</span><span class="n">j_nod</span><span class="p">])</span>
+                <span class="p">)</span>
+
+                <span class="n">stiff</span><span class="p">[</span><span class="n">i_base</span> <span class="p">:</span> <span class="n">i_base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">,</span> <span class="n">j_base</span> <span class="p">:</span> <span class="n">j_base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="n">block</span>
+
+        <span class="k">return</span> <span class="n">stiff</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.addDrillingContribution">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.addDrillingContribution">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">addDrillingContribution</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stiff</span><span class="p">,</span> <span class="n">fint</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Add the artificial drilling stiffness and corresponding forces.</span>
+
+<span class="sd">        :param stiff: Local stiffness matrix to update, or ``None`` when only</span>
+<span class="sd">            forces are assembled.</span>
+<span class="sd">        :param fint: Local internal force vector to update.</span>
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        """</span>
+        <span class="n">area</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getArea</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">c_mem</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">getMembraneStiffnessScale</span><span class="p">())</span>
+        <span class="n">k_drill</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">drillingScale</span> <span class="o">*</span> <span class="n">area</span> <span class="o">*</span> <span class="n">c_mem</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+            <span class="n">fint</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="mi">5</span><span class="p">]</span> <span class="o">+=</span> <span class="n">k_drill</span> <span class="o">*</span> <span class="n">state</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="mi">5</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">stiff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">stiff</span><span class="p">[</span><span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span> <span class="o">+</span> <span class="mi">5</span><span class="p">]</span> <span class="o">+=</span> <span class="n">k_drill</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getMembraneStiffnessScale">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMembraneStiffnessScale">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getMembraneStiffnessScale</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return a scalar measure of the membrane stiffness level.</span>
+
+<span class="sd">        :returns: Membrane stiffness scale used for drilling stabilization.</span>
+<span class="sd">        """</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">:</span>
+            <span class="n">c_mat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLayerMatrix</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span>
+            <span class="n">scale</span> <span class="o">+=</span> <span class="n">layer</span><span class="o">.</span><span class="n">thick</span> <span class="o">*</span> <span class="p">(</span>
+                <span class="nb">abs</span><span class="p">(</span><span class="n">c_mat</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">c_mat</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">c_mat</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.iterateLayers">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.iterateLayers">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iterateLayers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Yield layer data together with through-thickness integration points.</span>
+
+<span class="sd">        :yields: Tuples containing a laminate layer and its thickness integration</span>
+<span class="sd">            data.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">i_lay</span><span class="p">,</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+            <span class="n">z0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i_lay</span><span class="p">]</span>
+            <span class="n">z1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="n">i_lay</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">layer</span><span class="o">.</span><span class="n">z0</span> <span class="o">=</span> <span class="n">z0</span>
+            <span class="n">layer</span><span class="o">.</span><span class="n">z1</span> <span class="o">=</span> <span class="n">z1</span>
+            <span class="n">zdat</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="k">for</span> <span class="n">xi</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">zetaSample</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">zetaWeight</span><span class="p">):</span>
+                <span class="n">zeta</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">z0</span> <span class="o">+</span> <span class="n">z1</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">-</span> <span class="n">z0</span><span class="p">)</span> <span class="o">*</span> <span class="n">xi</span>
+                <span class="n">zdat</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">zeta</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">-</span> <span class="n">z0</span><span class="p">)</span> <span class="o">*</span> <span class="n">weight</span><span class="p">))</span>
+
+            <span class="k">yield</span> <span class="n">layer</span><span class="p">,</span> <span class="n">zdat</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getLayerMatrix">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLayerMatrix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getLayerMatrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">layer</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the constitutive matrix for a laminate layer.</span>
+
+<span class="sd">        :param layer: Laminate layer data.</span>
+<span class="sd">        :returns: Five-component shell constitutive matrix.</span>
+<span class="sd">        """</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">mat</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">theta</span>
+
+        <span class="n">c_mat</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+        <span class="n">c_mat</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQbar</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="n">c_mat</span><span class="p">[</span><span class="mi">3</span><span class="p">:,</span> <span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">shearCorr</span>
+            <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">getQshearbar</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">c_mat</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getDirector">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirector">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getDirector</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rot</span><span class="p">,</span> <span class="n">d0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Rotate a reference director using the nodal rotation vector.</span>
+
+<span class="sd">        :param rot: Nodal rotation vector.</span>
+<span class="sd">        :param d0: Reference director vector.</span>
+<span class="sd">        :returns: Rotated director vector.</span>
+<span class="sd">        """</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">rot</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">theta</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">d0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="n">axis</span> <span class="o">=</span> <span class="n">rot</span> <span class="o">/</span> <span class="n">theta</span>
+        <span class="n">ax</span> <span class="o">=</span> <span class="n">skew</span><span class="p">(</span><span class="n">axis</span><span class="p">)</span>
+
+        <span class="n">rotation</span> <span class="o">=</span> <span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">rotation</span> <span class="o">+=</span> <span class="n">sin_over_x</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">*</span> <span class="n">theta</span> <span class="o">*</span> <span class="n">ax</span>
+        <span class="n">rotation</span> <span class="o">+=</span> <span class="n">one_minus_cos_over_x2</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">*</span> <span class="n">theta</span> <span class="o">*</span> <span class="n">theta</span> <span class="o">*</span> <span class="p">(</span><span class="n">ax</span> <span class="o">@</span> <span class="n">ax</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">rotation</span> <span class="o">@</span> <span class="n">d0</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getDirectorJacobian">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirectorJacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getDirectorJacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rot</span><span class="p">,</span> <span class="n">d0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Compute the director derivative with respect to the rotation vector.</span>
+
+<span class="sd">        :param rot: Nodal rotation vector.</span>
+<span class="sd">        :param d0: Reference director vector.</span>
+<span class="sd">        :returns: Director derivative with respect to nodal rotations.</span>
+<span class="sd">        """</span>
+        <span class="n">jac</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i_dir</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="n">h_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getPerturbation</span><span class="p">(</span><span class="n">rot</span><span class="p">[</span><span class="n">i_dir</span><span class="p">])</span>
+            <span class="n">drot</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">drot</span><span class="p">[</span><span class="n">i_dir</span><span class="p">]</span> <span class="o">=</span> <span class="n">h_val</span>
+
+            <span class="n">d_plus</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getDirector</span><span class="p">(</span><span class="n">rot</span> <span class="o">+</span> <span class="n">drot</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
+            <span class="n">d_min</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getDirector</span><span class="p">(</span><span class="n">rot</span> <span class="o">-</span> <span class="n">drot</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
+
+            <span class="n">jac</span><span class="p">[:,</span> <span class="n">i_dir</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">d_plus</span> <span class="o">-</span> <span class="n">d_min</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">h_val</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">jac</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getShapeData">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeData">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getShapeData</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return parent-domain quadrature and shape-function data for Quad4 shells.</span>
+
+<span class="sd">        :returns: Shape-function data for the standard Quad4 integration rule.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">getShapeData</span><span class="p">(</span><span class="n">elemType</span><span class="o">=</span><span class="s2">"Quad4"</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getReducedShearPoint">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReducedShearPoint">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getReducedShearPoint</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the central integration point used for selective shear integration.</span>
+
+<span class="sd">        :returns: Quad4 shape-function data at the element center.</span>
+<span class="sd">        """</span>
+        <span class="n">shape_data</span> <span class="o">=</span> <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+        <span class="n">shape_data</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="mf">4.0</span>
+        <span class="k">return</span> <span class="n">shape_data</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getShapeWeight">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeWeight">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getShapeWeight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the weighted midsurface Jacobian at a parent-domain integration point.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :param shapeData: Shape-function data at the integration point.</span>
+<span class="sd">        :returns: Weighted midsurface Jacobian.</span>
+<span class="sd">        """</span>
+        <span class="n">g1_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">g2_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">norm</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">g1_vec</span><span class="p">,</span> <span class="n">g2_vec</span><span class="p">))</span> <span class="o">*</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">weight</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.checkElementShape">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.checkElementShape">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">checkElementShape</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate the currently supported shell interpolation.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :raises NotImplementedError: If the element is not a Quad4 shell.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                <span class="s2">"ReissnerMindlinShell currently only supports Quad4 elements."</span>
+            <span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getPerturbation">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getPerturbation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getPerturbation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return a finite-difference perturbation scaled to the local magnitude.</span>
+
+<span class="sd">        :param value: Value used to scale the perturbation.</span>
+<span class="sd">        :returns: Finite-difference perturbation size.</span>
+<span class="sd">        """</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">thick</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tangentEps</span> <span class="o">*</span> <span class="n">scale</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getReferenceDirectors">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceDirectors">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getReferenceDirectors</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Construct reference directors at the shell nodes.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :returns: Reference director vector at each node.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">checkElementShape</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">node_xi</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]),</span>
+            <span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]),</span>
+            <span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span>
+            <span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span>
+        <span class="p">]</span>
+
+        <span class="n">dirs</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span><span class="p">,</span> <span class="n">xi_vec</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">node_xi</span><span class="p">):</span>
+            <span class="n">sdat</span> <span class="o">=</span> <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">xi_vec</span><span class="p">)</span>
+            <span class="n">g1_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">sdat</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">g2_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">sdat</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">dirs</span><span class="p">[</span><span class="n">i_nod</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">g1_vec</span><span class="p">,</span> <span class="n">g2_vec</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">dirs</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getReferenceBasis">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceBasis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getReferenceBasis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">nodeDirectors</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Construct the reference basis and local in-plane mapping tensors.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :param nodeDirectors: Reference director vector at each node.</span>
+<span class="sd">        :param shapeData: Shape-function data at the integration point.</span>
+<span class="sd">        :returns: Reference shell basis data.</span>
+<span class="sd">        :raises RuntimeError: If the shell metric is degenerated.</span>
+<span class="sd">        """</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">ReferenceBasisData</span><span class="p">()</span>
+
+        <span class="n">g1_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">g2_vec</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">dhdxi</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">g_cov</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+        <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">g1_vec</span> <span class="o">@</span> <span class="n">g1_vec</span>
+        <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">g1_vec</span> <span class="o">@</span> <span class="n">g2_vec</span>
+        <span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">g2_vec</span> <span class="o">@</span> <span class="n">g2_vec</span>
+
+        <span class="n">det_g</span> <span class="o">=</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">det_g</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Degenerated shell metric."</span><span class="p">)</span>
+
+        <span class="n">g_inv</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+        <span class="n">g_inv</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">det_g</span>
+        <span class="n">g_inv</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">det_g</span>
+        <span class="n">g_inv</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">g_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">det_g</span>
+        <span class="n">g_inv</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">g_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">det_g</span>
+
+        <span class="n">g_sup1</span> <span class="o">=</span> <span class="n">g_inv</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">g1_vec</span> <span class="o">+</span> <span class="n">g_inv</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">g2_vec</span>
+        <span class="n">g_sup2</span> <span class="o">=</span> <span class="n">g_inv</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">g1_vec</span> <span class="o">+</span> <span class="n">g_inv</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">g2_vec</span>
+
+        <span class="n">ref</span><span class="o">.</span><span class="n">e3</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">(</span><span class="n">nodeDirectors</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">shapeData</span><span class="o">.</span><span class="n">h</span><span class="p">)</span>
+
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">g1_vec</span> <span class="o">-</span> <span class="p">(</span><span class="n">g1_vec</span> <span class="o">@</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span><span class="p">)</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span>
+        <span class="k">if</span> <span class="n">norm</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="n">tmp</span> <span class="o">=</span> <span class="n">g2_vec</span> <span class="o">-</span> <span class="p">(</span><span class="n">g2_vec</span> <span class="o">@</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span><span class="p">)</span> <span class="o">*</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span>
+
+        <span class="n">ref</span><span class="o">.</span><span class="n">e1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">e2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">e3</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">e1</span><span class="p">))</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">e1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">e2</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span><span class="p">))</span>
+
+        <span class="n">ref</span><span class="o">.</span><span class="n">c1</span> <span class="o">=</span> <span class="n">array</span><span class="p">([</span><span class="n">ref</span><span class="o">.</span><span class="n">e1</span> <span class="o">@</span> <span class="n">g_sup1</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">e1</span> <span class="o">@</span> <span class="n">g_sup2</span><span class="p">])</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">c2</span> <span class="o">=</span> <span class="n">array</span><span class="p">([</span><span class="n">ref</span><span class="o">.</span><span class="n">e2</span> <span class="o">@</span> <span class="n">g_sup1</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">e2</span> <span class="o">@</span> <span class="n">g_sup2</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">ref</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getArea">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getArea">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getArea</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Compute the shell area from two triangular sub-surfaces.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :returns: Approximate shell midsurface area.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">norm</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">coords</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">norm</span><span class="p">(</span>
+            <span class="n">cross</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">coords</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getElementRotation">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementRotation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getElementRotation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Build the local shell triad used by the Dawn implementation.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates.</span>
+<span class="sd">        :returns: Element rotation matrix from local to global basis vectors.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">checkElementShape</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">shear_point</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReducedShearPoint</span><span class="p">()</span>
+        <span class="n">node_directors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceDirectors</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceBasis</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">node_directors</span><span class="p">,</span> <span class="n">shear_point</span><span class="p">)</span>
+
+        <span class="n">rot</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+        <span class="n">rot</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">e1</span>
+        <span class="n">rot</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">e2</span>
+        <span class="n">rot</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">e3</span>
+
+        <span class="k">return</span> <span class="n">rot</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getElementTransformation">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementTransformation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getElementTransformation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rot</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the block transformation from global to element coordinates.</span>
+
+<span class="sd">        :param rot: Element rotation matrix.</span>
+<span class="sd">        :returns: Element block transformation matrix.</span>
+<span class="sd">        """</span>
+        <span class="n">transform</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="mi">24</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i_nod</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">i_nod</span>
+            <span class="n">transform</span><span class="p">[</span><span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">3</span><span class="p">,</span> <span class="n">base</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">rot</span>
+            <span class="n">transform</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="mi">3</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">,</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">3</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">rot</span>
+
+        <span class="k">return</span> <span class="n">transform</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getLocalCoordinates">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalCoordinates">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getLocalCoordinates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">rot</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Transform nodal coordinates to the local shell frame.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the global frame.</span>
+<span class="sd">        :param rot: Element rotation matrix.</span>
+<span class="sd">        :returns: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">coords</span> <span class="o">@</span> <span class="n">rot</span><span class="o">.</span><span class="n">T</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.toElementCoordinates">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toElementCoordinates">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">toElementCoordinates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">transform</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Transform a vector or matrix from global to local element coordinates.</span>
+
+<span class="sd">        :param data: Vector or matrix in global coordinates.</span>
+<span class="sd">        :param transform: Element block transformation matrix.</span>
+<span class="sd">        :returns: Data transformed to element coordinates.</span>
+<span class="sd">        :raises NotImplementedError: If ``data`` is neither a vector nor a matrix.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform</span> <span class="o">@</span> <span class="n">data</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform</span> <span class="o">@</span> <span class="n">data</span> <span class="o">@</span> <span class="n">transform</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Unsupported data rank for shell transformation."</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.toGlobalCoordinates">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toGlobalCoordinates">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">toGlobalCoordinates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">transform</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Transform a vector or matrix from local to global element coordinates.</span>
+
+<span class="sd">        :param data: Vector or matrix in element coordinates.</span>
+<span class="sd">        :param transform: Element block transformation matrix.</span>
+<span class="sd">        :returns: Data transformed to global coordinates.</span>
+<span class="sd">        :raises NotImplementedError: If ``data`` is neither a vector nor a matrix.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">data</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">transform</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">data</span> <span class="o">@</span> <span class="n">transform</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Unsupported data rank for shell transformation."</span><span class="p">)</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.unit">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.unit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">unit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a_vec</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return a unit vector in the direction of the input vector.</span>
+
+<span class="sd">        :param a_vec: Input vector.</span>
+<span class="sd">        :returns: Unit vector in the input direction.</span>
+<span class="sd">        :raises RuntimeError: If the input vector has near-zero length.</span>
+<span class="sd">        """</span>
+        <span class="n">a_len</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">a_vec</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">a_len</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Zero-length vector encountered in shell basis construction."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">a_vec</span> <span class="o">/</span> <span class="n">a_len</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.getStress">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getStress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">zeta</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Evaluate the shell stress vector at an exact through-thickness location.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        :param shapeData: Shape-function data at the sample point.</span>
+<span class="sd">        :param zeta: Through-thickness coordinate.</span>
+<span class="sd">        :returns: Generalized shell stress vector.</span>
+<span class="sd">        """</span>
+        <span class="n">node_directors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceDirectors</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getReferenceBasis</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">node_directors</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">)</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getCurrentBasis</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">node_directors</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">shapeData</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">zeta</span><span class="p">)</span>
+        <span class="n">strain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStrainFromBasis</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+        <span class="n">stress</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">stress</span>
+
+        <span class="n">i_lay</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">i_lay</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">zeta</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">i_lay</span><span class="p">]</span><span class="o">.</span><span class="n">z1</span> <span class="o">+</span> <span class="mf">1.0e-12</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">i_lay</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">i_lay</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+            <span class="n">i_lay</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+        <span class="n">c_mat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getLayerMatrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">i_lay</span><span class="p">])</span>
+        <span class="n">stress</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">c_mat</span> <span class="o">@</span> <span class="n">strain</span>
+        <span class="k">return</span> <span class="n">stress</span></div>
+
+
+<span class="c1">#------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="ReissnerMindlinShell.appendShellOutput">
+<a class="viewcode-back" href="../../../_api/pyfem.elements.ReissnerMindlinShell.html#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.appendShellOutput">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">appendShellOutput</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Store Dawn-style top and bottom surface stresses at the shell nodes.</span>
+
+<span class="sd">        :param coords: Element nodal coordinates in the local shell frame.</span>
+<span class="sd">        :param state: Element state vector in the local shell frame.</span>
+<span class="sd">        """</span>
+        <span class="n">sample_points</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])),</span>
+            <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])),</span>
+            <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])),</span>
+            <span class="n">getShapeQuad4</span><span class="p">(</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])),</span>
+        <span class="p">)</span>
+
+        <span class="n">z_top</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">thick</span>
+        <span class="n">z_bot</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">thick</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">i_sam</span><span class="p">,</span> <span class="n">shape_data</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sample_points</span><span class="p">):</span>
+            <span class="n">top_stress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStress</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">shape_data</span><span class="p">,</span> <span class="n">z_top</span><span class="p">)</span>
+            <span class="n">bot_stress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">getStress</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">shape_data</span><span class="p">,</span> <span class="n">z_bot</span><span class="p">)</span>
+
+            <span class="n">data</span><span class="p">[</span><span class="n">i_sam</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">top_stress</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">i_sam</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span><span class="mi">10</span><span class="p">]</span> <span class="o">=</span> <span class="n">bot_stress</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">appendNodalOutput</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">outputLabels</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

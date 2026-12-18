@@ -1,0 +1,769 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.elements.ReissnerMindlinShell module &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pyfem.elements.SLS module" href="pyfem.elements.SLS.html" />
+    <link rel="prev" title="pyfem.elements.Plate module" href="pyfem.elements.Plate.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="modules.html">pyfem</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="pyfem.html">pyfem package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.run"><code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.NodeSet"><code class="docutils literal notranslate"><span class="pre">NodeSet</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pyfem.html#pyfem.ElementSet"><code class="docutils literal notranslate"><span class="pre">ElementSet</span></code></a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="pyfem.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l5"><a class="reference internal" href="pyfem.core.html">pyfem.core package</a></li>
+<li class="toctree-l5 current"><a class="reference internal" href="pyfem.elements.html">pyfem.elements package</a><ul class="current">
+<li class="toctree-l6 current"><a class="reference internal" href="pyfem.elements.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Beam3D.html">pyfem.elements.Beam3D module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.BeamLin.html">pyfem.elements.BeamLin module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.BeamNL.html">pyfem.elements.BeamNL module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.BeamUtil.html">pyfem.elements.BeamUtil module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Composite.html">pyfem.elements.Composite module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.CondensationManager.html">pyfem.elements.CondensationManager module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.DistributedLoad.html">pyfem.elements.DistributedLoad module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Element.html">pyfem.elements.Element module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.FiniteStrainAxiSym.html">pyfem.elements.FiniteStrainAxiSym module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.FiniteStrainContinuum.html">pyfem.elements.FiniteStrainContinuum module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Interface.html">pyfem.elements.Interface module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.KirchhoffBeam.html">pyfem.elements.KirchhoffBeam module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.PhaseField.html">pyfem.elements.PhaseField module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Plate.html">pyfem.elements.Plate module</a></li>
+<li class="toctree-l7 current"><a class="current reference internal" href="#">pyfem.elements.ReissnerMindlinShell module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.CurrentBasisData"><code class="docutils literal notranslate"><span class="pre">CurrentBasisData</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.KinematicOperatorData"><code class="docutils literal notranslate"><span class="pre">KinematicOperatorData</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReferenceBasisData"><code class="docutils literal notranslate"><span class="pre">ReferenceBasisData</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code></a><ul>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.dofTypes"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.dofTypes</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.outputLabels"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.outputLabels</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getTangentStiffness"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getTangentStiffness()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getInternalForce"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getInternalForce()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMassMatrix"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getMassMatrix()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalInternalForce"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getLocalInternalForce()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.assembleElement"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.assembleElement()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainVector"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getStrainVector()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainFromBasis"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getStrainFromBasis()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getCurrentBasis"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getCurrentBasis()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getKinematicOperators"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getKinematicOperators()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getGeometricStiffness"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getGeometricStiffness()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.addDrillingContribution"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.addDrillingContribution()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMembraneStiffnessScale"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getMembraneStiffnessScale()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.iterateLayers"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.iterateLayers()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLayerMatrix"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getLayerMatrix()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirector"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getDirector()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirectorJacobian"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getDirectorJacobian()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeData"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getShapeData()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReducedShearPoint"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getReducedShearPoint()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeWeight"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getShapeWeight()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.checkElementShape"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.checkElementShape()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getPerturbation"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getPerturbation()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceDirectors"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getReferenceDirectors()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceBasis"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getReferenceBasis()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getArea"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getArea()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementRotation"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getElementRotation()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementTransformation"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getElementTransformation()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalCoordinates"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getLocalCoordinates()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toElementCoordinates"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.toElementCoordinates()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toGlobalCoordinates"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.toGlobalCoordinates()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.unit"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.unit()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStress"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.getStress()</span></code></a></li>
+<li class="toctree-l9"><a class="reference internal" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.appendShellOutput"><code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell.appendShellOutput()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SLS.html">pyfem.elements.SLS module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SLSgeomdata.html">pyfem.elements.SLSgeomdata module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SLSkinematic.html">pyfem.elements.SLSkinematic module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SLSutils.html">pyfem.elements.SLSutils module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SmallStrainAxiSym.html">pyfem.elements.SmallStrainAxiSym module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SmallStrainContinuum.html">pyfem.elements.SmallStrainContinuum module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.SolidLikeShell.html">pyfem.elements.SolidLikeShell module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Spring.html">pyfem.elements.Spring module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermalBC.html">pyfem.elements.ThermalBC module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermoAxiSym.html">pyfem.elements.ThermoAxiSym module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermoContinuum.html">pyfem.elements.ThermoContinuum module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermoSmallStrainAxiSym.html">pyfem.elements.ThermoSmallStrainAxiSym module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermoSmallStrainContinuum.html">pyfem.elements.ThermoSmallStrainContinuum module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.ThermoSurface.html">pyfem.elements.ThermoSurface module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.TimoshenkoBeam.html">pyfem.elements.TimoshenkoBeam module</a></li>
+<li class="toctree-l7"><a class="reference internal" href="pyfem.elements.Truss.html">pyfem.elements.Truss module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.fem.html">pyfem.fem package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.gui.html">pyfem.gui package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.io.html">pyfem.io package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.materials.html">pyfem.materials package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.models.html">pyfem.models package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.solvers.html">pyfem.solvers package</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pyfem.util.html">pyfem.util package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="modules.html">pyfem</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.html">pyfem package</a></li>
+          <li class="breadcrumb-item"><a href="pyfem.elements.html">pyfem.elements package</a></li>
+      <li class="breadcrumb-item active">pyfem.elements.ReissnerMindlinShell module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_api/pyfem.elements.ReissnerMindlinShell.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pyfem.elements.ReissnerMindlinShell">
+<span id="pyfem-elements-reissnermindlinshell-module"></span><h1>pyfem.elements.ReissnerMindlinShell module<a class="headerlink" href="#module-pyfem.elements.ReissnerMindlinShell" title="Link to this heading"></a></h1>
+<p>Reissner-Mindlin shell element implementation.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.CurrentBasisData">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">CurrentBasisData</span></span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#CurrentBasisData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.CurrentBasisData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container for the current shell basis vectors.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.KinematicOperatorData">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">KinematicOperatorData</span></span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#KinematicOperatorData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.KinematicOperatorData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container for the kinematic operators used in linearization.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReferenceBasisData">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ReferenceBasisData</span></span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReferenceBasisData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReferenceBasisData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container for the reference shell basis vectors and mappings.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ReissnerMindlinShell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elnodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">props</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="pyfem.elements.Element.html#pyfem.elements.Element.Element" title="pyfem.elements.Element.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a></p>
+<p>Four-node Reissner-Mindlin shell element with layered laminate support.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.dofTypes">
+<span class="sig-name descname"><span class="pre">dofTypes</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['u',</span> <span class="pre">'v',</span> <span class="pre">'w',</span> <span class="pre">'rx',</span> <span class="pre">'ry',</span> <span class="pre">'rz']</span></em><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.dofTypes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.outputLabels">
+<span class="sig-name descname"><span class="pre">outputLabels</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['S11_top',</span> <span class="pre">'S22_top',</span> <span class="pre">'S12_top',</span> <span class="pre">'S13_top',</span> <span class="pre">'S23_top',</span> <span class="pre">'S11_bot',</span> <span class="pre">'S22_bot',</span> <span class="pre">'S12_bot',</span> <span class="pre">'S13_bot',</span> <span class="pre">'S23_bot']</span></em><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.outputLabels" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getTangentStiffness">
+<span class="sig-name descname"><span class="pre">getTangentStiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemdat</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getTangentStiffness"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getTangentStiffness" title="Link to this definition"></a></dt>
+<dd><p>Assemble the element internal force vector and tangent stiffness.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>elemdat</strong> – Element data object containing coordinates, state,
+internal force vector, and stiffness matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getInternalForce">
+<span class="sig-name descname"><span class="pre">getInternalForce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemdat</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getInternalForce"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getInternalForce" title="Link to this definition"></a></dt>
+<dd><p>Compute the element internal force vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>elemdat</strong> – Element data object containing coordinates, state, and
+the internal force vector to update.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMassMatrix">
+<span class="sig-name descname"><span class="pre">getMassMatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elemdat</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getMassMatrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMassMatrix" title="Link to this definition"></a></dt>
+<dd><p>Assemble the consistent and lumped element mass matrices.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>elemdat</strong> – Element data object containing coordinates and receiving
+the mass and lumped mass entries.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalInternalForce">
+<span class="sig-name descname"><span class="pre">getLocalInternalForce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getLocalInternalForce"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalInternalForce" title="Link to this definition"></a></dt>
+<dd><p>Return the local internal force vector for the given state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local internal force vector.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.assembleElement">
+<span class="sig-name descname"><span class="pre">assembleElement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiff</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.assembleElement"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.assembleElement" title="Link to this definition"></a></dt>
+<dd><p>Assemble local element vectors and matrices following the Dawn formulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+<li><p><strong>fint</strong> – Local internal force vector to assemble into.</p></li>
+<li><p><strong>stiff</strong> – Local stiffness matrix to assemble into, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when
+only the internal force is required.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainVector">
+<span class="sig-name descname"><span class="pre">getStrainVector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodeDirectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getStrainVector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainVector" title="Link to this definition"></a></dt>
+<dd><p>Compute the generalized strain vector at a thickness coordinate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>nodeDirectors</strong> – Reference director vector at each node.</p></li>
+<li><p><strong>ref</strong> – Reference shell basis data at the integration point.</p></li>
+<li><p><strong>shapeData</strong> – Shape-function data at the integration point.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+<li><p><strong>zeta</strong> – Through-thickness coordinate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Generalized shell strain vector.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainFromBasis">
+<span class="sig-name descname"><span class="pre">getStrainFromBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cur</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getStrainFromBasis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStrainFromBasis" title="Link to this definition"></a></dt>
+<dd><p>Build the generalized shell strain vector from basis vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cur</strong> – Current shell basis data.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Generalized shell strain vector.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getCurrentBasis">
+<span class="sig-name descname"><span class="pre">getCurrentBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodeDirectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getCurrentBasis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getCurrentBasis" title="Link to this definition"></a></dt>
+<dd><p>Construct the current covariant basis vectors and director.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>nodeDirectors</strong> – Reference director vector at each node.</p></li>
+<li><p><strong>ref</strong> – Reference shell basis data at the integration point.</p></li>
+<li><p><strong>shapeData</strong> – Shape-function data at the integration point.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+<li><p><strong>zeta</strong> – Through-thickness coordinate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Current shell basis data.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getKinematicOperators">
+<span class="sig-name descname"><span class="pre">getKinematicOperators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodeDirectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getKinematicOperators"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getKinematicOperators" title="Link to this definition"></a></dt>
+<dd><p>Build the linearized kinematic operators for the shell element.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shapeData</strong> – Shape-function data at the integration point.</p></li>
+<li><p><strong>ref</strong> – Reference shell basis data at the integration point.</p></li>
+<li><p><strong>cur</strong> – Current shell basis data at the integration point.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+<li><p><strong>nodeDirectors</strong> – Reference director vector at each node.</p></li>
+<li><p><strong>zeta</strong> – Through-thickness coordinate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Kinematic operator data containing strain-displacement and
+geometric linearization matrices.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getGeometricStiffness">
+<span class="sig-name descname"><span class="pre">getGeometricStiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">op</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stress</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nDof</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getGeometricStiffness"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getGeometricStiffness" title="Link to this definition"></a></dt>
+<dd><p>Assemble the stress-dependent geometric stiffness contribution.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>op</strong> – Kinematic operator data.</p></li>
+<li><p><strong>stress</strong> – Generalized shell stress vector.</p></li>
+<li><p><strong>nDof</strong> – Number of element degrees of freedom.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Geometric stiffness matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.addDrillingContribution">
+<span class="sig-name descname"><span class="pre">addDrillingContribution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stiff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.addDrillingContribution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.addDrillingContribution" title="Link to this definition"></a></dt>
+<dd><p>Add the artificial drilling stiffness and corresponding forces.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stiff</strong> – Local stiffness matrix to update, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when only
+forces are assembled.</p></li>
+<li><p><strong>fint</strong> – Local internal force vector to update.</p></li>
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMembraneStiffnessScale">
+<span class="sig-name descname"><span class="pre">getMembraneStiffnessScale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getMembraneStiffnessScale"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getMembraneStiffnessScale" title="Link to this definition"></a></dt>
+<dd><p>Return a scalar measure of the membrane stiffness level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Membrane stiffness scale used for drilling stabilization.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.iterateLayers">
+<span class="sig-name descname"><span class="pre">iterateLayers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.iterateLayers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.iterateLayers" title="Link to this definition"></a></dt>
+<dd><p>Yield layer data together with through-thickness integration points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Yields<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuples containing a laminate layer and its thickness integration
+data.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLayerMatrix">
+<span class="sig-name descname"><span class="pre">getLayerMatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layer</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getLayerMatrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLayerMatrix" title="Link to this definition"></a></dt>
+<dd><p>Return the constitutive matrix for a laminate layer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>layer</strong> – Laminate layer data.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Five-component shell constitutive matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirector">
+<span class="sig-name descname"><span class="pre">getDirector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rot</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getDirector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirector" title="Link to this definition"></a></dt>
+<dd><p>Rotate a reference director using the nodal rotation vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rot</strong> – Nodal rotation vector.</p></li>
+<li><p><strong>d0</strong> – Reference director vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Rotated director vector.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirectorJacobian">
+<span class="sig-name descname"><span class="pre">getDirectorJacobian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rot</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getDirectorJacobian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getDirectorJacobian" title="Link to this definition"></a></dt>
+<dd><p>Compute the director derivative with respect to the rotation vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rot</strong> – Nodal rotation vector.</p></li>
+<li><p><strong>d0</strong> – Reference director vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Director derivative with respect to nodal rotations.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeData">
+<span class="sig-name descname"><span class="pre">getShapeData</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getShapeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeData" title="Link to this definition"></a></dt>
+<dd><p>Return parent-domain quadrature and shape-function data for Quad4 shells.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Shape-function data for the standard Quad4 integration rule.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReducedShearPoint">
+<span class="sig-name descname"><span class="pre">getReducedShearPoint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getReducedShearPoint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReducedShearPoint" title="Link to this definition"></a></dt>
+<dd><p>Return the central integration point used for selective shear integration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Quad4 shape-function data at the element center.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeWeight">
+<span class="sig-name descname"><span class="pre">getShapeWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getShapeWeight"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getShapeWeight" title="Link to this definition"></a></dt>
+<dd><p>Return the weighted midsurface Jacobian at a parent-domain integration point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates.</p></li>
+<li><p><strong>shapeData</strong> – Shape-function data at the integration point.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted midsurface Jacobian.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.checkElementShape">
+<span class="sig-name descname"><span class="pre">checkElementShape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.checkElementShape"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.checkElementShape" title="Link to this definition"></a></dt>
+<dd><p>Validate the currently supported shell interpolation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coords</strong> – Element nodal coordinates.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – If the element is not a Quad4 shell.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getPerturbation">
+<span class="sig-name descname"><span class="pre">getPerturbation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getPerturbation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getPerturbation" title="Link to this definition"></a></dt>
+<dd><p>Return a finite-difference perturbation scaled to the local magnitude.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – Value used to scale the perturbation.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Finite-difference perturbation size.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceDirectors">
+<span class="sig-name descname"><span class="pre">getReferenceDirectors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getReferenceDirectors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceDirectors" title="Link to this definition"></a></dt>
+<dd><p>Construct reference directors at the shell nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coords</strong> – Element nodal coordinates.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reference director vector at each node.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceBasis">
+<span class="sig-name descname"><span class="pre">getReferenceBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodeDirectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getReferenceBasis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getReferenceBasis" title="Link to this definition"></a></dt>
+<dd><p>Construct the reference basis and local in-plane mapping tensors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates.</p></li>
+<li><p><strong>nodeDirectors</strong> – Reference director vector at each node.</p></li>
+<li><p><strong>shapeData</strong> – Shape-function data at the integration point.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reference shell basis data.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the shell metric is degenerated.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getArea">
+<span class="sig-name descname"><span class="pre">getArea</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getArea"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getArea" title="Link to this definition"></a></dt>
+<dd><p>Compute the shell area from two triangular sub-surfaces.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coords</strong> – Element nodal coordinates.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Approximate shell midsurface area.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementRotation">
+<span class="sig-name descname"><span class="pre">getElementRotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getElementRotation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementRotation" title="Link to this definition"></a></dt>
+<dd><p>Build the local shell triad used by the Dawn implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coords</strong> – Element nodal coordinates.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Element rotation matrix from local to global basis vectors.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementTransformation">
+<span class="sig-name descname"><span class="pre">getElementTransformation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rot</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getElementTransformation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getElementTransformation" title="Link to this definition"></a></dt>
+<dd><p>Return the block transformation from global to element coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rot</strong> – Element rotation matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Element block transformation matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalCoordinates">
+<span class="sig-name descname"><span class="pre">getLocalCoordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rot</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getLocalCoordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getLocalCoordinates" title="Link to this definition"></a></dt>
+<dd><p>Transform nodal coordinates to the local shell frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the global frame.</p></li>
+<li><p><strong>rot</strong> – Element rotation matrix.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Element nodal coordinates in the local shell frame.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toElementCoordinates">
+<span class="sig-name descname"><span class="pre">toElementCoordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.toElementCoordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toElementCoordinates" title="Link to this definition"></a></dt>
+<dd><p>Transform a vector or matrix from global to local element coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Vector or matrix in global coordinates.</p></li>
+<li><p><strong>transform</strong> – Element block transformation matrix.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Data transformed to element coordinates.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – If <code class="docutils literal notranslate"><span class="pre">data</span></code> is neither a vector nor a matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toGlobalCoordinates">
+<span class="sig-name descname"><span class="pre">toGlobalCoordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.toGlobalCoordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.toGlobalCoordinates" title="Link to this definition"></a></dt>
+<dd><p>Transform a vector or matrix from local to global element coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Vector or matrix in element coordinates.</p></li>
+<li><p><strong>transform</strong> – Element block transformation matrix.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Data transformed to global coordinates.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – If <code class="docutils literal notranslate"><span class="pre">data</span></code> is neither a vector nor a matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.unit">
+<span class="sig-name descname"><span class="pre">unit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a_vec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.unit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.unit" title="Link to this definition"></a></dt>
+<dd><p>Return a unit vector in the direction of the input vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a_vec</strong> – Input vector.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Unit vector in the input direction.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the input vector has near-zero length.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStress">
+<span class="sig-name descname"><span class="pre">getStress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shapeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeta</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.getStress"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.getStress" title="Link to this definition"></a></dt>
+<dd><p>Evaluate the shell stress vector at an exact through-thickness location.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+<li><p><strong>shapeData</strong> – Shape-function data at the sample point.</p></li>
+<li><p><strong>zeta</strong> – Through-thickness coordinate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Generalized shell stress vector.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.appendShellOutput">
+<span class="sig-name descname"><span class="pre">appendShellOutput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyfem/elements/ReissnerMindlinShell.html#ReissnerMindlinShell.appendShellOutput"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyfem.elements.ReissnerMindlinShell.ReissnerMindlinShell.appendShellOutput" title="Link to this definition"></a></dt>
+<dd><p>Store Dawn-style top and bottom surface stresses at the shell nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> – Element nodal coordinates in the local shell frame.</p></li>
+<li><p><strong>state</strong> – Element state vector in the local shell frame.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pyfem.elements.Plate.html" class="btn btn-neutral float-left" title="pyfem.elements.Plate module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pyfem.elements.SLS.html" class="btn btn-neutral float-right" title="pyfem.elements.SLS module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

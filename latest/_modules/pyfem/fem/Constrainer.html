@@ -1,0 +1,390 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.fem.Constrainer &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=087ec98a" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyFEM
+              <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usermanual.html">User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.fem.Constrainer</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.fem.Constrainer</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">array</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">zeros</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.linalg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">coo_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="Constrainer">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Constrainer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Container for handling multi-point constraints (ties/prescribed dofs).</span>
+
+<span class="sd">    The class records constraint relations and can build a sparse constraint</span>
+<span class="sd">    matrix as a :class:`scipy.sparse.coo_matrix`. It also manages groups of</span>
+<span class="sd">    constrained DOFs, their prescribed values and scaling factors per</span>
+<span class="sd">    load-case or name.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nDofs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Main"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize a new Constrainer.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nDofs: Total number of DOFs in the global system.</span>
+<span class="sd">            name: Optional name for the constrainer instance.</span>
+<span class="sd">        """</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span> <span class="o">=</span> <span class="n">nDofs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+
+        <span class="c1"># Maps: label -&gt; list of DOF ids</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="c1"># Maps: label -&gt; list of prescribed values</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="c1"># Maps: label -&gt; scaling factor (per load case)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+           
+<div class="viewcode-block" id="Constrainer.addConstraint">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.addConstraint">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">addConstraint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Register a constraint on a DOF.</span>
+
+<span class="sd">        The ``val`` argument may be a scalar or a triplet [value, masterID, factor]</span>
+<span class="sd">        representing a tied DOF. The method updates internal structures that</span>
+<span class="sd">        are later used to build the constraint matrix.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">dofID</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">dofID</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">dofID</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">val</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">):</span>
+            <span class="n">addVal</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">addVal</span> <span class="o">=</span> <span class="n">val</span>
+
+        <span class="k">if</span> <span class="n">dofID</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">label</span><span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">setFactorForDof</span><span class="p">(</span><span class="n">addVal</span><span class="p">,</span> <span class="n">dofID</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">label</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dofID</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">label</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">addVal</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.checkConstraints">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.checkConstraints">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">checkConstraints</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dofspace</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">nodeTables</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Resolve chained tying relations and expand slave prescriptions.</span>
+
+<span class="sd">        This method processes entries in ``self.constrainData`` that indicate</span>
+<span class="sd">        tied DOFs using the [value, master, factor] convention and flattens</span>
+<span class="sd">        recursive ties so that slaves with masters that are themselves slaves</span>
+<span class="sd">        are resolved to base values.</span>
+<span class="sd">        """</span>
+
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+
+            <span class="n">dofInd</span> <span class="o">=</span> <span class="n">item</span>
+
+            <span class="k">for</span> <span class="n">ilabel</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">dofInd</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">ilabel</span><span class="p">]:</span>
+                    <span class="n">label</span> <span class="o">=</span> <span class="n">ilabel</span>
+
+            <span class="n">removeItem</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="k">for</span> <span class="n">tiedItem</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">item</span><span class="p">]:</span>
+
+                <span class="k">if</span> <span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">tiedItem</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">tiedItem</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                    <span class="n">Dat</span> <span class="o">=</span> <span class="n">tiedItem</span>
+
+                    <span class="n">valSlave</span> <span class="o">=</span> <span class="n">Dat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">masterDofID</span> <span class="o">=</span> <span class="n">Dat</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">facSlave</span> <span class="o">=</span> <span class="n">Dat</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+                    <span class="k">if</span> <span class="n">masterDofID</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+                        <span class="n">tempVal</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                        <span class="n">tempFac</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+                        <span class="c1"># Recursive loop until masterDofID not a list, but prescribed value</span>
+                        <span class="k">while</span> <span class="n">masterDofID</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+                            <span class="n">master</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">masterDofID</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+                            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">master</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">list</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">master</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                                <span class="n">masterDofID</span> <span class="o">=</span> <span class="n">master</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+                                <span class="n">tempVal</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">master</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                                <span class="n">tempFac</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">master</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+                            <span class="k">else</span><span class="p">:</span>
+                                <span class="n">masterFin</span> <span class="o">=</span> <span class="n">master</span>
+                                <span class="n">masterDofID</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+                        <span class="k">for</span> <span class="n">iVal</span><span class="p">,</span> <span class="n">iFac</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">tempVal</span><span class="p">,</span> <span class="n">tempFac</span><span class="p">))):</span>
+                            <span class="n">masterFin</span> <span class="o">+=</span> <span class="n">iVal</span> <span class="o">+</span> <span class="n">master</span> <span class="o">*</span> <span class="n">iFac</span>
+
+                        <span class="bp">self</span><span class="o">.</span><span class="n">addConstraint</span><span class="p">(</span><span class="n">dofInd</span><span class="p">,</span> <span class="n">valSlave</span> <span class="o">+</span> <span class="n">masterFin</span> <span class="o">*</span> <span class="n">facSlave</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+
+                        <span class="n">removeItem</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tiedItem</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">iRemove</span> <span class="ow">in</span> <span class="n">removeItem</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">item</span><span class="p">]</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">iRemove</span><span class="p">)</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.flush">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.flush">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flush</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build and store the sparse constraint matrix ``self.C``.</span>
+
+<span class="sd">        The returned matrix maps the full DOF vector to the reduced set of</span>
+<span class="sd">        free DOFs. Slave entries are added to the matrix based on</span>
+<span class="sd">        previously recorded master/slave relations.</span>
+<span class="sd">        """</span>
+
+        <span class="n">row</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">col</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">val</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">master</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="n">iCon</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">iDof</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">iDof</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">[</span><span class="n">iDof</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">list</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainData</span><span class="p">:</span>
+                            <span class="c1"># Something not checked correct in checkConstraint2</span>
+                            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"ERROR - Master of slave is a slave itself"</span><span class="p">)</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">master</span><span class="p">[</span><span class="n">iDof</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iDof</span><span class="p">)</span>
+                <span class="n">col</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iCon</span><span class="p">)</span>
+                <span class="n">val</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+
+                <span class="n">iCon</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># Assign correct slaves to masters</span>
+        <span class="k">for</span> <span class="n">iSlave</span> <span class="ow">in</span> <span class="n">master</span><span class="p">:</span>
+            <span class="n">fac</span> <span class="o">=</span> <span class="n">master</span><span class="p">[</span><span class="n">iSlave</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">masterDofID</span> <span class="o">=</span> <span class="n">master</span><span class="p">[</span><span class="n">iSlave</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+
+            <span class="c1"># Find column for free DOF of the Master</span>
+            <span class="n">rowID</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">masterDofID</span><span class="p">)</span>
+            <span class="n">col</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rowID</span><span class="p">)</span>
+            <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iSlave</span><span class="p">)</span>
+            <span class="n">val</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fac</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">C</span> <span class="o">=</span> <span class="n">coo_matrix</span><span class="p">((</span><span class="n">val</span><span class="p">,</span> <span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nDofs</span><span class="p">,</span> <span class="n">iCon</span><span class="p">))</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.addConstrainedValues">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.addConstrainedValues">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">addConstrainedValues</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the constrained values into array ``a`` (incremental).</span>
+
+<span class="sd">        The method loops over named constraint groups and increments the</span>
+<span class="sd">        entries in ``a`` by scaled prescribed values.</span>
+<span class="sd">        """</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">a</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">*</span> <span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">name</span><span class="p">])</span></div>
+
+
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.setConstrainedValues">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.setConstrainedValues">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setConstrainedValues</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Overwrite entries in ``a`` with constrained values."""</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">a</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">*</span> <span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">name</span><span class="p">])</span></div>
+
+      
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.setConstrainFactor">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.setConstrainFactor">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setConstrainFactor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fac</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">loadCase</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"All_"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the constraint scaling factor for all or a specific load case."""</span>
+
+        <span class="k">if</span> <span class="n">loadCase</span> <span class="o">==</span> <span class="s2">"All_"</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">fac</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="p">[</span><span class="n">loadCase</span><span class="p">]</span> <span class="o">=</span> <span class="n">fac</span></div>
+
+      
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.setPrescribedDofs">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.setPrescribedDofs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setPrescribedDofs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set prescribed DOFs in array ``a`` to a scalar value."""</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">a</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span> <span class="o">=</span> <span class="n">array</span><span class="p">(</span><span class="n">val</span><span class="p">)</span></div>
+
+      
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------      </span>
+
+<div class="viewcode-block" id="Constrainer.setFactorForDof">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.setFactorForDof">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setFactorForDof</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fac</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dofID</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add a factor to the prescribed value for a specific DOF."""</span>
+
+        <span class="n">idx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">label</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">dofID</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constrainedVals</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="n">idx</span><span class="p">]</span> <span class="o">+=</span> <span class="n">fac</span></div>
+
+    
+<span class="c1">#-------------------------------------------------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1">#-------------------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Constrainer.slaveCount">
+<a class="viewcode-back" href="../../../_api/pyfem.fem.Constrainer.html#pyfem.fem.Constrainer.Constrainer.slaveCount">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">slaveCount</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the total number of constrained (slave) DOFs."""</span>
+
+        <span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">constrainedFac</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">counter</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">constrainedDofs</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">counter</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
