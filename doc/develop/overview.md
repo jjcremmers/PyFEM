@@ -199,6 +199,37 @@ To contribute your developments to PyFEM:
 See the PyFEM repository for detailed contribution guidelines:
 https://github.com/jjcremmers/PyFEM
 
+## Releases and the published manual
+
+The manual is published on <https://jjcremmers.github.io/pyfem/>:
+
+| Address | Contents | Updated by |
+| --- | --- | --- |
+| `pyfem/latest/` | manual of the newest commit on `main` | the workflow `.github/workflows/publish-docs.yml`, on every push to `main` |
+| `pyfem/<version>/` | manual of a release, for example `pyfem/2026.12/` | `make_release.sh` |
+| `pyfem/` | landing page with links to Latest and every release | both |
+
+Both use `tools/publish_docs.sh`, which builds the manual, copies it into the
+folder `pyfem/` of the website repository `jjcremmers/jjcremmers.github.io`,
+regenerates the landing page, and commits and pushes it. The workflow needs
+the secret `PAGES_DEPLOY_KEY`; its setup is described at the top of the
+workflow file.
+
+A release is made from an up-to-date, clean `main` with
+
+```bash
+./make_release.sh            # version from the current date, e.g. 2026.12
+./make_release.sh 2026.12.1  # a second release in the same month
+```
+
+The script sets `__version__` in `pyfem/__init__.py` and the version and date
+in `CITATION.cff`, commits this as "Release 2026.12", creates the annotated
+tag `2026.12`, pushes `main` and the tag, and publishes the manual of the
+release. It expects a clone of the website repository in
+`~/Git/jjcremmers.github.io` (or set `PAGES_REPO`). Use `NO_PUSH=1` for a dry
+run that commits and tags locally only; `./make_release.sh --help` lists all
+options.
+
 ## Additional Resources
 
 ### Example Implementations

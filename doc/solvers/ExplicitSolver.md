@@ -88,7 +88,6 @@ steps. The example itself uses $\Delta t = 10^{-8}$.
 
 ## Implementation
 
-(explicitsolver-algorithm)=
 ### Algorithm
 
 The constructor assembles the mass matrix once
@@ -163,8 +162,9 @@ practice means that the analysis does not stop: always give `maxCycle`.
   material. Material models that update the stress from the strain increment
   (for example [IsotropicKinematicHardening](../materials/isokinematichardening.md)
   and the other plasticity models) then return the stress of the start of the
-  analysis: in the stress wave example with such a material, the stress
-  stays zero. Use material models that compute the stress from the total
+  analysis: with the mesh of Example 1, `SmallStrainContinuum` elements and
+  `IsotropicKinematicHardening` (a test, not an input file in `examples/`),
+  the stress stays zero. Use material models that compute the stress from the total
   strain (for example [PlaneStrain](../materials/planestrain.md),
   [PlaneStress](../materials/planestress.md)).
 - **Lumped mass of the elements.** The result is only as good as the lumped
@@ -206,8 +206,8 @@ meshed with 20 × 20 four-node
 [FiniteStrainContinuum](../elements/finitestraincontinuum.md) elements. The
 left edge has $u = 0$, and the top edge gets an acceleration in $y$-direction
 of $1.0 \times \lambda(t)$, with $\lambda = 10^8$ for $t < 10^{-7}$ and zero
-afterwards, so that it moves upwards with a velocity of 10 after the first
-ten steps. From
+afterwards, so that from step 11 on it moves upwards with a velocity of
+10. From
 [`examples/ch05/StressWave_20x20.pro`](../../examples/ch05/StressWave_20x20.pro):
 
 ```text
@@ -251,17 +251,16 @@ The prescribed values are in the mesh file
 A [GraphWriter](../io/GraphWriter.md) writes the displacement `v` and the
 stress `S22` of node 363, 1.5 mm below the top edge, and a
 [MeshWriter](../io/MeshWriter.md) writes the mesh every 10 steps. The
-kinetic energy after ten steps is 0.149, the energy of the top row of nodes
+kinetic energy after eleven steps is 0.149, the energy of the top row of nodes
 (lumped mass $2.98 \cdot 10^{-3}$) at a velocity of 10. The stress at node
-363 starts to rise when the wave arrives, at about 0.7 µs, reaches a
-maximum of $2.7 \cdot 10^7$ at 1.3 µs and is $2.3 \cdot 10^7$ at the end of
-the analysis ($t = 4$ µs). The 400 steps take about three minutes.
+363 rises mainly between 0.5 and 1.2 µs (the dilatational wave needs
+0.72 µs for the 1.5 mm), reaches a maximum of $2.7 \cdot 10^7$ at 1.3 µs and
+is $2.3 \cdot 10^7$ at the end of the analysis ($t = 4$ µs). The 400 steps take about three minutes.
 
 ### Additional examples
 
 There are no other input files with `ExplicitSolver` in `examples/`.
 
-(explicitsolver-developer-notes)=
 ## Developer notes
 
 ### Source and classes

@@ -310,8 +310,8 @@ $-0.38$, 9.36 and 337, which shows why the example uses a fixed step.
 [`examples/ch09/KirchhoffEuler.pro`](../../examples/ch09/KirchhoffEuler.pro)
 is the Euler beam with a sinusoidal imperfection of Section 9.2 (pp. 317–321)
 of the book, with [KirchhoffBeam](../elements/kirchhoffbeam.md) elements. The
-step size is adapted, and `maxFactor` keeps the steps from growing more than
-a factor 5 beyond the first step:
+step size is adapted, and `maxFactor` stops the growth of the step once the
+product of the step factors exceeds 5:
 
 ```text
 solver =
