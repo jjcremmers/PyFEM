@@ -89,8 +89,6 @@ correctly.
 ```{pyfem-parameters} pyfem.io.HDF5Writer
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["HDF5Writer"];`.
 A single string in `extraFields` is read as a list of characters. The
 `prefix` is relative to the working directory.
 

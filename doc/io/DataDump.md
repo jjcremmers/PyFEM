@@ -60,8 +60,6 @@ you trust.
 ```{pyfem-parameters} pyfem.io.DataDump
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["DataDump"];`.
 `lastOnly = true` sets `interval` to 1. The default `prefix` is
 `globdat.prefix`, the name of the `.pro` file without extension. The key
 `interval` (default 1, write a file every `interval` cycles) is not in the

@@ -87,8 +87,6 @@ example against [HDF5Writer](HDF5Writer.md) or
 ```{pyfem-parameters} pyfem.io.ContourWriter
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["ContourWriter"];`.
 A missing `nodes` key gives an `AttributeError` at the first output. The
 `prefix` is relative to the working directory.
 

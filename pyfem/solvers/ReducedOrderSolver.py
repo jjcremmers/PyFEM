@@ -157,7 +157,7 @@ class ReducedOrderSolver(BaseModule):
                 np.linalg.norm(full_increment),
             )
 
-            if stat.iiter == self.iterMax:
+            if stat.iiter == self.iterMax and error > self.tol:
                 raise RuntimeError("Newton-Raphson iterations did not converge!")
 
         globdat.elements.commitHistory()

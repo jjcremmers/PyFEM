@@ -109,7 +109,7 @@ class NonlinearSolver( BaseModule ):
 
       globdat.dofs.setConstrainFactor( 0.0 )
 
-      if stat.iiter == self.iterMax:
+      if stat.iiter == self.iterMax and error > self.tol:
         raise RuntimeError('Newton-Raphson iterations did not converge!')
 
     # Converged

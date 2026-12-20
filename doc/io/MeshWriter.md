@@ -160,8 +160,6 @@ continuum group with `elementGroup` (see
 ```{pyfem-parameters} pyfem.io.MeshWriter
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["MeshWriter"];`.
 `elementGroup` also accepts a list of group names. A `format` other than
 `"binary"` gives ASCII files. The `prefix` is relative to the working
 directory; see [Example 2](#meshwriter-example-2).

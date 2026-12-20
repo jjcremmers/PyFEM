@@ -693,6 +693,10 @@ The parameter table of a class is generated from its declaration, the
   one-line description. Descriptions are plain text without Markdown or
   math, because the GUI shows them too. `test/testParameters.py` checks
   every declaration against the code and the examples.
+- A computed or conditional default goes in `default_text`. Start it with
+  a plain word for a sentence ("required unless E1 is given", "the name of
+  the input file"); text that starts with a key name or a formula ("nu",
+  "rho*A", "5/6") is shown as "Default `nu`", keeping its spelling.
 - What the table cannot say goes in a short paragraph below it: units,
   conditions between keys, formulas, links to other pages.
 - Nested blocks whose name the user chooses (layers, GraphWriter columns,

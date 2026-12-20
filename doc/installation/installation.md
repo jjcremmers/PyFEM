@@ -1,8 +1,12 @@
 # PyFEM Installation
 
-PyFEM currently supports Python 3.9 through 3.14, as well as `pip` and Git.
-The commands below install PyFEM from the source repository and create the
-`pyfem` command-line tool.
+PyFEM supports Python 3.9 through 3.14 and is installed with `pip` from a
+clone of its Git repository. The installation creates two commands:
+
+- `pyfem`, which runs an input file from the command line;
+- `pyfem-gui`, which starts the graphical user interface (GUI). The GUI is
+  optional and needs the extra package PySide6; see
+  [Install the GUI](#installation-gui).
 
 ```{warning}
 Python 3.15 is not supported. Do not continue if the selected interpreter is
@@ -19,7 +23,7 @@ plan to develop new features, this quick installation guide is for you.
 
 Open **Command Prompt** (`cmd.exe`) and run:
 
-```cmd
+```bat
 git clone https://github.com/jjcremmers/PyFEM.git
 
 cd PyFEM
@@ -81,19 +85,58 @@ If Python or Git is not installed, install them with [Homebrew](https://brew.sh/
 brew install python git
 ```
 
+(installation-gui)=
+### Install the GUI
+
+The GUI uses Qt through the PySide6 package. Install PyFEM with the `gui`
+extra, in the same folder and with the virtual environment active:
+
+```bash
+python -m pip install ".[gui]"
+```
+
+On Windows Command Prompt the command is the same. Then start the GUI with:
+
+```bash
+pyfem-gui
+```
+
+`python -m pyfem.gui.app` does the same. [Getting started with the
+GUI](../introduction/gui.md) shows how to open, change and run a model.
+
+- **Windows and macOS:** PySide6 includes everything Qt needs.
+- **WSL:** on Windows 11, WSL shows the window on the Windows desktop
+  (WSLg); no X server is needed. On Windows 10, run the GUI from Windows
+  instead.
+- **Linux:** a minimal installation can lack libraries that Qt needs. When
+  `pyfem-gui` stops with an error about the `xcb` platform plugin, install
+  them. On Debian or Ubuntu:
+
+  ```bash
+  sudo apt-get install libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0
+  ```
+
 ## Advanced installation
 
-The virtual environment should be activated before running the commands in
-this section. The core installation includes VTK output support. The GUI is
-optional; install it with the `gui` extra. The `all` extra installs all
-optional dependencies.
+Activate the virtual environment before you run the commands in this
+section. The core installation includes VTK output. The extras add optional
+packages:
+
+| Extra | Installs |
+|---|---|
+| `gui` | PySide6, for the GUI |
+| `dev` | pytest, coverage and other development tools |
+| `docs` | Sphinx and its extensions, to build this manual |
+| `all` | every optional package for running PyFEM (now only PySide6) |
+
+Combine extras with a comma, for example `".[dev,gui]"`.
 
 ### Windows (Command Prompt)
 
 For an editable development installation, changes to the source are available
 without reinstalling:
 
-```cmd
+```bat
 cd PyFEM
 
 pyfem-env\Scripts\activate.bat
@@ -101,10 +144,10 @@ pyfem-env\Scripts\activate.bat
 python -m pip install -e ".[dev]"
 ```
 
-For GUI support use `python -m pip install -e ".[dev,all]"`. To install the
+To develop the GUI as well, use `python -m pip install -e ".[dev,gui]"`. To install the
 latest source directly from GitHub instead:
 
-```cmd
+```bat
 python -m pip install git+https://github.com/jjcremmers/PyFEM.git
 ```
 
@@ -121,18 +164,15 @@ source pyfem-env/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-For GUI support use `python -m pip install -e ".[dev,all]"`. To install the
+To develop the GUI as well, use `python -m pip install -e ".[dev,gui]"`. To install the
 latest source directly from GitHub instead:
 
 ```bash
 python -m pip install git+https://github.com/jjcremmers/PyFEM.git
 ```
 
-On headless Linux systems, GUI or VTK issues may require:
-
-```bash
-sudo apt-get install libgl1-mesa-glx libxkbcommon-x11-0
-```
+On Linux, the GUI may need extra system libraries; see
+[Install the GUI](#installation-gui).
 
 ### macOS
 
@@ -147,18 +187,14 @@ source pyfem-env/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-For GUI support use `python -m pip install -e ".[dev,all]"`. To install the
+To develop the GUI as well, use `python -m pip install -e ".[dev,gui]"`. To install the
 latest source directly from GitHub instead:
 
 ```bash
 python -m pip install git+https://github.com/jjcremmers/PyFEM.git
 ```
 
-If graphical applications require it, install XQuartz:
-
-```bash
-brew install --cask xquartz
-```
+The GUI runs as a native macOS application; XQuartz is not needed.
 
 ## Verify the installation
 
@@ -176,6 +212,12 @@ You can also run an example from the repository:
 cd examples/ch02
 
 pyfem PatchTest8.pro
+```
+
+If you installed the GUI, check that its window opens:
+
+```bash
+pyfem-gui
 ```
 
 To verify the Python API:
@@ -207,6 +249,20 @@ pyfem -coverage   # Run tests, print coverage, and create an HTML report
 Both commands create the HTML report at `htmlcov/index.html`, which can be opened in a browser.
 The `-coverage` shortcut also prints the coverage summary in the terminal.
 
+### Build the manual
+
+Install the `docs` extra, then build the HTML pages of this manual from the
+repository folder:
+
+```bash
+python -m pip install -e ".[docs]"
+
+sphinx-build doc doc/_build/html
+```
+
+Open `doc/_build/html/index.html` in a browser. `tools/build_pdf.sh` makes
+the PDF version; it also needs a TeX installation with XeLaTeX.
+
 ## Updating, uninstalling, and troubleshooting
 
 From the cloned repository, update an existing installation with:
@@ -216,6 +272,10 @@ git pull origin main
 
 python -m pip install --upgrade .
 ```
+
+Add the extras you use, for example `python -m pip install --upgrade ".[gui]"`.
+An editable installation (`-e`) follows the source; it only needs
+`pip install -e .` again when the dependencies or the version change.
 
 Uninstall PyFEM with:
 

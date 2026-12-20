@@ -12,6 +12,9 @@ The examples below assume that the virtual environment is active and that the
 If you have cloned the repository, run all example commands from its root
 directory unless stated otherwise.
 
+This page uses the command line. To open, run and view a model in a window
+instead, see [Getting started with the GUI](gui.md).
+
 ## Run your first example
 
 Run a basic patch test from the `examples/ch02` directory:

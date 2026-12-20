@@ -87,8 +87,6 @@ name:
 ```{pyfem-parameters} pyfem.io.ROMSnapshotWriter
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["ROMSnapshotWriter"];`.
 The file name is relative to the working directory; the default is the name
 of the input file with the extension `.h5` (for example
 `clamped_beam_training1.h5`).

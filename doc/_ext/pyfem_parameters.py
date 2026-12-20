@@ -27,7 +27,8 @@ nested block itself (:attr:`Parameter.fields`) get a second table.
 """
 
 import importlib
-from typing import List
+import re
+from typing import List, Set
 
 from docutils import nodes
 from docutils.parsers.rst import directives
@@ -89,12 +90,22 @@ def _cell(*parts) -> nodes.entry:
     return entry
 
 
-def _default_parts(parameter: Parameter) -> list:
+def _default_parts(parameter: Parameter, names: Set[str]) -> list:
+    """The Default cell. A ``default_text`` that starts with a plain word
+    ("required unless ...", "the name of the input file") becomes a sentence;
+    one that starts with a key name or a formula ("nu", "rho*A", "5/6") is
+    shown after "Default", so that a key name keeps its spelling."""
+    text = parameter.default_text
     if parameter.default is REQUIRED:
         parts = ["Required"]
+    elif text:
+        word = re.match(r"[A-Za-z_]*", text).group()
+        if word and word.islower() and word not in names:
+            parts = [text[0].upper() + text[1:]]
+        else:
+            parts = ["Default ", ("code", text)]
     elif parameter.default is None:
-        text = parameter.default_text or "not used unless given"
-        parts = [text[0].upper() + text[1:]]
+        parts = ["Not used unless given"]
     else:
         parts = ["Default ", ("code", format_value(parameter.default))]
     if parameter.choices:
@@ -131,10 +142,43 @@ def _table(rows: List[list]) -> nodes.table:
     return table
 
 
-def _row(parameter: Parameter) -> list:
+def _row(parameter: Parameter, names: Set[str]) -> list:
     return [_cell(("code", parameter.name)), _cell(parameter.description),
             _cell(KIND_NAMES.get(parameter.kind, parameter.kind)),
-            _cell(*_default_parts(parameter))]
+            _cell(*_default_parts(parameter, names))]
+
+
+def _type_row(cls) -> list:
+    """The row of the ``type`` key. An output module may leave it out when
+    its name in ``outputModules`` is the type (see OutputManager)."""
+    name = ("code", f'"{cls.__name__}"')
+    if cls.__module__.startswith("pyfem.io."):
+        default = _cell("Required, unless the name in ", ("code", "outputModules"),
+                        " is ", name, ".")
+    else:
+        default = _cell("Required; ", name, ".")
+    return [_cell(("code", "type")), _cell("The type of the block."), _cell("String"),
+            default]
+
+
+def _fields_heading(cls, owners: List[Parameter]) -> nodes.paragraph:
+    """"X itself reads these keys from its `material` block and from each
+    block named in its `materials` list:"."""
+    paragraph = nodes.paragraph()
+    paragraph += nodes.Text(f"{cls.__name__} itself reads these keys from ")
+    for i, owner in enumerate(owners):
+        if i:
+            paragraph += nodes.Text(" and from ")
+        if owner.kind == "list":
+            paragraph += nodes.Text("each block named in its ")
+            paragraph += nodes.literal(text=owner.name)
+            paragraph += nodes.Text(" list")
+        else:
+            paragraph += nodes.Text("its ")
+            paragraph += nodes.literal(text=owner.name)
+            paragraph += nodes.Text(" block")
+    paragraph += nodes.Text(":")
+    return paragraph
 
 
 class PyfemParameters(SphinxDirective):
@@ -156,11 +200,9 @@ class PyfemParameters(SphinxDirective):
                 f"pyfem-parameters: {path} does not declare its parameters", line=self.lineno)]
 
         parameters, shared = _own_and_shared(cls)
-        rows = []
-        if "no-type" not in self.options:
-            rows.append([_cell(("code", "type")), _cell("The type of the block."),
-                         _cell("String"), _cell("Required; ", ("code", f'"{cls.__name__}"'), ".")])
-        rows += [_row(p) for p in parameters]
+        names = {p.name for p in parameters} | {f.name for p in parameters for f in p.fields}
+        rows = [] if "no-type" in self.options else [_type_row(cls)]
+        rows += [_row(p, names) for p in parameters]
         result: List[nodes.Node] = [_table(rows)] if rows else [
             nodes.paragraph(text=f"{cls.__name__} has no parameters.")]
 
@@ -180,13 +222,19 @@ class PyfemParameters(SphinxDirective):
             paragraph += nodes.Text(".")
             result.append(paragraph)
 
+        # One table per set of fields; blocks that share their fields (Plate's
+        # material block and materials list) share the table.
+        groups = []  # (fields, owners); a list, because defaults can be lists
         for parameter in parameters:
             if parameter.fields:
-                paragraph = nodes.paragraph()
-                paragraph += nodes.Text(f"{cls.__name__} itself reads these keys from its ")
-                paragraph += nodes.literal(text=parameter.name)
-                paragraph += nodes.Text(" block:")
-                result += [paragraph, _table([_row(f) for f in parameter.fields])]
+                for fields, owners in groups:
+                    if fields == parameter.fields:
+                        owners.append(parameter)
+                        break
+                else:
+                    groups.append((parameter.fields, [parameter]))
+        for fields, owners in groups:
+            result += [_fields_heading(cls, owners), _table([_row(f, names) for f in fields])]
         return result
 
 

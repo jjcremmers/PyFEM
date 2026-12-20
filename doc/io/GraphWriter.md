@@ -106,8 +106,6 @@ file.
 ```{pyfem-parameters} pyfem.io.GraphWriter
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["GraphWriter"];`.
 A missing `columns` key gives an `AttributeError` when the module is
 created. `onScreen` needs at least two columns. The default `filename` is
 `<prefix>.out`, and the `prefix` is relative to the working directory. Every

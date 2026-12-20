@@ -214,8 +214,6 @@ prints many tables.
 ```{pyfem-parameters} pyfem.io.OutputWriter
 ```
 
-The `type` key can be left out when the name in `outputModules` is
-the type itself, for example `outputModules = ["OutputWriter"];`.
 
 ## Examples
 

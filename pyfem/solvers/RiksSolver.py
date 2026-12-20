@@ -104,7 +104,7 @@ class RiksSolver( BaseModule ):
 
       logger.info(f'    Iteration {stat.iiter:4d} ........... : {error:6.4e}')
 
-      if stat.iiter == self.iterMax:
+      if stat.iiter == self.iterMax and error > self.tol:
         raise RuntimeError('Newton-Raphson iterations did not converge!')
 
     # Converged
