@@ -1,9 +1,6 @@
 # Models
 
-PyFEM includes specialized computational models that extend beyond standard finite element formulations. These models implement additional physics, constraints, or multi-scale approaches for specific analysis types.
-
-## Overview
-Models in PyFEM provide:
+PyFEM includes specialized computational models that extend beyond standard finite element formulations. These models implement additional physics, constraints, or multi-scale approaches for specific analysis types. Models in PyFEM provide:
 - Periodic boundary conditions for representative volume elements (RVE)
 - Contact mechanics for interface interactions
 - Multi-scale coupling between different length scales
@@ -11,12 +8,22 @@ Models in PyFEM provide:
 
 Models are configured in the `.pro` input file and run alongside the solver to apply constraints, manage coupling, or enforce special conditions.
 
-## Configuration
-Models are specified in the input file using a model block:
+Models are configured in the `.pro` input file using a model block:
+
 ```text
 model_name = {
   type = "ModelType";
   # model-specific parameters
 };
 ```
-Multiple models can be active simultaneously, each handling different aspects of the analysis.
+
+Multiple models can be active simultaneously, each handling different aspects
+of the analysis.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+contact.md
+rve.md
+```

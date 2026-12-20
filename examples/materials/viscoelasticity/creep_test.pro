@@ -67,7 +67,7 @@ solver =
   tmax = 50.0;
   dtime = 0.5;
 
-  lam = "t*(t<10)+10*(t>=10)";
+  loadFunc = "t*(t<10)+10*(t>=10)";
 };
 
 outputModules = ["vtk", "GraphWriter"];

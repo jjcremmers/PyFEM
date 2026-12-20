@@ -1,11 +1,11 @@
 # PyFEM: A Python Finite Element Code
 
-[![Python Version](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.9--3.14-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg)](https://github.com/jjcremmers/PyFEM/tree/main/doc)
 [![GitHub Stars](https://img.shields.io/github/stars/jjcremmers/PyFEM?style=social)](https://github.com/jjcremmers/PyFEM/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/jjcremmers/PyFEM)](https://github.com/jjcremmers/PyFEM/issues)
-[![Cite](https://img.shields.io/badge/Cite-How%20to%20cite-blue.svg)](doc/index.rst#how-to-cite)
+[![Cite](https://img.shields.io/badge/Cite-How%20to%20cite-blue.svg)](CITATION.cff)
 
 PyFEM is a Python-based finite element code designed for educational and research purposes in computational solid mechanics. The code emphasizes clarity and readability, making it ideal for learning, teaching, and prototyping finite element methods for nonlinear analysis.
 
@@ -33,135 +33,47 @@ The code is open source and intended for educational and scientific purposes. If
 
 ## 📥 Download and Installation
 
-### Requirements
-
-- Python 3.9 or higher
-- pip package manager
-- Git (for cloning the repository)
-
-### Quick Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/jjcremmers/PyFEM.git
-cd PyFEM
-
-# Install with pip
-pip install .
-```
-
-### Development Installation
-
-For developers who want to make changes and test immediately:
-
-```bash
-git clone https://github.com/jjcremmers/PyFEM.git
-cd PyFEM
-pip install -e .
-```
-
-### Virtual Environment (Recommended)
-
-```bash
-# Create and activate virtual environment
-python3 -m venv pyfem-env
-source pyfem-env/bin/activate  # Linux/macOS
-# or
-pyfem-env\Scripts\activate  # Windows
-
-# Install PyFEM
-pip install .
-```
-
-For detailed installation instructions including platform-specific notes, see the [Installation Guide](doc/installation/overview.rst).
+For a quick setup, see the [Quick installation instructions](doc/installation/installation.md#quick-installation).
+For all platform-specific instructions and advanced development setup, see the
+[Installation Guide](doc/installation/installation.md).
 
 ## 🚀 Quick Start
 
-### Command-Line Interface
-
-Run a PyFEM analysis from the command line:
-
-```bash
-# Navigate to examples
-cd examples/ch02
-
-# Run an example
-pyfem PatchTest.pro
-```
-
-View results in [ParaView](https://www.paraview.org/download/):
-
-```bash
-paraview PatchTest.pvd
-```
+For command-line usage, examples, input-file basics, visualization, and test
+shortcuts, see the [Quickstart guide](doc/introduction/quickstart.md).
 
 ## 📖 Documentation
 
 ### User Guide
 
-- **[Installation Guide](doc/installation/overview.rst)** - Complete installation instructions
-- **[Quick Start Tutorial](doc/tutorials/quickstart.rst)** - Get started with PyFEM
-- **[Elements](doc/elements/overview.rst)** - Available element formulations
-- **[Materials](doc/materials/overview.rst)** - Material model documentation
-- **[Solvers](doc/solvers/overview.rst)** - Solution algorithms
-- **[I/O Modules](doc/io/overview.rst)** - Input/output capabilities
-- **[Models](doc/models/overview.rst)** - Special models (RVE, contact)
+- **[Installation Guide](doc/installation/installation.md)** - Complete installation instructions
+- **[Quickstart Guide](doc/introduction/quickstart.md)** - Run your first example
+- **[Elements](doc/elements/overview.md)** - Available element formulations
+- **[Materials](doc/materials/overview.md)** - Material model documentation
+- **[Modules](doc/modules.md)** - Solvers and input/output modules
+- **[Models](doc/models/overview.md)** - Special models (RVE, contact)
 - **[Examples](examples/)** - Collection of example analyses
 
 ### Developer Guide
 
 For contributors and those extending PyFEM:
 
-- **[Developer's Overview](doc/develop/overview.rst)** - Getting started with development
-- **[Implementing Elements](doc/develop/elements_dev.rst)** - Creating new element formulations
-- **[Implementing Materials](doc/develop/materials_dev.rst)** - Developing material models
-- **[Implementing Solvers](doc/develop/solvers_dev.rst)** - Creating solution algorithms
-- **[Implementing I/O Modules](doc/develop/io_dev.rst)** - Adding input/output capabilities
+- **[Developer's Overview](doc/develop/overview.md)** - Getting started with development
+- **[Implementing Elements](doc/develop/elements_dev.md)** - Creating new element formulations
+- **[Implementing Materials](doc/develop/materials_dev.md)** - Developing material models
+- **[Implementing Solvers](doc/develop/solvers_dev.md)** - Creating solution algorithms
+- **[Implementing I/O Modules](doc/develop/io_dev.md)** - Adding input/output capabilities
 
 ### API Reference
 
-- **[API Documentation](doc/api.rst)** - Python API reference
-- **[Module Documentation](doc/modules.rst)** - Complete module documentation
-
-## 🎯 Example Gallery
-
-PyFEM includes numerous examples organized by chapter from the book:
-
-```bash
-examples/
-├── ch02/    # Linear elasticity and patch tests
-├── ch03/    # Nonlinear analysis
-├── ch04/    # Isoparametric elements
-├── ch05/    # Element technology
-├── ch06/    # Plasticity
-├── ch09/    # Dynamics
-├── ch13/    # Contact mechanics
-├── ch15/    # Damage and fracture
-├── elements/ # Element-specific examples
-├── materials/ # Material model examples
-├── models/   # Special models (RVE)
-└── plate/    # Plate and shell examples
-```
-
-Each directory contains input files (`.pro`), mesh files (`.dat`), and generates output files for visualization.
+- **[API Documentation](doc/introduction/api.md)** - Python API reference
+- **[Documentation Index](doc/index.md)** - Full documentation table of contents
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please see the [Developer's Guide](doc/develop/overview.rst) for:
-
-- Code style and conventions
-- Testing guidelines
-- Documentation requirements
-- Pull request process
-
-To contribute:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes and add tests
-4. Commit your changes (`git commit -m 'Add amazing feature'`)
-5. Push to the branch (`git push origin feature/amazing-feature`)
-6. Open a Pull Request
+Contributions are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) before reporting a bug, proposing a
+feature, or submitting a pull request.
 
 ## 📝 License
 

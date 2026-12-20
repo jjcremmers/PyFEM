@@ -1,0 +1,201 @@
+# Publish the PyFEM manual on GitHub Pages (branch gh-pages) and make the
+# releases scheduled with make_release.sh.
+#
+# Every push to main:
+#   - publishes the manual at https://jjcremmers.github.io/PyFEM/latest/
+#   - builds the PDF manual and uploads it as PyFEM-latest.pdf to the GitHub
+#     release "manual-latest" (a pre-release, created on the first run and
+#     not a release of PyFEM), replacing the previous one
+# A push to main whose commits change the file .release (written by
+# ./make_release.sh) also:
+#   - tags the pushed commit with the version in .release and pushes the tag
+#     (moving an existing tag only when .release says "force: true");
+#   - publishes the manual at https://jjcremmers.github.io/PyFEM/<version>/;
+#   - builds the PDF manual and uploads it as PyFEM-<version>.pdf to the
+#     GitHub release <version> (created, with generated notes, if missing).
+# Both refresh versions.json, the list of versions that the page
+# https://jorisremmers.com/pyfem/versions/ on the website shows.
+#
+# Running the workflow by hand (Actions > publish-docs > Run workflow) on a
+# release tag republishes the manual and the PDF of that release; on main it
+# publishes latest. The work is done by tools/publish_docs.sh and
+# tools/build_pdf.sh; no secrets are needed. When a PDF cannot be built, the
+# HTML manual is still published (without a PDF link) and the run fails.
+# Tags pushed by this workflow do not start the workflow again.
+
+name: publish-docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["20[0-9][0-9].*"]
+  workflow_dispatch:
+
+# Publish one run at a time, so that runs do not overwrite each other.
+concurrency:
+  group: publish-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PAGES_REPO: ${{ github.workspace }}/_gh-pages
+      PRUNE: "1"
+    steps:
+      - name: Checkout PyFEM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # for the comparison with the previous push
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: _gh-pages
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[docs]"
+
+      - name: Install TeX (for the PDF manual)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-pictures texlive-plain-generic \
+            fonts-freefont-otf latexmk
+
+      - name: Configure git
+        run: |
+          for d in . _gh-pages; do
+            git -C "$d" config user.name  "github-actions[bot]"
+            git -C "$d" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          done
+
+      - name: Build the PDF manual
+        id: pdf
+        continue-on-error: true
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then label="${GITHUB_REF_NAME}"; else label=latest; fi
+          echo "label=${label}" >> "$GITHUB_OUTPUT"
+          tools/build_pdf.sh "${label}" "${RUNNER_TEMP}/pdf/PyFEM-${label}.pdf"
+
+      - name: Upload the PDF to its GitHub release
+        id: upload
+        if: steps.pdf.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ steps.pdf.outputs.label }}
+        run: tools/upload_pdf.sh "${LABEL}" "${RUNNER_TEMP}/pdf/PyFEM-${LABEL}.pdf" >> "$GITHUB_OUTPUT"
+
+      - name: Publish latest (or the release of a tag)
+        env:
+          PDF_URL: ${{ steps.upload.outputs.url }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tools/publish_docs.sh release "${GITHUB_REF_NAME}"
+          else
+            tools/publish_docs.sh latest
+          fi
+
+      - name: Detect a scheduled release
+        id: release
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          marker=.release
+          if [ ! -f "$marker" ]; then
+            echo "No $marker: no release scheduled."; exit 0
+          fi
+          version="$(sed -n 's/^version: *//p' "$marker" | tr -d '[:space:]')"
+          force="$(sed -n 's/^force: *//p' "$marker" | tr -d '[:space:]')"
+          tag_exists=0
+          if git ls-remote --exit-code --tags origin "refs/tags/${version}" > /dev/null; then
+            tag_exists=1
+          fi
+
+          # A release is scheduled when this push changed the marker. When
+          # the previous commit is unknown (new branch, forced push), it is
+          # scheduled when its tag does not exist yet.
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+             && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BEFORE" HEAD -- "$marker"; then
+              echo "$marker unchanged in this push: no release scheduled."; exit 0
+            fi
+          elif [ "$tag_exists" = 1 ]; then
+            echo "Previous commit unknown and tag ${version} exists: no release."; exit 0
+          fi
+
+          if ! echo "$version" | grep -Eq '^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$'; then
+            echo "::error file=$marker::version '${version}' is not of the form YYYY.MM[.patch]"; exit 1
+          fi
+          code_version="$(sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' pyfem/__init__.py)"
+          if [ "$code_version" != "$version" ]; then
+            echo "::error file=pyfem/__init__.py::__version__ is '${code_version}', but $marker schedules ${version}"; exit 1
+          fi
+          if [ "$tag_exists" = 1 ] && [ "$force" != "true" ]; then
+            echo "::error file=$marker::release ${version} exists already; run ./make_release.sh --force ${version} to override it"; exit 1
+          fi
+          echo "Release ${version} scheduled (force: ${force:-false})."
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "force=${force:-false}" >> "$GITHUB_OUTPUT"
+
+      - name: Tag the release
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          FORCE: ${{ steps.release.outputs.force }}
+        run: |
+          set -euo pipefail
+          if [ "$FORCE" = "true" ]; then f=--force; else f=; fi
+          git tag -a $f "$VERSION" -m "PyFEM $VERSION" "$GITHUB_SHA"
+          git push $f origin "refs/tags/$VERSION"
+          echo "::notice::Tagged ${GITHUB_SHA::7} as release ${VERSION}"
+
+      - name: Build the release PDF
+        id: relpdf
+        if: steps.release.outputs.version != ''
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: tools/build_pdf.sh "$VERSION" "${RUNNER_TEMP}/pdf/PyFEM-${VERSION}.pdf"
+
+      - name: Upload the release PDF
+        id: relupload
+        if: steps.relpdf.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: tools/upload_pdf.sh "$VERSION" "${RUNNER_TEMP}/pdf/PyFEM-${VERSION}.pdf" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release manual
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          PDF_URL: ${{ steps.relupload.outputs.url }}
+        run: |
+          tools/publish_docs.sh release "$VERSION"
+          echo "::notice::Published https://jjcremmers.github.io/PyFEM/${VERSION}/"
+
+      - name: Report a missing PDF
+        if: >-
+          steps.pdf.outcome == 'failure' || steps.upload.outcome == 'failure' ||
+          steps.relpdf.outcome == 'failure' || steps.relupload.outcome == 'failure'
+        run: |
+          echo "::error::A PDF manual could not be built or uploaded; the HTML manual was published without a PDF link. See the steps 'Build the ... PDF' and 'Upload the ... PDF'."
+          exit 1

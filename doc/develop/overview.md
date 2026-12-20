@@ -34,12 +34,22 @@ book are referenced to provide theoretical context for implementations.
 
 ## Development Topics
 
+```{toctree}
+:hidden:
+:titlesonly:
+
+elements_dev.md
+materials_dev.md
+solvers_dev.md
+io_dev.md
+```
+
 ### Element Development
 
 Learn how to implement new finite element formulations including shape
 functions, strain-displacement relations, and element matrix assembly.
 
-[elements_dev.md](elements_dev.md)
+See [Developing Element Classes](elements_dev.md).
 
 Key topics:
 
@@ -54,7 +64,7 @@ Key topics:
 Implement constitutive laws defining stress-strain relationships for linear
 elastic, elastoplastic, and cohesive zone models.
 
-[materials_dev.md](materials_dev.md)
+See [Developing Material Models](materials_dev.md).
 
 Key topics:
 
@@ -70,7 +80,7 @@ Key topics:
 Create solution algorithms for static, dynamic, and stability analysis
 including Newton-Raphson, arc-length, and explicit time integration.
 
-[solvers_dev.md](solvers_dev.md)
+See [Developing Solver Modules](solvers_dev.md).
 
 Key topics:
 
@@ -86,7 +96,7 @@ Key topics:
 Develop input/output modules for reading problem definitions, writing results
 in various formats (text, binary, VTK), and managing data flow.
 
-[io_dev.md](io_dev.md)
+See [Developing I/O Modules](io_dev.md).
 
 Key topics:
 
@@ -199,6 +209,73 @@ To contribute your developments to PyFEM:
 See the PyFEM repository for detailed contribution guidelines:
 https://github.com/jjcremmers/PyFEM
 
+## Releases and the published manual
+
+The manual is published on GitHub Pages, from the branch `gh-pages`:
+
+| Address | Contents | Published when |
+| --- | --- | --- |
+| <https://jjcremmers.github.io/PyFEM/latest/> | manual of the newest commit on `main` | every push to `main` |
+| `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | the push that makes the release |
+| `https://jjcremmers.github.io/PyFEM/versions.json` | list of Latest and every release | both |
+
+Each manual is also built as a PDF (`tools/build_pdf.sh`, with XeLaTeX) and
+stored as a file of a GitHub release (`tools/upload_pdf.sh`):
+
+| PDF | Stored in | Replaced |
+| --- | --- | --- |
+| `PyFEM-latest.pdf` | the pre-release `manual-latest`, which only holds this file | on every push to `main` |
+| `PyFEM-<version>.pdf` | the GitHub release `<version>`, created with generated notes if it does not exist | when the release is overridden |
+
+`versions.json` lists the download address of each PDF, and the versions page
+links to it. When a PDF cannot be built or uploaded, the HTML manual is still
+published, without a PDF link, and the workflow run fails. To build a PDF
+locally, run `tools/build_pdf.sh latest`; this needs a TeX installation with
+`xelatex` and `latexmk`.
+
+The overview of all versions is a page of the website,
+<https://jorisremmers.com/pyfem/versions/> (`_pages/pyfem-versions.md` in the
+repository `jjcremmers.github.io`). It reads `versions.json`, so a new release
+appears there without a change to the website; only the book edition (1.0) is
+fixed in that page. <https://jjcremmers.github.io/PyFEM/> forwards to it.
+
+The workflow `.github/workflows/publish-docs.yml` does this with
+`tools/publish_docs.sh`, which builds the manual, copies it into `latest/` or
+`<version>/` of the `gh-pages` branch, regenerates `versions.json`, and
+commits and pushes the branch. The workflow `documentation.yml` only checks
+that the manual builds, also for pull requests.
+
+A release is scheduled with `make_release.sh` and made by the workflow on the
+next push:
+
+```bash
+./make_release.sh            # schedule release YYYY.MM of the current month
+git commit -m "..."          # the scheduled files are staged
+git push                     # the workflow tags and publishes the release
+```
+
+`make_release.sh` writes the version to the file `.release`, sets
+`__version__` in `pyfem/__init__.py` and the version and date in
+`CITATION.cff`, and stages the three files; it does not commit, tag or push.
+On a push to `main` whose commits change `.release`, the workflow tags the
+pushed commit with the version, pushes the tag, and publishes the manual of
+the release, in addition to `latest/`. A push that does not change `.release`
+only publishes `latest/`.
+
+- `./make_release.sh 2026.12.1` schedules a second release in a month.
+- `./make_release.sh --force 2026.12` overrides an existing release: the
+  workflow moves the tag `2026.12` to the pushed commit and replaces the
+  published `2026.12/`.
+- `./make_release.sh --cancel` cancels a release that is scheduled but not
+  committed yet.
+- To republish the manual of a release without changing it, run the workflow
+  `publish-docs` by hand on the tag (GitHub: Actions > publish-docs > Run
+  workflow, and choose the tag).
+
+When the workflow cannot make a scheduled release (the version in `.release`
+differs from `__version__`, or the release exists and `force` is not set), the
+run fails with a message, after publishing `latest/`.
+
 ## Additional Resources
 
 ### Example Implementations
@@ -221,10 +298,10 @@ Leverage existing utilities:
 
 ### Developer Documentation
 
-- [elements_dev.md](elements_dev.md)
-- [materials_dev.md](materials_dev.md)
-- [solvers_dev.md](solvers_dev.md)
-- [io_dev.md](io_dev.md)
+- [Developing Element Classes](elements_dev.md)
+- [Developing Material Models](materials_dev.md)
+- [Developing Solver Modules](solvers_dev.md)
+- [Developing I/O Modules](io_dev.md)
 
 ## References
 
