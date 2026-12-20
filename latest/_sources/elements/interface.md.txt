@@ -195,12 +195,14 @@ available.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"Interface"` |
-| `material` | Cohesive law, see [Material](#interface-material). | Block | Required |
+```{pyfem-parameters} pyfem.elements.Interface
+```
 
-The element reads no other keys.
+The `material` block holds the cohesive law; see
+[Material](#interface-material) below. A key `intMethod` in the input
+replaces the default `"NewtonCotes"`, but it has no effect: the interface is
+always integrated with two Gauss points (see
+[Element shapes and integration](#interface-shapes)).
 
 (interface-material)=
 ### Material

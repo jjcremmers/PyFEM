@@ -188,14 +188,16 @@ the same sample number in different elements overwrite each other.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"MicroModel"`. |
-| `rveFile` | Path of the micro-scale input file (`.pro`), relative to the working directory. | String | Required; checked in the constructor. |
-| `perturbation` | Strain perturbation of the finite-difference tangent. | Float | Optional; default `1.0e-7`. Used only when the micro problem provides no `equivTangent`. |
-| `exportSamples` | Samples (integration points) whose micro problem is exported: a list of sample numbers, one number, or `"all"`. | Array | Optional; default: no export. See [Export](#micromodel-export). |
-| `exportFormat` | Export format: `"vtu"` (or `"vtk"`), `"h5"` (or `"hdf5"`), or a list such as `["vtu","h5"]`. | String | Optional; default `"vtu"`. Other values raise a `ValueError` at the first export. |
-| `exportPrefix` | Prefix of the exported file names. | String | Optional; default: generated from `rveFile`, see [Export](#micromodel-export). |
+```{pyfem-parameters} pyfem.materials.MicroModel
+```
+
+`rveFile` is relative to the working directory; a missing `rveFile` stops
+the analysis when the material is created. `perturbation` is used only when
+the micro problem provides no `equivTangent`. The default of `exportSamples`,
+an empty list, exports nothing. `exportFormat` is `"vtu"` (or `"vtk"`),
+`"h5"` (or `"hdf5"`), or a list such as `["vtu","h5"]`; other values raise a
+`ValueError` at the first export. See [Export](#micromodel-export) for the
+names of the exported files.
 
 (micromodel-micro-problem)=
 ### Micro problem
@@ -217,7 +219,8 @@ matching positions.
 
 [SmallStrainContinuum](../elements/smallstraincontinuum.md) reads the mass
 density `rho` from the material block, only for analyses that need the mass
-matrix. `MicroModel` does not homogenise a density.
+matrix (see [Material](#smallstraincontinuum-material) of that element).
+`MicroModel` does not homogenise a density.
 
 ## Examples
 

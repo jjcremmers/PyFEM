@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -87,6 +88,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 <div class="viewcode-block" id="IsotropicHardeningPlasticity">
 <a class="viewcode-back" href="../../../_api/pyfem.materials.IsotropicHardeningPlasticity.html#pyfem.materials.IsotropicHardeningPlasticity.IsotropicHardeningPlasticity">[docs]</a>
@@ -222,9 +224,50 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">outData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>  <span class="o">=</span> <span class="n">eqplas</span>
 
     <span class="k">return</span> <span class="n">sigma</span> <span class="p">,</span> <span class="n">tang</span>           </div>
-</div>
 
  
+
+  <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+  <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+  <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+  <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+  <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+  <span class="c1"># them, together with the import of Parameter.</span>
+
+  <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Von Mises plasticity with isotropic hardening, in 3D."</span>
+
+  <span class="c1"># The parameters of the material block (see pyfem.util.parameters).</span>
+  <span class="c1"># The hardening curve is a table (EqPlasStrains, Stresses) or a power law</span>
+  <span class="c1"># (q); these keys and n, maxStrain and K are read by Hardening in</span>
+  <span class="c1"># pyfem.materials.MatUtils.</span>
+  <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus."</span> <span class="p">,</span>
+               <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nu"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Poisson's ratio."</span> <span class="p">,</span>
+               <span class="n">minimum</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="p">,</span> <span class="n">maximum</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span>
+               <span class="n">open_maximum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"syield"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Initial yield stress."</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"hard"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Hardening modulus used in the tangent; read at "</span>
+               <span class="s2">"the first plastic step."</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"tolerance"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Relative tolerance of the yield check and "</span>
+               <span class="s2">"of the local iteration."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e-6</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"EqPlasStrains"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Equivalent plastic strains of the "</span>
+               <span class="s2">"hardening table, starting with 0; give it with Stresses."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Stresses"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Yield stresses of the hardening table, "</span>
+               <span class="s2">"starting with syield; needed with EqPlasStrains."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"q"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Exponent of the power-law hardening; used when "</span>
+               <span class="s2">"EqPlasStrains is not given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"K"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Coefficient of the power-law hardening."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"computed as syield*(E/syield)^q"</span> <span class="p">,</span>
+               <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"maxStrain"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Largest equivalent plastic strain of the "</span>
+               <span class="s2">"sampled power law."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"n"</span> <span class="p">,</span> <span class="s2">"int"</span> <span class="p">,</span> <span class="s2">"Number of segments of the hardening curve; for a "</span>
+               <span class="s2">"table, the number of points minus one."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mi">20</span> <span class="p">),</span>
+  <span class="p">)</span></div>
+
 </pre></div>
 
            </div>

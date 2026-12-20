@@ -123,13 +123,13 @@ Properties of the law (checked numerically against the code):
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"PowerLawModeI"` |
-| `Tult` | Peak normal traction $T_{\mathrm{ult}}$, in consistent units. | Float | Required |
-| `Gc` | Fracture energy $G_c$: the area under the traction–opening curve, in consistent units (energy per unit area). | Float | Required |
+```{pyfem-parameters} pyfem.materials.PowerLawModeI
+```
 
-The material reads no other keys. The `Interface` element reads no keys from
+`Tult` and `Gc` are $T_{\mathrm{ult}}$ and $G_c$ of the theory above, in
+consistent units ($G_c$ in energy per unit area).
+
+The material reads no other keys of its own. The `Interface` element reads no keys from
 the material block (see [Material](#interface-material) on the element
 page).
 

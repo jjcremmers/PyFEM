@@ -268,17 +268,14 @@ controlled.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"DissipatedEnergySolver"`. |
-| `switchEnergy` | Dissipated energy of a step above which the solver switches from arc-length to dissipation control. | Float | Required. |
-| `maxCycle` | The analysis stops after the first step with a step number larger than `maxCycle`. | Integer | Required; the analysis runs at most `maxCycle` + 1 steps. |
-| `maxLam` | The analysis stops after the first step with $\lambda$ > `maxLam`. | Float | Optional; default `1.0e20`. |
-| `lam` | Initial load factor; also the load increment of the first step. | Float | Optional; default 1.0. |
-| `disstype` | Dissipation formulation: `"Local"` or `"Classic"`. | String | Optional; default `"Local"`. Another value gives `RuntimeError: Not implemented!` in the first iteration after the switch. |
-| `maxdTau` | Upper bound on the target dissipated energy $\Delta\tau$ of a step. | Float | Optional; default `1.0e20`. Used under dissipation control only. |
-| `tol` | Tolerance on the relative residual norm. | Float | Optional; default `1.0e-4`. |
-| `optiter` | Optimal number of iterations per step, $n_{\mathrm{opt}}$ in the step factor. | Integer | Optional; default 5. |
+```{pyfem-parameters} pyfem.solvers.DissipatedEnergySolver
+```
+
+`switchEnergy` and `maxCycle` are required; the analysis runs at most
+`maxCycle` + 1 steps. `maxdTau` bounds the target dissipated energy
+$\Delta\tau$ of a step, and `optiter` is $n_{\mathrm{opt}}$ in the step
+factor. A `disstype` other than `"Local"` or `"Classic"` gives
+`RuntimeError: Not implemented!` in the first iteration after the switch.
 
 The key `iterMax` is accepted but not used (see
 [Convergence and termination](#dissipatedenergysolver-convergence)). The

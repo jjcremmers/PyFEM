@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -105,6 +106,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.MatUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform2To3</span><span class="p">,</span> <span class="n">transform3To2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <div class="viewcode-block" id="Crystal">
@@ -874,7 +876,83 @@
         <span class="n">n</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cannot normalize zero vector"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">v</span> <span class="o">/</span> <span class="n">n</span>        </div>
+        <span class="k">return</span> <span class="n">v</span> <span class="o">/</span> <span class="n">n</span>        
+
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+    <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+    <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+    <span class="c1"># them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Small-strain, rate-dependent crystal plasticity for a single crystal."</span>
+
+    <span class="c1"># The parameters of the material block (see pyfem.util.parameters).</span>
+    <span class="c1"># The elasticity is cubic when c11, c12 and c44 are all given, and</span>
+    <span class="c1"># isotropic (E, nu) otherwise.</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"c11"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Cubic elastic constant C11, in crystal axes; "</span>
+                   <span class="s2">"used only when c11, c12 and c44 are all given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"c12"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Cubic elastic constant C12, in crystal axes; "</span>
+                   <span class="s2">"used only when c11, c12 and c44 are all given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"c44"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Cubic elastic constant C44, in crystal axes; "</span>
+                   <span class="s2">"used only when c11, c12 and c44 are all given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus of the isotropic elasticity."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless c11, c12 and c44 are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nu"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Poisson's ratio of the isotropic elasticity."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless c11, c12 and c44 are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span> <span class="p">,</span> <span class="n">maximum</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span>
+                   <span class="n">open_maximum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nsets"</span> <span class="p">,</span> <span class="s2">"int"</span> <span class="p">,</span> <span class="s2">"Number of slip system sets."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">,</span> <span class="n">maximum</span> <span class="o">=</span> <span class="mi">3</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"plane1"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip plane normal of set 1, in crystal axes."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">0.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"dir1"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip direction of set 1, in crystal axes."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"plane2"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip plane normal of set 2; used when nsets "</span>
+                   <span class="s2">"is 2 or more."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"dir2"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip direction of set 2; used when nsets is 2 "</span>
+                   <span class="s2">"or more."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"plane3"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip plane normal of set 3; used when nsets "</span>
+                   <span class="s2">"is 3."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"dir3"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Slip direction of set 3; used when nsets is 3."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"orient1_local"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"First orientation vector in crystal "</span>
+                   <span class="s2">"axes; give it with orient1_global. Without them the crystal "</span>
+                   <span class="s2">"axes are the global axes."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"orient1_global"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"First orientation vector in global "</span>
+                   <span class="s2">"axes; give it with orient1_local."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"orient2_local"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Second orientation vector in crystal "</span>
+                   <span class="s2">"axes; give it with orient2_global. Used only with the first pair."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">0.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"orient2_global"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Second orientation vector in global "</span>
+                   <span class="s2">"axes; give it with orient2_local. Used only with the first pair."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="p">[</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="mf">0.0</span> <span class="p">]</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"gamma0"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Reference slip rate."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mf">0.001</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"1/time"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"m"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Rate exponent of the slip law."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">20.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"tau0"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Initial slip resistance."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"h0"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Hardening parameter h0."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"taus"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Saturation parameter of the hardening; must "</span>
+                   <span class="s2">"exceed tau0."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"a"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Exponent of the hardening modulus."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"qab"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Latent hardening ratio."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.4</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"theta"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Time integration parameter; 0 selects the "</span>
+                   <span class="s2">"explicit update."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"maxiter"</span> <span class="p">,</span> <span class="s2">"int"</span> <span class="p">,</span> <span class="s2">"Maximum number of local Newton iterations."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mi">20</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"tol"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Tolerance of the local Newton iteration."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e-6</span> <span class="p">),</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

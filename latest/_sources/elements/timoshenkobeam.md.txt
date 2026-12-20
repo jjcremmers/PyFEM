@@ -184,15 +184,11 @@ $1/\sqrt{3} = 0.57735\ldots$). It does not use `getElemShapeData`.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"TimoshenkoBeam"` |
-| `E` | Young's modulus, in consistent units. | Float | Required; read at the first assembly |
-| `G` | Shear modulus. The shear stiffness is $\tfrac{5}{6}GA$. | Float | Required; read at the first assembly |
-| `A` | Cross-sectional area. | Float | Required; read at the first assembly |
-| `I` | Second moment of area for bending in the plane of the mesh. | Float | Required; read at the first assembly |
+```{pyfem-parameters} pyfem.elements.TimoshenkoBeam
+```
 
-The keys are read from the element group (`elemdat.props`) each time the
+All values are in consistent units; the shear stiffness is
+$\tfrac{5}{6}GA$. The keys are read from the element group (`elemdat.props`) each time the
 stiffness matrix is assembled; a missing key gives an `AttributeError` at the
 first assembly. Other keys are accepted and ignored.
 

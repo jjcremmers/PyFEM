@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -133,6 +134,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndarray</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseFailure</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseFailure</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_positive_part</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -617,7 +619,67 @@
         <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">denom</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0e-14</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Denominator in Larc03 phi_c computation is too small."</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">phi_c</span> <span class="o">=</span> <span class="n">atan</span><span class="p">((</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">inside</span><span class="p">))</span> <span class="o">/</span> <span class="n">denom</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">phi_c</span> <span class="o">=</span> <span class="n">atan</span><span class="p">((</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">inside</span><span class="p">))</span> <span class="o">/</span> <span class="n">denom</span><span class="p">)</span>
+
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters it reads from the material block in</span>
+    <span class="c1"># the input file, with their kinds and defaults (see pyfem.util.parameters).</span>
+    <span class="c1"># The analysis itself does not use them: a command-line-only version of</span>
+    <span class="c1"># PyFEM can omit them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"LARC03 failure criterion for unidirectional composite plies."</span>
+
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E1"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus in the fibre direction."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E2"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus transverse to the fibres."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"G12"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"In-plane shear modulus."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nu12"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Major Poisson's ratio."</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Xt"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Fibre tensile strength; may also be written XT or F1t."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Xc"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Fibre compressive strength (positive); may also be "</span>
+                   <span class="s2">"written XC or F1c."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Yt"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Transverse tensile strength; may also be written YT "</span>
+                   <span class="s2">"or F2t."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Yc"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Transverse compressive strength (positive); may also "</span>
+                   <span class="s2">"be written YC or F2c."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"S"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"In-plane shear strength; may also be written SL or Fs."</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"YT_is"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"In-situ transverse tensile strength; give it with SL_is, "</span>
+                   <span class="s2">"or give GIc_L, GIIc_L and ply_thickness."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"computed from GIc_L, GIIc_L and ply_thickness"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"SL_is"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"In-situ longitudinal shear strength; give it with YT_is, "</span>
+                   <span class="s2">"or give GIc_L, GIIc_L and ply_thickness."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"computed from GIc_L, GIIc_L and ply_thickness"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"GIc_L"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mode I fracture toughness; needed unless YT_is and SL_is "</span>
+                   <span class="s2">"are given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"energy/area"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"GIIc_L"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mode II fracture toughness; needed unless YT_is and SL_is "</span>
+                   <span class="s2">"are given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"energy/area"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"ply_thickness"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Ply thickness; needed unless YT_is and SL_is are "</span>
+                   <span class="s2">"given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"length"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"etaL"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Longitudinal friction coefficient."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"computed from alpha0, SL_is and Yc"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"g"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mixed-mode weighting factor for matrix tension; a negative "</span>
+                   <span class="s2">"value is computed as well."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"GIc_L/GIIc_L, or computed from the elastic constants and "</span>
+                   <span class="s2">"the in-situ strengths"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"alpha0"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Fracture angle in uniaxial transverse compression, in "</span>
+                   <span class="s2">"radians; wins over alpha0_deg."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"computed from alpha0_deg"</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"radians"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"alpha0_deg"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"The same fracture angle in degrees; used when alpha0 "</span>
+                   <span class="s2">"is not given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">53.0</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"degrees"</span> <span class="p">),</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

@@ -125,19 +125,15 @@ With [LinearSolver](../solvers/LinearSolver.md) it stops with a
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermoAxiSym"` |
-| `material` | Block with the thermal properties. | Block | Required |
+```{pyfem-parameters} pyfem.elements.ThermoAxiSym
+```
 
 ### Material
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `heatConductivity` | Isotropic heat conductivity $k$. | Float | Required |
-| `heatCapacity` | Heat capacity per unit volume $c$. | Float | Required; `0.0` gives steady-state conduction |
-
-Both keys are read in the constructor. The block needs no `type`. Use
+The `material` block holds the isotropic heat conductivity $k$
+(`heatConductivity`) and the heat capacity per unit volume $c$
+(`heatCapacity`; `0.0` gives steady-state conduction); see the second table
+above. Both keys are read in the constructor. The block needs no `type`. Use
 consistent units.
 
 ### Solver and boundary conditions

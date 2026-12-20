@@ -1,0 +1,871 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.gui.project &mdash; PyFEM latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/pyfem.ico"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">latest</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.gui.project</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.gui.project</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2011-2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""The model behind the PyFEM GUI: one .pro input file being edited.</span>
+
+<span class="sd">A :class:`Project` holds the text of the input file, where it is stored and</span>
+<span class="sd">whether it has unsaved changes, and the structure of the file: its top-level</span>
+<span class="sd">values (such as ``input`` and ``outputModules``) and its blocks (such as an</span>
+<span class="sd">element group, ``solver`` or ``GraphWriter``) with their keys and nested</span>
+<span class="sd">blocks.</span>
+
+<span class="sd">The structure comes from PyFEM's own parser</span>
+<span class="sd">(:func:`pyfem.util.fileParser.parseText`), so the GUI shows what the solver</span>
+<span class="sd">reads. Text that is being edited is often incomplete; the parser then fails,</span>
+<span class="sd">and :func:`top_level_blocks` still finds the names of the blocks.</span>
+
+<span class="sd">This module does not use Qt: the windows of the GUI read from a Project, and</span>
+<span class="sd">the Project can be tested without them.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pkgutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.fileParser</span><span class="w"> </span><span class="kn">import</span> <span class="n">parseText</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fields_of</span>
+
+<span class="c1"># A new model: the input of the "New" action.</span>
+<span class="n">TEMPLATE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'input = "mesh.dat";</span><span class="se">\n</span><span class="s1">'</span>
+    <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"solver =</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"{</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s1">'  type = "NonlinearSolver";</span><span class="se">\n</span><span class="s1">'</span>
+    <span class="s2">"  maxCycle = 20;</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"};</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s1">'outputModules = [ "MeshWriter" , "OutputWriter" ];</span><span class="se">\n</span><span class="s1">'</span>
+<span class="p">)</span>
+
+<span class="c1"># Tokens of a .pro file that matter for its block structure: a comment line,</span>
+<span class="c1"># a string (whose braces do not count), the start of a named block, or a</span>
+<span class="c1"># single brace.</span>
+<span class="n">_BLOCK_TOKENS</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'^[ \t]*(?:#|//)[^\n]*|"[^"\n]*"|([A-Za-z_][\w.]*)\s*=\s*\{|\{|\}'</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+<span class="n">_INPUT_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\s*input\s*=\s*"([^"]+)"\s*;'</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+<span class="c1"># The end of a block after its closing brace: the semicolon and the line end.</span>
+<span class="n">_BLOCK_END</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[ \t]*;?[ \t]*(?:\n|$)'</span><span class="p">)</span>
+<span class="n">_OUTPUT_MODULES</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^[ \t]*outputModules\s*=\s*\[[^\]]*\]\s*;[ \t]*\n?'</span><span class="p">,</span>
+                             <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Span</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where a block is in the text: ``text[start:end]`` is the whole block</span>
+<span class="sd">    up to and including its line end, ``text[body_start:body_end]`` what is</span>
+<span class="sd">    between its braces. ``end`` is None for a block that is not closed."""</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">body_start</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">end</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">body_end</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_block_spans</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lo</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">hi</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">_Span</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The blocks at the first level of ``text[lo:hi]``."""</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">if</span> <span class="n">hi</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">hi</span>
+    <span class="n">blocks</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">_Span</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">_BLOCK_TOKENS</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">):</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">token</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span> <span class="ow">or</span> <span class="n">token</span><span class="o">.</span><span class="n">lstrip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"#"</span><span class="p">,</span> <span class="s2">"//"</span><span class="p">)):</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">"}"</span><span class="p">:</span>
+            <span class="n">depth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">blocks</span> <span class="ow">and</span> <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">end</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">body_end</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+                <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">end</span> <span class="o">=</span> <span class="n">_BLOCK_END</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">(),</span> <span class="n">hi</span><span class="p">)</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_Span</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">(),</span> <span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()))</span>
+        <span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">blocks</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scan_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""The top-level blocks of ``text`` as ``(name, start, end)`` (see</span>
+<span class="sd">    :class:`_Span`)."""</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_block_spans</span><span class="p">(</span><span class="n">text</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_block</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">_Span</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The closed block at ``path``, such as ``("ContElem", "material")``."""</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">span</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">),</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_block_spans</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">name</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span>
+    <span class="k">return</span> <span class="n">span</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_key_statement</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="n">_Span</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The statement ``key = ...;`` at the first level of the block, or</span>
+<span class="sd">    None."""</span>
+    <span class="n">pattern</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^([ \t]*)("</span> <span class="o">+</span> <span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">+</span> <span class="sa">r</span><span class="s2">"\s*=\s*)[^;{]*;[ \t]*\n?"</span><span class="p">,</span>
+                         <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+    <span class="n">nested</span> <span class="o">=</span> <span class="p">[(</span><span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">end</span> <span class="ow">or</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_block_spans</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">pattern</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">start</span> <span class="o">&lt;=</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">end</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">nested</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">match</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="top_level_blocks">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.top_level_blocks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">top_level_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the names of the top-level blocks (``name = { ... };``) of a</span>
+<span class="sd">    .pro file, in order.</span>
+
+<span class="sd">    Unlike the parser, this never fails, whatever the text. The brace may be</span>
+<span class="sd">    on the line of the name or on a later line; nested blocks such as</span>
+<span class="sd">    ``material`` are skipped. Lines starting with ``#`` or ``//`` are</span>
+<span class="sd">    comments.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">_scan_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">)]</span></div>
+
+
+
+<span class="c1"># -- the modules of the analysis loop -------------------------------------------</span>
+
+<span class="c1"># Modules of pyfem.io and pyfem.solvers that cannot be used in the loop.</span>
+<span class="n">_NOT_OUTPUT_MODULES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"InputReader"</span><span class="p">,</span> <span class="s2">"OutputManager"</span><span class="p">}</span>
+<span class="c1"># ModalSolver cannot be imported (see the manual page of ModalSolver).</span>
+<span class="n">_NOT_SOLVERS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Solver"</span><span class="p">,</span> <span class="s2">"MultiSolver"</span><span class="p">,</span> <span class="s2">"ModalSolver"</span><span class="p">}</span>
+
+<span class="c1"># Short block names for new output modules.</span>
+<span class="n">_MODULE_NAMES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"GraphWriter"</span><span class="p">:</span> <span class="s2">"graph"</span><span class="p">,</span> <span class="s2">"MeshWriter"</span><span class="p">:</span> <span class="s2">"vtk"</span><span class="p">,</span> <span class="s2">"OutputWriter"</span><span class="p">:</span> <span class="s2">"output"</span><span class="p">,</span>
+    <span class="s2">"HDF5Writer"</span><span class="p">:</span> <span class="s2">"hdf5"</span><span class="p">,</span> <span class="s2">"ContourWriter"</span><span class="p">:</span> <span class="s2">"contour"</span><span class="p">,</span> <span class="s2">"DataDump"</span><span class="p">:</span> <span class="s2">"dump"</span><span class="p">,</span>
+    <span class="s2">"ROMSnapshotWriter"</span><span class="p">:</span> <span class="s2">"snapshots"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1"># Keys a new output module needs before it can run; {node} is a node of the</span>
+<span class="c1"># mesh.</span>
+<span class="n">_STARTER_KEYS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"GraphWriter"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s1">'  columns = [ "disp" , "load" ];</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  # Choose the node and degree of freedom of each column.</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  disp =</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  {{</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s1">'    type = "state";</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s2">"    node = </span><span class="si">{node}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"    dof  = 'u';</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  }};</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  load =</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  {{</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s1">'    type = "fint";</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s2">"    node = </span><span class="si">{node}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"    dof  = 'u';</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  }};</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="p">),</span>
+    <span class="s2">"ContourWriter"</span><span class="p">:</span> <span class="s2">"  # The nodes of the contour, in order.</span><span class="se">\n</span><span class="s2">  nodes = [ </span><span class="si">{node}</span><span class="s2"> ];</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_module_names</span><span class="p">(</span><span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">exclude</span><span class="p">:</span> <span class="nb">set</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">package</span><span class="p">)</span><span class="o">.</span><span class="n">__path__</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">pkgutil</span><span class="o">.</span><span class="n">iter_modules</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+                  <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isupper</span><span class="p">()</span> <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">exclude</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="available_output_modules">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.available_output_modules">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">available_output_modules</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The output modules of pyfem.io that can be put in the loop."""</span>
+    <span class="k">return</span> <span class="n">_module_names</span><span class="p">(</span><span class="s2">"pyfem.io"</span><span class="p">,</span> <span class="n">_NOT_OUTPUT_MODULES</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="available_solvers">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.available_solvers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">available_solvers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The solvers of pyfem.solvers that can run the loop."""</span>
+    <span class="k">return</span> <span class="n">_module_names</span><span class="p">(</span><span class="s2">"pyfem.solvers"</span><span class="p">,</span> <span class="n">_NOT_SOLVERS</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># -- the parts of a model -------------------------------------------------------</span>
+
+<span class="c1"># The package of the classes of each kind of part.</span>
+<span class="n">PACKAGES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"element"</span><span class="p">:</span> <span class="s2">"pyfem.elements"</span><span class="p">,</span>
+    <span class="s2">"load"</span><span class="p">:</span> <span class="s2">"pyfem.elements"</span><span class="p">,</span>
+    <span class="s2">"material"</span><span class="p">:</span> <span class="s2">"pyfem.materials"</span><span class="p">,</span>
+    <span class="s2">"solver"</span><span class="p">:</span> <span class="s2">"pyfem.solvers"</span><span class="p">,</span>
+    <span class="s2">"output"</span><span class="p">:</span> <span class="s2">"pyfem.io"</span><span class="p">,</span>
+    <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"pyfem.models"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="c1"># Element types that apply a load or a boundary condition.</span>
+<span class="n">LOAD_ELEMENTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"DistributedLoad"</span><span class="p">,</span> <span class="s2">"ThermalBC"</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="Component">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Component">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Component</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A part of the model with a block of its own: an element group, its</span>
+<span class="sd">    material, the solver, an output module, a model, or another block.</span>
+
+<span class="sd">    ``path`` leads to the block, for example ``("ContElem", "material")``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">block</span><span class="p">:</span> <span class="s2">"Block"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="o">.</span><span class="n">type</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_types_in</span><span class="p">(</span><span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">package</span><span class="p">)</span><span class="o">.</span><span class="n">__path__</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">pkgutil</span><span class="o">.</span><span class="n">iter_modules</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isupper</span><span class="p">())</span>
+
+
+<div class="viewcode-block" id="component_class">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.component_class">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">component_class</span><span class="p">(</span><span class="n">category</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">type_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""The class of a part (for its parameter declaration), or None when it</span>
+<span class="sd">    cannot be imported."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+
+    <span class="n">package</span> <span class="o">=</span> <span class="n">PACKAGES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">category</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">package</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">type_name</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">package</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">type_name</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span> <span class="n">type_name</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># a missing module, or one that fails to import</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="LoopModule">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.LoopModule">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LoopModule</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A module that runs in every step of the analysis: the solver, or one</span>
+<span class="sd">    of the output modules, in the order PyFEM runs them."""</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>              <span class="c1"># the name in the input file</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>              <span class="c1"># the class that runs</span>
+    <span class="n">role</span><span class="p">:</span> <span class="nb">str</span>              <span class="c1"># "solver" or "output"</span>
+    <span class="n">has_block</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">details</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>      <span class="c1"># for example the solvers of a MultiSolver</span></div>
+
+
+
+<div class="viewcode-block" id="Block">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Block">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Block</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A block of an input file, such as ``solver = { ... };``.</span>
+
+<span class="sd">    ``items`` holds its contents in the order of the file: a value as a</span>
+<span class="sd">    ``(key, value)`` pair, a nested block as a Block.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">items</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="s2">"Block"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The value of the key ``type``, if the block has one."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Block.value">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Block.value">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The value of ``key`` in this block (not in nested blocks)."""</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">key</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">default</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The ``(key, value)`` pairs of this block, without nested blocks."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">blocks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="s2">"Block"</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The nested blocks of this block."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">Block</span><span class="p">)]</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_block</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="c1"># Properties (from the parser) is the only kind of value with attributes.</span>
+    <span class="k">return</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"__dict__"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_to_block</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">props</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Block</span><span class="p">:</span>
+    <span class="n">items</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Block</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">props</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_to_block</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">_is_block</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Block</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Project">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Project</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One .pro input file: its text, its file and its structure.</span>
+
+<span class="sd">    The structure is updated whenever the text changes (:meth:`set_text`):</span>
+
+<span class="sd">    * ``root`` is a Block that holds the whole file, or None when the text</span>
+<span class="sd">      cannot be parsed;</span>
+<span class="sd">    * ``parse_error`` describes why the text cannot be parsed, or is None;</span>
+<span class="sd">    * ``block_names`` lists the top-level blocks, also when the text cannot</span>
+<span class="sd">      be parsed.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Block</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parse_error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">block_names</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="c1"># -- files ---------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="Project.new">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.new">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Project"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A new, unsaved model from :data:`TEMPLATE`."""</span>
+        <span class="n">project</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">TEMPLATE</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">modified</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="n">project</span></div>
+
+
+<div class="viewcode-block" id="Project.open">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.open">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"Project"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Read the input file ``path``."""</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span> <span class="n">path</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Project.save">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.save">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write the text to ``path`` (default: the file of the project)."""</span>
+        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the project has no file yet; give a path"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">has_unsaved_changes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether closing the project would lose work: it was changed since</span>
+<span class="sd">        it was saved. An untouched new model does not count."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">modified</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">==</span> <span class="n">TEMPLATE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The file name, or "Untitled" for a project that was never saved."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"Untitled"</span>
+
+    <span class="c1"># -- text and structure --------------------------------------------------</span>
+
+<div class="viewcode-block" id="Project.set_text">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.set_text">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Replace the text and update the structure."""</span>
+        <span class="k">if</span> <span class="n">text</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">parse_error</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">text</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">block_names</span> <span class="o">=</span> <span class="n">top_level_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">_to_block</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">parseText</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parse_error</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># the parser fails on incomplete text</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parse_error</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">blocks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Block</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The top-level blocks, when the text can be parsed."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">blocks</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
+
+<div class="viewcode-block" id="Project.block">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.block">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Block</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The top-level block ``name``, or None."""</span>
+        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">name</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">block</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mesh_file</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The value of ``input``: the mesh file of the model."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="s2">"input"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_INPUT_PATTERN</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solver_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The ``type`` of the ``solver`` block."""</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">solver</span><span class="o">.</span><span class="n">type</span> <span class="k">if</span> <span class="n">solver</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">components</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Component</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The parts of the model, in the order of the file: element groups</span>
+<span class="sd">        and their materials, the solver (and the solvers of a MultiSolver),</span>
+<span class="sd">        output modules, models and other blocks."""</span>
+        <span class="n">elements</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">_types_in</span><span class="p">(</span><span class="s2">"pyfem.elements"</span><span class="p">))</span>
+        <span class="n">materials</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">_types_in</span><span class="p">(</span><span class="s2">"pyfem.materials"</span><span class="p">))</span>
+        <span class="n">solvers</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">_types_in</span><span class="p">(</span><span class="s2">"pyfem.solvers"</span><span class="p">))</span>
+        <span class="n">models</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">_as_list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="s2">"models"</span><span class="p">,</span> <span class="p">[]))}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span><span class="p">)</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">name</span><span class="p">,)</span>
+            <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"solver"</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+                <span class="n">parts</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Component</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">,</span> <span class="n">path</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">,),</span> <span class="n">b</span><span class="p">)</span>
+                          <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">block</span><span class="o">.</span><span class="n">blocks</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">type</span> <span class="ow">in</span> <span class="n">solvers</span><span class="p">]</span>
+            <span class="k">elif</span> <span class="n">block</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"output"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">block</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">models</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="ow">in</span> <span class="n">LOAD_ELEMENTS</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"load"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"element"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+                <span class="c1"># Its material: a block with a material type, or a block</span>
+                <span class="c1"># without a type whose keys the element reads itself (the</span>
+                <span class="c1"># thermal elements).</span>
+                <span class="bp">cls</span> <span class="o">=</span> <span class="n">component_class</span><span class="p">(</span><span class="s2">"element"</span><span class="p">,</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+                <span class="n">parts</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Component</span><span class="p">(</span><span class="s2">"material"</span><span class="p">,</span> <span class="n">path</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">,),</span> <span class="n">b</span><span class="p">)</span>
+                          <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">block</span><span class="o">.</span><span class="n">blocks</span>
+                          <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">type</span> <span class="ow">in</span> <span class="n">materials</span> <span class="ow">or</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fields_of</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">))]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Component</span><span class="p">(</span><span class="s2">"other"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">block</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">parts</span>
+
+<div class="viewcode-block" id="Project.component">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.component">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">component</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Component</span><span class="p">]:</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">components</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">path</span> <span class="o">==</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">part</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Project.set_value">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.set_value">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set ``key`` of the block at ``path`` to ``value``, the text of a</span>
+<span class="sd">        value as it is written in an input file (``1.e6``, ``"binary"``,</span>
+<span class="sd">        ``true``, ``[1, 2]``)."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">_find_block</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">span</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"there is no block </span><span class="si">{</span><span class="s1">'.'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_key_statement</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Keep the indentation and the spacing around "=".</span>
+            <span class="n">line_end</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">if</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}{</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}{</span><span class="n">value</span><span class="si">}</span><span class="s2">;</span><span class="si">{</span><span class="n">line_end</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">():])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">statement</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_key_column</span><span class="p">(</span><span class="n">span</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="si">}{</span><span class="n">value</span><span class="si">}</span><span class="s2">;"</span>
+            <span class="n">close_line</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">close_line</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">text</span><span class="p">[</span><span class="n">close_line</span><span class="p">:</span><span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="c1"># Before the line with the closing brace.</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="n">close_line</span><span class="p">]</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_indent</span><span class="p">(</span><span class="n">span</span><span class="p">)</span><span class="si">}{</span><span class="n">statement</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="n">close_line</span><span class="p">:])</span>
+            <span class="k">else</span><span class="p">:</span>  <span class="c1"># a block on one line</span>
+                <span class="n">body</span> <span class="o">=</span> <span class="n">text</span><span class="p">[</span><span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">:</span><span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">]</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">statement</span><span class="si">}</span><span class="s2"> "</span>
+                        <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">:])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Project.value_text">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.value_text">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">value_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The value of ``key`` of the block at ``path`` as it is written in</span>
+<span class="sd">        the file (``1.e6`` rather than ``1000000.0``), or None."""</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">_find_block</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_key_statement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">if</span> <span class="n">span</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Project.remove_value">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.remove_value">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Remove ``key`` from the block at ``path``: the default is used."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">_find_block</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_key_statement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">if</span> <span class="n">span</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">():])</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_key_column</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="n">_Span</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``key =`` for a new statement, aligned like the others of the</span>
+<span class="sd">        block when they are aligned."""</span>
+        <span class="n">nested</span> <span class="o">=</span> <span class="p">[(</span><span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">end</span> <span class="ow">or</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">)</span>
+                  <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_block_spans</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">)]</span>
+        <span class="n">columns</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[ \t]*(\w+\s*)=[^{\n]*;"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">],</span>
+                                 <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">span</span><span class="o">.</span><span class="n">body_start</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">a</span> <span class="o">&lt;=</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">nested</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="n">columns</span><span class="p">):</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="si">}}</span><span class="s2">= "</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> = "</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_indent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="n">_Span</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The indentation of the lines of a block."""</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">span</span><span class="o">.</span><span class="n">body_start</span><span class="p">:</span><span class="n">span</span><span class="o">.</span><span class="n">body_end</span><span class="p">]</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^([ \t]+)\S"</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">found</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">found</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">line_start</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">span</span><span class="o">.</span><span class="n">start</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">outer</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[ \t]*"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">line_start</span><span class="p">:</span><span class="n">span</span><span class="o">.</span><span class="n">start</span><span class="p">])</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">outer</span> <span class="o">+</span> <span class="s2">"  "</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">loop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">LoopModule</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The modules of the analysis loop: the solver, then the output</span>
+<span class="sd">        modules in order. PyFEM runs them all once per step, as long as the</span>
+<span class="sd">        analysis is active."""</span>
+        <span class="n">modules</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">solver</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">details</span> <span class="o">=</span> <span class="s2">""</span>
+            <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"MultiSolver"</span><span class="p">:</span>
+                <span class="n">details</span> <span class="o">=</span> <span class="s2">" </span><span class="se">\u2192</span><span class="s2"> "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">solver_block</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">),</span><span class="w"> </span><span class="s1">'type'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'?'</span><span class="si">}</span><span class="s2">)"</span>
+                    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_as_list</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="s2">"solvers"</span><span class="p">,</span> <span class="p">[])))</span>
+            <span class="n">modules</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LoopModule</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">type</span> <span class="ow">or</span> <span class="s2">"?"</span><span class="p">,</span> <span class="s2">"solver"</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">details</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span><span class="p">:</span>
+            <span class="n">block</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">module_type</span> <span class="o">=</span> <span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="k">if</span> <span class="n">block</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span>
+            <span class="n">modules</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LoopModule</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">module_type</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="n">block</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">modules</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_modules</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The names in ``outputModules``."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">_as_list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="s2">"outputModules"</span><span class="p">,</span> <span class="p">[]))]</span>
+
+    <span class="c1"># -- editing the analysis loop ---------------------------------------------</span>
+    <span class="c1">#</span>
+    <span class="c1"># These change the text of the input file and leave the rest of it as it</span>
+    <span class="c1"># is. They need text that can be read: they raise ValueError otherwise.</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_require_structure</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the input file cannot be read; correct it first"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Project.set_output_modules">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.set_output_modules">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_output_modules</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Make ``outputModules`` list ``names``, in this order."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">names</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_top_level</span><span class="p">(</span><span class="n">_OUTPUT_MODULES</span><span class="p">)</span>
+        <span class="c1"># Keep the spacing of the list as it is in the file.</span>
+        <span class="n">pad</span><span class="p">,</span> <span class="n">separator</span> <span class="o">=</span> <span class="s2">" "</span><span class="p">,</span> <span class="s2">" , "</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">old</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">pad</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[([ \t]*)"</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">between</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'"([ \t]*,[ \t]*)"'</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+            <span class="n">separator</span> <span class="o">=</span> <span class="n">between</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">between</span> <span class="k">else</span> <span class="n">separator</span>
+        <span class="n">statement</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">if</span> <span class="n">names</span><span class="p">:</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="n">separator</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s1">'"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">"'</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span>
+            <span class="n">statement</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"outputModules = [</span><span class="si">{</span><span class="n">pad</span><span class="si">}{</span><span class="n">items</span><span class="si">}{</span><span class="n">pad</span><span class="si">}</span><span class="s2">];</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span><span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span> <span class="o">+</span> <span class="n">statement</span> <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">():]</span>
+        <span class="k">elif</span> <span class="n">statement</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">statement</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Project.add_output_module">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.add_output_module">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_output_module</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">module_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                          <span class="n">node</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add an output module of ``module_type`` at position ``index`` of</span>
+<span class="sd">        the loop's output modules (default: last), with a block of its own</span>
+<span class="sd">        holding the keys it needs; ``node`` is used where a key needs a node.</span>
+<span class="sd">        Returns the name of the new module."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">_MODULE_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">module_type</span><span class="p">,</span> <span class="n">module_type</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">+</span> <span class="n">module_type</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+        <span class="n">taken</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">block_names</span><span class="p">)</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span>
+            <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">values</span><span class="p">}</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">number</span> <span class="o">=</span> <span class="n">base</span><span class="p">,</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">taken</span><span class="p">:</span>
+            <span class="n">number</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}{</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">keys</span> <span class="o">=</span> <span class="n">_STARTER_KEYS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">module_type</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">node</span><span class="o">=</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> =</span><span class="se">\n{{\n</span><span class="s1">  type = "</span><span class="si">{</span><span class="n">module_type</span><span class="si">}</span><span class="s1">";</span><span class="se">\n</span><span class="s1">'</span> <span class="o">+</span> <span class="p">(</span>
+            <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">keys</span> <span class="k">if</span> <span class="n">keys</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"};</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span>
+        <span class="n">names</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))),</span> <span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_output_modules</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+        <span class="c1"># The block goes right after the list, where PyFEM reads it even when</span>
+        <span class="c1"># a later part of the file is not complete.</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_top_level</span><span class="p">(</span><span class="n">_OUTPUT_MODULES</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">):</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()]</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">block</span> <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">():]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">block</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">name</span></div>
+
+
+<div class="viewcode-block" id="Project.remove_output_module">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.remove_output_module">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_output_module</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Take output module ``name`` out of the loop and delete its block."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_output_modules</span><span class="p">([</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="n">name</span><span class="p">])</span>
+        <span class="n">spans</span> <span class="o">=</span> <span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">block</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">_scan_blocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+                 <span class="k">if</span> <span class="n">block</span> <span class="o">==</span> <span class="n">name</span> <span class="ow">and</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">spans</span><span class="p">:</span>
+            <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">spans</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="c1"># Also remove the empty line that separated it from the block before.</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="n">start</span><span class="p">]</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="p">):</span>
+                <span class="n">start</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="n">start</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">end</span><span class="p">:])</span></div>
+
+
+<div class="viewcode-block" id="Project.move_output_module">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.move_output_module">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">move_output_module</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Move output module ``name`` to position ``index`` of the output</span>
+<span class="sd">        modules."""</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_modules</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="n">name</span><span class="p">]</span>
+        <span class="n">names</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))),</span> <span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_output_modules</span><span class="p">(</span><span class="n">names</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Project.set_solver_type">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.Project.set_solver_type">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_solver_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solver_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Make the solver of the loop a ``solver_type``; other keys of the</span>
+<span class="sd">        solver block stay."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_structure</span><span class="p">()</span>
+        <span class="n">spans</span> <span class="o">=</span> <span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">block</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">_scan_blocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+                 <span class="k">if</span> <span class="n">block</span> <span class="o">==</span> <span class="s2">"solver"</span> <span class="ow">and</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">spans</span><span class="p">:</span>
+            <span class="n">block</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'solver =</span><span class="se">\n{{\n</span><span class="s1">  type = "</span><span class="si">{</span><span class="n">solver_type</span><span class="si">}</span><span class="s1">";</span><span class="se">\n}}</span><span class="s1">;</span><span class="se">\n</span><span class="s1">'</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">block</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">spans</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span>
+        <span class="c1"># The first "type" at the first level of the block.</span>
+        <span class="n">depth</span><span class="p">,</span> <span class="n">position</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">r</span><span class="s1">'"[^"\n]*"|\{|\}|^[ \t]*type\s*=\s*"[^"]*"\s*;'</span><span class="p">,</span>
+                                 <span class="n">body</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">):</span>
+            <span class="n">token</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">"{"</span><span class="p">:</span>
+                <span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">elif</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">"}"</span><span class="p">:</span>
+                <span class="n">depth</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">elif</span> <span class="ow">not</span> <span class="n">token</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span> <span class="ow">and</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">position</span> <span class="o">=</span> <span class="n">match</span>
+                <span class="k">break</span>
+        <span class="k">if</span> <span class="n">position</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">indent</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)[:</span><span class="nb">len</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">lstrip</span><span class="p">())]</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="p">(</span><span class="n">body</span><span class="p">[:</span><span class="n">position</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span> <span class="o">+</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">indent</span><span class="si">}</span><span class="s1">type = "</span><span class="si">{</span><span class="n">solver_type</span><span class="si">}</span><span class="s1">";'</span>
+                    <span class="o">+</span> <span class="n">body</span><span class="p">[</span><span class="n">position</span><span class="o">.</span><span class="n">end</span><span class="p">():])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">brace</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="n">body</span><span class="p">[:</span><span class="n">brace</span><span class="p">]</span> <span class="o">+</span> <span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">  type = "</span><span class="si">{</span><span class="n">solver_type</span><span class="si">}</span><span class="s1">";'</span> <span class="o">+</span> <span class="n">body</span><span class="p">[</span><span class="n">brace</span><span class="p">:]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="n">start</span><span class="p">]</span> <span class="o">+</span> <span class="n">body</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">end</span><span class="p">:])</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_top_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="s2">"re.Pattern"</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The first match of ``pattern`` outside every block."""</span>
+        <span class="n">spans</span> <span class="o">=</span> <span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">_scan_blocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">pattern</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">start</span> <span class="o">&lt;=</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">&lt;</span> <span class="p">(</span><span class="n">end</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">))</span>
+                       <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">spans</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">match</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_list</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="solver_block">
+<a class="viewcode-back" href="../../../_api/pyfem.gui.project.html#pyfem.gui.project.solver_block">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">solver_block</span><span class="p">(</span><span class="n">solver</span><span class="p">:</span> <span class="n">Block</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Block</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The nested block ``name`` of a solver block, or None."""</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">solver</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">block</span>
+    <span class="k">return</span> <span class="kc">None</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

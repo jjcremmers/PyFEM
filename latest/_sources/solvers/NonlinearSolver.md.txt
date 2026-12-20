@@ -307,17 +307,15 @@ load factor (`lam`); these are available to output modules such as
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"NonlinearSolver"`. |
-| `tol` | Tolerance of the convergence criterion. | Float | Optional; default `1.0e-3`. |
-| `iterMax` | Maximum number of iterations per step; reaching it stops the analysis. | Integer | Optional; default `10`. |
-| `maxCycle` | Number of steps. | Integer | Optional; default 5 when neither `maxCycle` nor `maxLam` is given, otherwise no limit. Replaced by the length of `loadTable`. |
-| `maxLam` | The analysis ends after the first step with $\lambda$ > `maxLam`. | Float | Optional; default `1.0e20` (no limit). |
-| `dtime` | Time increment $\Delta t$ per step. | Float | Optional; default `1.0`. |
-| `loadFunc` | Load factor as a function of the time `t`. | Expression | Optional; default `"t"`. Not used with `loadTable`. |
-| `loadTable` | Load factor per step. | Array | Optional. Sets the number of steps. |
-| `loadCases` | Names of the load case blocks. | Array | Optional; default `[]`. Not used with `loadTable`. See [Load case blocks](#nonlinearsolver-load-case-block). |
+```{pyfem-parameters} pyfem.solvers.NonlinearSolver
+```
+
+The default of `maxCycle` is 5 when neither `maxCycle` nor `maxLam` is
+given, and no limit otherwise; a `loadTable` replaces it by the length of
+the table. `maxLam` ends the analysis after the first step with
+$\lambda$ > `maxLam`. `dtime` is the time increment $\Delta t$. The load
+cases are described in [Load case blocks](#nonlinearsolver-load-case-block);
+they are not used with `loadTable`.
 
 Any other key in the block is accepted and ignored. Several example files
 contain keys that `NonlinearSolver` does not read, such as `fixedStep`,

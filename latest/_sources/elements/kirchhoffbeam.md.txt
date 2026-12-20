@@ -168,14 +168,11 @@ Gauss rule ($\xi = 0, \pm\sqrt{3/5}$, weights $8/9$, $5/9$); it does not use
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"KirchhoffBeam"` |
-| `E` | Young's modulus, in consistent units. | Float | Required |
-| `A` | Cross-sectional area. | Float | Required |
-| `I` | Second moment of area for bending in the plane of the mesh. | Float | Required |
+```{pyfem-parameters} pyfem.elements.KirchhoffBeam
+```
 
-The constructor computes `EA = E * A` and `EI = E * I`, so a missing key gives
+All values are in consistent units. The constructor computes `EA = E * A`
+and `EI = E * I`, so a missing key gives
 an `AttributeError` when the mesh is read. The key `G` that appears in the
 example files is not used by this element; any other key is accepted and
 ignored.

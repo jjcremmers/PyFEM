@@ -152,19 +152,17 @@ circumference. The initial temperature and displacement are 0.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermoSmallStrainAxiSym"` |
-| `material` | Material block: mechanical model and thermal properties. | Block | Required |
+```{pyfem-parameters} pyfem.elements.ThermoSmallStrainAxiSym
+```
 
 ### Material
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Mechanical material model. | String | Required; a 3D model that accepts six strain components, for example `"Isotropic"` |
-| `alpha` | Coefficient of thermal expansion $\alpha$. | Float | Required; read by the element |
-| `heatConductivity` | Isotropic heat conductivity $k$. | Float | Required; read by the element |
-| `heatCapacity` | Heat capacity per unit volume $c$. | Float | Required; read by the element; `0.0` gives steady-state conduction |
+The `type` of the material is required: a 3D model that accepts six strain
+components, for example `"Isotropic"`. The element reads the coefficient of
+thermal expansion $\alpha$ (`alpha`), the isotropic heat conductivity $k$
+(`heatConductivity`) and the heat capacity per unit volume $c$
+(`heatCapacity`; `0.0` gives steady-state conduction) from the same block;
+see the second table above.
 
 The other keys (`E`, `nu`, ...) belong to the material model. The element
 reads `alpha`, `heatConductivity` and `heatCapacity` in its constructor; a

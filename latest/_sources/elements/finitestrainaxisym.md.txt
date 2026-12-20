@@ -167,13 +167,12 @@ the axis are allowed, because the Gauss points lie inside the element.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"FiniteStrainAxiSym"`. |
-| `method` | Kinematic formulation: `"TL"` (total Lagrangian) or `"UL"` (updated Lagrangian). | String | Optional; default `"TL"`. Use `"TL"`; see the warning below. |
-| `material` | Material model of the element group. | Block | Required; a 3D total-strain material, see [Material](#finitestrainaxisym-material). |
+```{pyfem-parameters} pyfem.elements.FiniteStrainAxiSym
+```
 
-The name of the element group (for example `ContElem`) must be the name used
+The `material` block must hold a 3D total-strain material; see
+[Material](#finitestrainaxisym-material) below. Use `method = "TL"`; see the
+warning below. The name of the element group (for example `ContElem`) must be the name used
 in the `<Elements>` block of the mesh file. With any other value of
 `method`, the tangent stiffness routine only prints `Error` and adds no
 stiffness, and the internal force routine stops with a `RuntimeError`.
@@ -200,11 +199,10 @@ such as `PlaneStress` and `PlaneStrain` cannot be used. The `Kinematics`
 object passed to the material also contains the $3 \times 3$ tensors `F`,
 `F0` (at the start of the load step), `E` and `E0`.
 
-The element itself reads one key from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density in the reference configuration, in consistent units. | Float | Required only for analyses that need the mass matrix (for example `ExplicitSolver`, `DynEigSolver`). |
+The element itself reads one key from the material block, the mass density
+`rho` in the reference configuration (second table above), in consistent
+units. It is needed only for analyses that need the mass matrix (for example
+`ExplicitSolver`, `DynEigSolver`).
 
 ## Examples
 

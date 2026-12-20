@@ -106,12 +106,11 @@ not possible.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"Spring"` |
-| `k` | Spring stiffness (force per unit elongation), in consistent units. | Float | Required; read at the first assembly |
+```{pyfem-parameters} pyfem.elements.Spring
+```
 
-The key is read from the element group (`elemdat.props.k`). A missing key
+The stiffness is in consistent units. The key is read at the first assembly,
+from the element group (`elemdat.props.k`). A missing key
 gives an `AttributeError` when the first stiffness matrix is assembled.
 
 ### Material

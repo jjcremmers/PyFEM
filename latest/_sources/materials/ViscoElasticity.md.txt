@@ -154,22 +154,24 @@ The output always contains the six stress components, also in 2D.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"ViscoElasticity"`. |
-| `E` | Young's modulus, used only for the defaults of `Einf` and `relaxModuli`. | Float | Required unless both `Einf` and `relaxModuli` are given; then it is not read. |
-| `nu` | Poisson's ratio $\nu$ of all branches. | Float | Required. |
-| `Einf` | Long-term modulus $E_\infty$, in consistent units. | Float | Optional; default `0.1*E`. |
-| `nMaxwell` | Number of Maxwell elements $N$. | Integer | Optional; default 3. |
-| `relaxModuli` | Moduli $E_i$ of the Maxwell elements. | Array | Optional; default $N$ equal values $(E - E_\infty)/N$. Length must be `nMaxwell` (otherwise `ValueError`). |
-| `relaxTimes` | Relaxation times $\tau_i$, in the time unit of the solver. | Array | Optional; default $N$ values logarithmically spaced from 0.1 to 100. Length must be `nMaxwell` (otherwise `ValueError`). |
-| `numericalTangent` | Let the material manager compute the tangent by finite differences (a key of every material). | Boolean | Optional; default `false`. Recommended under applied forces, see [Stress update and tangent](#viscoelasticity-stress-update). |
+```{pyfem-parameters} pyfem.materials.ViscoElasticity
+```
+
+The values are in consistent units; the relaxation times are in the time
+unit of the solver. In the theory above, `nu`, `Einf`, `nMaxwell`,
+`relaxModuli` and `relaxTimes` are $\nu$ (of all branches), $E_\infty$,
+$N$, the moduli $E_i$ and the relaxation times $\tau_i$. `E` is not read
+when both `Einf` and `relaxModuli` are given. A `relaxModuli` or
+`relaxTimes` whose length is not `nMaxwell` stops the analysis with a
+`ValueError`. Under applied forces, `numericalTangent = true` is
+recommended; see [Stress update and tangent](#viscoelasticity-stress-update).
 
 ### Parameters read by the element
 
 [SmallStrainContinuum](../elements/smallstraincontinuum.md) reads the mass
 density `rho` from the material block when an analysis needs the mass
-matrix; the material itself does not use it.
+matrix (see [Material](#smallstraincontinuum-material) of that element); the
+material itself does not use it.
 
 ## Examples
 

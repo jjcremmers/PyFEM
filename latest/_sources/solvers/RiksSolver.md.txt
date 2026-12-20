@@ -221,15 +221,12 @@ iteration (full Newton–Raphson). The linear systems are solved by
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"RiksSolver"`. |
-| `tol` | Tolerance on the relative residual norm. | Float | Optional; default `1.0e-5`. |
-| `iterMax` | Iteration count at which the analysis stops with an error. | Integer | Optional; default 10. A step must converge in at most `iterMax` − 1 iterations. |
-| `optiter` | Optimal number of iterations per step, $n_{\mathrm{opt}}$ in the step size factor. | Integer | Optional; default 5. Not used when `fixedStep = true`. |
-| `fixedStep` | Use the previous converged increment as predictor without scaling. | Boolean | Optional; default `false`. |
-| `maxFactor` | Upper bound on the product of all step factors $\eta$ (see below). | Float | Optional; default `1.0e20`. |
-| `maxLam` | The analysis stops after the first step with $\lambda$ > `maxLam`. | Float | Optional; default `1.0e20`. Set it: otherwise the analysis runs 1001 steps. |
+```{pyfem-parameters} pyfem.solvers.RiksSolver
+```
+
+A step must converge in at most `iterMax` − 1 iterations. `optiter` is
+$n_{\mathrm{opt}}$ in the step size factor; it is not used when
+`fixedStep = true`. Set `maxLam`: otherwise the analysis runs 1001 steps.
 
 `maxFactor` limits the growth of the step: `globdat.totalFactor` is the
 product of all factors $\eta$ computed after the converged steps, and when it

@@ -36,6 +36,7 @@ tutorials, and development conventions.
 introduction/introduction.md
 installation/installation.md
 introduction/quickstart.md
+introduction/gui.md
 elements/overview.md
 materials/overview.md
 models/overview.md

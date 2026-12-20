@@ -321,15 +321,14 @@ element. A single material can be used for all layers, or a `MultiMaterial`
 block can be used when different layers refer to different material
 definitions.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element formulation, `"SLS"` or `"SolidLikeShell"`. | String | Required |
-| `material` | Continuum material formulation, or a `MultiMaterial` block. | Block | Required; see [Material](#sls-material). |
-| `layers` | Ordered list of layer-block names, from the bottom to the top surface. | Array | Optional; without it the element has one layer. |
-| `theta` | Orientation of the single layer. | Float | Optional; default 0. Only without `layers`. In **radians**, unlike the layer angle. |
-| *layer name* | One block for each name in `layers`. | Block | Required for each name in `layers`; see [Layer blocks](#sls-layer-blocks). |
+```{pyfem-parameters} pyfem.elements.SLS
+```
 
-A name may appear more than once in `layers`; the same block then defines
+The `type` may also be `"SolidLikeShell"`. The `material` block is described
+under [Material](#sls-material) below. Note that `theta` is in **radians**,
+unlike the angle of a layer block. The element group also contains one block
+for each name in `layers`; see [Layer blocks](#sls-layer-blocks). A name may
+appear more than once in `layers`; the same block then defines
 several layers. A top-level `thickness` is not read: the thickness follows
 from the nodes.
 
@@ -358,11 +357,11 @@ instead of the total strain. Note the order of the shear components given in
 $[\gamma_{12}, \gamma_{23}, \gamma_{13}]$ in the positions where it expects
 $[\gamma_{23}, \gamma_{13}, \gamma_{12}]$.
 
-The element reads one key from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density. | Float | Required when `layers` is given (read when the element is created, also in a static analysis); optional otherwise. With `MultiMaterial` and `layers`, required in every material block that a layer uses. |
+The element reads one key from the material block, the mass density `rho`
+(second table above). It is required when `layers` is given (it is read when
+the element is created, also in a static analysis) and optional otherwise.
+With `MultiMaterial` and `layers`, it is required in every material block
+that a layer uses.
 
 (sls-multiple-materials)=
 

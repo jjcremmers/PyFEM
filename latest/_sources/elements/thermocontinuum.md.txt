@@ -138,10 +138,8 @@ The initial temperature is 0 in all nodes.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermoContinuum"` |
-| `material` | Block with the thermal properties. | Block | Required |
+```{pyfem-parameters} pyfem.elements.ThermoContinuum
+```
 
 The element has no other keys. Any other key in the group, also a misspelled
 one, is accepted without a message and ignored.
@@ -150,12 +148,10 @@ one, is accepted without a message and ignored.
 
 The element reads both properties from the `material` block in its
 constructor; a missing key stops the analysis with an `AttributeError` when
-the mesh is read.
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `heatConductivity` | Isotropic heat conductivity $k$. | Float | Required |
-| `heatCapacity` | Heat capacity per unit volume $c$ (density times specific heat). | Float | Required; `0.0` gives steady-state conduction |
+the mesh is read. The keys are in the second table above: the isotropic heat
+conductivity $k$ (`heatConductivity`) and the heat capacity per unit volume
+$c$ (`heatCapacity`, density times specific heat; `0.0` gives steady-state
+conduction).
 
 The block needs no `type`: the element does not call a material model. All
 quantities are in consistent units.

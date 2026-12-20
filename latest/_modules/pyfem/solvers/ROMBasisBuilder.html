@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -90,6 +91,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.BaseModule</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModule</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
 
@@ -239,7 +241,25 @@
         <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
             <span class="s2">"Quadratic Manifold Method is not yet implemented"</span>
         <span class="p">)</span></div>
-</div>
+
+
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+    <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+    <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+    <span class="c1"># them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Builds a reduced-order (POD) basis from the snapshots stored in an HDF5 file."</span>
+
+    <span class="c1"># The parameters of the solver (see pyfem.util.parameters). The default is</span>
+    <span class="c1"># the one set in __init__.</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"filename"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"HDF5 file with the snapshot dataset state; the basis "</span>
+                   <span class="s2">"is written to the same file."</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"method"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"Method to compute the basis; only POD is implemented."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="s2">"POD"</span> <span class="p">,</span> <span class="n">choices</span> <span class="o">=</span> <span class="p">(</span> <span class="s2">"POD"</span> <span class="p">,</span> <span class="p">)</span> <span class="p">),</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

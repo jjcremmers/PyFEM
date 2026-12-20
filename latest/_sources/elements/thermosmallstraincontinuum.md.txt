@@ -163,24 +163,20 @@ The initial temperature and displacement are 0.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermoSmallStrainContinuum"` |
-| `material` | Material block: mechanical model and thermal properties. | Block | Required |
+```{pyfem-parameters} pyfem.elements.ThermoSmallStrainContinuum
+```
 
 ### Material
 
 The `type` and the keys of the mechanical material are read by the material
 model; see its page. The element reads three additional keys from the same
 block, in its constructor (a missing key stops the analysis with an
-`AttributeError` when the mesh is read):
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Mechanical material model. | String | Required; for example `"PlaneStress"`, `"PlaneStrain"` (2D) or `"Isotropic"` (3D) |
-| `alpha` | Coefficient of thermal expansion $\alpha$. | Float | Required; read by the element |
-| `heatConductivity` | Isotropic heat conductivity $k$. | Float | Required; read by the element |
-| `heatCapacity` | Heat capacity per unit volume $c$. | Float | Required; read by the element; `0.0` gives steady-state conduction |
+`AttributeError` when the mesh is read): the coefficient of thermal
+expansion $\alpha$ (`alpha`), the isotropic heat conductivity $k$
+(`heatConductivity`) and the heat capacity per unit volume $c$
+(`heatCapacity`; `0.0` gives steady-state conduction); see the second table
+above. The `type` of the material is required, for example `"PlaneStress"`,
+`"PlaneStrain"` (2D) or `"Isotropic"` (3D).
 
 The material model must accept a strain vector with 3 (2D) or 6 (3D)
 components. `rho` is not used. Use consistent units.

@@ -174,20 +174,23 @@ the equivalent plastic strain.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"IsotropicKinematicHardening"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required. |
-| `syield` | Yield stress $\sigma_{\mathrm{y}}$ in uniaxial tension, in consistent units. | Float | Required. |
-| `hard` | Kinematic hardening modulus $H$: the slope of the uniaxial stress versus plastic strain curve. | Float | Required; read at the first plastic step, so a missing value gives an `AttributeError` only when the material yields. |
-| `tolerance` | Relative tolerance of the yield check: the step is plastic when $q^{\mathrm{tr}} > (1 + \mathrm{tol})\,\sigma_{\mathrm{y}}$. | Float | Optional; default `1.0e-6`. |
+```{pyfem-parameters} pyfem.materials.IsotropicKinematicHardening
+```
+
+The values are in consistent units. In the theory above, `E`, `nu`, `syield`
+and `hard` are $E$, $\nu$, $\sigma_{\mathrm{y}}$ and the hardening modulus
+$H$, the slope of the uniaxial stress versus plastic strain curve. The step
+is plastic when $q^{\mathrm{tr}} > (1 + \mathrm{tol})\,\sigma_{\mathrm{y}}$,
+with $\mathrm{tol}$ the value of `tolerance`. `syield` is read at the first
+stress evaluation and `hard` at the first plastic step, so a missing value
+gives an `AttributeError` only then.
 
 ### Parameters read by the element
 
 [SmallStrainContinuum](../elements/smallstraincontinuum.md) reads the mass
 density `rho` from the material block when an analysis needs the mass
-matrix; the material itself does not use it.
+matrix (see [Material](#smallstraincontinuum-material) of that element); the
+material itself does not use it.
 
 ## Examples
 

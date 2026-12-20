@@ -85,13 +85,12 @@ two-dimensional, so in practice only the first row applies.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"Dummy"` |
-| `D` | Stiffness of the interface, for the normal and the shear components, in consistent units (traction per unit jump). | Float | Required |
+```{pyfem-parameters} pyfem.materials.Dummy
+```
 
-The material reads no other keys. The rank is set by the element group from
-the mesh. The `Interface` element reads no keys from the material block
+The stiffness $D$ is in consistent units (traction per unit jump). The
+material reads no other keys of its own. The rank is set by the element group
+from the mesh. The `Interface` element reads no keys from the material block
 (see [Material](#interface-material) on the element page).
 
 ## Examples

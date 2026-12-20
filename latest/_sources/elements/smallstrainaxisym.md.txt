@@ -154,12 +154,12 @@ element, but the mesh must not extend to negative $r$.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"SmallStrainAxiSym"`. |
-| `material` | Material model of the element group. | Block | Required; a 3D total-strain material, see [Material](#smallstrainaxisym-material). |
+```{pyfem-parameters} pyfem.elements.SmallStrainAxiSym
+```
 
-The element has no other parameters. The name of the element group (for
+The `material` block must hold a 3D total-strain material; see
+[Material](#smallstrainaxisym-material) below. The element has no other
+parameters. The name of the element group (for
 example `ContElem`) must be the name used in the `<Elements>` block of the
 mesh file.
 

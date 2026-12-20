@@ -190,13 +190,14 @@ Known issues: an 18-node wedge (`Prism18`) stops with
 (finitestraincontinuum-parameters)=
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"FiniteStrainContinuum"`. |
-| `method` | Kinematic formulation: `"TL"` (total Lagrangian) or `"UL"` (updated Lagrangian). | String | Optional; default `"TL"`. Any other value stops the analysis with a `RuntimeError`. Use `"TL"`; see the warning below. |
-| `material` | Material model of the element group. | Block | Required; see [Material](#finitestraincontinuum-material). |
+```{pyfem-parameters} pyfem.elements.FiniteStrainContinuum
+```
 
-The name of the element group (for example `ContElem`) must be the name used
+The `material` block is described under
+[Material](#finitestraincontinuum-material) below. For `method`, any value
+other than `"TL"` or `"UL"` stops the analysis with a `RuntimeError`; use
+`"TL"` (see the warning below). The name of the element group (for example
+`ContElem`) must be the name used
 in the `<Elements>` block of the mesh file.
 
 ```{warning}
@@ -240,11 +241,10 @@ the strain increment. The `Kinematics` object passed to the material also
 contains the deformation gradient `F`, the deformation gradient `F0` at the
 start of the load step and the tensor `E`.
 
-The element itself reads one key from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density in the reference configuration, in consistent units. | Float | Required only for analyses that need the mass matrix (for example `ExplicitSolver`, `DynEigSolver`). |
+The element itself reads one key from the material block, the mass density
+`rho` in the reference configuration (second table above), in consistent
+units. It is needed only for analyses that need the mass matrix (for example
+`ExplicitSolver`, `DynEigSolver`).
 
 ## Examples
 

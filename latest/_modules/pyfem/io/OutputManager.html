@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -103,23 +104,24 @@
 
             <span class="n">outputType</span> <span class="o">=</span> <span class="n">name</span>
 
+            <span class="c1"># A module without a block of its own is named after its type.</span>
             <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">props</span> <span class="p">,</span> <span class="n">name</span><span class="p">):</span>
                 <span class="n">moduleProps</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span> <span class="n">props</span><span class="p">,</span> <span class="n">name</span> <span class="p">)</span>
                 <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span> <span class="n">moduleProps</span> <span class="p">,</span> <span class="s2">"type"</span> <span class="p">):</span>
                     <span class="n">outputType</span> <span class="o">=</span> <span class="n">moduleProps</span><span class="o">.</span><span class="n">type</span>
 
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">io</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                    <span class="n">outputClass</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">io</span><span class="p">,</span> <span class="n">outputType</span><span class="p">)</span>  
-                <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Solver module 'pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">' not found."</span>
-                    <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-                <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Class '</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">' not found in module "</span>
-                        <span class="sa">f</span><span class="s2">"'pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">'."</span>
-                    <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">io</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">outputClass</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">io</span><span class="p">,</span> <span class="n">outputType</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Output module 'pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">' not found."</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Class '</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">' not found in module "</span>
+                    <span class="sa">f</span><span class="s2">"'pyfem.io.</span><span class="si">{</span><span class="n">outputType</span><span class="si">}</span><span class="s2">'."</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
             <span class="bp">self</span><span class="o">.</span><span class="n">outman</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">outputClass</span><span class="p">(</span><span class="n">props</span><span class="p">,</span> <span class="n">globdat</span><span class="p">)</span> <span class="p">)</span>
 

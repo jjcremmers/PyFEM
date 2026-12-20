@@ -161,19 +161,19 @@ The external force is not reassembled during the iterations.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"ReducedOrderSolver"`. |
-| `modes` | Name of the HDF5 file with the dataset `modes`. | String | Required; relative to the working directory. |
-| `modeCount` | Number of modes $k$ used: the first `modeCount` columns of `modes`. | Integer | Optional; default 5. A larger value than the number of columns uses all columns. |
-| `maxCycle` | Number of steps. | Integer | Optional; default 5 when neither `maxCycle` nor `maxLam` is given. Replaced by the length of `loadTable`. |
-| `maxLam` | Stop after the step in which $\lambda$ exceeds this value. | Float | Optional; default 1.0e20 (no limit). |
-| `loadFunc` | Load factor $\lambda$ as a function of the time `t`. | Expression | Optional; default `"t"`. A Python expression in `t`; NumPy is available as `np`. Not used with `loadTable`. |
-| `loadTable` | Load factor of each step. | Array | Optional. Sets `maxCycle` to its length. |
-| `dtime` | Time increment per step. | Float | Optional; default 1.0. |
-| `tol` | Tolerance on $\delta\mathbf{q}^{\mathrm{T}}\delta\mathbf{q}$. | Float | Optional; default 1.0e-3. |
-| `iterMax` | Maximum number of iterations per step. | Integer | Optional; default 10. |
-| `loadCases` | Names of load-case blocks (`nodeTable`, `loadFunc`), as in `NonlinearSolver`. | Array | Optional; default `[]`. Read, but without effect: load cases scale prescribed values, which this solver does not apply. |
+```{pyfem-parameters} pyfem.solvers.ReducedOrderSolver
+```
+
+The file `modes` is relative to the working directory. `modeCount` is the
+number of modes $k$; a value larger than the number of columns of `modes`
+uses all columns. `tol` is the tolerance on
+$\delta\mathbf{q}^{\mathrm{T}}\delta\mathbf{q}$. The default of `maxCycle`
+is 5 when neither `maxCycle` nor `maxLam` is given; a `loadTable` replaces it
+by the length of the table. `loadFunc` is a Python expression in `t`, in
+which NumPy is available as `np`. The load-case blocks (`nodeTable`,
+`loadFunc`) are those of [`NonlinearSolver`](NonlinearSolver.md); they are
+read, but have no effect, because load cases scale prescribed values, which
+this solver does not apply.
 
 (reducedordersolver-examples)=
 ## Examples

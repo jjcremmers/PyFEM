@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -97,6 +98,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.fem.Assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">assembleTangentStiffness</span><span class="p">,</span><span class="n">assembleDissipation</span><span class="p">,</span><span class="n">assembleExternalForce</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.logger</span><span class="w">   </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">()</span>
 
@@ -292,7 +294,39 @@
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'    ---------------------------------------------'</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    Converged in </span><span class="si">{</span><span class="n">iiter</span><span class="si">}</span><span class="s1"> iterations with </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s1">.</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span></div>
-</div>
+
+
+  <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+  <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+  <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+  <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+  <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+  <span class="c1"># them, together with the import of Parameter.</span>
+
+  <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Path-following solver for material failure, controlled by the dissipated energy."</span>
+
+  <span class="c1"># The parameters of the solver (see pyfem.util.parameters). The defaults</span>
+  <span class="c1"># are those set in __init__.</span>
+  <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"switchEnergy"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Dissipated energy of a step above which the "</span>
+               <span class="s2">"solver switches from arc-length to dissipation control."</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"maxCycle"</span> <span class="p">,</span> <span class="s2">"int"</span> <span class="p">,</span> <span class="s2">"The analysis stops after the first step with a step "</span>
+               <span class="s2">"number larger than maxCycle."</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"maxLam"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"The analysis stops after the first step with a load "</span>
+               <span class="s2">"factor larger than maxLam."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e20</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"lam"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Initial load factor; also the load increment of the "</span>
+               <span class="s2">"first step."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"disstype"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"Formulation of the dissipated energy under "</span>
+               <span class="s2">"dissipation control."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="s2">"Local"</span> <span class="p">,</span>
+               <span class="n">choices</span> <span class="o">=</span> <span class="p">(</span> <span class="s2">"Local"</span> <span class="p">,</span> <span class="s2">"Classic"</span> <span class="p">)</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"maxdTau"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Upper bound on the dissipated energy of a step under "</span>
+               <span class="s2">"dissipation control."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e20</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span>
+               <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"tol"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Tolerance on the relative norm of the residual."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e-4</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"optiter"</span> <span class="p">,</span> <span class="s2">"int"</span> <span class="p">,</span> <span class="s2">"Optimal number of iterations per step; sets the size "</span>
+               <span class="s2">"of the next step."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mi">5</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">),</span>
+  <span class="p">)</span></div>
 
 </pre></div>
 

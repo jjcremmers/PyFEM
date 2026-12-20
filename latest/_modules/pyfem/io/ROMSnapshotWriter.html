@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -88,6 +89,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.BaseModule</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModule</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <div class="viewcode-block" id="ROMSnapshotWriter">
@@ -235,7 +237,31 @@
                     <span class="n">node_dofs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
             <span class="n">dof_map</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node_dofs</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">dof_map</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">dof_map</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+    <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+    <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+    <span class="c1"># them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Appends the state vector of every step, with the mesh, to an HDF5 file of snapshots for a reduced-order model."</span>
+
+    <span class="c1"># The parameters of the module (see pyfem.util.parameters). The</span>
+    <span class="c1"># defaults are those set in __init__.</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The name of the HDF5 file, with extension; "</span>
+                  <span class="s2">"runs with the same file add their snapshots to it."</span><span class="p">,</span>
+                  <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">default_text</span><span class="o">=</span><span class="s2">"&lt;input file name&gt;.h5"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"prefix"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The file name without extension; used when "</span>
+                  <span class="s2">"filename is not given."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                  <span class="n">default_text</span><span class="o">=</span><span class="s2">"the name of the input file"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"extension"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The extension of the file; used when "</span>
+                  <span class="s2">"filename is not given."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">".h5"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"dispDofs"</span><span class="p">,</span> <span class="s2">"list"</span><span class="p">,</span> <span class="s2">"The displacement DOF types of the node-wise "</span>
+                  <span class="s2">"map dofs, one per coordinate."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]),</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

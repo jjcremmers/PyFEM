@@ -102,17 +102,18 @@ $\gamma_{12} = \pm 0.020$.
 
 ## Parameters
 
-The keys are given in the `material` block, together with `failureType` and
-the keys of the material model. The criterion has no block of its own.
+The keys are given in the `material` block, together with
+`failureType = "MaxStrain"` and the keys of the material model. The criterion
+has no block of its own.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `failureType` | Failure criterion. | String | Required; `"MaxStrain"`. |
-| `eps1t` | Allowable tensile strain in direction 1. | Float | Required. |
-| `eps1c` | Allowable compressive strain in direction 1 (positive). | Float | Required. |
-| `eps2t` | Allowable tensile strain in direction 2. | Float | Required. |
-| `eps2c` | Allowable compressive strain in direction 2 (positive). | Float | Required. |
-| `gamma12u` | Allowable engineering shear strain $\gamma_{12}$. | Float | Required. |
+```{pyfem-parameters} pyfem.materials.MaxStrain
+:no-type:
+```
+
+The allowable strains are limits of the strain components in the
+material axes 1 and 2; `gamma12u` is the allowable engineering shear strain
+$\gamma_{12}$. The ranges are those of a meaningful criterion; the code does
+not check them (see [Restrictions](#maxstrain-restrictions)).
 
 ## Examples
 

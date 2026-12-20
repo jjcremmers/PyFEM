@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -83,6 +84,7 @@
 <span class="c1"># Copyright (c) 2011–2026 Joris J.C. Remmers</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.Element</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.shapeFunctions</span><span class="w">  </span><span class="kn">import</span> <span class="n">getElemShapeData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.kinematics</span><span class="w">      </span><span class="kn">import</span> <span class="n">Kinematics</span>
 
@@ -91,7 +93,7 @@
 <div class="viewcode-block" id="SmallStrainContinuum">
 <a class="viewcode-back" href="../../../_api/pyfem.elements.SmallStrainContinuum.html#pyfem.elements.SmallStrainContinuum.SmallStrainContinuum">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SmallStrainContinuum</span><span class="p">(</span> <span class="n">Element</span> <span class="p">):</span>
-  
+
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span> <span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elnodes</span> <span class="p">,</span> <span class="n">props</span> <span class="p">):</span>
     <span class="n">Element</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span> <span class="bp">self</span><span class="p">,</span> <span class="n">elnodes</span> <span class="p">,</span> <span class="n">props</span> <span class="p">)</span>
 
@@ -249,7 +251,27 @@
         <span class="n">N</span><span class="p">[</span><span class="n">j</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">rank</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span>
     
     <span class="k">return</span> <span class="n">N</span></div>
-</div>
+
+
+  <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+  <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+  <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+  <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+  <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+  <span class="c1"># them, together with the import of Parameter.</span>
+
+  <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Continuum element for small deformations, in 2D and 3D."</span>
+
+  <span class="c1"># The parameters of the element group (see pyfem.util.parameters).</span>
+  <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"material"</span> <span class="p">,</span> <span class="s2">"block"</span> <span class="p">,</span> <span class="s2">"The material model of the element group."</span><span class="p">,</span>
+      <span class="n">fields</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rho"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mass density, read by the element for the mass "</span>
+                   <span class="s2">"matrix (dynamics, eigenfrequencies)."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required for the mass matrix"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+      <span class="p">)</span> <span class="p">),</span>
+  <span class="p">)</span></div>
 
 </pre></div>
 

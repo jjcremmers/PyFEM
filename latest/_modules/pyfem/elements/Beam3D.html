@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -88,6 +89,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">atan2</span><span class="p">,</span> <span class="n">sin</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">tan</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.elements.BeamUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob2loc</span><span class="p">,</span><span class="n">loc2glob</span><span class="p">,</span><span class="n">BeamRotation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <span class="c1">#===============================================================================</span>
@@ -738,9 +740,106 @@
         <span class="n">loc2glob</span><span class="p">(</span> <span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span> <span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trans</span> <span class="p">,</span> <span class="n">mass</span> <span class="p">)</span>
 
         <span class="n">elemdat</span><span class="o">.</span><span class="n">lumped</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">elemdat</span><span class="o">.</span><span class="n">mass</span><span class="p">)</span></div>
-</div>
 
         
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+    <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+    <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+    <span class="c1"># them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Two-node beam in 3D for large displacements and large rotations."</span>
+
+    <span class="c1"># The parameters of the element group (see pyfem.util.parameters).</span>
+    <span class="c1"># Without sectionStiffness the section matrix is built from E, G, A, Ix,</span>
+    <span class="c1"># Iy and J, or from the stiffnesses EA ... GJ where they are given; the</span>
+    <span class="c1"># mass terms are built from rho, A, Ix, Iy and J unless they are given.</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"orientation"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Vector of three components that "</span>
+                   <span class="s2">"defines the local x axis."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"global z (global x for beams nearly parallel to z)"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus; also needed when EA is given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless sectionStiffness is given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"G"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Shear modulus; also needed when GJ is given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless sectionStiffness is given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"stress"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"A"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Cross-sectional area; also gives the mass "</span>
+                   <span class="s2">"per length rho*A."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless sectionStiffness and "</span>
+                                  <span class="s2">"massPerLength are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"area"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Ix"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Second moment of area for bending about the "</span>
+                   <span class="s2">"local y axis; also gives the rotary inertia rho*Ix."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless EIz or sectionStiffness, and "</span>
+                                  <span class="s2">"rotaryInertia1, are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"length^4"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"Iy"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Second moment of area for bending about the "</span>
+                   <span class="s2">"local x axis; also gives the rotary inertia rho*Iy."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless EIy or sectionStiffness, and "</span>
+                                  <span class="s2">"rotaryInertia2, are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"length^4"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"J"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Torsion constant; also needed when GJ is "</span>
+                   <span class="s2">"given, and gives the polar rotary inertia rho*J."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless sectionStiffness and "</span>
+                                  <span class="s2">"polarRotaryInertia are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"length^4"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"EA"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Axial stiffness."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"E*A"</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"force"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"GAy"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Shear stiffness in the local x direction."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"ky*G*A"</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"force"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"GAz"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Shear stiffness in the local y direction."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"kz*G*A"</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"force"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"ky"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Shear correction factor for GAy; not used "</span>
+                   <span class="s2">"when GAy is given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"5/6"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"kz"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Shear correction factor for GAz; not used "</span>
+                   <span class="s2">"when GAz is given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"5/6"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"EIy"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Bending stiffness about the local x axis."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"E*Iy"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"EIz"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Bending stiffness about the local y axis."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"E*Ix"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"GJ"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Torsional stiffness."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"G*J"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"sectionStiffness"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"6 x 6 section matrix: 36 values "</span>
+                   <span class="s2">"row by row, or six rows of six; replaces the stiffness keys "</span>
+                   <span class="s2">"above. The strain-curvature coupling blocks must be zero."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"built from the stiffness keys"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rho"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mass density; needed also in a static "</span>
+                   <span class="s2">"analysis, the mass is built when the element is created."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+                   <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required unless massPerLength, rotaryInertia1, "</span>
+                                  <span class="s2">"rotaryInertia2 and polarRotaryInertia are given"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"mass/volume"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"massPerLength"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mass per unit length."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rhoA, or rho*A"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"mass/length"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rhoA"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mass per unit length when massPerLength is "</span>
+                   <span class="s2">"not given; rho and A must still be given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rho*A"</span> <span class="p">,</span>
+                   <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"mass/length"</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rotaryInertia1"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Rotary inertia that goes with Ix."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rhoIx, or rho*Ix"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rhoIx"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Rotary inertia with Ix when rotaryInertia1 "</span>
+                   <span class="s2">"is not given; rho and Ix must still be given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rho*Ix"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rotaryInertia2"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Rotary inertia that goes with Iy."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rhoIy, or rho*Iy"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rhoIy"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Rotary inertia with Iy when rotaryInertia2 "</span>
+                   <span class="s2">"is not given; rho and Iy must still be given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rho*Iy"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"polarRotaryInertia"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Polar rotary inertia."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rhoJ, or rho*J"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rhoJ"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Polar rotary inertia when polarRotaryInertia "</span>
+                   <span class="s2">"is not given; rho and J must still be given."</span> <span class="p">,</span>
+                   <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"rho*J"</span> <span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+    <span class="p">)</span></div>
+
 </pre></div>
 
            </div>

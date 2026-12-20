@@ -181,12 +181,16 @@ practice means that the analysis does not stop: always give `maxCycle`.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"ExplicitSolver"`. |
-| `dtime` | Time step $\Delta t$, in consistent units. | Float | Required; a missing value gives an `AttributeError` when the solver is created. Must be smaller than $\Delta t_{\mathrm{crit}}$. |
-| `lam` | Load function $\lambda(t)$: a number or a Python expression in the time `t`, given as a string. Multiplies the external forces and the prescribed values of the constraints. | Expression | Required; a missing value gives an `AttributeError` when the solver is created. |
-| `maxCycle` | Number of time steps. | Integer | Optional; default `sys.maxsize` (no end). |
+```{pyfem-parameters} pyfem.solvers.ExplicitSolver
+```
+
+`dtime` and `lam` are required: a missing key gives an `AttributeError` when
+the solver is created. The time step $\Delta t$ must be smaller than
+$\Delta t_{\mathrm{crit}}$. `lam` is the load function $\lambda(t)$: a
+number or a Python expression in the time `t`, given as a string; it
+multiplies the external forces and the prescribed values of the
+constraints. Without `maxCycle` (default `sys.maxsize`) the analysis does
+not end by itself.
 
 The expression `lam` is evaluated as `eval( "lambda t : " + str(lam) )` in
 the module `pyfem/solvers/ExplicitSolver.py`. It may use `t`, numbers,

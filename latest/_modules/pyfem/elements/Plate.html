@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -88,6 +89,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.elements.Composite</span><span class="w">   </span><span class="kn">import</span> <span class="n">Laminate</span><span class="p">,</span><span class="n">stressTransformation</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">zeros</span><span class="p">,</span> <span class="n">dot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 <span class="c1">#===============================================================================</span>
 <span class="c1">#</span>
@@ -423,10 +425,65 @@
     <span class="n">pp</span><span class="o">.</span><span class="n">theta</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="n">layerCount</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">theta</span>
     <span class="n">pp</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"s11top"</span><span class="p">,</span><span class="s2">"s22top"</span><span class="p">,</span><span class="s2">"s12top"</span><span class="p">]</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">postProcess</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pp</span><span class="p">)</span></div>
-</div>
 
 
     
+  <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+  <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+  <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+  <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+  <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+  <span class="c1"># them, together with the import of Parameter.</span>
+
+  <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Flat Reissner-Mindlin plate in the x-y plane, one layer or a laminate."</span>
+
+  <span class="c1"># The keys that the element reads from a material block; the block's type</span>
+  <span class="c1"># is not used.</span>
+  <span class="n">_material_keys</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus, or [E1, E2]; used when E1 is "</span>
+               <span class="s2">"not given."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required without E1"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E1"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus in the fibre direction."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"E"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"E2"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Young's modulus across the fibres; read with E1."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required with E1"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nu"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Poisson's ratio; used when nu12 is not given."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required without nu12"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"nu12"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Major Poisson's ratio."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"nu"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"G12"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"In-plane shear modulus."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"E1 / (2 (1 + nu12))"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"G13"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Transverse shear modulus in the 1-3 plane."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"G12"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"G23"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Transverse shear modulus in the 2-3 plane."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"G12"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rho"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Mass density; needed also in a static analysis."</span> <span class="p">,</span>
+               <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">),</span>
+  <span class="p">)</span>
+
+  <span class="c1"># The parameters of the element group (see pyfem.util.parameters).</span>
+  <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"material"</span> <span class="p">,</span> <span class="s2">"block"</span> <span class="p">,</span> <span class="s2">"Material of a single-layer plate; the element "</span>
+               <span class="s2">"reads its keys itself and ignores its type."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required without layers"</span> <span class="p">,</span>
+      <span class="n">fields</span> <span class="o">=</span> <span class="n">_material_keys</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"thickness"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Thickness of a single-layer plate."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required without layers"</span> <span class="p">,</span>
+               <span class="n">minimum</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">open_minimum</span> <span class="o">=</span> <span class="kc">True</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"length"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"theta"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Material angle of a single-layer plate, "</span>
+               <span class="s2">"counter-clockwise from the x axis; not used with layers."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="s2">"degrees"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"materials"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Names of the material blocks of a "</span>
+               <span class="s2">"laminate, given in this block with the keys of material."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"required with layers"</span> <span class="p">,</span>
+      <span class="n">fields</span> <span class="o">=</span> <span class="n">_material_keys</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"layers"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Names of the layer blocks, bottom to top, "</span>
+               <span class="s2">"given in this block; each has material (a name in materials), "</span>
+               <span class="s2">"thickness and theta. Selects the laminate input."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"shearCorrection"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Transverse shear correction factor."</span> <span class="p">,</span>
+               <span class="n">default</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="p">,</span> <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"5/6"</span> <span class="p">),</span>
+  <span class="p">)</span></div>
+
 </pre></div>
 
            </div>

@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -97,6 +98,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.materials.BaseMaterial</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMaterial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.solvers.Solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.dataStructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Properties</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <div class="viewcode-block" id="MicroModel">
@@ -333,7 +335,32 @@
 
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shouldExport</span><span class="p">():</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">storeMicroModel</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_committed_state</span><span class="p">)</span></div>
-</div>
+
+
+  <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+  <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+  <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+  <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+  <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+  <span class="c1"># them, together with the import of Parameter.</span>
+
+  <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Multiscale (FE2) material: the stress follows from an RVE analysis."</span>
+
+  <span class="c1"># The parameters of the material block (see pyfem.util.parameters).</span>
+  <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"rveFile"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"Input file (.pro) of the micro-scale RVE "</span>
+               <span class="s2">"problem."</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"perturbation"</span> <span class="p">,</span> <span class="s2">"float"</span> <span class="p">,</span> <span class="s2">"Strain perturbation of the "</span>
+               <span class="s2">"finite-difference tangent."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="mf">1.0e-7</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"exportSamples"</span> <span class="p">,</span> <span class="s2">"list"</span> <span class="p">,</span> <span class="s2">"Samples (integration points) whose "</span>
+               <span class="s2">"micro problem is written after each step: a list of numbers, "</span>
+               <span class="s2">"one number, or </span><span class="se">\"</span><span class="s2">all</span><span class="se">\"</span><span class="s2">."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="p">[]</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"exportFormat"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"Format of the exported micro problems: "</span>
+               <span class="s2">"vtu, h5, or a list of both."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="s2">"vtu"</span> <span class="p">),</span>
+    <span class="n">Parameter</span><span class="p">(</span> <span class="s2">"exportPrefix"</span> <span class="p">,</span> <span class="s2">"str"</span> <span class="p">,</span> <span class="s2">"First part of the names of the exported "</span>
+               <span class="s2">"files."</span> <span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="kc">None</span> <span class="p">,</span>
+               <span class="n">default_text</span> <span class="o">=</span> <span class="s2">"made from rveFile, the sample and the cycle"</span> <span class="p">),</span>
+  <span class="p">)</span></div>
 
 </pre></div>
 

@@ -117,15 +117,15 @@ was checked numerically for several pairs of ratios.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"ThoulessModeI"` |
-| `Tult` | Peak normal traction $T_{\mathrm{ult}}$ (the plateau value), in consistent units. | Float | Required |
-| `Gc` | Fracture energy $G_c$: the area under the traction–opening curve, in consistent units (energy per unit area). | Float | Required |
-| `d1d3` | Ratio $r_1 = \delta_1/\delta_3$: end of the linear branch. | Float | Required; $0 < r_1 \le r_2$ |
-| `d2d3` | Ratio $r_2 = \delta_2/\delta_3$: end of the plateau. | Float | Required; $r_1 \le r_2 \le 1$ |
+```{pyfem-parameters} pyfem.materials.ThoulessModeI
+```
 
-The material reads no other keys. All four values are used in the
+`Tult`, `Gc`, `d1d3` and `d2d3` are $T_{\mathrm{ult}}$, $G_c$,
+$r_1 = \delta_1/\delta_3$ and $r_2 = \delta_2/\delta_3$ of the theory above, in
+consistent units ($G_c$ in energy per unit area). The ratios must satisfy
+$0 < r_1 \le r_2 \le 1$.
+
+The material reads no other keys of its own. All four values are used in the
 constructor, so a missing key stops the analysis with an `AttributeError`
 before the first step. The `Interface` element reads no keys from the
 material block (see [Material](#interface-material) on the element page).

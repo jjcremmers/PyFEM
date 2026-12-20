@@ -134,9 +134,8 @@ There are no iterations. The analysis stops after the single step
 (buckeigsolver-parameters)=
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"BuckEigSolver"`. |
+```{pyfem-parameters} pyfem.solvers.BuckEigSolver
+```
 
 The solver reads no other keys. In particular, `eigenCount` (used in the
 examples) is ignored: `eigensolve` is called without a count, so five modes

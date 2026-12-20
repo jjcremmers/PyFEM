@@ -67,10 +67,8 @@ name of its block.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"MultiSolver"`. |
-| `solvers` | Names of the solver blocks, in the order in which they run. | Array | Required. |
+```{pyfem-parameters} pyfem.solvers.MultiSolver
+```
 
 ### Solver blocks
 

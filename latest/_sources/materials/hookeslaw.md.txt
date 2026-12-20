@@ -61,10 +61,12 @@ material output (`self.mat.outData()`) stops with an `AttributeError`.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"HookesLaw"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
+```{pyfem-parameters} pyfem.materials.HookesLaw
+```
+
+The value is in consistent units. The range is that of a physically
+admissible material; the code does not check it (see
+[Restrictions](#hookeslaw-restrictions)).
 
 ## Examples
 

@@ -51,6 +51,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#windows-command-prompt">2.1.1. Windows (Command Prompt)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#linux-or-wsl">2.1.2. Linux or WSL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#macos">2.1.3. macOS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-the-gui">2.1.4. Install the GUI</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#advanced-installation">2.2. Advanced installation</a><ul>
@@ -61,19 +62,21 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#verify-the-installation">2.3. Verify the installation</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#run-the-unit-tests">2.3.1. Run the unit tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-the-manual">2.3.2. Build the manual</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#updating-uninstalling-and-troubleshooting">2.4. Updating, uninstalling, and troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -102,9 +105,14 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="pyfem-installation">
 <h1><span class="section-number">2. </span>PyFEM Installation<a class="headerlink" href="#pyfem-installation" title="Link to this heading"></a></h1>
-<p>PyFEM currently supports Python 3.9 through 3.14, as well as <code class="docutils literal notranslate"><span class="pre">pip</span></code> and Git.
-The commands below install PyFEM from the source repository and create the
-<code class="docutils literal notranslate"><span class="pre">pyfem</span></code> command-line tool.</p>
+<p>PyFEM supports Python 3.9 through 3.14 and is installed with <code class="docutils literal notranslate"><span class="pre">pip</span></code> from a
+clone of its Git repository. The installation creates two commands:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem</span></code>, which runs an input file from the command line;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyfem-gui</span></code>, which starts the graphical user interface (GUI). The GUI is
+optional and needs the extra package PySide6; see
+<a class="reference internal" href="#installation-gui">Install the GUI</a>.</p></li>
+</ul>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Python 3.15 is not supported. Do not continue if the selected interpreter is
@@ -118,9 +126,9 @@ plan to develop new features, this quick installation guide is for you.</p>
 <section id="windows-command-prompt">
 <h3><span class="section-number">2.1.1. </span>Windows (Command Prompt)<a class="headerlink" href="#windows-command-prompt" title="Link to this heading"></a></h3>
 <p>Open <strong>Command Prompt</strong> (<code class="docutils literal notranslate"><span class="pre">cmd.exe</span></code>) and run:</p>
-<div class="highlight-cmd notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/jjcremmers/PyFEM.git
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/jjcremmers/PyFEM.git
 
-cd PyFEM
+<span class="k">cd</span> PyFEM
 
 python -m venv pyfem-env
 
@@ -173,27 +181,75 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 </pre></div>
 </div>
 </section>
+<section id="install-the-gui">
+<span id="installation-gui"></span><h3><span class="section-number">2.1.4. </span>Install the GUI<a class="headerlink" href="#install-the-gui" title="Link to this heading"></a></h3>
+<p>The GUI uses Qt through the PySide6 package. Install PyFEM with the <code class="docutils literal notranslate"><span class="pre">gui</span></code>
+extra, in the same folder and with the virtual environment active:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[gui]"</span>
+</pre></div>
+</div>
+<p>On Windows Command Prompt the command is the same. Then start the GUI with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem-gui
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pyfem.gui.app</span></code> does the same. <a class="reference internal" href="../introduction/gui.html"><span class="std std-doc">Getting started with the
+GUI</span></a> shows how to open, change and run a model.</p>
+<ul>
+<li><p><strong>Windows and macOS:</strong> PySide6 includes everything Qt needs.</p></li>
+<li><p><strong>WSL:</strong> on Windows 11, WSL shows the window on the Windows desktop
+(WSLg); no X server is needed. On Windows 10, run the GUI from Windows
+instead.</p></li>
+<li><p><strong>Linux:</strong> a minimal installation can lack libraries that Qt needs. When
+<code class="docutils literal notranslate"><span class="pre">pyfem-gui</span></code> stops with an error about the <code class="docutils literal notranslate"><span class="pre">xcb</span></code> platform plugin, install
+them. On Debian or Ubuntu:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>libgl1<span class="w"> </span>libegl1<span class="w"> </span>libxkbcommon-x11-0<span class="w"> </span>libxcb-cursor0
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
 </section>
 <section id="advanced-installation">
 <h2><span class="section-number">2.2. </span>Advanced installation<a class="headerlink" href="#advanced-installation" title="Link to this heading"></a></h2>
-<p>The virtual environment should be activated before running the commands in
-this section. The core installation includes VTK output support. The GUI is
-optional; install it with the <code class="docutils literal notranslate"><span class="pre">gui</span></code> extra. The <code class="docutils literal notranslate"><span class="pre">all</span></code> extra installs all
-optional dependencies.</p>
+<p>Activate the virtual environment before you run the commands in this
+section. The core installation includes VTK output. The extras add optional
+packages:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Extra</p></th>
+<th class="head"><p>Installs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gui</span></code></p></td>
+<td><p>PySide6, for the GUI</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
+<td><p>pytest, coverage and other development tools</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">docs</span></code></p></td>
+<td><p>Sphinx and its extensions, to build this manual</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
+<td><p>every optional package for running PyFEM (now only PySide6)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Combine extras with a comma, for example <code class="docutils literal notranslate"><span class="pre">&quot;.[dev,gui]&quot;</span></code>.</p>
 <section id="id1">
 <h3><span class="section-number">2.2.1. </span>Windows (Command Prompt)<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
 <p>For an editable development installation, changes to the source are available
 without reinstalling:</p>
-<div class="highlight-cmd notranslate"><div class="highlight"><pre><span></span>cd PyFEM
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="k">cd</span> PyFEM
 
 pyfem-env\Scripts\activate.bat
 
-python -m pip install -e ".[dev]"
+python -m pip install -e <span class="s2">".[dev]"</span>
 </pre></div>
 </div>
-<p>For GUI support use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,all]&quot;</span></code>. To install the
+<p>To develop the GUI as well, use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,gui]&quot;</span></code>. To install the
 latest source directly from GitHub instead:</p>
-<div class="highlight-cmd notranslate"><div class="highlight"><pre><span></span>python -m pip install git+https://github.com/jjcremmers/PyFEM.git
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python -m pip install git+https://github.com/jjcremmers/PyFEM.git
 </pre></div>
 </div>
 </section>
@@ -208,15 +264,13 @@ without reinstalling:</p>
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
 </div>
-<p>For GUI support use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,all]&quot;</span></code>. To install the
+<p>To develop the GUI as well, use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,gui]&quot;</span></code>. To install the
 latest source directly from GitHub instead:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jjcremmers/PyFEM.git
 </pre></div>
 </div>
-<p>On headless Linux systems, GUI or VTK issues may require:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>libgl1-mesa-glx<span class="w"> </span>libxkbcommon-x11-0
-</pre></div>
-</div>
+<p>On Linux, the GUI may need extra system libraries; see
+<a class="reference internal" href="#installation-gui">Install the GUI</a>.</p>
 </section>
 <section id="id3">
 <h3><span class="section-number">2.2.3. </span>macOS<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
@@ -229,15 +283,12 @@ without reinstalling:</p>
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
 </div>
-<p>For GUI support use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,all]&quot;</span></code>. To install the
+<p>To develop the GUI as well, use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev,gui]&quot;</span></code>. To install the
 latest source directly from GitHub instead:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jjcremmers/PyFEM.git
 </pre></div>
 </div>
-<p>If graphical applications require it, install XQuartz:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brew<span class="w"> </span>install<span class="w"> </span>--cask<span class="w"> </span>xquartz
-</pre></div>
-</div>
+<p>The GUI runs as a native macOS application; XQuartz is not needed.</p>
 </section>
 </section>
 <section id="verify-the-installation">
@@ -252,6 +303,10 @@ pyfem<span class="w"> </span>--help
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/ch02
 
 pyfem<span class="w"> </span>PatchTest8.pro
+</pre></div>
+</div>
+<p>If you installed the GUI, check that its window opens:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyfem-gui
 </pre></div>
 </div>
 <p>To verify the Python API:</p>
@@ -277,6 +332,18 @@ pyfem<span class="w"> </span>-coverage<span class="w">   </span><span class="c1"
 <p>Both commands create the HTML report at <code class="docutils literal notranslate"><span class="pre">htmlcov/index.html</span></code>, which can be opened in a browser.
 The <code class="docutils literal notranslate"><span class="pre">-coverage</span></code> shortcut also prints the coverage summary in the terminal.</p>
 </section>
+<section id="build-the-manual">
+<h3><span class="section-number">2.3.2. </span>Build the manual<a class="headerlink" href="#build-the-manual" title="Link to this heading"></a></h3>
+<p>Install the <code class="docutils literal notranslate"><span class="pre">docs</span></code> extra, then build the HTML pages of this manual from the
+repository folder:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[docs]"</span>
+
+sphinx-build<span class="w"> </span>doc<span class="w"> </span>doc/_build/html
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">doc/_build/html/index.html</span></code> in a browser. <code class="docutils literal notranslate"><span class="pre">tools/build_pdf.sh</span></code> makes
+the PDF version; it also needs a TeX installation with XeLaTeX.</p>
+</section>
 </section>
 <section id="updating-uninstalling-and-troubleshooting">
 <h2><span class="section-number">2.4. </span>Updating, uninstalling, and troubleshooting<a class="headerlink" href="#updating-uninstalling-and-troubleshooting" title="Link to this heading"></a></h2>
@@ -286,6 +353,9 @@ The <code class="docutils literal notranslate"><span class="pre">-coverage</span
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>.
 </pre></div>
 </div>
+<p>Add the extras you use, for example <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">&quot;.[gui]&quot;</span></code>.
+An editable installation (<code class="docutils literal notranslate"><span class="pre">-e</span></code>) follows the source; it only needs
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> again when the dependencies or the version change.</p>
 <p>Uninstall PyFEM with:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>uninstall<span class="w"> </span>pyfem
 </pre></div>

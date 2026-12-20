@@ -45,13 +45,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/introduction.html">1. Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/installation.html">2. PyFEM Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../introduction/quickstart.html">3. Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">4. Elements</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">5. Materials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">6. Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">7. Modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">8. Tutorials</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../api.html">9. API Reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">10. Developer’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../elements/overview.html">5. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../materials/overview.html">6. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../models/overview.html">7. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">8. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/overview.html">9. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">10. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/overview.html">11. Developer’s Guide</a></li>
 </ul>
 
         </div>
@@ -88,6 +89,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.BaseModule</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModule</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.dataStructures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Properties</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.util.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>  <span class="c1"># for the GUI; see the end of the class</span>
 
 
 <div class="viewcode-block" id="GraphWriter">
@@ -225,7 +227,48 @@
         
         <span class="k">if</span> <span class="ow">not</span> <span class="n">globdat</span><span class="o">.</span><span class="n">active</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">outfile</span><span class="o">.</span><span class="n">close</span></div>
-</div>
+
+
+    <span class="c1"># -- for the GUI --------------------------------------------------------</span>
+    <span class="c1"># The lines below describe this class for the PyFEM GUI (pyfem.gui): a</span>
+    <span class="c1"># one-line summary and the parameters of its block in the input file,</span>
+    <span class="c1"># with their kinds and defaults (see pyfem.util.parameters). The analysis</span>
+    <span class="c1"># itself does not use them: a command-line-only version of PyFEM can omit</span>
+    <span class="c1"># them, together with the import of Parameter.</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">"Writes chosen quantities, such as a displacement and a load, to one line of a text file per step, for a load-displacement graph."</span>
+
+    <span class="c1"># The parameters of the module (see pyfem.util.parameters). The</span>
+    <span class="c1"># defaults are those set in __init__.</span>
+    <span class="c1">#</span>
+    <span class="c1"># Every name in columns can have a block with the same name in the</span>
+    <span class="c1"># block of the module; its name comes from the list, so it cannot be</span>
+    <span class="c1"># declared here. A column block can have the keys</span>
+    <span class="c1">#   type   (str)   the quantity; default the column name: a nodal output</span>
+    <span class="c1">#                  label (S11, Tn, ...), a vector of globdat (state,</span>
+    <span class="c1">#                  fint, fhat, ...), another attribute of globdat (lam)</span>
+    <span class="c1">#                  or an attribute of globdat.solverStatus (cycle,</span>
+    <span class="c1">#                  iiter, time, dtime, lam); anything else gives 0.0;</span>
+    <span class="c1">#   node   (int, list or str)  a node ID, a list of node IDs or a node</span>
+    <span class="c1">#                  group name (summed over the nodes; a single ID for a</span>
+    <span class="c1">#                  nodal output label);</span>
+    <span class="c1">#   dof    (str)   the DOF type at node for a globdat vector, e.g. "u";</span>
+    <span class="c1">#   comp   (int)   the component of a globdat vector, counted from 0,</span>
+    <span class="c1">#                  used when node is not given;</span>
+    <span class="c1">#   factor (float) a scale factor; default 1.0.</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"columns"</span><span class="p">,</span> <span class="s2">"list"</span><span class="p">,</span> <span class="s2">"The names of the columns; a block with the "</span>
+                  <span class="s2">"same name can set type (the quantity, default the name), node, "</span>
+                  <span class="s2">"dof, comp and factor (default 1.0) of a column."</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"onScreen"</span><span class="p">,</span> <span class="s2">"bool"</span><span class="p">,</span> <span class="s2">"Also plot the second column against the "</span>
+                  <span class="s2">"first and save the plot as &lt;prefix&gt;.png."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The name of the output file."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                  <span class="n">default_text</span><span class="o">=</span><span class="s2">"&lt;input file name&gt;.out"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"prefix"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The first part of the file names."</span><span class="p">,</span>
+                  <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">default_text</span><span class="o">=</span><span class="s2">"the name of the input file"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"extension"</span><span class="p">,</span> <span class="s2">"str"</span><span class="p">,</span> <span class="s2">"The extension of the file; used when "</span>
+                  <span class="s2">"filename is not given."</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">".out"</span><span class="p">),</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

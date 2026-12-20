@@ -149,13 +149,12 @@ illustration of Example 1).
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"DistributedLoad"` |
-| `trac` | Traction vector $\hat{\mathbf{t}}$, one component per coordinate direction, in consistent units (force per length in 2D, per area in 3D). | Array | Required if `pressure` is not given |
-| `pressure` | Magnitude $p$ of a load along the element normal $\mathbf{n}$; positive along $\mathbf{n}$. | Float | Required if `trac` is not given; 3D only |
+```{pyfem-parameters} pyfem.elements.DistributedLoad
+```
 
-When both keys are given, `pressure` is used. When neither is given, the
+`trac` is the traction vector $\hat{\mathbf{t}}$, in consistent units (force
+per length in 2D, per area in 3D). `pressure` is the magnitude $p$ of a load
+along the element normal $\mathbf{n}$; positive along $\mathbf{n}$. When both keys are given, `pressure` is used. When neither is given, the
 element stops with `RuntimeError: Define either pressure or trac` at the
 first assembly of the external force. The element has no `material` block.
 
