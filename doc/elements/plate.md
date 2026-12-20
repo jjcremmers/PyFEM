@@ -236,35 +236,24 @@ The element group contains either a single material (`material` and
 `thickness`) or a laminate (`materials` and `layers`). The laminate input is
 used when `layers` is present. Use consistent units.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"Plate"`. |
-| `material` | Material of a single-layer plate. | Block | Required without `layers`; see [Material](#plate-material). |
-| `thickness` | Thickness of a single-layer plate. | Float | Required without `layers`. |
-| `theta` | Fibre angle of a single-layer plate, in degrees. | Float | Optional; default 0.0; without `layers` only. |
-| `materials` | Names of the material blocks of a laminate. | Array | Required with `layers`; strings. |
-| `layers` | Names of the layer blocks, from bottom to top. | Array | Optional; strings; selects the laminate input. |
-| `shearCorrection` | Shear correction factor $k_s$. | Float | Optional; default 5/6. |
-| *material name* | One block for each name in `materials`. | Block | Required with `layers`; see [Material](#plate-material). |
-| *layer name* | One block for each name in `layers`. | Block | Required with `layers`; see [Layer](#plate-layer). |
+```{pyfem-parameters} pyfem.elements.Plate
+```
 
-Other keys, such as the `stack` key in some files in `examples/plate/`, are
+`theta` is the fibre angle and `shearCorrection` the shear correction
+factor $k_s$. `materials` and `layers` are lists of strings. With `layers`,
+the element group also contains one block for each name in `materials` (see
+[Material](#plate-material)) and one block for each name in `layers` (see
+[Layer](#plate-layer)). Other keys, such as the `stack` key in some files in `examples/plate/`, are
 ignored.
 
 (plate-material)=
 ### Material
 
-The keys of the `material` block, or of a block named in `materials`:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `E1`, `E2` | Young's moduli in the fibre direction and perpendicular to it. | Float | Required unless `E` is given; `E2` is required when `E1` is given. |
-| `E` | Young's modulus: one value for $E_1 = E_2$, or a list `[E1, E2]`. | Float or Array | Used only without `E1`. |
-| `nu12`, `nu` | Poisson's ratio $\nu_{12}$. | Float | Required; `nu12` wins. |
-| `G12` | In-plane shear modulus. | Float | Optional; default $E_1/[2(1+\nu_{12})]$. |
-| `G13` | Transverse shear modulus in the 1-3 plane. | Float | Optional; default `G12`. |
-| `G23` | Transverse shear modulus in the 2-3 plane. | Float | Optional; default `G12`. |
-| `rho` | Density. | Float | Required, also in a static analysis. |
+The element reads the keys of the `material` block, or of a block named in
+`materials`, itself; they are in the second and third table above. `E` is
+one value for $E_1 = E_2$, or a list `[E1, E2]`. The Poisson's ratio
+$\nu_{12}$ is `nu12`, or `nu` without `nu12`. The default of `G12` is $E_1/[2(1+\nu_{12})]$; `G13` is the
+transverse shear modulus in the 1-3 plane and `G23` that in the 2-3 plane.
 
 The element does not need a `type` key in the `material` block. When a
 single-layer `material` block has one (for example `type = "PlaneStress"`

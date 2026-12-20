@@ -150,24 +150,23 @@ change the stresses, only the labels.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"Isotropic"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required; $\nu \neq 0.5$, $\nu \neq -1$. |
-| `incremental` | Use the incremental form. | Boolean | Optional; default `false`. |
+```{pyfem-parameters} pyfem.materials.Isotropic
+```
+
+The values are in consistent units. The ranges are those of a physically
+admissible material; the code itself accepts every value except
+$\nu = 0.5$ and $\nu = -1$ (see Restrictions above). For the incremental
+form, see [Stress update and tangent](#isotropic-stress-update).
 
 Other keys in the block are accepted without a message and are not used by
 the material.
 
 ### Parameters read by the element
 
-The continuum and shell elements read the mass density from the material
-block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, in consistent units. | Float | Required for analyses that need the mass matrix; see [Material](#smallstraincontinuum-material) of `SmallStrainContinuum`. The `SLS` element has its own rules; see [Material](#sls-material) of `SLS`. |
+The continuum and shell elements read the mass density `rho` from the
+material block, for analyses that need the mass matrix; see
+[Material](#smallstraincontinuum-material) of `SmallStrainContinuum`. The
+`SLS` element has its own rules; see [Material](#sls-material) of `SLS`.
 
 ## Examples
 

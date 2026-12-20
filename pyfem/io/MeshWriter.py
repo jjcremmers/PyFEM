@@ -2,6 +2,7 @@
 # Copyright (c) 2011–2026 Joris J.C. Remmers
 
 from pyfem.util.BaseModule import BaseModule
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 try:
     import vtk
 except ModuleNotFoundError as exc:
@@ -19,7 +20,7 @@ from numpy import zeros
 #------------------------------------------------------------------------------
 
 class MeshWriter ( BaseModule ):
- 
+
     def __init__( self , props , globdat ):
 	
         self.prefix       = globdat.prefix
@@ -136,4 +137,27 @@ class MeshWriter ( BaseModule ):
         f.write("</VTKFile>\n")
 
         f.close()
-                
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Writes the mesh and the results to VTK files (ParaView)."
+
+    # The parameters of the module (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter( "interval" , "int" , "Write the files in every cycle that is a "
+                   "multiple of interval." , default = 1 , minimum = 1 ),
+        Parameter( "elementGroup" , "str" , "The element group to write, or All." ,
+                   default = "All" ),
+        Parameter( "format" , "str" , "The data format of the .vtu files." ,
+                   default = "binary" , choices = ( "binary" , "ascii" ) ),
+        Parameter( "extraFields" , "list" , "Accepted but not used: the fields written "
+                   "follow from the degrees of freedom of the mesh." , default = [] ),
+        Parameter( "prefix" , "str" , "The first part of the file names." ,
+                   default = None , default_text = "the name of the input file" ),
+    )

@@ -234,33 +234,21 @@ and is set to zero, so that the index at $-X_C$ is 0.739.
 
 ## Parameters
 
-The keys are given in the `material` block, together with `failureType` and
-the keys of the material model. The criterion has no block of its own.
+The keys are given in the `material` block, together with
+`failureType = "Larc03"` and the keys of the material model. The criterion
+has no block of its own.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `failureType` | Failure criterion. | String | Required; `"Larc03"`. |
-| `E1` | Young's modulus in the fiber direction. | Float | Required. |
-| `E2` | Young's modulus transverse to the fiber. | Float | Required. |
-| `G12` | In-plane shear modulus. | Float | Required. |
-| `nu12` | Major Poisson's ratio. | Float | Required. |
-| `Xt`, `XT`, `F1t` | Fiber tensile strength $X_T$. | Float | Required; one of the three. |
-| `Xc`, `XC`, `F1c` | Fiber compressive strength $X_C$ (positive). | Float | Required; one of the three. |
-| `Yt`, `YT`, `F2t` | Transverse tensile strength $Y_T$. | Float | Required; one of the three. Not used in the index. |
-| `Yc`, `YC`, `F2c` | Transverse compressive strength $Y_C$ (positive). | Float | Required; one of the three. |
-| `S`, `SL`, `Fs` | In-plane shear strength $S_L$. | Float | Required; one of the three. Not used in the index. |
-| `YT_is` | In-situ transverse tensile strength $Y_T^{is}$. | Float | Optional; see below. |
-| `SL_is` | In-situ longitudinal shear strength $S_L^{is}$. | Float | Optional; see below. |
-| `GIc_L` | Mode I fracture toughness $G_{Ic}$. | Float | Optional; see below. |
-| `GIIc_L` | Mode II fracture toughness $G_{IIc}$. | Float | Optional; see below. |
-| `ply_thickness` | Ply thickness $t$. | Float | Optional; see below. |
-| `etaL` | Longitudinal friction coefficient $\eta_L$. | Float | Optional; default computed from $\alpha_0$. |
-| `g` | Mixed-mode weighting factor $g$ for matrix tension. | Float | Optional; a missing or negative value is computed. |
-| `alpha0` | Fracture angle $\alpha_0$ in uniaxial transverse compression, in radians. | Float | Optional; wins over `alpha0_deg`. |
-| `alpha0_deg` | The same angle in degrees. | Float | Optional; default 53. |
+```{pyfem-parameters} pyfem.materials.Larc03
+:no-type:
+```
 
 Notes on the keys:
 
+- In the theory above, `Xt`, `Xc`, `Yt`, `Yc` and `S` are $X_T$, $X_C$,
+  $Y_T$, $Y_C$ and $S_L$; `YT_is` and `SL_is` are $Y_T^{is}$ and
+  $S_L^{is}$; `GIc_L`, `GIIc_L`, `ply_thickness`, `etaL` and `alpha0` are
+  $G_{Ic}$, $G_{IIc}$, $t$, $\eta_L$ and $\alpha_0$.
+- `Yt` and `S` are required, but they are not used in the failure index.
 - When several aliases of a strength are given, the first in the list
   wins (`Xt` before `XT` before `F1t`).
 - In-situ data: give either both `YT_is` and `SL_is`, or `GIc_L`, `GIIc_L`

@@ -91,10 +91,8 @@ Known failures:
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"DynEigSolver"`. |
-| `eigenCount` | Number of modes to compute. | Integer | Optional; default 5. |
+```{pyfem-parameters} pyfem.solvers.DynEigSolver
+```
 
 The constructor also sets `tol = 1.0e-3`, but this value is not used; a
 `tol` key in the input has no effect.

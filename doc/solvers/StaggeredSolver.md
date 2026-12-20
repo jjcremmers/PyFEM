@@ -159,17 +159,17 @@ In every step (cycle):
 (staggeredsolver-parameters)=
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"StaggeredSolver"`. |
-| `solver1` | First sub-solver. | Block | Required; see [Sub-solver blocks](#staggeredsolver-subsolver). |
-| `solver2` | Second sub-solver, solved after `solver1`. | Block | Required; see [Sub-solver blocks](#staggeredsolver-subsolver). |
-| `maxCycle` | Number of steps. | Integer | Optional in the code, but in practice required: the default is `sys.maxsize`, so without `maxCycle` the analysis does not stop by itself. |
-| `dtime` | Time increment per step. | Float | Optional; default 1.0. |
-| `loadFunc` | Load factor $\lambda$ as a function of the time `t`, for the prescribed values. | Expression | Optional; default `"t"`. A Python expression in `t`; NumPy is available as `np`. |
-| `loadCases` | Names of load-case blocks in the solver block. | Array | Optional; default `[]`. See [Load cases](#staggeredsolver-loadcases). |
-| `tol` | Tolerance on the absolute residual norm of a `"Nonlinear"` sub-solver. | Float | Optional; default 1.0e-3. |
-| `iterMax` | Maximum number of Newton–Raphson iterations per `"Nonlinear"` sub-solve. | Integer | Optional; default 10. |
+```{pyfem-parameters} pyfem.solvers.StaggeredSolver
+```
+
+`solver1` and `solver2` are required; see
+[Sub-solver blocks](#staggeredsolver-subsolver). `maxCycle` is optional in
+the code, but in practice required: the default is `sys.maxsize`, so
+without `maxCycle` the analysis does not stop by itself. `loadFunc` is the
+load factor $\lambda$, a Python expression in `t` in which NumPy is
+available as `np`. The load cases are described in
+[Load cases](#staggeredsolver-loadcases). `tol` and `iterMax` apply to a
+`"Nonlinear"` sub-solver only.
 
 The key `maxLam` is set to a default (1.0e20) but not used; the solver does
 not stop on the load factor.
@@ -180,11 +180,11 @@ not stop on the load factor.
 The blocks `solver1` and `solver2` are not solver modules: their `type` is
 read only by `StaggeredSolver`.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `name` | Name of the sub-solver, printed in the log. | String | Required. The name `"dummy"` makes a `"Nonlinear"` sub-solver stop after one Newton–Raphson iteration (when `tol` > 1.0e-8). |
-| `type` | `"Nonlinear"` for Newton–Raphson iterations; any other value (the examples use `"Linear"`) for a single linear solve. | String | Required. |
-| `dofTypes` | Degree-of-freedom types solved by this sub-solver, for example `["phase"]` or `["u","v"]`. | Array | Required. All other types are fixed during this sub-solve. |
+The keys of the two blocks are in the tables of
+[Parameters](#staggeredsolver-parameters) above. The name `"dummy"` makes a
+`"Nonlinear"` sub-solver stop after one Newton–Raphson iteration (when
+`tol` > 1.0e-8). `dofTypes` is, for example, `["phase"]` or `["u","v"]`;
+all other types are fixed during this sub-solve.
 
 The code does not check the lists: a type that is in both lists is solved
 twice, and a type that is in neither list is never solved (it keeps its

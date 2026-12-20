@@ -3,6 +3,7 @@
 
 from pyfem.materials.BaseMaterial import BaseMaterial
 from numpy import zeros, dot
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class TransverseIsotropic( BaseMaterial ):
 
@@ -58,3 +59,23 @@ class TransverseIsotropic( BaseMaterial ):
   
     return self.H
 
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Linear elastic, transversely isotropic material in 3D."
+
+  parameters = (
+    Parameter( "E1" , "float" , "Young's modulus in the preferred (fibre) direction." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "E2" , "float" , "Young's modulus in the transverse directions." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "nu12" , "float" , "Major Poisson's ratio (also used as nu13 and nu23)." ),
+    Parameter( "G12" , "float" , "Shear modulus, used for all three shear components." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "incremental" , "bool" , "Update the stress from the strain increment "
+               "instead of the total strain." , default = False ),
+  )

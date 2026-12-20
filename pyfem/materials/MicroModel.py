@@ -16,6 +16,7 @@ from pyfem.io.MeshWriter import MeshWriter
 from pyfem.materials.BaseMaterial import BaseMaterial
 from pyfem.solvers.Solver import Solver
 from pyfem.util.dataStructures import Properties
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class MicroModel(BaseMaterial):
@@ -242,3 +243,28 @@ class MicroModel(BaseMaterial):
 
     if self._shouldExport():
       self.storeMicroModel(state=self._committed_state)
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Multiscale (FE2) material: the stress follows from an RVE analysis."
+
+  # The parameters of the material block (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "rveFile" , "str" , "Input file (.pro) of the micro-scale RVE "
+               "problem." ),
+    Parameter( "perturbation" , "float" , "Strain perturbation of the "
+               "finite-difference tangent." , default = 1.0e-7 ),
+    Parameter( "exportSamples" , "list" , "Samples (integration points) whose "
+               "micro problem is written after each step: a list of numbers, "
+               "one number, or \"all\"." , default = [] ),
+    Parameter( "exportFormat" , "str" , "Format of the exported micro problems: "
+               "vtu, h5, or a list of both." , default = "vtu" ),
+    Parameter( "exportPrefix" , "str" , "First part of the names of the exported "
+               "files." , default = None ,
+               default_text = "made from rveFile, the sample and the cycle" ),
+  )

@@ -6,6 +6,7 @@ from .Element import Element
 from numpy import zeros, dot, eye, array
 from scipy.linalg import norm
 from math import atan2, sin, cos, tan
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #------------------------------------------------------------------------------
 #
@@ -378,3 +379,28 @@ class BeamNL ( Element ):
     
     return a,d
 
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Two-node beam for geometrically non-linear analyses of 2D frames."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "E" , "float" , "Young's modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "A" , "float" , "Cross-sectional area." ,
+               minimum = 0.0 , open_minimum = True , unit = "area" ),
+    Parameter( "I" , "float" , "Second moment of area for bending in the plane of the mesh." ,
+               minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+    Parameter( "G" , "float" , "Shear modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "rho" , "float" , "Mass density; only needed for the mass matrix "
+               "(dynamics, eigenfrequencies) and with bodyForce." ,
+               default = None , minimum = 0.0 , unit = "mass/volume" ),
+    Parameter( "bodyForce" , "bool" , "Add the self-weight (rho A g, g = 9.81 in -y) "
+               "as an external load." , default = False ),
+  )

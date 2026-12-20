@@ -188,20 +188,19 @@ assignment that fails, see above).
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"IsotropicHardeningPlasticity"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required. |
-| `syield` | Initial yield stress $\sigma_{\mathrm{y}}$, in consistent units. | Float | Required; also the start of the power law. |
-| `hard` | Hardening modulus $H$ used in the tangent. | Float | Required at the first plastic step (see [Known defects](#isotropichardeningplasticity-defects)). |
-| `tolerance` | Relative tolerance of the yield check and of the local iteration. | Float | Optional; default `1.0e-6`. |
-| `EqPlasStrains` | Equivalent plastic strains $\kappa_i$ of the hardening table, starting with 0. | Array | Table; together with `Stresses`. |
-| `Stresses` | Yield stresses $\bar\sigma_i$ of the hardening table, starting with `syield`. | Array | Table; together with `EqPlasStrains`. |
-| `q` | Exponent of the power law. | Float | Power law; ignored when `EqPlasStrains` is given. |
-| `K` | Coefficient $K_{\mathrm{h}}$ of the power law. | Float | Optional; default $\sigma_{\mathrm{y}}(E/\sigma_{\mathrm{y}})^q$. |
-| `maxStrain` | Largest $\kappa$ of the sampled power law. | Float | Optional; default `1.0`. |
-| `n` | Number of segments of the hardening curve. | Integer | Optional; default 20. For a table, set it to the number of points minus one. |
+```{pyfem-parameters} pyfem.materials.IsotropicHardeningPlasticity
+```
+
+The values are in consistent units. In the theory above, `E`, `nu`,
+`syield`, `hard`, `K` and `maxStrain` are $E$, $\nu$,
+$\sigma_{\mathrm{y}}$, $H$, $K_{\mathrm{h}}$ and the largest $\kappa$ of
+the sampled power law; `EqPlasStrains` and `Stresses` are the points
+$\kappa_i$ and $\bar\sigma_i$ of the hardening table. The hardening curve is
+the table when `EqPlasStrains` and `Stresses` are given, otherwise the power
+law with exponent `q`, which starts at `syield`; without `K` its
+coefficient is $K_{\mathrm{h}} = \sigma_{\mathrm{y}}(E/\sigma_{\mathrm{y}})^q$.
+`hard` is read at the first plastic step (see
+[Known defects](#isotropichardeningplasticity-defects)).
 
 ## Examples
 

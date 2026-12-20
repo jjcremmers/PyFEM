@@ -7,6 +7,7 @@ import numpy as np
 from scipy.linalg import norm
 from math import atan2, sin, cos, tan
 from pyfem.elements.BeamUtil import glob2loc,loc2glob,BeamRotation
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 #===============================================================================
@@ -600,3 +601,100 @@ class Beam3D ( Element ):
 
         elemdat.lumped = sum(elemdat.mass)
         
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Two-node beam in 3D for large displacements and large rotations."
+
+    # The parameters of the element group (see pyfem.util.parameters).
+    # Without sectionStiffness the section matrix is built from E, G, A, Ix,
+    # Iy and J, or from the stiffnesses EA ... GJ where they are given; the
+    # mass terms are built from rho, A, Ix, Iy and J unless they are given.
+    parameters = (
+        Parameter( "orientation" , "list" , "Vector of three components that "
+                   "defines the local x axis." , default = None ,
+                   default_text = "global z (global x for beams nearly parallel to z)" ),
+        Parameter( "E" , "float" , "Young's modulus; also needed when EA is given." ,
+                   default = None ,
+                   default_text = "required unless sectionStiffness is given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "G" , "float" , "Shear modulus; also needed when GJ is given." ,
+                   default = None ,
+                   default_text = "required unless sectionStiffness is given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "A" , "float" , "Cross-sectional area; also gives the mass "
+                   "per length rho*A." , default = None ,
+                   default_text = "required unless sectionStiffness and "
+                                  "massPerLength are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "area" ),
+        Parameter( "Ix" , "float" , "Second moment of area for bending about the "
+                   "local y axis; also gives the rotary inertia rho*Ix." ,
+                   default = None ,
+                   default_text = "required unless EIz or sectionStiffness, and "
+                                  "rotaryInertia1, are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+        Parameter( "Iy" , "float" , "Second moment of area for bending about the "
+                   "local x axis; also gives the rotary inertia rho*Iy." ,
+                   default = None ,
+                   default_text = "required unless EIy or sectionStiffness, and "
+                                  "rotaryInertia2, are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+        Parameter( "J" , "float" , "Torsion constant; also needed when GJ is "
+                   "given, and gives the polar rotary inertia rho*J." ,
+                   default = None ,
+                   default_text = "required unless sectionStiffness and "
+                                  "polarRotaryInertia are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+        Parameter( "EA" , "float" , "Axial stiffness." ,
+                   default = None , default_text = "E*A" , unit = "force" ),
+        Parameter( "GAy" , "float" , "Shear stiffness in the local x direction." ,
+                   default = None , default_text = "ky*G*A" , unit = "force" ),
+        Parameter( "GAz" , "float" , "Shear stiffness in the local y direction." ,
+                   default = None , default_text = "kz*G*A" , unit = "force" ),
+        Parameter( "ky" , "float" , "Shear correction factor for GAy; not used "
+                   "when GAy is given." , default = 5.0 / 6.0 , default_text = "5/6" ),
+        Parameter( "kz" , "float" , "Shear correction factor for GAz; not used "
+                   "when GAz is given." , default = 5.0 / 6.0 , default_text = "5/6" ),
+        Parameter( "EIy" , "float" , "Bending stiffness about the local x axis." ,
+                   default = None , default_text = "E*Iy" ),
+        Parameter( "EIz" , "float" , "Bending stiffness about the local y axis." ,
+                   default = None , default_text = "E*Ix" ),
+        Parameter( "GJ" , "float" , "Torsional stiffness." ,
+                   default = None , default_text = "G*J" ),
+        Parameter( "sectionStiffness" , "list" , "6 x 6 section matrix: 36 values "
+                   "row by row, or six rows of six; replaces the stiffness keys "
+                   "above. The strain-curvature coupling blocks must be zero." ,
+                   default = None , default_text = "built from the stiffness keys" ),
+        Parameter( "rho" , "float" , "Mass density; needed also in a static "
+                   "analysis, the mass is built when the element is created." ,
+                   default = None ,
+                   default_text = "required unless massPerLength, rotaryInertia1, "
+                                  "rotaryInertia2 and polarRotaryInertia are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "mass/volume" ),
+        Parameter( "massPerLength" , "float" , "Mass per unit length." ,
+                   default = None , default_text = "rhoA, or rho*A" ,
+                   minimum = 0.0 , open_minimum = True , unit = "mass/length" ),
+        Parameter( "rhoA" , "float" , "Mass per unit length when massPerLength is "
+                   "not given; rho and A must still be given." ,
+                   default = None , default_text = "rho*A" ,
+                   minimum = 0.0 , open_minimum = True , unit = "mass/length" ),
+        Parameter( "rotaryInertia1" , "float" , "Rotary inertia that goes with Ix." ,
+                   default = None , default_text = "rhoIx, or rho*Ix" , minimum = 0.0 ),
+        Parameter( "rhoIx" , "float" , "Rotary inertia with Ix when rotaryInertia1 "
+                   "is not given; rho and Ix must still be given." ,
+                   default = None , default_text = "rho*Ix" , minimum = 0.0 ),
+        Parameter( "rotaryInertia2" , "float" , "Rotary inertia that goes with Iy." ,
+                   default = None , default_text = "rhoIy, or rho*Iy" , minimum = 0.0 ),
+        Parameter( "rhoIy" , "float" , "Rotary inertia with Iy when rotaryInertia2 "
+                   "is not given; rho and Iy must still be given." ,
+                   default = None , default_text = "rho*Iy" , minimum = 0.0 ),
+        Parameter( "polarRotaryInertia" , "float" , "Polar rotary inertia." ,
+                   default = None , default_text = "rhoJ, or rho*J" , minimum = 0.0 ),
+        Parameter( "rhoJ" , "float" , "Polar rotary inertia when polarRotaryInertia "
+                   "is not given; rho and J must still be given." ,
+                   default = None , default_text = "rho*J" , minimum = 0.0 ),
+    )

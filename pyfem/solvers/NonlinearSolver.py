@@ -11,6 +11,7 @@ from math import sin,cos,exp
 import sys
 
 from pyfem.util.logger   import getLogger
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 logger = getLogger()
 
@@ -171,3 +172,35 @@ class NonlinearSolver( BaseModule ):
 
 
       
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Quasi-static load-controlled solver with full Newton-Raphson iterations in every step."
+
+  # The parameters of the solver (see pyfem.util.parameters). The defaults
+  # are those set in __init__.
+  parameters = (
+    Parameter( "tol" , "float" , "Tolerance on the norm of the residual, relative to the "
+               "external force (absolute when that is zero)." , default = 1.0e-3 ,
+               minimum = 0.0 , open_minimum = True ),
+    Parameter( "iterMax" , "int" , "Iteration count at which the analysis stops with an "
+               "error." , default = 10 , minimum = 1 ),
+    Parameter( "maxCycle" , "int" , "Number of steps." , default = None ,
+               default_text = "5, or no limit when maxLam is given; the length of loadTable" ,
+               minimum = 1 ),
+    Parameter( "maxLam" , "float" , "The analysis stops after the first step with a load "
+               "factor larger than maxLam." , default = 1.0e20 ),
+    Parameter( "dtime" , "float" , "Time increment per step." , default = 1.0 ,
+               minimum = 0.0 , open_minimum = True ),
+    Parameter( "loadFunc" , "str" , "Load factor as an expression in the time t; not used "
+               "with loadTable." , default = "t" ),
+    Parameter( "loadTable" , "list" , "Load factor of every step; sets the number of "
+               "steps." , default = None ),
+    Parameter( "loadCases" , "list" , "Names of load-case blocks inside this block, each "
+               "with a nodeTable and a loadFunc for its prescribed values." , default = [] ),
+  )

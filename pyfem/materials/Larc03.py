@@ -52,6 +52,7 @@ from typing import Any
 from numpy import ndarray
 
 from pyfem.materials.BaseFailure import BaseFailure
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 def _positive_part(value: float) -> float:
@@ -532,3 +533,63 @@ class Larc03(BaseFailure):
             raise ValueError("Denominator in Larc03 phi_c computation is too small.")
 
         self.phi_c = atan((1.0 - sqrt(inside)) / denom)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters it reads from the material block in
+    # the input file, with their kinds and defaults (see pyfem.util.parameters).
+    # The analysis itself does not use them: a command-line-only version of
+    # PyFEM can omit them, together with the import of Parameter.
+
+    summary = "LARC03 failure criterion for unidirectional composite plies."
+
+    parameters = (
+        Parameter( "E1" , "float" , "Young's modulus in the fibre direction." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "E2" , "float" , "Young's modulus transverse to the fibres." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "G12" , "float" , "In-plane shear modulus." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nu12" , "float" , "Major Poisson's ratio." ),
+        Parameter( "Xt" , "float" , "Fibre tensile strength; may also be written XT or F1t." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "Xc" , "float" , "Fibre compressive strength (positive); may also be "
+                   "written XC or F1c." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "Yt" , "float" , "Transverse tensile strength; may also be written YT "
+                   "or F2t." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "Yc" , "float" , "Transverse compressive strength (positive); may also "
+                   "be written YC or F2c." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "S" , "float" , "In-plane shear strength; may also be written SL or Fs." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "YT_is" , "float" , "In-situ transverse tensile strength; give it with SL_is, "
+                   "or give GIc_L, GIIc_L and ply_thickness." ,
+                   default = None , default_text = "computed from GIc_L, GIIc_L and ply_thickness" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "SL_is" , "float" , "In-situ longitudinal shear strength; give it with YT_is, "
+                   "or give GIc_L, GIIc_L and ply_thickness." ,
+                   default = None , default_text = "computed from GIc_L, GIIc_L and ply_thickness" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "GIc_L" , "float" , "Mode I fracture toughness; needed unless YT_is and SL_is "
+                   "are given." , default = None ,
+                   minimum = 0.0 , open_minimum = True , unit = "energy/area" ),
+        Parameter( "GIIc_L" , "float" , "Mode II fracture toughness; needed unless YT_is and SL_is "
+                   "are given." , default = None ,
+                   minimum = 0.0 , open_minimum = True , unit = "energy/area" ),
+        Parameter( "ply_thickness" , "float" , "Ply thickness; needed unless YT_is and SL_is are "
+                   "given." , default = None ,
+                   minimum = 0.0 , open_minimum = True , unit = "length" ),
+        Parameter( "etaL" , "float" , "Longitudinal friction coefficient." ,
+                   default = None , default_text = "computed from alpha0, SL_is and Yc" ),
+        Parameter( "g" , "float" , "Mixed-mode weighting factor for matrix tension; a negative "
+                   "value is computed as well." , default = None ,
+                   default_text = "GIc_L/GIIc_L, or computed from the elastic constants and "
+                   "the in-situ strengths" ),
+        Parameter( "alpha0" , "float" , "Fracture angle in uniaxial transverse compression, in "
+                   "radians; wins over alpha0_deg." ,
+                   default = None , default_text = "computed from alpha0_deg" , unit = "radians" ),
+        Parameter( "alpha0_deg" , "float" , "The same fracture angle in degrees; used when alpha0 "
+                   "is not given." , default = 53.0 , unit = "degrees" ),
+    )

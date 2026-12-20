@@ -6,6 +6,7 @@ from typing import Any, Mapping, Tuple
 import numpy as np
 
 from pyfem.materials.BaseMaterial import BaseMaterial
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class ThoulessModeI(BaseMaterial):
@@ -80,3 +81,23 @@ class ThoulessModeI(BaseMaterial):
         self.outData = stress
 
         return stress, tang
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Piecewise-linear (trapezoidal) mode-I cohesive law for interface elements."
+
+    parameters = (
+        Parameter( "Tult" , "float" , "Peak normal traction (the plateau value)." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "Gc" , "float" , "Fracture energy: the area under the traction-opening curve." ,
+                   minimum = 0.0 , open_minimum = True , unit = "energy/area" ),
+        Parameter( "d1d3" , "float" , "Ratio delta1/delta3: end of the linear branch." ,
+                   minimum = 0.0 , maximum = 1.0 , open_minimum = True ),
+        Parameter( "d2d3" , "float" , "Ratio delta2/delta3: end of the plateau; not smaller "
+                   "than d1d3." , minimum = 0.0 , maximum = 1.0 , open_minimum = True ),
+    )

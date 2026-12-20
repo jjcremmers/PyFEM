@@ -211,14 +211,13 @@ integration points.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"PhaseField"` |
-| `Gc` | Fracture energy $G_c$, in consistent units. | Float | Required |
-| `l0` | Length scale $l_0$ of the phase field. | Float | Required |
-| `material` | Continuum material, see [Material](#phasefield-material). | Block | Required |
+```{pyfem-parameters} pyfem.elements.PhaseField
+```
 
-`Gc` and `l0` are read at the first assembly. The residual stiffness
+`Gc` is the fracture energy $G_c$ and `l0` the length scale $l_0$, in
+consistent units. The `material` block is described under
+[Material](#phasefield-material) below. `Gc` and `l0` are read at the first
+assembly. The residual stiffness
 $k = 10^{-6}$ is fixed in the constructor, after the input keys have been
 read; a key `k` in the input has no effect.
 
@@ -230,14 +229,9 @@ Any continuum material with the strain components of the table in
 [`PlaneStress`](../materials/planestress.md) or
 [`PlaneStrain`](../materials/planestrain.md) in 2D and
 [`Isotropic`](../materials/isotropic.md) in 3D. Besides the keys of the
-material model, the element reads these keys from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `E` | Young's modulus for $\psi^{+}$. | Float | Required |
-| `nu` | Poisson's ratio for $\psi^{+}$. | Float | Required |
-
-The element needs `E` and `nu` also when the material model uses other
+material model, the element reads Young's modulus `E` and Poisson's ratio
+`nu` from the material block (second table above), for the energy
+$\psi^{+}$. The element needs `E` and `nu` also when the material model uses other
 names for its elastic constants.
 
 ## Examples

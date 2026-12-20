@@ -6,6 +6,7 @@ from pyfem.materials.MatUtils     import vonMisesStress,hydrostaticStress,Harden
 
 from math import sqrt
 import numpy as np
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class IsotropicHardeningPlasticity( BaseMaterial ):
 
@@ -138,3 +139,44 @@ class IsotropicHardeningPlasticity( BaseMaterial ):
 
     return sigma , tang           
  
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Von Mises plasticity with isotropic hardening, in 3D."
+
+  # The parameters of the material block (see pyfem.util.parameters).
+  # The hardening curve is a table (EqPlasStrains, Stresses) or a power law
+  # (q); these keys and n, maxStrain and K are read by Hardening in
+  # pyfem.materials.MatUtils.
+  parameters = (
+    Parameter( "E" , "float" , "Young's modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "nu" , "float" , "Poisson's ratio." ,
+               minimum = -1.0 , maximum = 0.5 , open_minimum = True ,
+               open_maximum = True ),
+    Parameter( "syield" , "float" , "Initial yield stress." , unit = "stress" ),
+    Parameter( "hard" , "float" , "Hardening modulus used in the tangent; read at "
+               "the first plastic step." , unit = "stress" ),
+    Parameter( "tolerance" , "float" , "Relative tolerance of the yield check and "
+               "of the local iteration." , default = 1.0e-6 ),
+    Parameter( "EqPlasStrains" , "list" , "Equivalent plastic strains of the "
+               "hardening table, starting with 0; give it with Stresses." ,
+               default = None ),
+    Parameter( "Stresses" , "list" , "Yield stresses of the hardening table, "
+               "starting with syield; needed with EqPlasStrains." ,
+               default = None , unit = "stress" ),
+    Parameter( "q" , "float" , "Exponent of the power-law hardening; used when "
+               "EqPlasStrains is not given." , default = None ),
+    Parameter( "K" , "float" , "Coefficient of the power-law hardening." ,
+               default = None , default_text = "computed as syield*(E/syield)^q" ,
+               unit = "stress" ),
+    Parameter( "maxStrain" , "float" , "Largest equivalent plastic strain of the "
+               "sampled power law." , default = 1.0 ),
+    Parameter( "n" , "int" , "Number of segments of the hardening curve; for a "
+               "table, the number of points minus one." , default = 20 ),
+  )

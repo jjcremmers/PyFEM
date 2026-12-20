@@ -33,6 +33,15 @@ check the parameter table of the material page. Some elements also read keys
 from the material block themselves, such as the density `rho` for the mass
 matrix.
 
+(materials-common-keys)=
+## Keys of every material
+
+Every material block, whatever its type, also accepts these keys:
+
+```{pyfem-parameters} pyfem.materials.BaseMaterial
+:no-type:
+```
+
 (materials-failure-criteria)=
 ## Failure criteria
 

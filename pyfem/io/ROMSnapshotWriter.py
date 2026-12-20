@@ -7,6 +7,7 @@ import h5py
 import numpy as np
 
 from pyfem.util.BaseModule import BaseModule
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class ROMSnapshotWriter(BaseModule):
@@ -150,3 +151,27 @@ class ROMSnapshotWriter(BaseModule):
             dof_map.append(node_dofs)
 
         return np.array(dof_map, dtype=int)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Appends the state vector of every step, with the mesh, to an HDF5 file of snapshots for a reduced-order model."
+
+    # The parameters of the module (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter("filename", "str", "The name of the HDF5 file, with extension; "
+                  "runs with the same file add their snapshots to it.",
+                  default=None, default_text="<input file name>.h5"),
+        Parameter("prefix", "str", "The file name without extension; used when "
+                  "filename is not given.", default=None,
+                  default_text="the name of the input file"),
+        Parameter("extension", "str", "The extension of the file; used when "
+                  "filename is not given.", default=".h5"),
+        Parameter("dispDofs", "list", "The displacement DOF types of the node-wise "
+                  "map dofs, one per coordinate.", default=["u", "v", "w"]),
+    )

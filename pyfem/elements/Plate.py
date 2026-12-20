@@ -7,6 +7,7 @@ from pyfem.util.shapeFunctions  import getElemShapeData
 from pyfem.elements.Composite   import Laminate,stressTransformation
 
 from numpy import zeros, dot
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #===============================================================================
 #
@@ -328,3 +329,58 @@ class Plate ( Element ):
     self.postProcess.append(pp)
 
     
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Flat Reissner-Mindlin plate in the x-y plane, one layer or a laminate."
+
+  # The keys that the element reads from a material block; the block's type
+  # is not used.
+  _material_keys = (
+    Parameter( "E" , "float" , "Young's modulus, or [E1, E2]; used when E1 is "
+               "not given." , default = None , default_text = "required without E1" ),
+    Parameter( "E1" , "float" , "Young's modulus in the fibre direction." ,
+               default = None , default_text = "E" ),
+    Parameter( "E2" , "float" , "Young's modulus across the fibres; read with E1." ,
+               default = None , default_text = "required with E1" ),
+    Parameter( "nu" , "float" , "Poisson's ratio; used when nu12 is not given." ,
+               default = None , default_text = "required without nu12" ),
+    Parameter( "nu12" , "float" , "Major Poisson's ratio." ,
+               default = None , default_text = "nu" ),
+    Parameter( "G12" , "float" , "In-plane shear modulus." ,
+               default = None , default_text = "E1 / (2 (1 + nu12))" ),
+    Parameter( "G13" , "float" , "Transverse shear modulus in the 1-3 plane." ,
+               default = None , default_text = "G12" ),
+    Parameter( "G23" , "float" , "Transverse shear modulus in the 2-3 plane." ,
+               default = None , default_text = "G12" ),
+    Parameter( "rho" , "float" , "Mass density; needed also in a static analysis." ,
+               minimum = 0.0 ),
+  )
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "material" , "block" , "Material of a single-layer plate; the element "
+               "reads its keys itself and ignores its type." ,
+               default = None , default_text = "required without layers" ,
+      fields = _material_keys ),
+    Parameter( "thickness" , "float" , "Thickness of a single-layer plate." ,
+               default = None , default_text = "required without layers" ,
+               minimum = 0.0 , open_minimum = True , unit = "length" ),
+    Parameter( "theta" , "float" , "Material angle of a single-layer plate, "
+               "counter-clockwise from the x axis; not used with layers." ,
+               default = 0.0 , unit = "degrees" ),
+    Parameter( "materials" , "list" , "Names of the material blocks of a "
+               "laminate, given in this block with the keys of material." ,
+               default = None , default_text = "required with layers" ,
+      fields = _material_keys ),
+    Parameter( "layers" , "list" , "Names of the layer blocks, bottom to top, "
+               "given in this block; each has material (a name in materials), "
+               "thickness and theta. Selects the laminate input." ,
+               default = None ),
+    Parameter( "shearCorrection" , "float" , "Transverse shear correction factor." ,
+               default = 5.0 / 6.0 , default_text = "5/6" ),
+  )

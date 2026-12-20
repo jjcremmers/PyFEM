@@ -6,6 +6,7 @@ import h5py
 import numpy as np
 
 from pyfem.util.BaseModule import BaseModule
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class HDF5Writer(BaseModule):
     """Module for writing simulation data to HDF5 format.
@@ -223,3 +224,26 @@ class HDF5Writer(BaseModule):
             eigenvals = globdat.eigenvals
             
             cdat.create_dataset("eigenvals", eigenvals.shape, dtype='f', data=eigenvals)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Writes the mesh and the results to one HDF5 file."
+
+    # The parameters of the module (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter("extraFields", "list", "Degrees of freedom written as separate "
+                  "data sets, when the mesh has them.",
+                  default=["rx", "ry", "rz", "temp", "pres", "phase"]),
+        Parameter("prefix", "str", "The file name without extension.", default=None,
+                  default_text="the name of the input file"),
+        Parameter("extension", "str", "The extension of the file.", default=".h5"),
+        Parameter("dispDofs", "list", "The DOF types of the data set displacements, "
+                  "one per coordinate.",
+                  default=["u", "v", "w"]),
+    )

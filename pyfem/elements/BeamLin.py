@@ -6,6 +6,7 @@ from .Element import Element
 from numpy import zeros, dot, eye, array
 from scipy.linalg import norm
 from math import atan2, sin, cos, tan
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #------------------------------------------------------------------------------
 #
@@ -241,3 +242,33 @@ class BeamLin ( Element ):
       return dot( tt.transpose() , a )
     else:
       return dot( tt.transpose() , dot( a , tt ) )
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Linear two-node beam for 3D frames; unfinished, it cannot be used in an analysis."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "E" , "float" , "Young's modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "G" , "float" , "Shear modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "A" , "float" , "Cross-sectional area." ,
+               minimum = 0.0 , open_minimum = True , unit = "area" ),
+    Parameter( "I3" , "float" , "Second moment of area about the local 3-axis." ,
+               minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+    Parameter( "I2" , "float" , "Second moment of area about the local 2-axis." ,
+               minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+    Parameter( "J" , "float" , "Torsion constant." ,
+               minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+    Parameter( "rho" , "float" , "Mass density; only needed for the mass matrix "
+               "and with bodyForce." ,
+               default = None , minimum = 0.0 , unit = "mass/volume" ),
+    Parameter( "bodyForce" , "bool" , "Add the self-weight as an external load." ,
+               default = False ),
+  )

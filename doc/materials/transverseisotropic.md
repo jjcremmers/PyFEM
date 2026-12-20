@@ -151,23 +151,25 @@ $\sigma_{12}$, $\sigma_{23}$ and $\sigma_{13}$ in the layer frame; see
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"TransverseIsotropic"`. |
-| `E1` | Young's modulus $E_1$ in the preferred (fibre) direction, in consistent units. | Float | Required. |
-| `E2` | Young's modulus $E_2 = E_3$ in the transverse directions. | Float | Required. |
-| `nu12` | Major Poisson's ratio $\nu_{12}$ (also used as $\nu_{13}$ and $\nu_{23}$). | Float | Required. |
-| `G12` | Shear modulus, used for all three shear components. | Float | Required. |
-| `incremental` | Use the incremental form. | Boolean | Optional; default `false`. |
+```{pyfem-parameters} pyfem.materials.TransverseIsotropic
+```
+
+The values are in consistent units. In the
+[constitutive relation](#transverseisotropic-constitutive-relation), `E1`,
+`E2`, `nu12` and `G12` are $E_1$, $E_2 = E_3$, $\nu_{12}$ (also used as
+$\nu_{13}$ and $\nu_{23}$) and the shear modulus of all three shear
+components.
 
 Unlike the laminate class of the plate and shell elements, this model has no
 aliases (`E`, `nu`) and no default for `G12`.
 
 ### Parameters read by the element
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, in consistent units. | Float | Read by the element, not by the material. For `SLS` with `layers` it is required, also in a static analysis; see [Material](#sls-material) of `SLS`. For the continuum elements it is required only for analyses that need the mass matrix. |
+The element reads the mass density `rho` from the material block; the
+material does not use it. For `SLS` with `layers` it is required, also in a
+static analysis; see [Material](#sls-material) of `SLS`. For the continuum
+elements it is required only for analyses that need the mass matrix; see
+[Material](#smallstraincontinuum-material) of `SmallStrainContinuum`.
 
 (transverseisotropic-composite)=
 ### Relation to the laminate class

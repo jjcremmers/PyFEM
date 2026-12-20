@@ -205,26 +205,27 @@ $\varepsilon^{\mathrm{e}}_{11} + \varepsilon^{\mathrm{e}}_{22} +
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; see the warning at the top of the page: neither `"SkorohodOlevsky"` nor `"SOVS"` works at present. |
-| `eta0` | Factor $\eta_0$ of the viscosity, in Pa s. | Float | Required; > 0. |
-| `Q` | Activation energy $Q$, in J/mol. | Float | Required; > 0. |
-| `T` | Temperature $T$, in K. | Float | Required; > 0. |
-| `rho0` | Initial relative density $\rho_0$. | Float | Required; $0 < \rho_0 \le 1$. |
-| `sigma_sint` | Sintering stress $\sigma_{\mathrm{sint}}$, in Pa. | Float | Required. |
-| `n_vol` | Exponent $n_{\mathrm{v}}$ of the volumetric viscosity. | Float | Optional; default 2.0. |
-| `n_shear` | Exponent $n_{\mathrm{s}}$ of the shear viscosity. | Float | Optional; default 1.0. |
-| `R` | Gas constant $R$, in J/(mol K). | Float | Optional; default 8.314. |
+```{pyfem-parameters} pyfem.materials.SOVS.SkorohodOlevsky
+```
+
+The `type` row gives the name of the class, but see the warning at the top
+of the page: neither `"SkorohodOlevsky"` nor `"SOVS"` works at present. In
+the theory above, the keys are $\eta_0$ (`eta0`), $Q$, $T$, $\rho_0$
+(`rho0`), $\sigma_{\mathrm{sint}}$ (`sigma_sint`), $n_{\mathrm{v}}$
+(`n_vol`), $n_{\mathrm{s}}$ (`n_shear`) and $R$. The default of `R` is the
+gas constant in J/(mol K), so with it `Q` is in J/mol, `T` in K, `eta0` in
+Pa s and `sigma_sint` in Pa. The code checks the ranges of `eta0`, `Q`, `T`
+and `rho0`.
 
 A missing required parameter gives a `ValueError` when the material is
 created. The model has no `E` or `nu`; such keys are accepted but ignored.
 
 ### Parameters read by the element
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, read by the element. | Float | Required only for analyses that need the mass matrix; not related to the relative density $\rho$ of the model. |
+The element reads the mass density `rho` from the material block, only for
+analyses that need the mass matrix; see
+[Material](#smallstraincontinuum-material) of `SmallStrainContinuum`. It is
+not related to the relative density $\rho$ of the model.
 
 ## Examples
 

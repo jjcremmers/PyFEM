@@ -6,6 +6,7 @@ from pyfem.util.transformations import toElementCoordinates, toGlobalCoordinates
 
 from numpy import zeros, dot, array, eye, outer
 from scipy.linalg import norm
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class Truss ( Element ):
 
@@ -136,3 +137,20 @@ class Truss ( Element ):
     KNL[2:,2:] = KNL[:2,:2]
 
     return KNL
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Two-node bar for geometrically non-linear analyses of 2D trusses."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "E" , "float" , "Young's modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "Area" , "float" , "Undeformed cross-sectional area." ,
+               minimum = 0.0 , open_minimum = True , unit = "area" ),
+  )

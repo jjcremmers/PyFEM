@@ -185,15 +185,13 @@ strain $\kappa$.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"ViscoPlasticity"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required. |
-| `syield` | Initial yield stress $\sigma_{\mathrm{y}}$, in consistent units. | Float | Required; a missing value gives a `ValueError`. |
-| `gamma` | Fluidity $\gamma$, in 1/time. | Float | Required; a missing value gives a `ValueError`. |
-| `n` | Rate exponent $n$. | Float | Optional; default 1.0. |
-| `hard` | Linear hardening modulus $H$, in consistent units. | Float | Optional; default 0.0 (no hardening). |
+```{pyfem-parameters} pyfem.materials.ViscoPlasticity
+```
+
+The values are in consistent units; `gamma` is in 1/time. In the theory
+above, `E`, `nu`, `syield`, `gamma`, `n` and `hard` are $E$, $\nu$,
+$\sigma_{\mathrm{y}}$, $\gamma$, $n$ and $H$. A missing `syield` or `gamma`
+stops the analysis with a `ValueError` when the material is created.
 
 The tolerance ($10^{-8}$) and the maximum number of local iterations (20)
 are fixed in the code; keys `tolerance` and `maxIter` in the input are
@@ -203,7 +201,8 @@ overwritten.
 
 [SmallStrainContinuum](../elements/smallstraincontinuum.md) reads the mass
 density `rho` from the material block when an analysis needs the mass
-matrix; the material itself does not use it.
+matrix (see [Material](#smallstraincontinuum-material) of that element); the
+material itself does not use it.
 
 ## Examples
 

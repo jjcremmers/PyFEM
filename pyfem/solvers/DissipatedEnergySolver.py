@@ -16,6 +16,7 @@ from numpy import zeros, array, dot
 from pyfem.fem.Assembly import assembleTangentStiffness,assembleDissipation,assembleExternalForce
 
 from pyfem.util.logger   import getLogger
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 logger = getLogger()
 
@@ -198,3 +199,35 @@ class DissipatedEnergySolver( BaseModule ):
 
     logger.info('    ---------------------------------------------')
     logger.info(f'    Converged in {iiter} iterations with {self.method}.\n')
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Path-following solver for material failure, controlled by the dissipated energy."
+
+  # The parameters of the solver (see pyfem.util.parameters). The defaults
+  # are those set in __init__.
+  parameters = (
+    Parameter( "switchEnergy" , "float" , "Dissipated energy of a step above which the "
+               "solver switches from arc-length to dissipation control." , minimum = 0.0 ),
+    Parameter( "maxCycle" , "int" , "The analysis stops after the first step with a step "
+               "number larger than maxCycle." , minimum = 1 ),
+    Parameter( "maxLam" , "float" , "The analysis stops after the first step with a load "
+               "factor larger than maxLam." , default = 1.0e20 ),
+    Parameter( "lam" , "float" , "Initial load factor; also the load increment of the "
+               "first step." , default = 1.0 ),
+    Parameter( "disstype" , "str" , "Formulation of the dissipated energy under "
+               "dissipation control." , default = "Local" ,
+               choices = ( "Local" , "Classic" ) ),
+    Parameter( "maxdTau" , "float" , "Upper bound on the dissipated energy of a step under "
+               "dissipation control." , default = 1.0e20 , minimum = 0.0 ,
+               open_minimum = True ),
+    Parameter( "tol" , "float" , "Tolerance on the relative norm of the residual." ,
+               default = 1.0e-4 , minimum = 0.0 , open_minimum = True ),
+    Parameter( "optiter" , "int" , "Optimal number of iterations per step; sets the size "
+               "of the next step." , default = 5 , minimum = 1 ),
+  )

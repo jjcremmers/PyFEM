@@ -131,22 +131,17 @@ to the nodes; see the page of the element.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"PlaneStress"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required; $\nu \neq \pm 1$. |
+```{pyfem-parameters} pyfem.materials.PlaneStress
+```
 
-Other keys in the block are accepted without a message and are not used by
-the material.
+The values are in consistent units. The ranges are those of a physically
+admissible material; the code itself accepts every value except
+$\nu = \pm 1$ (see Restrictions above). Other keys in the
+block are accepted without a message and are not used by the material.
 
-### Parameters read by the element
-
-The continuum elements read the mass density from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, in consistent units. | Float | Required only for analyses that need the mass matrix (for example `ExplicitSolver`, `DynEigSolver`); see [Material](#smallstraincontinuum-material) of `SmallStrainContinuum`. |
+The continuum elements also read the mass density `rho` from the material
+block, for the mass matrix; see [Material](#smallstraincontinuum-material)
+of `SmallStrainContinuum`.
 
 ## Examples
 

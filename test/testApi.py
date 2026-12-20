@@ -3,6 +3,7 @@
 
 """Unit tests for the public PyFEM API."""
 
+import os
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -45,6 +46,25 @@ class TestPyFEMAPI(unittest.TestCase):
             self.assertFalse(results["active"])
             self.assertIn("globdat", results)
             self.assertIn("props", results)
+
+    def test_output_module_without_a_block_of_its_own(self) -> None:
+        """An output module named after its type needs no block (the "New"
+        model of the GUI lists MeshWriter and OutputWriter this way)."""
+        with TemporaryDirectory() as tmp:
+            pro_file = self._copy_example(Path(tmp))
+            text = pro_file.read_text()
+            start = text.index("outputModules")
+            end = text.index(";", start) + 1
+            pro_file.write_text(
+                text[:start] + 'outputModules = ["MeshWriter", "OutputWriter"];' + text[end:])
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                results = run(pro_file)
+            finally:
+                os.chdir(cwd)
+            self.assertFalse(results["active"])
+            self.assertTrue(list(Path(tmp).glob("*.vtu")))
 
     def test_snake_case_and_camel_case_api_names_work(self) -> None:
         """Test current snake_case API and backward-compatible camelCase names."""

@@ -2,13 +2,14 @@
 # Copyright (c) 2011–2026 Joris J.C. Remmers
 
 from .Element import Element
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 from pyfem.util.shapeFunctions  import getElemShapeData
 from pyfem.util.kinematics      import Kinematics
 
 import numpy as np
 
 class SmallStrainContinuum( Element ):
-  
+
   def __init__ ( self, elnodes , props ):
     Element.__init__( self, elnodes , props )
 
@@ -149,3 +150,23 @@ class SmallStrainContinuum( Element ):
         N[j,self.rank*i+j] = a
     
     return N
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Continuum element for small deformations, in 2D and 3D."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "material" , "block" , "The material model of the element group.",
+      fields=(
+        Parameter( "rho" , "float" , "Mass density, read by the element for the mass "
+                   "matrix (dynamics, eigenfrequencies)." ,
+                   default = None , default_text = "required for the mass matrix" ,
+                   minimum = 0.0 ),
+      ) ),
+  )

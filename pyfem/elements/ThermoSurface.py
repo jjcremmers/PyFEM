@@ -5,6 +5,7 @@ from .Element import Element
 from pyfem.util.shapeFunctions  import getElemShapeData
 from numpy import dot, outer, ix_
 from math import pi
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class ThermoSurface( Element ):
   
@@ -96,3 +97,28 @@ class ThermoSurface( Element ):
      raise RuntimeError("The element must be rank 3.")
      
    return None   
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Boundary element for heat exchange with the surroundings by convection and radiation."
+
+  # The parameters of the element group (see pyfem.util.parameters). The
+  # defaults are those set in __init__.
+  parameters = (
+    Parameter( "convection" , "float" , "Convection coefficient." ,
+               default = 0.0 , minimum = 0.0 , unit = "power/(area*temperature)" ),
+    Parameter( "emissivity" , "float" , "Emissivity of the surface; 0 gives no "
+               "radiation." ,
+               default = 0.0 , minimum = 0.0 , maximum = 1.0 ),
+    Parameter( "extTemp" , "float" , "Temperature of the surroundings (absolute when "
+               "emissivity > 0)." ,
+               default = 0.0 , unit = "temperature" ),
+    Parameter( "axiSymmetric" , "bool" , "Multiply by 2 pi r, for use with the "
+               "axisymmetric elements." ,
+               default = False ),
+  )

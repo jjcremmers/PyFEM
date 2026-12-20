@@ -14,6 +14,7 @@ from pyfem.materials.BaseMaterial import BaseMaterial
 from pyfem.materials.MatUtils import vonMisesStress, hydrostaticStress, transform3To2, transform2To3
 from numpy import zeros, ones, dot, outer, array, sqrt
 from typing import Tuple
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class ViscoPlasticity(BaseMaterial):
@@ -334,3 +335,27 @@ class ViscoPlasticity(BaseMaterial):
             return sigma, tang
         else:
             return transform3To2(sigma, tang)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Rate-dependent (Perzyna) von Mises visco-plasticity with linear hardening."
+
+    parameters = (
+        Parameter( "E" , "float" , "Young's modulus." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nu" , "float" , "Poisson's ratio." ,
+                   minimum = -1.0 , maximum = 0.5 , open_minimum = True , open_maximum = True ),
+        Parameter( "syield" , "float" , "Initial yield stress." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "gamma" , "float" , "Fluidity (inverse of the viscosity)." ,
+                   minimum = 0.0 , open_minimum = True , unit = "1/time" ),
+        Parameter( "n" , "float" , "Rate sensitivity exponent." , default = 1.0 ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "hard" , "float" , "Linear hardening modulus; 0 for no hardening." ,
+                   default = 0.0 , unit = "stress" ),
+    )

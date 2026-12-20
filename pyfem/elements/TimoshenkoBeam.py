@@ -7,6 +7,7 @@ from pyfem.util.transformations import getRotationMatrix
 from numpy import zeros, dot, array, eye, outer, empty, sqrt
 from scipy.linalg import norm
 from math import atan2, sin, cos, tan
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class TimoshenkoBeam ( Element ):
 
@@ -259,3 +260,23 @@ class TimoshenkoBeam ( Element ):
       a        = dot( R.transpose(), dot ( a_bar , R ) )
     return a
 
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Three-node Timoshenko beam, with shear deformation, for non-linear 2D analyses."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "E" , "float" , "Young's modulus." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "G" , "float" , "Shear modulus; the shear stiffness is 5/6 G A." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "A" , "float" , "Cross-sectional area." ,
+               minimum = 0.0 , open_minimum = True , unit = "area" ),
+    Parameter( "I" , "float" , "Second moment of area for bending in the plane of the mesh." ,
+               minimum = 0.0 , open_minimum = True , unit = "length^4" ),
+  )

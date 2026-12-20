@@ -4,6 +4,7 @@
 from pyfem.materials.BaseMaterial import BaseMaterial
 from numpy import zeros, dot, sqrt
 from math import exp 
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class XuNeedleman( BaseMaterial ):
 
@@ -148,3 +149,19 @@ class XuNeedleman( BaseMaterial ):
 
     return self.Gc+self.Gc*exp(-dn)*((1.-self.r+dn)*(1.-self.q)/(self.r-1.)- \
              (self.q+(self.r-self.q)/(self.r-1.)*dn)*exp(-dt2))
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Exponential cohesive law (Xu and Needleman) for interface elements."
+
+  parameters = (
+    Parameter( "Tult" , "float" , "Peak traction in opening and in shear." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "Gc" , "float" , "Fracture energy in opening and in shear." ,
+               minimum = 0.0 , open_minimum = True , unit = "energy/area" ),
+  )

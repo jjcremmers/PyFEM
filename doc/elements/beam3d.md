@@ -276,29 +276,19 @@ section is given in one of three ways: with `E`, `G`, `A`, `Ix`, `Iy` and
 `J`; with the stiffnesses `EA`, `GAy`, `GAz`, `EIy`, `EIz`, `GJ`; or with
 `sectionStiffness`. Use consistent units.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"Beam3D"`. |
-| `orientation` | Vector that defines the local $x$ axis. | Array | Optional; three components; default global $z$ (global $x$ for beams nearly parallel to $z$). |
-| `E` | Young's modulus. | Float | Required without `sectionStiffness`, also when `EA` is given. |
-| `G` | Shear modulus. | Float | Required without `sectionStiffness`, also when `GJ` is given. |
-| `A` | Cross-sectional area. | Float | Required without `sectionStiffness`; also for the mass, see `massPerLength`. |
-| `Ix` | Second moment of area for bending about the local $y$ axis ($K_2$). | Float | Required unless `EIz` or `sectionStiffness` is given; also for the mass, see `rotaryInertia1`. |
-| `Iy` | Second moment of area for bending about the local $x$ axis ($K_1$). | Float | Required unless `EIy` or `sectionStiffness` is given; also for the mass, see `rotaryInertia2`. |
-| `J` | Torsion constant. | Float | Required without `sectionStiffness`, also when `GJ` is given; also for the mass, see `polarRotaryInertia`. |
-| `EA` | Axial stiffness, $C_{33}$. | Float | Optional; default `E*A`. |
-| `GAy` | Shear stiffness for $\Gamma_1$ (local $x$), $C_{11}$. | Float | Optional; default `ky*G*A`. |
-| `GAz` | Shear stiffness for $\Gamma_2$ (local $y$), $C_{22}$. | Float | Optional; default `kz*G*A`. |
-| `ky`, `kz` | Shear correction factors for `GAy` and `GAz`. | Float | Optional; default 5/6; not used when `GAy` or `GAz` is given. |
-| `EIy` | Bending stiffness about the local $x$ axis, $C_{44}$. | Float | Optional; default `E*Iy`. |
-| `EIz` | Bending stiffness about the local $y$ axis, $C_{55}$. | Float | Optional; default `E*Ix`. |
-| `GJ` | Torsional stiffness, $C_{66}$. | Float | Optional; default `G*J`. |
-| `sectionStiffness` | Section matrix $\mathbf{C}$, ordered $[\Gamma_1, \Gamma_2, \Gamma_3, K_1, K_2, K_3]$: 36 values row by row, or a list of six rows of six values. | Array | Optional; when given, all stiffness keys above are ignored; the blocks that couple $\boldsymbol{\Gamma}$ and $\mathbf{K}$ must be zero. |
-| `rho` | Density. | Float | Required unless all four inertia keys below are given. |
-| `massPerLength`, `rhoA` | Mass per unit length $\mu$. | Float | Optional; default `rho*A`; `massPerLength` wins; `rhoA` is used only when `rho` and `A` are also given; must be positive. |
-| `rotaryInertia1`, `rhoIx` | Rotary inertia used with `Ix`. | Float | Optional; default `rho*Ix`; `rotaryInertia1` wins; `rhoIx` is used only when `rho` and `Ix` are also given; must be non-negative. |
-| `rotaryInertia2`, `rhoIy` | Rotary inertia used with `Iy`. | Float | Optional; default `rho*Iy`; `rotaryInertia2` wins; `rhoIy` is used only when `rho` and `Iy` are also given; must be non-negative. |
-| `polarRotaryInertia`, `rhoJ` | Polar rotary inertia. | Float | Optional; default `rho*J`; `polarRotaryInertia` wins; `rhoJ` is used only when `rho` and `J` are also given; must be non-negative. |
+```{pyfem-parameters} pyfem.elements.Beam3D
+```
+
+In terms of the section matrix $\mathbf{C}$ of the *Section law* above, `Ix`
+goes with $K_2$ and `Iy` with $K_1$; `EA` is $C_{33}$, `GAy` is $C_{11}$
+(shear strain $\Gamma_1$, local $x$), `GAz` is $C_{22}$ ($\Gamma_2$, local $y$), `EIy` is $C_{44}$,
+`EIz` is $C_{55}$ and `GJ` is $C_{66}$. `sectionStiffness` gives
+$\mathbf{C}$ itself, ordered $[\Gamma_1, \Gamma_2, \Gamma_3, K_1, K_2,
+K_3]$; when it is given, all stiffness keys are ignored, and the blocks that
+couple $\boldsymbol{\Gamma}$ and $\mathbf{K}$ must be zero. For each mass
+property the long key wins over the short one: `massPerLength` over `rhoA`,
+`rotaryInertia1` over `rhoIx`, `rotaryInertia2` over `rhoIy` and
+`polarRotaryInertia` over `rhoJ`.
 
 The mass properties are computed in the constructor, also in a static
 analysis. Therefore `rho` (or the four keys `massPerLength`,

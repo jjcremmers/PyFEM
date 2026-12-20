@@ -205,17 +205,12 @@ is not meant for 3D meshes.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"BeamNL"` |
-| `E` | Young's modulus, in consistent units. | Float | Required |
-| `A` | Cross-sectional area. | Float | Required |
-| `I` | Second moment of area for bending in the plane of the mesh. | Float | Required |
-| `G` | Shear modulus; enters only the term with $\bar{\gamma}$ (see *Governing equations*). | Float | Required |
-| `rho` | Mass density. | Float | Required for mass matrices and for `bodyForce` |
-| `bodyForce` | Add the self-weight $\rho A g$ as an external load. | Boolean | Optional; default `false` |
+```{pyfem-parameters} pyfem.elements.BeamNL
+```
 
-The constructor computes `EA`, `EI` and `GA`, so a missing `E`, `A`, `I` or
+All values are in consistent units. The shear modulus `G` enters only the
+term with $\bar{\gamma}$ (see *Governing equations*); `bodyForce` adds the
+self-weight $\rho A g$. The constructor computes `EA`, `EI` and `GA`, so a missing `E`, `A`, `I` or
 `G` gives an `AttributeError` when the mesh is read. A missing `rho` gives an
 `AttributeError` only when the mass matrix or the self-weight is computed.
 Other keys are accepted and ignored.

@@ -344,18 +344,12 @@ The element block must contain `type = "ReissnerMindlinShell"` and either a
 single material definition or a laminate definition. The element reads the
 material data itself; the material block has no `type`.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Must be `"ReissnerMindlinShell"`. | String | Required |
-| `material` | Single material definition. | Block | Required without `layers`; see [Material blocks](#reissnermindlinshell-material-blocks). |
-| `thickness` | Shell thickness. | Float | Required without `layers`. |
-| `theta` | Material orientation in degrees, measured from $\mathbf{e}_1$. | Float | Optional; default 0. Only without `layers`. |
-| `materials` | Names of material blocks. | Array | Required with `layers`. |
-| `layers` | Ordered layer-block names, from bottom to top. | Array | Optional; selects the laminate form. |
-| `shearCorrection` | Transverse shear correction factor. | Float | Optional; default $5/6$. |
-| `tangentPerturbation` | Relative perturbation for the finite-difference director Jacobian. | Float | Optional; default $10^{-7}$. |
-| `drillingScale` | Stabilization scale for the drilling rotation. | Float | Optional; default $10^{-6}$. |
-| `reducedShearIntegration` | Enables selective reduced integration of shear terms. | Boolean | Optional; default `true`. |
+```{pyfem-parameters} pyfem.elements.ReissnerMindlinShell
+```
+
+`theta` is measured from $\mathbf{e}_1$ about $\mathbf{e}_3$. The material
+blocks are described under
+[Material blocks](#reissnermindlinshell-material-blocks) below.
 
 The total shell thickness is the sum of the layer thicknesses:
 
@@ -371,17 +365,12 @@ to $\zeta = t/2$ (last layer).
 ### Material blocks
 
 The `material` block of the single-material form and each block named in
-`materials` contain:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `E1`, `E2` | Principal Young's moduli. | Float | Required, or `E`; when `E1` is given, `E2` is required and `E` is not read. |
-| `E` | Young's modulus; a scalar or a list `[E]` gives $E_1 = E_2 = E$, a list `[E1, E2]` gives both moduli. | Float or Array | Used when `E1` is not given. |
-| `nu12` or `nu` | Poisson's ratio $\nu_{12}$ in material axes. | Float | Required; `nu12` is used when both are given. |
-| `G12` | In-plane shear modulus. | Float | Optional; default $E_1/[2(1+\nu_{12})]$. |
-| `G13` | 1–3 shear modulus. | Float | Optional; default `G12`. |
-| `G23` | 2–3 shear modulus. | Float | Optional; default `G12`. |
-| `rho` | Material density. | Float | Required, also in a static analysis (read when the element is created). |
+`materials` contain the keys of the second and third table above; the
+element reads them itself. `E` is a scalar or a list `[E]`, which gives
+$E_1 = E_2 = E$, or a list `[E1, E2]`, which gives both moduli. The Poisson's
+ratio $\nu_{12}$ in material axes is `nu12`, or `nu` without `nu12`. The
+default of `G12` is $E_1/[2(1+\nu_{12})]$. `rho` is read when the element is
+created.
 
 ### Layer blocks
 

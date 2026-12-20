@@ -109,13 +109,16 @@ $\tau_{xy} = 100/\sqrt{3}$, with both three and six components.
 
 ## Parameters
 
-The key is given in the `material` block, together with `failureType` and
-the keys of the material model. The criterion has no block of its own.
+The key is given in the `material` block, together with
+`failureType = "VonMises"` and the keys of the material model. The criterion
+has no block of its own.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `failureType` | Failure criterion. | String | Required; `"VonMises"`. |
-| `smax` | Allowable von Mises stress $s_{\max}$. | Float | Required. |
+```{pyfem-parameters} pyfem.materials.VonMises
+:no-type:
+```
+
+`smax` is the allowable von Mises stress $s_{\max}$. Its range is that of a
+meaningful criterion; the code does not check it.
 
 Use consistent units for stresses and `smax`.
 

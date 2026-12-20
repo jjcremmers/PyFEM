@@ -179,14 +179,35 @@ def fileParser(fileName):
   if not filePath.is_file():
     raise FileNotFoundError(f"Input file not found: {fileName}")
 
+  with filePath.open("r", encoding="utf-8") as f:
+    return parseText(f.read())
+
+#-------------------------------------------------------------------------------
+#
+#-------------------------------------------------------------------------------
+
+def parseText(text):
+
+  '''
+  Parse the contents of a .pro input file.
+
+  :param text: the text of a .pro file
+  :type text:  str
+  :returns: the blocks and values of the file
+  :rtype:   Properties
+
+  The same as fileParser, for text that is not (yet) a file, such as the
+  input that is being edited in the GUI. Text that is not a complete input
+  file raises an exception.
+  '''
+
   db = Properties()
 
-  with filePath.open("r", encoding="utf-8") as f:
-    # Keep lines that are not comments
-    lines = [
-      line for line in f
-      if not line.lstrip().startswith("#")
-    ]
+  # Keep lines that are not comments
+  lines = [
+    line for line in text.splitlines(keepends=True)
+    if not line.lstrip().startswith("#")
+  ]
 
   # Remove whitespace characters
   ln = "".join(lines).translate(str.maketrans("", "", " \t\r\n"))

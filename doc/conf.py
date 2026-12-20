@@ -9,6 +9,8 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath('../'))
+# Local Sphinx extensions (pyfem-parameters: parameter tables from the code).
+sys.path.insert(0, os.path.abspath('_ext'))
 
 from pyfem import __version__
 
@@ -47,6 +49,7 @@ extensions = [
     'sphinx_rtd_theme',      # Use the Read the Docs theme
     'sphinx.ext.mathjax',
     'myst_parser',            # Support for Markdown files
+    'pyfem_parameters',       # Parameter tables from the declarations (_ext)
 ]
 
 # Enable dollar-delimited inline and display mathematics in Markdown files,

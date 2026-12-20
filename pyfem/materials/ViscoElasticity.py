@@ -13,6 +13,7 @@ from pyfem.materials.BaseMaterial import BaseMaterial
 from pyfem.materials.MatUtils import transform3To2, transform2To3
 from numpy import zeros, dot, exp, array
 from typing import Tuple, Union
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class ViscoElasticity(BaseMaterial):
@@ -228,3 +229,33 @@ class ViscoElasticity(BaseMaterial):
             return sigma, tang
         else:
             return transform3To2(sigma, tang)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Linear visco-elastic material: a generalised Maxwell model (Prony series)."
+
+    parameters = (
+        Parameter( "E" , "float" , "Instantaneous Young's modulus; only used for the defaults "
+                   "of Einf and relaxModuli, so needed unless both are given." ,
+                   default = None ,
+                   default_text = "required unless Einf and relaxModuli are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nu" , "float" , "Poisson's ratio." ,
+                   minimum = -1.0 , maximum = 0.5 , open_minimum = True , open_maximum = True ),
+        Parameter( "Einf" , "float" , "Long-term (equilibrium) modulus." ,
+                   default = None , default_text = "0.1*E" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nMaxwell" , "int" , "Number of Maxwell elements." , default = 3 , minimum = 1 ),
+        Parameter( "relaxModuli" , "list" , "Moduli of the Maxwell elements, nMaxwell values." ,
+                   default = None ,
+                   default_text = "equal values (E - Einf)/nMaxwell" , unit = "stress" ),
+        Parameter( "relaxTimes" , "list" , "Relaxation times of the Maxwell elements, "
+                   "nMaxwell values." , default = None ,
+                   default_text = "values logarithmically spaced from 0.1 to 100" ,
+                   unit = "time" ),
+    )

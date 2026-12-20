@@ -83,10 +83,14 @@ no stress output. See also the output section of the
 
 ## Parameters
 
+```{pyfem-parameters} pyfem.materials.MultiMaterial
+```
+
+The index of a sub-material is its position in `materials` (0, 1, ...).
+For each name in `materials`, the block has a sub-block:
+
 | Parameter | Description | Type | Remarks |
 | --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"MultiMaterial"`. |
-| `materials` | Names of the sub-material blocks, in the order of their index (0, 1, ...). | Array | Required. |
 | *material name* | One block for each name in `materials`, with the `type` of the sub-material and its parameters. | Block | Required for each name in `materials`; see the page of that material. |
 
 The names are free labels; they are not material types. The layer blocks of

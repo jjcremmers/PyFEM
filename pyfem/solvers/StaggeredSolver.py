@@ -9,6 +9,7 @@ from pyfem.fem.Assembly import assembleInternalForce, assembleTangentStiffness, 
 from pyfem.fem.Assembly import assembleExternalForce
 from pyfem.util.logger import getLogger,separator
 import sys
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 logger = getLogger()
 
@@ -151,3 +152,44 @@ class StaggeredSolver ( BaseModule ):
       lam0 = loadfunc( time0 )
       dlam = lam - lam0
       cons.setConstrainFactor( dlam , loadProps.nodeTable )
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Solves a coupled problem in a staggered way, one group of degrees of freedom at a time."
+
+  # The parameters of the solver (see pyfem.util.parameters). The defaults
+  # are those set in __init__ (maxCycle: sys.maxsize). solver1 and solver2
+  # are blocks with the keys below; they have no solver type of PyFEM.
+  subSolverFields = (
+    Parameter( "name" , "str" , "Name printed in the log; dummy makes a Nonlinear "
+               "sub-solver stop after one iteration." ),
+    Parameter( "type" , "str" , "Nonlinear for Newton-Raphson iterations; any other value "
+               "(the examples use Linear) gives one linear solve." ),
+    Parameter( "dofTypes" , "list" , "Degree-of-freedom types solved by this sub-solver; "
+               "all others are kept fixed." ),
+  )
+
+  parameters = (
+    Parameter( "solver1" , "block" , "First sub-solver, solved first in every step." ,
+               fields = subSolverFields ),
+    Parameter( "solver2" , "block" , "Second sub-solver, solved after solver1." ,
+               fields = subSolverFields ),
+    Parameter( "maxCycle" , "int" , "Number of steps." , default = None ,
+               default_text = "no limit" , minimum = 1 ),
+    Parameter( "dtime" , "float" , "Time increment per step." , default = 1.0 ,
+               minimum = 0.0 , open_minimum = True ),
+    Parameter( "loadFunc" , "str" , "Load factor of the prescribed values as an "
+               "expression in the time t." , default = "t" ),
+    Parameter( "loadCases" , "list" , "Names of load-case blocks inside this block, each "
+               "with a nodeTable and a loadFunc for its prescribed values." , default = [] ),
+    Parameter( "tol" , "float" , "Tolerance on the absolute norm of the residual of a "
+               "Nonlinear sub-solver." , default = 1.0e-3 , minimum = 0.0 ,
+               open_minimum = True ),
+    Parameter( "iterMax" , "int" , "Iteration count at which the analysis stops with an "
+               "error." , default = 10 , minimum = 1 ),
+  )

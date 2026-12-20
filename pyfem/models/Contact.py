@@ -4,6 +4,7 @@
 import numpy as np
 from numpy import append,repeat
 from pyfem.models.BaseModel import BaseModel
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #===============================================================================
 #
@@ -73,3 +74,23 @@ class Contact(BaseModel):
                 mbuilder.B[idofs] += -self.penalty * overlap * normal
                 mat = self.penalty * np.outer(normal, normal)
                 mbuilder.append(mat, idofs)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = ("Penalty contact between the mesh and a rigid disc that moves with "
+               "the load factor.")
+
+    parameters = (
+        Parameter( "centre" , "list" , "The centre of the disc at load factor 0." ),
+        Parameter( "radius" , "float" , "The radius of the disc." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "penalty" , "float" , "The penalty stiffness of the contact." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "direction" , "list" , "The displacement of the centre per unit "
+                   "load factor." ),
+    )

@@ -5,6 +5,7 @@ import sys
 from copy import deepcopy
 from venv import logger
 from pyfem.models.BaseModel import BaseModel
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 import numpy as np
 
 
@@ -480,6 +481,22 @@ class RVE( BaseModel ):
             globdat.dofs.cons.addConstraint( dofIDs[0] , uX , "main" )
             globdat.dofs.cons.addConstraint( dofIDs[1] , uY , "main" )
 
-        globdat.dofs.cons.flush()                        
-  
-     
+        globdat.dofs.cons.flush()
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = ("Representative volume element: applies a macroscopic strain, "
+               "scaled by the load factor, to a rectangular 2D mesh.")
+
+    parameters = (
+        Parameter( "unitStrain" , "list" , "The macroscopic strain at load factor 1: "
+                   "[eps_xx, eps_yy, gamma_xy], with the engineering shear strain." ),
+        Parameter( "boundaryType" , "str" , "Periodic boundary conditions, or "
+                   "prescribed displacements on the whole boundary." ,
+                   default = "Periodic" , choices = ( "Periodic" , "Prescribed" ) ),
+    )

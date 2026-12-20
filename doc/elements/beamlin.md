@@ -84,17 +84,11 @@ What happens when the element is used, verified with a small model:
 These are the keys the code reads. Since the element cannot run, the table
 only shows what a model needs to get past the constructor.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"BeamLin"` |
-| `E` | Young's modulus. | Float | Required (constructor) |
-| `G` | Shear modulus. | Float | Required (constructor) |
-| `A` | Cross-sectional area. | Float | Required (constructor) |
-| `I3` | Second moment of area about the local 3-axis. | Float | Required (constructor) |
-| `I2` | Second moment of area about the local 2-axis. | Float | Required (constructor) |
-| `J` | Torsion constant. | Float | Required (constructor) |
-| `rho` | Mass density. | Float | Read by `getMassMatrix` and by `getExternalForce` with `bodyForce` |
-| `bodyForce` | Add the self-weight as an external load. | Boolean | Optional; default `false` |
+```{pyfem-parameters} pyfem.elements.BeamLin
+```
+
+The required keys are read in the constructor. `rho` is read by
+`getMassMatrix` and by `getExternalForce` with `bodyForce`.
 
 ### Material
 

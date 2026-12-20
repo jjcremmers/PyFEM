@@ -211,13 +211,11 @@ prints many tables.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Module type. | String | Required; `"OutputWriter"` (or the block name). |
-| `onScreen` | Also print the table to the standard output. | Boolean | Optional; default `false`. |
-| `filename` | Name of the output file. | String | Optional; default `<prefix>_glob.out`. |
-| `prefix` | Name of the output file without extension. | String | Optional; default the input file name without `.pro`, followed by `_glob`. Used only when `filename` is not given. |
-| `extension` | Extension of the output file. | String | Optional; default `".out"`. Used only when `filename` is not given. |
+```{pyfem-parameters} pyfem.io.OutputWriter
+```
+
+The `type` key can be left out when the name in `outputModules` is
+the type itself, for example `outputModules = ["OutputWriter"];`.
 
 ## Examples
 

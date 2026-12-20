@@ -5,6 +5,7 @@ from .Element import Element
 from pyfem.util.shapeFunctions  import getElemShapeData
 from numpy import dot, zeros, array, cross
 from math import sqrt
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class DistributedLoad( Element ):
   
@@ -127,6 +128,26 @@ class DistributedLoad( Element ):
     direc[:rank] = crd[i,:] - crd[j,:]
     
     return direc
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Distributed load (traction or pressure) on the boundary edges or faces of a mesh."
+
+  # The parameters of the element group (see pyfem.util.parameters). One of
+  # pressure and trac must be given; pressure is used when both are given.
+  parameters = (
+    Parameter( "trac" , "list" , "Traction vector, one component per coordinate "
+               "direction; needed when pressure is not given." ,
+               default = None ),
+    Parameter( "pressure" , "float" , "Load along the element normal; needed when trac "
+               "is not given; 3D only." ,
+               default = None , unit = "force/area" ),
+  )
     
        
               

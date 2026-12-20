@@ -14,6 +14,7 @@ from pyfem.materials.BaseMaterial import BaseMaterial
 from pyfem.materials.MatUtils import hydrostaticStress, transform3To2, transform2To3
 from numpy import zeros, ones, dot, exp, array, sqrt
 from typing import Tuple
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class SkorohodOlevsky(BaseMaterial):
@@ -384,3 +385,31 @@ class SkorohodOlevsky(BaseMaterial):
         
         # Return maximum (most tensile)
         return max(sigma1, sigma2, 0.0)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Skorohod-Olevsky model for the viscous sintering of a powder compact."
+
+    # The parameters of the material block (see pyfem.util.parameters).
+    parameters = (
+        Parameter( "eta0" , "float" , "Factor of the viscosity." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress*time" ),
+        Parameter( "Q" , "float" , "Activation energy." ,
+                   minimum = 0.0 , open_minimum = True , unit = "energy/mol" ),
+        Parameter( "T" , "float" , "Temperature." ,
+                   minimum = 0.0 , open_minimum = True , unit = "temperature" ),
+        Parameter( "rho0" , "float" , "Initial relative density." ,
+                   minimum = 0.0 , maximum = 1.0 , open_minimum = True ),
+        Parameter( "sigma_sint" , "float" , "Sintering stress." , unit = "stress" ),
+        Parameter( "n_vol" , "float" , "Exponent of the volumetric viscosity." ,
+                   default = 2.0 ),
+        Parameter( "n_shear" , "float" , "Exponent of the shear viscosity." ,
+                   default = 1.0 ),
+        Parameter( "R" , "float" , "Gas constant." ,
+                   default = 8.314 , unit = "energy/(mol temperature)" ),
+    )

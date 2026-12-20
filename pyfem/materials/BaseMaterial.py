@@ -4,6 +4,7 @@
 import copy
 from typing import Any, Dict, List, Tuple, Union
 import numpy as np
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class BaseMaterial:
@@ -131,4 +132,19 @@ class BaseMaterial:
         if self.storeOutputFlag:
             self.outData = data
         return
-  
+
+    # -- for the GUI ------------------------------------------------------
+    # The lines below describe the keys that every material block can have,
+    # for the PyFEM GUI (pyfem.gui); see pyfem.util.parameters. Each material
+    # adds its own parameters at the end of its class. The analysis itself
+    # does not use these lines: a command-line-only version of PyFEM can
+    # omit them, together with the import of Parameter.
+
+    parameters = (
+        Parameter("failureType", "str", "A failure criterion that is checked with this "
+                  "material; its parameters are keys of this block too.",
+                  default=None, default_text="no failure criterion",
+                  choices=("Larc03", "MaxStrain", "MaxStress", "TsaiWu", "VonMises")),
+        Parameter("numericalTangent", "bool", "Let the material manager compute the "
+                  "tangent by finite differences of the stress.", default=False),
+    )

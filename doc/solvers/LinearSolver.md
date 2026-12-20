@@ -106,9 +106,8 @@ the load factor of the solver status, 1.0.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"LinearSolver"`. |
+```{pyfem-parameters} pyfem.solvers.LinearSolver
+```
 
 The solver has no other parameters; any other key in the block is ignored.
 

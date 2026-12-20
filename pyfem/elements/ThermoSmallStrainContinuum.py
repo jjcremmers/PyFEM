@@ -8,6 +8,7 @@ from pyfem.util.kinematics      import Kinematics
 from numpy import zeros, dot, outer, ones , eye, ix_, linalg, tensordot 
 
 import sys
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class ThermoSmallStrainContinuum( Element ):
   
@@ -215,3 +216,27 @@ class ThermoSmallStrainContinuum( Element ):
         return [0,1,2,4,5,6,8,9,10,12,13,14,16,17,18,20,21,22,24,25,26,28,29,30],[3,7,11,15,19,23,27,31]
     else:
       print("Error")
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Small-strain thermo-mechanical continuum element, in 2D and 3D."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "material" , "block" , "The material model; the element also reads the "
+               "thermal properties below from this block.",
+      fields=(
+        Parameter( "heatConductivity" , "float" , "The heat conductivity k; the element "
+                   "uses k times the identity matrix.", minimum=0.0, open_minimum=True ),
+        Parameter( "heatCapacity" , "float" , "The heat capacity per unit volume "
+                   "(density times specific heat); 0 gives steady-state conduction.",
+                   minimum=0.0 ),
+        Parameter( "alpha" , "float" , "The thermal expansion coefficient, the same in "
+                   "every direction." ),
+      ) ),
+  )

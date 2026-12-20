@@ -93,13 +93,11 @@ in 2D.`) and for 6- and 8-node faces (`Only 3 and 4 node surface elements in
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermalBC"` |
-| `h` | Heat transfer (convection) coefficient $h$. | Float | Optional; default 0.0 |
-| `extTemp` | Temperature of the surroundings $T_\infty$. | Float | Optional; default 0.0 |
+```{pyfem-parameters} pyfem.elements.ThermalBC
+```
 
-The element needs no `material` block. Use consistent units. The class also
+`h` is the heat transfer coefficient $h$ and `extTemp` the temperature
+$T_\infty$ of the surroundings. The element needs no `material` block. Use consistent units. The class also
 defines a key `epsilon` (default 0.0), but it is not used: `ThermalBC` has no
 radiation term. Use [ThermoSurface](thermosurface.md) for radiation.
 

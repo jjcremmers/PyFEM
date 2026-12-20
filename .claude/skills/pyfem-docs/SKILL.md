@@ -427,8 +427,10 @@ Use the page layout of Step 4 with these sections:
                                         force, external force, mass,
                                         dissipation, output
 ## Parameters
-Table of the element group, then ### Material for the material block and
-the keys the element reads from it (rho).
+The generated table of the element group (see *Parameter tables*); it also
+lists the keys the element reads from its material block (rho). Then
+### Material for the material block, and a hand table per nested block
+whose name the user chooses (layers).
 ```
 
 Developer notes for an element: the hooks it implements and the ones it
@@ -499,8 +501,9 @@ Use the page layout of Step 4 with these sections:
 ### Restrictions                   parameter ranges, dimension, elements it
                                    can be used with
 ## Parameters
-Table of the material keys; then ### Parameters read by the element (rho)
-and a subsection per nested block.
+The generated table of the material keys (see *Parameter tables*); rho is
+not a material key: refer to the Material section of the element. A
+subsection per nested block whose name the user chooses.
 ```
 
 Developer notes for a material: the base class and the methods it overrides;
@@ -564,7 +567,9 @@ Use the page layout of Step 4 with these sections:
 ### Convergence and termination
 ### Output         files, log, data stored in globdat
 ## Parameters
-Table of the module block; subsections for nested blocks.
+The generated table of the module block (see *Parameter tables*);
+subsections with hand tables for nested blocks whose name the user chooses
+(GraphWriter columns, load cases).
 ```
 
 Developer notes for a module: the `globdat` attributes it reads and writes,
@@ -629,10 +634,8 @@ for facts about the code, such as a model that cannot be used.
 
 - Use the notation of the textbook and refer to it as described in
   *References to the textbook*.
-- Parameter tables have the columns
-  `| Parameter | Description | Type | Remarks |`, with remarks such as
-  `Required`, `Optional; default 1.0` or `Optional; 2D only`. Types are
-  `String`, `Float`, `Integer`, `Boolean`, `Array`, `Block` or `Expression`.
+- Parameter tables: see *Parameter tables* below. Never write the table of
+  a class by hand.
 - Write "consistent units" instead of units such as MPa: PyFEM does not
   convert units.
 - Input file blocks use a `text` code block; Python code uses `python`.
@@ -668,7 +671,37 @@ for facts about the code, such as a model that cannot be used.
   - the API reference: ``{py:class}`pyfem.materials.PlaneStress.PlaneStress` ``
     for the class, ``{py:meth}`...PlaneStress.getStress` `` for a method.
 
+
+## Parameter tables
+
+The parameter table of a class is generated from its declaration, the
+`summary` and `parameters` at the end of the class (see
+`pyfem/util/parameters.py`), by the `pyfem-parameters` directive
+(`doc/_ext/pyfem_parameters.py`):
+
+````text
+```{pyfem-parameters} pyfem.materials.PlaneStress
+```
+````
+
+- The table has the columns Parameter, Description, Type and Default, with
+  `type` as the first row. The keys of every material (`failureType`,
+  `numericalTangent`, declared on `BaseMaterial`) are left out, with a link
+  to their table in `materials/overview.md`. Keys that an element reads
+  from its material block (`fields`) get a second table.
+- To change a row, change the declaration: its kind, default, range and
+  one-line description. Descriptions are plain text without Markdown or
+  math, because the GUI shows them too. `test/testParameters.py` checks
+  every declaration against the code and the examples.
+- What the table cannot say goes in a short paragraph below it: units,
+  conditions between keys, formulas, links to other pages.
+- Nested blocks whose name the user chooses (layers, GraphWriter columns,
+  load cases) are not declared: describe their keys in a hand table with
+  the columns `| Parameter | Description | Type | Remarks |`, with remarks
+  such as `Required` or `Optional; default 1.0`.
+
 # Build, check and report
+
 
 ## Step 5: build and check
 

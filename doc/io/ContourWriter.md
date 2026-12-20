@@ -84,12 +84,13 @@ example against [HDF5Writer](HDF5Writer.md) or
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Module type. | String | Required; `"ContourWriter"` (or the block name). |
-| `nodes` | IDs of the nodes to write, in the order of the lines. | Array | Required; a missing key gives an `AttributeError` at the first output. A node group name is not accepted. |
-| `interval` | Write a file in every cycle that is a multiple of `interval`. | Integer | Optional; default 1. |
-| `prefix` | First part of the file names. | String | Optional; default the input file name without `.pro`. Relative to the working directory. |
+```{pyfem-parameters} pyfem.io.ContourWriter
+```
+
+The `type` key can be left out when the name in `outputModules` is
+the type itself, for example `outputModules = ["ContourWriter"];`.
+A missing `nodes` key gives an `AttributeError` at the first output. The
+`prefix` is relative to the working directory.
 
 ## Examples
 

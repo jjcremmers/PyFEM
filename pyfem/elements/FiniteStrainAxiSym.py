@@ -6,6 +6,7 @@ from pyfem.util.shapeFunctions  import getElemShapeData
 from pyfem.util.kinematics      import Kinematics
 
 from numpy import zeros, dot, outer, ones, eye, reshape
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 from math  import pi
 
 #------------------------------------------------------------------------------
@@ -346,6 +347,31 @@ class FiniteStrainAxiSym( Element ):
     t4[3,3]   = tang[5,5]
     
     return t4
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Axisymmetric continuum element for large deformations (total Lagrangian)."
+
+  # The parameters of the element group (see pyfem.util.parameters). The
+  # default of method is set in __init__.
+  parameters = (
+    Parameter( "material" , "block" , "The material model of the element group; a 3D "
+               "model with six stress components.",
+      fields=(
+        Parameter( "rho" , "float" , "Mass density, read by the element for the mass "
+                   "matrix (dynamics, eigenfrequencies)." ,
+                   default = None , default_text = "required for the mass matrix" ,
+                   minimum = 0.0 ),
+      ) ),
+    Parameter( "method" , "str" , "Kinematic formulation: total (TL) or updated (UL) "
+               "Lagrangian; use TL." ,
+               default = "TL" , choices = ( "TL" , "UL" ) ),
+  )
     
     
     

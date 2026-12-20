@@ -157,13 +157,14 @@ continuum group with `elementGroup` (see
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Module type. | String | Required; `"MeshWriter"` (or the block name). |
-| `interval` | Write the files in every cycle that is a multiple of `interval`. | Integer | Optional; default 1. |
-| `elementGroup` | Element group or groups to write. | String or Array | Optional; default `"All"` (all elements). A list of group names is accepted. |
-| `format` | Data format of the `.vtu` files. | String | Optional; default `"binary"`; any other value gives ASCII. |
-| `prefix` | First part of the file names. | String | Optional; default the input file name without `.pro`. Relative to the working directory; see [Example 2](#meshwriter-example-2). |
+```{pyfem-parameters} pyfem.io.MeshWriter
+```
+
+The `type` key can be left out when the name in `outputModules` is
+the type itself, for example `outputModules = ["MeshWriter"];`.
+`elementGroup` also accepts a list of group names. A `format` other than
+`"binary"` gives ASCII files. The `prefix` is relative to the working
+directory; see [Example 2](#meshwriter-example-2).
 
 The keys `extraFields`, `beam` and `interface`, which appear in some
 example files, are accepted but have no effect: the fields and cells

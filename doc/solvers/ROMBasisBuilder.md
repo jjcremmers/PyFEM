@@ -108,11 +108,12 @@ There is no iteration. The analysis ends after the first step
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Solver type. | String | Required; `"ROMBasisBuilder"`. |
-| `filename` | Name of the HDF5 file with the dataset `state`; the basis is written to the same file. | String | Required; without it, the solver stops with an `AttributeError`. Relative to the working directory. |
-| `method` | Method to compute the basis. | String | Optional; default `"POD"`, the only method available. Other values stop with a `NotImplementedError`. |
+```{pyfem-parameters} pyfem.solvers.ROMBasisBuilder
+```
+
+Without `filename` the solver stops with an `AttributeError`; the name is
+relative to the working directory. A `method` other than `"POD"` stops with
+a `NotImplementedError`.
 
 ## Examples
 

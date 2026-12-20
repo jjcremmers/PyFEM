@@ -5,6 +5,7 @@ from .Element import Element
 from pyfem.util.shapeFunctions  import getElemShapeData
 from numpy import dot, zeros, array, cross, outer
 from math import sqrt
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class ThermalBC( Element ):
   
@@ -95,6 +96,24 @@ class ThermalBC( Element ):
         direc[:rank] = crd[i,:] - crd[j,:]
     
         return direc
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Boundary element for convective heat exchange with the surroundings."
+
+    # The parameters of the element group (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter( "h" , "float" , "Heat transfer (convection) coefficient." ,
+                   default = 0.0 , minimum = 0.0 , unit = "power/(area*temperature)" ),
+        Parameter( "extTemp" , "float" , "Temperature of the surroundings." ,
+                   default = 0.0 , unit = "temperature" ),
+    )
     
        
               

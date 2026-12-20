@@ -128,14 +128,12 @@ The two nodes must not coincide (the length $l_0$ appears in a denominator).
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"Truss"` |
-| `E` | Young's modulus, in consistent units. | Float | Required; read at the first assembly |
-| `Area` | Undeformed cross-sectional area. | Float | Required; read at the first assembly |
+```{pyfem-parameters} pyfem.elements.Truss
+```
 
-The keys are read from the element group (`elemdat.props.E`,
-`elemdat.props.Area`). The area key is `Area`, not `A` as in the beam
+All values are in consistent units. The keys are read at the first assembly,
+from the element group (`elemdat.props.E`, `elemdat.props.Area`). The area
+key is `Area`, not `A` as in the beam
 elements. A missing key gives an `AttributeError` when the first stiffness
 matrix is assembled. Other keys are accepted and ignored.
 

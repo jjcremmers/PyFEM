@@ -7,6 +7,7 @@ from pyfem.util.kinematics      import Kinematics
 from numpy import zeros, dot, outer, ones , eye, ix_, linalg, tensordot 
 
 import sys
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class PhaseField( Element ):
   
@@ -265,3 +266,31 @@ class PhaseField( Element ):
         return [0,1,2,4,5,6,8,9,10,12,13,14,16,17,18,20,21,22,24,25,26,28,29,30],[3,7,11,15,19,23,27,31]
     else:
       print("Error")
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Small-strain continuum element with a phase field for brittle fracture, in 2D and 3D."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "material" , "block" , "The material model of the element group; the "
+               "element also reads E and nu from this block." ,
+      fields=(
+        Parameter( "E" , "float" , "Young's modulus, read by the element for the split of "
+                   "the strain energy; needed also when the material uses other names." ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nu" , "float" , "Poisson's ratio, read by the element for the split of "
+                   "the strain energy." ,
+                   minimum = -1.0 , maximum = 0.5 , open_minimum = True , open_maximum = True ),
+      ) ),
+    Parameter( "Gc" , "float" , "Fracture energy (critical energy release rate)." ,
+               minimum = 0.0 , open_minimum = True , unit = "energy/area" ),
+    Parameter( "l0" , "float" , "Length scale of the phase field (width of the "
+               "smeared crack)." ,
+               minimum = 0.0 , open_minimum = True , unit = "length" ),
+  )

@@ -178,20 +178,23 @@ smaller than the largest value in the elements around the node.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"PlaneStrainDamage"`. |
-| `E` | Young's modulus $E$, in consistent units. | Float | Required. |
-| `nu` | Poisson's ratio $\nu$. | Float | Required. |
-| `k` | Ratio $k$ of compressive and tensile strength in the equivalent strain. | Float | Required; $k = 1$: no difference between tension and compression. |
-| `kappa0` | Damage threshold $\kappa_0$: equivalent strain at which damage starts. | Float | Required; read at the first stress evaluation. |
-| `kappac` | Equivalent strain $\kappa_c$ at which $\omega = 1$. | Float | Required; read at the first stress evaluation. |
+```{pyfem-parameters} pyfem.materials.PlaneStrainDamage
+```
+
+The values are in consistent units. In the theory above, `E`, `nu`, `k`,
+`kappa0` and `kappac` are $E$, $\nu$, $k$, the damage threshold $\kappa_0$
+and the equivalent strain $\kappa_c$ at which $\omega = 1$. With $k = 1$
+there is no difference between tension and compression. `kappa0` and
+`kappac` are read at the first stress evaluation, so a missing value stops
+the analysis only then. The ranges are those of a physically admissible
+material; the code does not check them.
 
 ### Parameters read by the element
 
 [SmallStrainContinuum](../elements/smallstraincontinuum.md) reads the mass
 density `rho` from the material block, only for analyses that need the mass
-matrix. The material itself does not use it.
+matrix (see [Material](#smallstraincontinuum-material) of that element). The
+material itself does not use it.
 
 ## Examples
 

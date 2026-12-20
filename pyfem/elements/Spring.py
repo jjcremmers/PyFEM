@@ -5,6 +5,7 @@ from .Element import Element
 from pyfem.util.transformations import toElementCoordinates, toGlobalCoordinates
 
 from numpy import zeros, eye, array
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class Spring ( Element ):
 
@@ -64,3 +65,18 @@ class Spring ( Element ):
 
     #Rotate element fint to the global coordinate system
     elemdat.fint = toGlobalCoordinates( elFint, elemdat.coords )
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Two-node linear spring in 2D, along the line through the undeformed nodes."
+
+  # The parameters of the element group (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "k" , "float" , "Spring stiffness: force per unit elongation." ,
+               unit = "force/length" ),
+  )

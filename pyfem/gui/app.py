@@ -1,80 +1,111 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2011-2026 Joris J.C. Remmers
 
-import re
+"""The PyFEM GUI (``pyfem-gui``): edit, inspect and run a .pro input file.
+
+The window shows a :class:`~pyfem.gui.project.Project` (the input file and
+its structure) and runs it with an
+:class:`~pyfem.gui.runner.AnalysisRunner` (a separate ``pyfem`` process).
+"""
+
+import ast
+import html
 import sys
-#import subprocess
-from PySide6.QtWidgets import QApplication, QMainWindow, QPushButton, QTextEdit, QFileDialog, QVBoxLayout, QWidget, QToolBar, QMessageBox, QStyle, QSplitter, QHBoxLayout, QTabWidget, QLabel, QComboBox
-from PySide6.QtCore import QProcess, Qt, QThread, Signal, QObject
-from PySide6.QtGui import QIcon, QAction, QKeySequence
 
-from pyfem.io.InputReader import InputRead
-from pyfem.io.OutputManager import OutputManager
-from pyfem.solvers.Solver import Solver
+try:
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtGui import QAction, QFont, QIcon, QKeySequence, QTextCursor
+    from PySide6.QtWidgets import (
+        QApplication,
+        QFileDialog,
+        QFormLayout,
+        QFrame,
+        QGroupBox,
+        QHBoxLayout,
+        QLabel,
+        QLineEdit,
+        QMainWindow,
+        QMessageBox,
+        QPlainTextEdit,
+        QPushButton,
+        QScrollArea,
+        QSplitter,
+        QStatusBar,
+        QStyle,
+        QTabWidget,
+        QTextEdit,
+        QToolBar,
+        QToolButton,
+        QTreeWidget,
+        QTreeWidgetItem,
+        QVBoxLayout,
+        QWidget,
+    )
+except ModuleNotFoundError as exc:
+    raise ImportError(
+        "The PyFEM GUI requires the optional 'gui' dependency. Install it with "
+        "`pip install \".[gui]\"` or `pip install \".[all]\"`."
+    ) from exc
+
+from pyfem.gui.loop import LoopPanel
+from pyfem.gui.mesh import (mesh_path, read_graphs, read_mesh, read_node_tables,
+                            read_result_steps)
+from pyfem.gui.project import Project, component_class
+from pyfem.util.parameters import fields_of
+from pyfem.gui.properties import PropertiesPanel
+from pyfem.gui.runner import AnalysisRunner
+from pyfem.gui.views import GraphView, MeshView
+
+# Model-tree items keep what they show under this role: ("component", path),
+# ("table", index), ("mesh",), ("category", title) or ("module", name).
+BLOCK_ROLE = Qt.UserRole + 1
+
+def _tree_key(data):
+    """What a model-tree item shows, as text that Qt keeps unchanged."""
+    return repr(data)
 
 
-class EmittingStream(QObject):
-    text_written = Signal(str)
-
-    def write(self, text):
-        if text:
-            self.text_written.emit(str(text))
-
-    def flush(self):
-        pass
+def _tree_data(key):
+    """The inverse of :func:`_tree_key`."""
+    return ast.literal_eval(key) if isinstance(key, str) else None
 
 
-class WorkerThread(QThread):
-    finished_signal = Signal(bool, str)
-
-    def __init__(self, input_file):
-        super().__init__()
-        self.input_file = input_file
-
-    def run(self):
-        try:
-            props, globdat = InputRead(self.input_file)
-            solver = Solver(props, globdat)
-            output = OutputManager(props, globdat)
-
-            while globdat.active and not self.isInterruptionRequested():
-                solver.run(props, globdat)
-                output.run(props, globdat)
-
-            if self.isInterruptionRequested():
-                globdat.active = False
-                self.finished_signal.emit(False, "Analysis aborted by user.")
-            else:
-                self.finished_signal.emit(True, "Analysis completed.")
-
-            globdat.close()
-        except Exception as exc:  # pragma: no cover - GUI error path
-            self.finished_signal.emit(False, f"Analysis failed: {exc}")
+# The groups of the model tree, in order, and what their parts are.
+CATEGORIES = [
+    ("element", "Elements", "The element groups of the mesh, with their materials."),
+    ("load", "Loads and boundary conditions",
+     "Prescribed displacements and forces from the mesh file, and load elements."),
+    ("solver", "Solver", "The solver that runs the analysis."),
+    ("output", "Output", "The output modules, in the order they run."),
+    ("model", "Models", "Models such as contact or an RVE."),
+    ("other", "Other blocks", "Blocks that PyFEM does not use as one of the above."),
+]
 
 
 class MainWindow(QMainWindow):
-    SECTION_PATTERN = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*\{")
-    INPUT_PATTERN = re.compile(r'^\s*input\s*=\s*"([^"]+)"\s*;')
-    OUTPUT_PATTERN = re.compile(r"outputModules\s*=\s*\[(.*?)\]\s*;", re.DOTALL)
-    SOLVER_BLOCK_PATTERN = re.compile(r"solver\s*=\s*\{(.*?)\};", re.DOTALL)
-    TYPE_PATTERN = re.compile(r'type\s*=\s*"([^"]+)"\s*;')
-
     def __init__(self):
         super().__init__()
 
-        self.input_file = None
-        self.worker = None
-        self._stdout = sys.stdout
-        self._stderr = sys.stderr
+        self.project = None
+        # What the mesh view shows: (mesh file, its modification time, the
+        # element types), so the mesh is only read again when one changes.
+        self._mesh_key = None
+        # The loads and boundary conditions of the mesh file.
+        self.node_tables = []
 
-        self.setWindowTitle("PyFEM Workbench")
+        # The analysis runs as a separate process.
+        self.runner = AnalysisRunner(self)
+        self.runner.output.connect(self.handle_output)
+        self.runner.finished.connect(self.analysis_finished)
+
+        # Re-read the structure shortly after the user stops typing.
+        self.reparse_timer = QTimer(self)
+        self.reparse_timer.setSingleShot(True)
+        self.reparse_timer.setInterval(400)
+        self.reparse_timer.timeout.connect(self.reparse)
+
         self.resize(1680, 980)
         self.setMinimumSize(1280, 760)
-
-        self.emitting_stream = EmittingStream()
-        self.emitting_stream.text_written.connect(self.handle_output)
-        sys.stdout = self.emitting_stream
-        sys.stderr = self.emitting_stream
 
         self.create_actions()
         self.create_menu()
@@ -97,9 +128,15 @@ class MainWindow(QMainWindow):
         self.apply_styles()
         self.populate_default_state()
 
-    def closeEvent(self, event):  # pragma: no cover - Qt lifecycle
-        sys.stdout = self._stdout
-        sys.stderr = self._stderr
+        self.update_title()
+
+    def closeEvent(self, event):  # Qt lifecycle
+        if not self.maybe_save():
+            event.ignore()
+            return
+        if self.runner.is_running():
+            self.runner.abort()
+            self.runner.wait(5000)
         super().closeEvent(event)
 
     def create_actions(self):
@@ -120,6 +157,10 @@ class MainWindow(QMainWindow):
         )
         self.save_action.setShortcut(QKeySequence("Ctrl+S"))
         self.save_action.triggered.connect(self.save_file)
+
+        self.save_as_action = QAction("Save As...", self)
+        self.save_as_action.setShortcut(QKeySequence("Ctrl+Shift+S"))
+        self.save_as_action.triggered.connect(self.save_file_as)
 
         self.run_action = QAction(
             self.style().standardIcon(QStyle.SP_MediaPlay), "Run", self
@@ -146,13 +187,18 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.new_action)
         file_menu.addAction(self.open_action)
         file_menu.addAction(self.save_action)
+        file_menu.addAction(self.save_as_action)
         file_menu.addSeparator()
         file_menu.addAction(self.exit_action)
 
         view_menu = menu_bar.addMenu("View")
-        view_menu.addAction("Model Builder")
-        view_menu.addAction("Settings")
-        view_menu.addAction("Messages")
+        for label, slot in (("Graphics", self.show_dashboard),
+                            ("Input File", self.show_input),
+                            ("Mesh", self.show_mesh),
+                            ("Results", self.show_results)):
+            view_menu.addAction(label).triggered.connect(slot)
+        view_menu.addSeparator()
+        view_menu.addAction("Messages").triggered.connect(self.focus_messages)
 
         run_menu = menu_bar.addMenu("Run")
         run_menu.addAction(self.run_action)
@@ -182,10 +228,10 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Model Wizard", "Create a new model skeleton.", self.new_model),
-                    ("Open", "Open a PyFEM project file.", self.load_file),
-                    ("Save", "Write the current input preview.", self.save_file),
-                    ("Run", "Start the active study.", self.execute_script),
+                    ("New", "Start a new model from a template.", self.new_model),
+                    ("Open", "Open a PyFEM input file.", self.load_file),
+                    ("Save", "Save the input file.", self.save_file),
+                    ("Run", "Run the analysis.", self.execute_script),
                 ]
             ),
             "Home",
@@ -193,39 +239,17 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Geometry", "Review the mesh input and topology file.", None),
-                    ("Imports", "Track referenced data files.", None),
-                    ("Selections", "Organize named model regions.", None),
+                    ("Mesh", "Show the mesh of the model.", self.show_mesh),
+                    ("Input File", "Edit the input file.", self.show_input),
                 ]
             ),
-            "Geometry",
+            "Model",
         )
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Mesh", "Inspect the active discretization.", None),
-                    ("Quality", "Check element and node counts.", None),
-                    ("Preview", "Refresh the graphics dashboard.", self.refresh_dashboard),
-                ]
-            ),
-            "Mesh",
-        )
-        ribbon.addTab(
-            self.build_ribbon_page(
-                [
-                    ("Physics", "Browse element and material sections.", None),
-                    ("Materials", "Inspect assigned material blocks.", None),
-                    ("Loads", "Review constraints and load definitions.", None),
-                ]
-            ),
-            "Physics",
-        )
-        ribbon.addTab(
-            self.build_ribbon_page(
-                [
-                    ("Study", "Select solver and execution strategy.", None),
-                    ("Parameters", "Prepare run-time parameters.", None),
-                    ("Abort", "Request stop of a running analysis.", self.abort_run),
+                    ("Run", "Run the analysis.", self.execute_script),
+                    ("Abort", "Stop a running analysis.", self.abort_run),
                 ]
             ),
             "Study",
@@ -233,9 +257,10 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Results", "Review generated output modules.", None),
-                    ("Messages", "Open the lower log panel.", self.focus_messages),
+                    ("Results", "Plot the GraphWriter output.", self.show_results),
+                    ("Deformed Mesh", "Show the MeshWriter output.", self.show_mesh),
                     ("Report", "Summarize the loaded model.", self.refresh_dashboard),
+                    ("Messages", "Go to the messages panel.", self.focus_messages),
                 ]
             ),
             "Results",
@@ -258,14 +283,7 @@ class MainWindow(QMainWindow):
             button.setMinimumHeight(88)
             button.setIcon(self.style().standardIcon(QStyle.SP_FileDialogDetailedView))
             button.setToolTip(description)
-            if callback is not None:
-                button.clicked.connect(callback)
-            else:
-                button.clicked.connect(
-                    lambda _checked=False, text=label: self.statusBar().showMessage(
-                        f"{text} panel is a design placeholder.", 3000
-                    )
-                )
+            button.clicked.connect(callback)
             layout.addWidget(button)
 
         layout.addStretch(1)
@@ -286,31 +304,12 @@ class MainWindow(QMainWindow):
         return splitter
 
     def build_left_panel(self):
-        splitter = QSplitter(Qt.Vertical)
-
         builder_frame = self.panel_frame("Model Builder")
-        builder_layout = builder_frame.layout()
         self.model_tree = QTreeWidget()
         self.model_tree.setHeaderHidden(True)
         self.model_tree.itemSelectionChanged.connect(self.update_selection_details)
-        builder_layout.addWidget(self.model_tree)
-
-        studies_frame = self.panel_frame("Study Queue")
-        studies_layout = studies_frame.layout()
-        self.study_list = QListWidget()
-        self.study_list.addItems(
-            [
-                "Stationary / Nonlinear",
-                "Mesh Preview",
-                "Output Modules",
-            ]
-        )
-        studies_layout.addWidget(self.study_list)
-
-        splitter.addWidget(builder_frame)
-        splitter.addWidget(studies_frame)
-        splitter.setSizes([560, 180])
-        return splitter
+        builder_frame.layout().addWidget(self.model_tree)
+        return builder_frame
 
     def build_center_panel(self):
         splitter = QSplitter(Qt.Vertical)
@@ -342,16 +341,24 @@ class MainWindow(QMainWindow):
         editor_font.setStyleHint(QFont.Monospace)
         self.input_preview.setFont(editor_font)
         self.input_preview.setLineWrapMode(QPlainTextEdit.NoWrap)
+        self.input_preview.textChanged.connect(self.reparse_timer.start)
         preview_layout.addWidget(self.input_preview, 1)
+
+        self.mesh_view = MeshView()
+        self.graph_view = GraphView()
 
         self.workspace_tabs.addTab(graphics_page, "Graphics")
         self.workspace_tabs.addTab(preview_page, "Input File")
+        self.workspace_tabs.addTab(self.mesh_view, "Mesh")
+        self.workspace_tabs.addTab(self.graph_view, "Results")
 
         messages_frame = self.panel_frame("Messages")
         messages_layout = messages_frame.layout()
-        self.output_terminal = QTextEdit()
+        self.output_terminal = QPlainTextEdit()
         self.output_terminal.setReadOnly(True)
         self.output_terminal.setMinimumHeight(200)
+        self.output_terminal.setMaximumBlockCount(20000)
+        self.output_terminal.setFont(editor_font)
         messages_layout.addWidget(self.output_terminal)
 
         splitter.addWidget(self.workspace_tabs)
@@ -372,48 +379,48 @@ class MainWindow(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(12)
 
-        self.overview_group = QGroupBox("Selection")
-        overview_layout = QFormLayout(self.overview_group)
-        self.selection_name = QLineEdit()
-        self.selection_name.setReadOnly(True)
-        self.selection_type = QLineEdit()
-        self.selection_type.setReadOnly(True)
-        self.selection_source = QLineEdit()
-        self.selection_source.setReadOnly(True)
-        overview_layout.addRow("Node", self.selection_name)
-        overview_layout.addRow("Role", self.selection_type)
-        overview_layout.addRow("Source", self.selection_source)
+        # The parameters of the part selected in the model tree.
+        self.properties_group = QGroupBox("Properties")
+        properties_layout = QVBoxLayout(self.properties_group)
+        self.properties = PropertiesPanel()
+        properties_layout.addWidget(self.properties)
+        self.properties.value_changed.connect(self.set_parameter)
+        self.properties.value_removed.connect(self.remove_parameter)
+        self.properties.type_changed.connect(self.set_component_type)
+        self.properties.component_requested.connect(self.select_path)
+
+        # The solver and the output modules, as the loop PyFEM runs.
+        self.loop_group = QGroupBox("Analysis Loop")
+        loop_layout = QVBoxLayout(self.loop_group)
+        self.loop_panel = LoopPanel()
+        loop_layout.addWidget(self.loop_panel)
+        loop = self.loop_panel.loop
+        loop.add_requested.connect(self.add_output_module)
+        loop.move_requested.connect(self.move_output_module)
+        loop.remove_requested.connect(self.remove_output_module)
+        loop.solver_requested.connect(self.set_solver_type)
+        loop.currentRowChanged.connect(self.loop_module_selected)
+        self.loop_panel.palette.chosen.connect(self.palette_module_chosen)
 
         self.study_group = QGroupBox("Study Settings")
         study_layout = QFormLayout(self.study_group)
-        self.study_solver = QLineEdit()
-        self.study_solver.setReadOnly(True)
         self.study_mesh = QLineEdit()
         self.study_mesh.setReadOnly(True)
-        self.study_outputs = QLineEdit()
-        self.study_outputs.setReadOnly(True)
-        study_layout.addRow("Solver", self.study_solver)
         study_layout.addRow("Mesh File", self.study_mesh)
-        study_layout.addRow("Outputs", self.study_outputs)
 
         notes_group = QGroupBox("Actions")
         notes_layout = QVBoxLayout(notes_group)
         run_button = QPushButton("Run Active Study")
         run_button.clicked.connect(self.execute_script)
-        save_button = QPushButton("Save Input Preview")
+        save_button = QPushButton("Save Input File")
         save_button.clicked.connect(self.save_file)
         notes_layout.addWidget(run_button)
         notes_layout.addWidget(save_button)
 
-        self.summary_card = QLabel()
-        self.summary_card.setWordWrap(True)
-        self.summary_card.setObjectName("summaryCard")
-        self.summary_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        content_layout.addWidget(self.overview_group)
+        content_layout.addWidget(self.properties_group)
+        content_layout.addWidget(self.loop_group)
         content_layout.addWidget(self.study_group)
         content_layout.addWidget(notes_group)
-        content_layout.addWidget(self.summary_card)
         content_layout.addStretch(1)
 
         scroll.setWidget(content)
@@ -486,7 +493,7 @@ class MainWindow(QMainWindow):
                 color: #294054;
                 padding: 10px;
             }
-            QTreeWidget, QListWidget, QPlainTextEdit, QTextEdit, QLineEdit {
+            QTreeWidget, QPlainTextEdit, QTextEdit, QLineEdit {
                 background: #ffffff;
                 border: 1px solid #bcc8d4;
                 color: #1f3344;
@@ -520,265 +527,576 @@ class MainWindow(QMainWindow):
             """
         )
 
+    # -- state ----------------------------------------------------------------
+
     def populate_default_state(self):
-        self.graphics_view.setHtml(self.build_dashboard_html("No model loaded.", {}, []))
+        self.graphics_view.setHtml(self.build_dashboard_html())
+        self.input_preview.blockSignals(True)
         self.input_preview.setPlainText(
             "# Open a .pro file to inspect and edit the PyFEM model input.\n"
         )
-        self.selection_name.setText("Model Builder")
-        self.selection_type.setText("Workbench")
-        self.selection_source.setText("UI")
-        self.study_solver.setText("Not loaded")
+        self.input_preview.blockSignals(False)
         self.study_mesh.setText("Not loaded")
-        self.study_outputs.setText("Not loaded")
-        self.summary_card.setText(
-            "This GUI is structured as a simulation workbench: model tree on the "
-            "left, active workspace in the center, and settings on the right."
+        self.update_loop()
+        self.properties.show_nothing(
+            "Open a .pro input file, or start a new model. The tree on the left "
+            "shows the parts of the model; select one to set its parameters.")
+        self.model_tree.clear()
+
+    def set_project(self, project):
+        """Show ``project``: its text in the editor and its structure."""
+        self.project = project
+        self.input_preview.blockSignals(True)
+        self.input_preview.setPlainText(project.text)
+        self.input_preview.blockSignals(False)
+        self._mesh_key = None
+        self.refresh_views()
+        self.update_results()
+
+    def reparse(self):
+        """Read the structure of the text in the editor."""
+        if self.project is None:
+            # Typing without a model: start an unsaved one.
+            self.project = Project()
+        self.project.set_text(self.input_preview.toPlainText())
+        self.refresh_views()
+
+    def refresh_views(self):
+        self.update_mesh()
+        self.populate_model_tree()
+        self.update_study_fields()
+        self.update_dashboard()
+        self.update_title()
+
+    def update_mesh(self):
+        """Read the mesh again if its file, or the element types, changed."""
+        if self.project is None:
+            self._mesh_key = None
+            self.node_tables = []
+            self.mesh_view.set_mesh(None, "No model loaded.")
+            return
+        path = mesh_path(self.project)
+        try:
+            mtime = path.stat().st_mtime if path is not None else None
+        except OSError:
+            mtime = None
+        types = tuple((b.name, b.type) for b in self.project.blocks if b.type)
+        key = (path, mtime, types)
+        if key == self._mesh_key:
+            return
+        self._mesh_key = key
+        try:
+            self.node_tables = read_node_tables(self.project)
+        except OSError:
+            self.node_tables = []
+        try:
+            mesh = read_mesh(self.project)
+        except Exception as exc:  # a missing, unreadable or unfinished file
+            self.mesh_view.set_mesh(None, f"No mesh to show: {exc}")
+            return
+        self.mesh_view.set_mesh(mesh)
+
+    def update_results(self):
+        """Show the output files of the last analysis, if there are any."""
+        if self.project is None or self.project.path is None:
+            self.graph_view.set_graphs([], "Save and run the model to see results.")
+            self.mesh_view.set_steps([])
+            return
+        try:
+            graphs = read_graphs(self.project)
+        except Exception as exc:
+            graphs = []
+            self.append_message(f"Cannot read the GraphWriter output: {exc}")
+        self.graph_view.set_graphs(graphs)
+        try:
+            steps = read_result_steps(self.project)
+        except Exception as exc:
+            steps = []
+            self.append_message(f"Cannot read the MeshWriter output: {exc}")
+        self.mesh_view.set_steps(steps)
+
+    def show_dashboard(self):
+        self.workspace_tabs.setCurrentIndex(0)
+
+    def show_input(self):
+        self.workspace_tabs.setCurrentIndex(1)
+
+    def show_mesh(self):
+        self.workspace_tabs.setCurrentWidget(self.mesh_view)
+
+    def show_results(self):
+        self.workspace_tabs.setCurrentWidget(self.graph_view)
+
+    def update_title(self):
+        if self.project is None:
+            self.setWindowTitle("PyFEM Workbench")
+            return
+        mark = "*" if self.project.modified else ""
+        self.setWindowTitle(f"{self.project.name}{mark} - PyFEM Workbench")
+
+    # -- files ------------------------------------------------------------------
+
+    def maybe_save(self):
+        """Ask whether to save unsaved changes. Returns True when the model
+        may be closed: it had no changes, it was saved, or the user chose to
+        discard the changes; False when the user cancelled."""
+        if self.project is None:
+            return True
+        self.reparse_timer.stop()
+        self.project.set_text(self.input_preview.toPlainText())
+        if not self.project.has_unsaved_changes:
+            return True
+        answer = QMessageBox.question(
+            self,
+            "Unsaved Changes",
+            f"{self.project.name} has unsaved changes. Save them?",
+            QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel,
+            QMessageBox.Save,
         )
-        self.populate_model_tree("PyFEM Model", {})
+        if answer == QMessageBox.Save:
+            return self.save_file()
+        return answer == QMessageBox.Discard
 
     def new_model(self):
-        template = (
-            'input = "mesh.dat";\n\n'
-            "solver =\n{\n"
-            '  type = "NonlinearSolver";\n'
-            "  iterMax = 20;\n"
-            "  tol = 1.0e-6;\n"
-            "};\n\n"
-            'outputModules = [ "vtk" , "output" ];\n'
-        )
-        self.input_file = None
-        summary = self.parse_model_summary(template)
-        self.populate_model_tree("Unsaved model", summary)
-        self.update_study_fields("Unsaved model", summary)
-        self.update_dashboard("Unsaved model", summary)
-        self.workspace_tabs.setCurrentIndex(1)
-        self.input_preview.setPlainText(template)
-        self.statusBar().showMessage("New model template created.", 3000)
-        self.output_terminal.append("Created new model template.")
+        if not self.maybe_save():
+            return
+        self.set_project(Project.new())
+        self.show_input()
+        self.statusBar().showMessage("New model created.", 3000)
+        self.append_message("Created a new model.")
 
     def load_file(self):
+        if not self.maybe_save():
+            return
         input_file, _ = QFileDialog.getOpenFileName(
             self,
             caption="Open Input File",
             dir="examples",
             filter="PyFEM Input Files (*.pro);;All Files (*.*)",
         )
-
         if not input_file:
             return
-
-        self.input_file = input_file
         try:
-            text = Path(input_file).read_text(encoding="utf-8")
-        except OSError as exc:
+            project = Project.open(input_file)
+        except (OSError, UnicodeDecodeError) as exc:
             QMessageBox.critical(self, "Open Failed", str(exc))
             return
-        summary = self.parse_model_summary(text)
-
-        self.input_preview.setPlainText(text)
-        self.populate_model_tree(Path(input_file).name, summary)
-        self.update_study_fields(input_file, summary)
-        self.update_dashboard(input_file, summary)
-
-        self.output_terminal.append(f"Loaded file: {input_file}")
-        self.statusBar().showMessage(f"Loaded {Path(input_file).name}", 4000)
+        self.set_project(project)
+        self.append_message(f"Loaded file: {input_file}")
+        self.statusBar().showMessage(f"Loaded {project.name}", 4000)
 
     def save_file(self):
-        if self.input_file is None:
-            target, _ = QFileDialog.getSaveFileName(
-                self,
-                caption="Save Input File",
-                dir="examples",
-                filter="PyFEM Input Files (*.pro)",
-            )
-            if not target:
-                return
-            self.input_file = target
+        """Save the project; ask for a file name if it has none. Returns
+        True when the project was saved."""
+        if self.project is None:
+            return False
+        if self.project.path is None:
+            return self.save_file_as()
+        return self._write(None)
 
+    def save_file_as(self):
+        if self.project is None:
+            return False
+        start = str(self.project.path) if self.project.path else "examples"
+        target, _ = QFileDialog.getSaveFileName(
+            self,
+            caption="Save Input File",
+            dir=start,
+            filter="PyFEM Input Files (*.pro)",
+        )
+        if not target:
+            return False
+        if not target.endswith(".pro"):
+            target += ".pro"
+        return self._write(target)
+
+    def _write(self, target):
+        self.reparse_timer.stop()
+        self.project.set_text(self.input_preview.toPlainText())
         try:
-            Path(self.input_file).write_text(
-                self.input_preview.toPlainText(), encoding="utf-8"
-            )
+            path = self.project.save(target)
         except OSError as exc:
             QMessageBox.critical(self, "Save Failed", str(exc))
-            return
-        self.output_terminal.append(f"Saved file: {self.input_file}")
-        self.statusBar().showMessage(f"Saved {Path(self.input_file).name}", 4000)
+            return False
+        self.refresh_views()
+        self.append_message(f"Saved file: {path}")
+        self.statusBar().showMessage(f"Saved {path.name}", 4000)
+        return True
+
+    # -- analysis ---------------------------------------------------------------
 
     def execute_script(self):
-        if self.worker and self.worker.isRunning():
-            self.output_terminal.append("An analysis is already running.")
+        if self.runner.is_running():
+            self.append_message("An analysis is already running.")
             return
-
-        if not self.input_file:
-            self.output_terminal.append("Load or save an input file before running.")
-            self.workspace_tabs.setCurrentIndex(1)
+        if self.project is None:
+            self.append_message("Open or create an input file before running.")
             return
+        # The analysis reads the file: save unsaved changes first.
+        self.reparse_timer.stop()
+        self.project.set_text(self.input_preview.toPlainText())
+        if self.project.path is None or self.project.modified:
+            if not self.save_file():
+                self.append_message("Not run: the input file was not saved.")
+                return
 
-        if Path(self.input_file).exists():
-            self.save_file()
-
-        self.worker = WorkerThread(self.input_file)
-        self.worker.finished_signal.connect(self.analysis_finished)
-        self.worker.start()
-
+        self.runner.start(self.project.path)
         self.run_action.setEnabled(False)
         self.abort_action.setEnabled(True)
-        self.output_terminal.append(f"Running analysis: {self.input_file}")
+        self.append_message(f"Running analysis: {self.project.path}")
         self.statusBar().showMessage("Analysis running...")
 
     def abort_run(self):
-        if self.worker and self.worker.isRunning():
-            self.worker.requestInterruption()
-            self.output_terminal.append("Abort requested.")
+        if self.runner.is_running():
+            self.runner.abort()
+            self.append_message("Abort requested.")
             self.statusBar().showMessage("Abort requested...", 3000)
 
     def analysis_finished(self, success, message):
         self.run_action.setEnabled(True)
         self.abort_action.setEnabled(False)
-        self.output_terminal.append(message)
+        self.append_message(message)
         self.statusBar().showMessage(message, 5000)
+        self.update_results()
         if success:
-            self.workspace_tabs.setCurrentIndex(0)
+            # Show the graph if there is one, otherwise the deformed mesh.
+            if self.graph_view.graphs:
+                self.show_results()
+            elif self.mesh_view.steps:
+                self.show_mesh()
+            else:
+                self.show_dashboard()
 
     def handle_output(self, text):
-        text = text.rstrip()
-        if text:
-            self.output_terminal.append(text)
+        """Show output of the analysis, which arrives in pieces."""
+        cursor = self.output_terminal.textCursor()
+        cursor.movePosition(QTextCursor.End)
+        cursor.insertText(text)
+        self.output_terminal.setTextCursor(cursor)
+        self.output_terminal.ensureCursorVisible()
+
+    def append_message(self, text):
+        """Show a message of the GUI on a line of its own."""
+        self.output_terminal.appendPlainText(text)
 
     def focus_messages(self):
         self.output_terminal.setFocus()
         self.statusBar().showMessage("Messages panel focused.", 2000)
 
     def refresh_dashboard(self):
-        text = self.input_preview.toPlainText()
-        summary = self.parse_model_summary(text)
-        source = self.input_file if self.input_file else "Unsaved model"
-        self.update_dashboard(source, summary)
-        self.update_study_fields(source, summary)
+        if self.project is not None:
+            self.reparse()
+        self.show_dashboard()
         self.statusBar().showMessage("Dashboard refreshed.", 2000)
 
-    def populate_model_tree(self, root_name, summary):
+    # -- the analysis loop ------------------------------------------------------
+
+    def update_loop(self):
+        if self.project is None:
+            self.loop_panel.set_modules([], "Open or create a model to see its analysis loop.")
+        elif self.project.root is None:
+            self.loop_panel.set_modules(
+                [], "The input file cannot be read. Correct it to see and change the loop.")
+        else:
+            self.loop_panel.set_modules(self.project.loop)
+
+    def edit_project(self, change, description):
+        """Change the model: ``change(project)`` edits the text of the
+        project, which then replaces the text in the editor (Ctrl+Z in the
+        editor undoes it)."""
+        if self.project is None:
+            return
+        self.reparse_timer.stop()
+        self.project.set_text(self.input_preview.toPlainText())
+        try:
+            change(self.project)
+        except ValueError as exc:
+            self.statusBar().showMessage(f"Not changed: {exc}", 5000)
+            return
+        self.replace_editor_text(self.project.text)
+        self.refresh_views()
+        self.append_message(description)
+        self.statusBar().showMessage(description, 4000)
+
+    def replace_editor_text(self, text):
+        """Put ``text`` in the editor as one step that can be undone, and
+        change only the part that differs, so the editor keeps its place."""
+        old = self.input_preview.toPlainText()
+        if old == text:
+            return
+        prefix = 0
+        limit = min(len(old), len(text))
+        while prefix < limit and old[prefix] == text[prefix]:
+            prefix += 1
+        suffix = 0
+        while (suffix < limit - prefix
+               and old[len(old) - 1 - suffix] == text[len(text) - 1 - suffix]):
+            suffix += 1
+
+        def position(string, index):  # Qt counts UTF-16 code units
+            return len(string[:index].encode("utf-16-le")) // 2
+
+        cursor = QTextCursor(self.input_preview.document())
+        cursor.beginEditBlock()
+        cursor.setPosition(position(old, prefix))
+        cursor.setPosition(position(old, len(old) - suffix), QTextCursor.KeepAnchor)
+        cursor.insertText(text[prefix:len(text) - suffix])
+        cursor.endEditBlock()
+        # The project already holds this text.
+        self.reparse_timer.stop()
+
+    def _a_node(self):
+        """A node of the mesh, for the keys of a new output module."""
+        mesh = self.mesh_view.mesh
+        return mesh.node_ids[-1] if mesh is not None and len(mesh.node_ids) else 1
+
+    def add_output_module(self, module_type, index=-1):
+        node = self._a_node()
+        added = []
+
+        def change(project):
+            added.append(project.add_output_module(
+                module_type, None if index < 0 else index, node=node))
+
+        self.edit_project(change, f"Added output module {module_type}.")
+        if added and self.project.block(added[0]) is None:
+            self.append_message(
+                f"PyFEM does not read the new block '{added[0]}': a part of the input "
+                "file before it is not complete (a missing ';'?).")
+        elif added:
+            self.select_block(added[0])
+            if module_type in ("GraphWriter", "ContourWriter"):
+                self.append_message(
+                    f"Check the nodes of '{added[0]}' in the input file: node {node} is "
+                    "only a starting point.")
+
+    def move_output_module(self, name, index):
+        self.edit_project(lambda project: project.move_output_module(name, index),
+                       f"Moved output module {name}.")
+
+    def remove_output_module(self, name):
+        self.edit_project(lambda project: project.remove_output_module(name),
+                       f"Removed output module {name} and its block.")
+
+    def set_solver_type(self, solver_type):
+        self.edit_project(lambda project: project.set_solver_type(solver_type),
+                       f"The solver is now {solver_type}.")
+
+    def palette_module_chosen(self, payload):
+        kind, _, value = payload.partition(":")
+        if kind == "output":
+            self.add_output_module(value)
+        elif kind == "solver":
+            self.set_solver_type(value)
+
+    def loop_module_selected(self, row):
+        module = self.loop_panel.loop.module_at(row)
+        if module is not None:
+            self.select_block(module.name)
+
+    def select_block(self, name):
+        """Select top-level block ``name`` in the model tree."""
+        self.select_path((name,))
+
+    def select_path(self, path):
+        """Select the part at ``path`` in the model tree."""
+        item = self._find_tree_item(("component", tuple(path)))
+        if item is not None:
+            self.model_tree.setCurrentItem(item)
+
+    def _find_tree_item(self, data):
+        def walk(item):
+            if _tree_data(item.data(0, BLOCK_ROLE)) == data:
+                return item
+            for i in range(item.childCount()):
+                found = walk(item.child(i))
+                if found is not None:
+                    return found
+            return None
+
+        root = self.model_tree.topLevelItem(0)
+        return walk(root) if root is not None else None
+
+    # -- parameters ---------------------------------------------------------------
+
+    def set_parameter(self, path, key, value):
+        self.edit_project(lambda project: project.set_value(path, key, value),
+                          f"{'.'.join(path)}: {key} = {value}")
+
+    def remove_parameter(self, path, key):
+        self.edit_project(lambda project: project.remove_value(path, key),
+                          f"{'.'.join(path)}: {key} now has its default value")
+
+    def set_component_type(self, path, type_name):
+        self.edit_project(lambda project: project.set_value(path, "type", f'"{type_name}"'),
+                          f"{'.'.join(path)} is now a {type_name}")
+
+    # -- model tree and panels --------------------------------------------------
+
+    def populate_model_tree(self):
+        """Show the parts of the model, grouped: elements and their
+        materials, loads and boundary conditions, solver, output, ... The
+        selection is kept."""
+        current = self.model_tree.currentItem()
+        selected = _tree_data(current.data(0, BLOCK_ROLE)) if current is not None else None
+        self.model_tree.blockSignals(True)
         self.model_tree.clear()
+        if self.project is not None:
+            root = QTreeWidgetItem([self.project.name])
+            self.model_tree.addTopLevelItem(root)
+            if self.project.root is not None:
+                self._fill_tree(root)
+            else:
+                # The text cannot be parsed (yet): show the block names only.
+                for name in self.project.block_names:
+                    root.addChild(QTreeWidgetItem([name]))
+                warning = QTreeWidgetItem([f"Not readable: {self.project.parse_error}"])
+                warning.setForeground(0, Qt.darkRed)
+                root.addChild(warning)
+            self.model_tree.expandAll()
+            item = self._find_tree_item(selected) if selected is not None else None
+            if item is not None:
+                self.model_tree.setCurrentItem(item)
+        self.model_tree.blockSignals(False)
+        self.update_selection_details()
 
-        root = QTreeWidgetItem([root_name])
-        self.model_tree.addTopLevelItem(root)
+    def _fill_tree(self, root):
+        project = self.project
+        mesh = QTreeWidgetItem([f"Mesh: {project.mesh_file or 'none'}"])
+        mesh.setData(0, BLOCK_ROLE, _tree_key(("mesh",)))
+        root.addChild(mesh)
 
-        groups = [
-            ("Global Definitions", ["input", "parameters"]),
-            ("Component 1", summary.get("sections", [])),
-            ("Study", [summary.get("solver", "solver")]),
-            ("Results", summary.get("outputs", []) or ["output"]),
-        ]
+        parts = project.components
+        for category, title, _ in CATEGORIES:
+            group = QTreeWidgetItem([title])
+            group.setData(0, BLOCK_ROLE, _tree_key(("category", title)))
+            font = group.font(0)
+            font.setBold(True)
+            group.setFont(0, font)
+            if category == "load":
+                for index, table in enumerate(self.node_tables):
+                    item = QTreeWidgetItem([f"{table.title}: {len(table.entries)}"])
+                    item.setData(0, BLOCK_ROLE, _tree_key(("table", index)))
+                    group.addChild(item)
+            if category == "output":
+                blocks = {c.name for c in parts if c.category == "output"}
+                for module in project.loop[1:]:
+                    if module.name not in blocks:  # an output module without a block
+                        item = QTreeWidgetItem([f"{module.name} (no block)"])
+                        item.setData(0, BLOCK_ROLE, _tree_key(("module", module.name)))
+                        group.addChild(item)
+            for part in parts:
+                if part.category != category or len(part.path) > 1:
+                    continue
+                item = self._component_item(part)
+                # Its material, or the solvers of a MultiSolver.
+                for child in parts:
+                    if len(child.path) == 2 and child.path[0] == part.name:
+                        item.addChild(self._component_item(child))
+                group.addChild(item)
+            if group.childCount() or category in ("element", "solver", "output"):
+                root.addChild(group)
 
-        for label, items in groups:
-            parent = QTreeWidgetItem([label])
-            root.addChild(parent)
-            for item in items:
-                child = QTreeWidgetItem([item])
-                parent.addChild(child)
-
-        self.model_tree.expandAll()
-        self.model_tree.setCurrentItem(root)
+    @staticmethod
+    def _component_item(part):
+        label = f"{part.name} ({part.type})" if part.type else part.name
+        item = QTreeWidgetItem([label])
+        item.setData(0, BLOCK_ROLE, _tree_key(("component", part.path)))
+        return item
 
     def update_selection_details(self):
+        """Show the selected part of the model in the properties panel."""
         item = self.model_tree.currentItem()
-        if item is None:
+        data = _tree_data(item.data(0, BLOCK_ROLE)) if item is not None else None
+        project = self.project
+        if project is None or data is None:
+            self.properties.show_nothing()
             return
+        kind = data[0]
+        if kind == "component":
+            part = project.component(data[1])
+            if part is None:
+                self.properties.show_nothing()
+                return
+            failure, fields, reader = None, [], ""
+            if part.category == "material":
+                failure = part.block.value("failureType")
+                # The keys that the element reads itself from its material block.
+                element = project.component(part.path[:-1])
+                if element is not None:
+                    reader = element.type or ""
+                    fields = fields_of(component_class("element", element.type), part.name,
+                                       dict(element.block.values))
+            self.properties.show_component(
+                project, part, component_class(part.category, part.type),
+                component_class("material", failure) if failure else None,
+                fields, reader)
+        elif kind == "table" and data[1] < len(self.node_tables):
+            self.properties.show_table(self.node_tables[data[1]], project.mesh_file or "")
+        elif kind == "mesh":
+            mesh = self.mesh_view.mesh
+            text = (f"{len(mesh.node_ids)} nodes, {len(mesh.elements)} elements in "
+                    f"{len(mesh.groups)} element groups." if mesh is not None
+                    else "The mesh file cannot be read; see the Mesh tab.")
+            self.properties.show_text(f"Mesh: {project.mesh_file}", text)
+        elif kind == "category":
+            explanation = next((e for _, t, e in CATEGORIES if t == data[1]), "")
+            self.properties.show_text(data[1], explanation)
+        elif kind == "module":
+            self.properties.show_text(
+                data[1], f"The output module {data[1]} has no block of its own: it runs "
+                "with its default parameters.")
 
-        name = item.text(0)
-        parent = item.parent().text(0) if item.parent() else "Root"
-        self.selection_name.setText(name)
-        self.selection_type.setText(parent)
-        self.selection_source.setText(Path(self.input_file).name if self.input_file else "Unsaved")
+    def update_study_fields(self):
+        project = self.project
+        self.study_mesh.setText((project.mesh_file if project else None) or "Not defined")
+        self.update_loop()
 
-        self.summary_card.setText(
-            f"Selected `{name}` from `{parent}`. Use the center workspace to inspect "
-            "the input file and the lower messages pane to monitor analyses."
-        )
+    def update_dashboard(self):
+        self.graphics_view.setHtml(self.build_dashboard_html())
 
-    def update_study_fields(self, source, summary):
-        mesh_file = summary.get("input", "Unknown")
-        solver = summary.get("solver", "Not defined")
-        outputs = ", ".join(summary.get("outputs", [])) or "Not defined"
-
-        self.study_solver.setText(solver)
-        self.study_mesh.setText(mesh_file)
-        self.study_outputs.setText(outputs)
-
-        self.selection_name.setText(Path(source).name if source else "Model Builder")
-        self.selection_type.setText("PyFEM Project")
-        self.selection_source.setText(str(source))
-
-    def update_dashboard(self, source, summary):
-        self.graphics_view.setHtml(self.build_dashboard_html(source, summary, summary.get("sections", [])))
-
-    def build_dashboard_html(self, source, summary, sections):
+    def build_dashboard_html(self):
+        project = self.project
+        if project is None:
+            source = "No model loaded."
+            solver = mesh_file = outputs = ""
+            names = []
+        else:
+            source = str(project.path) if project.path else "Unsaved model"
+            solver = project.solver_type or "No solver block detected"
+            mesh_file = project.mesh_file or "No mesh/data file detected"
+            outputs = ", ".join(project.output_modules) or "No output modules detected"
+            names = [b.name for b in project.blocks] or project.block_names
+        esc = html.escape
         section_html = "".join(
-            f"<li><b>{section}</b></li>" for section in sections[:10]
+            f"<li><b>{esc(name)}</b></li>" for name in names[:20]
         ) or "<li><b>No sections detected</b></li>"
-        outputs = ", ".join(summary.get("outputs", [])) or "No output modules detected"
-        solver = summary.get("solver", "No solver block detected")
-        mesh_file = summary.get("input", "No mesh/data file detected")
+        error_html = ""
+        if project is not None and project.parse_error:
+            error_html = (
+                '<p style="color:#9b1c1c;"><b>The input cannot be read yet:</b> '
+                f"{esc(project.parse_error)}</p>"
+            )
 
         return f"""
         <div style="font-family:Segoe UI,Arial,sans-serif; color:#223648;">
           <h2 style="margin-bottom:6px;">PyFEM Analysis Workspace</h2>
           <p style="margin-top:0;">
-            COMSOL-inspired layout for editing, reviewing, and running a PyFEM model.
+            Edit, review, and run a PyFEM model.
           </p>
+          {error_html}
           <table style="border-collapse:collapse; width:100%; margin:14px 0 18px 0;">
             <tr>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Project</b><br>{source}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Solver</b><br>{solver}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Mesh/Data</b><br>{mesh_file}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Outputs</b><br>{outputs}</td>
+              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Project</b><br>{esc(source)}</td>
+              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Solver</b><br>{esc(solver)}</td>
+              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Mesh/Data</b><br>{esc(mesh_file)}</td>
+              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Outputs</b><br>{esc(outputs)}</td>
             </tr>
           </table>
           <h3 style="margin-bottom:6px;">Model Sections</h3>
           <ul style="margin-top:0;">{section_html}</ul>
-          <h3 style="margin-bottom:6px;">Workspace Intent</h3>
-          <p style="margin-top:0;">
-            Use the left tree to navigate the model structure, edit the source in the Input File tab,
-            and run the active study while watching solver messages below.
-          </p>
         </div>
         """
-
-    def parse_model_summary(self, text):
-        sections = []
-        outputs = []
-        solver = None
-        input_file = None
-
-        for line in text.splitlines():
-            section_match = self.SECTION_PATTERN.match(line)
-            if section_match:
-                sections.append(section_match.group(1))
-
-            input_match = self.INPUT_PATTERN.match(line)
-            if input_match:
-                input_file = input_match.group(1)
-
-        solver_block = self.SOLVER_BLOCK_PATTERN.search(text)
-        if solver_block:
-            type_match = self.TYPE_PATTERN.search(solver_block.group(1))
-            solver = type_match.group(1) if type_match else "solver"
-
-        output_match = self.OUTPUT_PATTERN.search(text)
-        if output_match:
-            outputs = [
-                token.strip().strip('"')
-                for token in output_match.group(1).split(",")
-            ]
-
-        return {
-            "input": input_file,
-            "outputs": [item for item in outputs if item],
-            "sections": sections,
-            "solver": solver,
-        }
 
     def show_about(self):
         QMessageBox.about(
@@ -786,8 +1104,8 @@ class MainWindow(QMainWindow):
             "About PyFEM Workbench",
             (
                 "PyFEM Workbench\n\n"
-                "A COMSOL-inspired desktop layout for browsing, editing, and "
-                "running PyFEM analyses with PySide6."
+                "Edit, inspect and run PyFEM input files. The analysis runs "
+                "as a separate pyfem process."
             ),
         )
 
@@ -797,3 +1115,7 @@ def main():
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,7 @@
 
 from typing import Any, List
 from pyfem.util.BaseModule import BaseModule
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class ContourWriter(BaseModule):
@@ -77,3 +78,24 @@ class ContourWriter(BaseModule):
         outfile.close()
   
         self.k = self.k + 1
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Writes the coordinates and results of a list of nodes to a new text file in every output step."
+
+    # The parameters of the module (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter("nodes", "list", "The IDs of the nodes to write, in the order of "
+                  "the lines; a node group name is not accepted."),
+        Parameter("interval", "int", "Write a file in every cycle that is a "
+                  "multiple of interval.", default=1, minimum=1),
+        Parameter("prefix", "str", "The first part of the file names, "
+                  "<prefix>-contour-<k>.out.", default=None,
+                  default_text="the name of the input file"),
+    )

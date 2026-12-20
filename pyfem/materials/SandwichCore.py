@@ -3,6 +3,7 @@
 
 from pyfem.materials.BaseMaterial import BaseMaterial
 from numpy import zeros, dot
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 class SandwichCore( BaseMaterial ):
 
@@ -44,3 +45,29 @@ class SandwichCore( BaseMaterial ):
   
     return self.H
 
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Linear-elastic material for the core of a sandwich panel, in 3D."
+
+  # The parameters of the material block (see pyfem.util.parameters).
+  parameters = (
+    Parameter( "E3" , "float" , "Young's modulus in the thickness direction 3." ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "G" , "float" , "Transverse shear modulus; the default of G13 and "
+               "G23." , default = None ,
+               default_text = "required unless G13 and G23 are given" ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "G13" , "float" , "Transverse shear modulus G13." ,
+               default = None , default_text = "G" ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "G23" , "float" , "Transverse shear modulus G23." ,
+               default = None , default_text = "G" ,
+               minimum = 0.0 , open_minimum = True , unit = "stress" ),
+    Parameter( "factor" , "float" , "Reduction factor of the in-plane normal and "
+               "shear stiffness." , default = 0.001 ),
+  )

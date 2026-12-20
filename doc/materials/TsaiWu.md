@@ -143,18 +143,18 @@ $F_{12}$, `check` gives:
 
 ## Parameters
 
-The keys are given in the `material` block, together with `failureType` and
-the keys of the material model. The criterion has no block of its own.
+The keys are given in the `material` block, together with
+`failureType = "TsaiWu"` and the keys of the material model. The criterion
+has no block of its own.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `failureType` | Failure criterion. | String | Required; `"TsaiWu"`. |
-| `Xt` | Tensile strength in direction 1. | Float | Required. |
-| `Xc` | Compressive strength in direction 1 (positive). | Float | Required. |
-| `Yt` | Tensile strength in direction 2. | Float | Required. |
-| `Yc` | Compressive strength in direction 2 (positive). | Float | Required. |
-| `S` | In-plane shear strength. | Float | Required. |
-| `F12` | Interaction coefficient $F_{12}$, in 1/stress². | Float | Optional; default $-\tfrac{1}{2}\sqrt{F_{11} F_{22}}$. |
+```{pyfem-parameters} pyfem.materials.TsaiWu
+:no-type:
+```
+
+Without `F12` the interaction coefficient is
+$F_{12} = -\tfrac{1}{2}\sqrt{F_{11} F_{22}}$, in 1/stress². The ranges are those
+of a meaningful criterion; the code does not check them (see
+[Restrictions](#tsaiwu-restrictions)).
 
 Use consistent units for stresses, strengths and `F12`.
 

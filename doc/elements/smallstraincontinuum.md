@@ -193,12 +193,12 @@ functions:
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"SmallStrainContinuum"`. |
-| `material` | Material model of the element group. | Block | Required; see [Material](#smallstraincontinuum-material). |
+```{pyfem-parameters} pyfem.elements.SmallStrainContinuum
+```
 
-The element has no other parameters. The name of the element group (for
+The `material` block is described under
+[Material](#smallstraincontinuum-material) below. The element has no other
+parameters. The name of the element group (for
 example `ContElem`) is free, but it must be the name used in the
 `<Elements>` block of the mesh file.
 
@@ -212,11 +212,10 @@ components of the mesh: 3 in 2D (for example `PlaneStress`, `PlaneStrain`,
 `PlaneStrainDamage`) and 6 in 3D (for example `Isotropic`). Some material
 models accept both.
 
-The element itself reads one key from the material block:
-
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, in consistent units. | Float | Required only for analyses that need the mass matrix (for example `ExplicitSolver`, `DynEigSolver`); a missing value then gives an `AttributeError`. |
+The element itself reads one key from the material block, the mass density
+`rho` (second table above), in consistent units. It is needed only for
+analyses that need the mass matrix (for example `ExplicitSolver`,
+`DynEigSolver`); a missing value then gives an `AttributeError`.
 
 ## Examples
 

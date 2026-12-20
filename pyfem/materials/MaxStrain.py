@@ -12,6 +12,7 @@ principal strain component exceeds its allowable limit.
 from pyfem.materials.BaseFailure import BaseFailure
 from numpy import ndarray
 from typing import Union
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class MaxStrain(BaseFailure):
@@ -140,3 +141,25 @@ class MaxStrain(BaseFailure):
             FI = max(abs(strain[5]) / self.gamma12u, FI)
 
         return FI
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters it reads from the material block in
+    # the input file, with their kinds and defaults (see pyfem.util.parameters).
+    # The analysis itself does not use them: a command-line-only version of
+    # PyFEM can omit them, together with the import of Parameter.
+
+    summary = "Maximum strain failure criterion for orthotropic materials."
+
+    parameters = (
+        Parameter( "eps1t" , "float" , "Allowable tensile strain in direction 1." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "eps1c" , "float" , "Allowable compressive strain in direction 1 (positive)." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "eps2t" , "float" , "Allowable tensile strain in direction 2." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "eps2c" , "float" , "Allowable compressive strain in direction 2 (positive)." ,
+                   minimum = 0.0 , open_minimum = True ),
+        Parameter( "gamma12u" , "float" , "Allowable engineering shear strain gamma12." ,
+                   minimum = 0.0 , open_minimum = True ),
+    )

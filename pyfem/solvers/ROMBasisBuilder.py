@@ -9,6 +9,7 @@ from scipy.linalg import svd
 
 from pyfem.util.BaseModule import BaseModule
 from pyfem.util.logger import getLogger
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 logger = getLogger()
 
@@ -145,3 +146,21 @@ class ROMBasisBuilder(BaseModule):
         raise NotImplementedError(
             "Quadratic Manifold Method is not yet implemented"
         )
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Builds a reduced-order (POD) basis from the snapshots stored in an HDF5 file."
+
+    # The parameters of the solver (see pyfem.util.parameters). The default is
+    # the one set in __init__.
+    parameters = (
+        Parameter( "filename" , "str" , "HDF5 file with the snapshot dataset state; the basis "
+                   "is written to the same file." ),
+        Parameter( "method" , "str" , "Method to compute the basis; only POD is implemented." ,
+                   default = "POD" , choices = ( "POD" , ) ),
+    )

@@ -24,6 +24,7 @@ from numpy.linalg import norm, solve
 from typing import Tuple, List, Any
 from pyfem.materials.BaseMaterial import BaseMaterial
 from pyfem.materials.MatUtils import transform2To3, transform3To2
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 
 class Crystal(BaseMaterial):
@@ -789,3 +790,79 @@ class Crystal(BaseMaterial):
         if n < 1e-12:
             raise ValueError("Cannot normalize zero vector")
         return v / n        
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Small-strain, rate-dependent crystal plasticity for a single crystal."
+
+    # The parameters of the material block (see pyfem.util.parameters).
+    # The elasticity is cubic when c11, c12 and c44 are all given, and
+    # isotropic (E, nu) otherwise.
+    parameters = (
+        Parameter( "c11" , "float" , "Cubic elastic constant C11, in crystal axes; "
+                   "used only when c11, c12 and c44 are all given." ,
+                   default = None , unit = "stress" ),
+        Parameter( "c12" , "float" , "Cubic elastic constant C12, in crystal axes; "
+                   "used only when c11, c12 and c44 are all given." ,
+                   default = None , unit = "stress" ),
+        Parameter( "c44" , "float" , "Cubic elastic constant C44, in crystal axes; "
+                   "used only when c11, c12 and c44 are all given." ,
+                   default = None , unit = "stress" ),
+        Parameter( "E" , "float" , "Young's modulus of the isotropic elasticity." ,
+                   default = None ,
+                   default_text = "required unless c11, c12 and c44 are given" ,
+                   minimum = 0.0 , open_minimum = True , unit = "stress" ),
+        Parameter( "nu" , "float" , "Poisson's ratio of the isotropic elasticity." ,
+                   default = None ,
+                   default_text = "required unless c11, c12 and c44 are given" ,
+                   minimum = -1.0 , maximum = 0.5 , open_minimum = True ,
+                   open_maximum = True ),
+        Parameter( "nsets" , "int" , "Number of slip system sets." ,
+                   default = 1 , minimum = 1 , maximum = 3 ),
+        Parameter( "plane1" , "list" , "Slip plane normal of set 1, in crystal axes." ,
+                   default = [ 1.0 , 1.0 , 0.0 ] ),
+        Parameter( "dir1" , "list" , "Slip direction of set 1, in crystal axes." ,
+                   default = [ 1.0 , 1.0 , 1.0 ] ),
+        Parameter( "plane2" , "list" , "Slip plane normal of set 2; used when nsets "
+                   "is 2 or more." , default = [ 1.0 , 0.0 , 1.0 ] ),
+        Parameter( "dir2" , "list" , "Slip direction of set 2; used when nsets is 2 "
+                   "or more." , default = [ 1.0 , 1.0 , 1.0 ] ),
+        Parameter( "plane3" , "list" , "Slip plane normal of set 3; used when nsets "
+                   "is 3." , default = [ 0.0 , 1.0 , 1.0 ] ),
+        Parameter( "dir3" , "list" , "Slip direction of set 3; used when nsets is 3." ,
+                   default = [ 1.0 , 1.0 , 1.0 ] ),
+        Parameter( "orient1_local" , "list" , "First orientation vector in crystal "
+                   "axes; give it with orient1_global. Without them the crystal "
+                   "axes are the global axes." , default = None ),
+        Parameter( "orient1_global" , "list" , "First orientation vector in global "
+                   "axes; give it with orient1_local." , default = None ),
+        Parameter( "orient2_local" , "list" , "Second orientation vector in crystal "
+                   "axes; give it with orient2_global. Used only with the first pair." ,
+                   default = [ 0.0 , 1.0 , 0.0 ] ),
+        Parameter( "orient2_global" , "list" , "Second orientation vector in global "
+                   "axes; give it with orient2_local. Used only with the first pair." ,
+                   default = [ 0.0 , 1.0 , 0.0 ] ),
+        Parameter( "gamma0" , "float" , "Reference slip rate." ,
+                   default = 0.001 , unit = "1/time" ),
+        Parameter( "m" , "float" , "Rate exponent of the slip law." , default = 20.0 ),
+        Parameter( "tau0" , "float" , "Initial slip resistance." ,
+                   default = 1.0 , unit = "stress" ),
+        Parameter( "h0" , "float" , "Hardening parameter h0." ,
+                   default = 1.0 , unit = "stress" ),
+        Parameter( "taus" , "float" , "Saturation parameter of the hardening; must "
+                   "exceed tau0." , default = 1.5 , unit = "stress" ),
+        Parameter( "a" , "float" , "Exponent of the hardening modulus." ,
+                   default = 2.0 ),
+        Parameter( "qab" , "float" , "Latent hardening ratio." , default = 1.4 ),
+        Parameter( "theta" , "float" , "Time integration parameter; 0 selects the "
+                   "explicit update." , default = 0.5 ),
+        Parameter( "maxiter" , "int" , "Maximum number of local Newton iterations." ,
+                   default = 20 ),
+        Parameter( "tol" , "float" , "Tolerance of the local Newton iteration." ,
+                   default = 1.0e-6 ),
+    )

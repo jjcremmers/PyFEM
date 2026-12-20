@@ -315,37 +315,23 @@ these are averaged to the nodes.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"Crystal"`. |
-| `c11`, `c12`, `c44` | Cubic elastic constants in crystal axes. | Float | Optional; used only when all three are given. |
-| `E` | Young's modulus of the isotropic fallback. | Float | Required when the cubic constants are not all given. |
-| `nu` | Poisson's ratio of the isotropic fallback. | Float | Required when the cubic constants are not all given. |
-| `nsets` | Number of slip system sets. | Integer | Optional; default 1; 1 to 3. |
-| `plane1`, `dir1` | Slip plane normal and slip direction of set 1, in crystal axes. | Array | Optional; default `[1, 1, 0]` and `[1, 1, 1]`; see [Slip systems](#crystal-slip-systems). |
-| `plane2`, `dir2` | The same for set 2. | Array | Optional; default `[1, 0, 1]` and `[1, 1, 1]`; used when `nsets` ≥ 2. |
-| `plane3`, `dir3` | The same for set 3. | Array | Optional; default `[0, 1, 1]` and `[1, 1, 1]`; used when `nsets` = 3. |
-| `orient1_local`, `orient1_global` | First orientation vector in crystal and in global axes. | Array | Optional; both needed; without them the crystal axes are the global axes. |
-| `orient2_local`, `orient2_global` | Second orientation vector in crystal and in global axes. | Array | Optional; both needed; default `[0, 1, 0]` for both. Read only when the first pair is given. |
-| `gamma0` | Reference slip rate $\dot{\gamma}_0$. | Float | Optional; default 0.001; in 1/time. |
-| `m` | Rate exponent $m$. | Float | Optional; default 20.0. |
-| `tau0` | Initial slip resistance $\tau_0$. | Float | Optional; default 1.0. |
-| `h0` | Hardening parameter $h_0$. | Float | Optional; default 1.0. |
-| `taus` | Parameter $\tau_s$ of the hardening modulus. | Float | Optional; default 1.5; must exceed `tau0`. |
-| `a` | Exponent $a$ of the hardening modulus. | Float | Optional; default 2.0. |
-| `qab` | Latent-hardening ratio $q$. | Float | Optional; default 1.4. |
-| `theta` | Integration parameter $\theta$; `0` selects the explicit update. | Float | Optional; default 0.5. |
-| `maxiter` | Maximum number of local Newton iterations. | Integer | Optional; default 20; no effect, see [Stress update and tangent](#crystal-stress-update). |
-| `tol` | Tolerance of the local iteration, also used for the elastic/plastic switch of the tangent. | Float | Optional; default 1.0e-6. |
+```{pyfem-parameters} pyfem.materials.Crystal
+```
 
-All quantities in consistent units. The model reads no other keys; the key
-`nlgeom` that appears in two example files is not used.
+All quantities in consistent units; `gamma0` is in 1/time. In the theory
+above, `gamma0`, `m`, `tau0`, `h0`, `taus`, `a`, `qab` and `theta` are
+$\dot{\gamma}_0$, $m$, $\tau_0$, $h_0$, $\tau_s$, $a$, the latent-hardening
+ratio $q$ and $\theta$. The slip planes and directions are explained in
+[Slip systems](#crystal-slip-systems). `maxiter` has no effect, and `tol` is
+also used for the elastic/plastic switch of the tangent; see
+[Stress update and tangent](#crystal-stress-update). The model reads no
+other keys; the key `nlgeom` that appears in two example files is not used.
 
 ### Parameters read by the element
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `rho` | Mass density, read by the element. | Float | Required only for analyses that need the mass matrix. |
+The element reads the mass density `rho` from the material block, only for
+analyses that need the mass matrix; see
+[Material](#smallstraincontinuum-material) of `SmallStrainContinuum`.
 
 (crystal-examples)=
 ## Examples

@@ -10,6 +10,7 @@ from pyfem.elements.CondensationManager import CondensationManager
 from pyfem.util.shapeFunctions  import getElemShapeData
 
 from numpy import zeros, dot, outer, ones
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
  
 #==============================================================================
 #
@@ -123,4 +124,32 @@ class SolidLikeShell( Element ):
         N[j,self.rank*i+j] = a
     
     return N  
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Solid-like shell element with 8 or 16 nodes for layered and laminated shells."
+
+  # The parameters of the element group (see pyfem.util.parameters); the
+  # keys are read in LayerData (SLSutils.py).
+  parameters = (
+    Parameter( "material" , "block" , "The material model, or a MultiMaterial block "
+               "(whose materials then give rho)." ,
+      fields=(
+        Parameter( "rho" , "float" , "Mass density, read by the element." ,
+                   default = None , default_text = "required with layers" ,
+                   minimum = 0.0 ),
+      ) ),
+    Parameter( "layers" , "list" , "Names of the layer blocks, from bottom to top; each "
+               "named block gives thickness, theta (degrees) and, with a "
+               "MultiMaterial, material. Without it the element has one layer." ,
+               default = None ),
+    Parameter( "theta" , "float" , "Orientation of the single layer, in radians; only "
+               "used without layers." ,
+               default = 0.0 , unit = "radians" ),
+  )
     

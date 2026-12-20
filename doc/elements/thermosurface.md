@@ -107,15 +107,13 @@ elements in 3D.`
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Element type. | String | Required; `"ThermoSurface"` |
-| `convection` | Convection coefficient $h_c$. | Float | Optional; default 0.0 |
-| `emissivity` | Emissivity $\varepsilon$. | Float | Optional; default 0.0 (no radiation) |
-| `extTemp` | Temperature of the surroundings $T_\infty$. | Float | Optional; default 0.0 |
-| `axiSymmetric` | Multiply the integrand by $2\pi r$. | Boolean | Optional; default `false`; use `true` with `ThermoAxiSym` and `ThermoSmallStrainAxiSym` |
+```{pyfem-parameters} pyfem.elements.ThermoSurface
+```
 
-The element needs no `material` block. Convection alone works in any
+`convection` is the convection coefficient $h_c$, `emissivity` the
+emissivity $\varepsilon$ and `extTemp` the temperature $T_\infty$ of the
+surroundings. Set `axiSymmetric = true`, which multiplies the integrand by
+$2\pi r$, with `ThermoAxiSym` and `ThermoSmallStrainAxiSym`. The element needs no `material` block. Convection alone works in any
 consistent set of units. The Stefan-Boltzmann constant is fixed in SI units
 (W m⁻² K⁻⁴), so with `emissivity` > 0 all quantities must be in SI units and
 the temperatures (`temp`, `extTemp`) must be absolute temperatures in

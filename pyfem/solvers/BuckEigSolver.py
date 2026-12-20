@@ -106,3 +106,17 @@ class BuckEigSolver(BaseModule):
 
         for i, f in enumerate(eigenvals):
             logger.info(f"    {i+1:4d} | {f:6.4e}  ")
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them.
+
+    summary = "Linear buckling analysis: the buckling load factors and modes of a reference load."
+
+    # BuckEigSolver has no parameters besides its type (see
+    # pyfem.util.parameters): it always computes five modes (it ignores
+    # eigenCount) and it sets tol and iterMax but does not use them.
+    parameters = ()

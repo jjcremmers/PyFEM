@@ -90,14 +90,14 @@ the remark on the shear order in
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"SandwichCore"`. |
-| `E3` | Young's modulus $E_3$ in the thickness direction, in consistent units. | Float | Required. |
-| `G` | Default for the transverse shear moduli. | Float | Required unless both `G13` and `G23` are given; a missing `G` gives an `AttributeError` in the constructor. |
-| `G13` | Transverse shear modulus $G_{13}$. | Float | Optional; default `G`. |
-| `G23` | Transverse shear modulus $G_{23}$. | Float | Optional; default `G`. |
-| `factor` | Reduction factor $f$ of the in-plane normal and shear stiffness. | Float | Optional; default 0.001. |
+```{pyfem-parameters} pyfem.materials.SandwichCore
+```
+
+The values are in consistent units. `E3`, `G13`, `G23` and `factor` are
+$E_3$, $G_{13}$, $G_{23}$ and $f$ of the
+[constitutive relation](#sandwichcore-constitutive-relation). When `G13` or
+`G23` is not given, a missing `G` gives an `AttributeError` in the
+constructor.
 
 Other keys in the block are accepted without a message and are not used by
 the material.

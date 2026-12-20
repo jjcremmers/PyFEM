@@ -102,17 +102,16 @@ $(\sigma_{11}, \sigma_{22}, \tau_{12}) = (500, 50, 50)$.
 
 ## Parameters
 
-The keys are given in the `material` block, together with `failureType` and
-the keys of the material model. The criterion has no block of its own.
+The keys are given in the `material` block, together with
+`failureType = "MaxStress"` and the keys of the material model. The criterion
+has no block of its own.
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `failureType` | Failure criterion. | String | Required; `"MaxStress"`. |
-| `Xt` | Tensile strength in direction 1. | Float | Required. |
-| `Xc` | Compressive strength in direction 1 (positive). | Float | Required. |
-| `Yt` | Tensile strength in direction 2. | Float | Required. |
-| `Yc` | Compressive strength in direction 2 (positive). | Float | Required. |
-| `S` | In-plane shear strength. | Float | Required. |
+```{pyfem-parameters} pyfem.materials.MaxStress
+:no-type:
+```
+
+The ranges are those of a meaningful criterion; the code does not check them
+(see [Restrictions](#maxstress-restrictions)).
 
 Use consistent units for stresses and strengths.
 

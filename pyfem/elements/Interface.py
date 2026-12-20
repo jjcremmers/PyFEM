@@ -7,6 +7,7 @@ from pyfem.util.kinematics      import Kinematics
 
 from numpy import zeros, dot, outer, ones, eye, sqrt,hstack
 from scipy.linalg import norm
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #------------------------------------------------------------------------------
 #
@@ -162,3 +163,21 @@ class Interface( Element ):
     rot[1,1]= -normal[0]
 
     return rot
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Zero-thickness 4-node interface element with a cohesive law, in 2D."
+
+  # The parameters of the element group (see pyfem.util.parameters). The
+  # default of intMethod is set in __init__.
+  parameters = (
+    Parameter( "material" , "block" , "The cohesive law of the interface." ),
+    Parameter( "intMethod" , "str" , "Name of the integration scheme; has no effect at "
+               "present (always 2 Gauss points)." ,
+               default = "NewtonCotes" ),
+  )

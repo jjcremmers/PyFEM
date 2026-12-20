@@ -173,13 +173,13 @@ three-dimensional branch of `getStress` does not work (see
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Material type. | String | Required; `"XuNeedleman"` |
-| `Tult` | Peak traction $T_{\mathrm{ult}}$ in opening and in shear, in consistent units. | Float | Required |
-| `Gc` | Fracture energy $G_c$ in opening and in shear, in consistent units (energy per unit area). | Float | Required |
+```{pyfem-parameters} pyfem.materials.XuNeedleman
+```
 
-The material reads no other keys; both values are used in the constructor,
+`Tult` and `Gc` are $T_{\mathrm{ult}}$ and $G_c$ of the theory above, the same
+in opening and in shear, in consistent units ($G_c$ in energy per unit area).
+
+The material reads no other keys of its own; both values are used in the constructor,
 so a missing key stops the analysis with an `AttributeError` before the
 first step. The rank is set by the element group from the mesh. The
 `Interface` element reads no keys from the material block (see

@@ -86,12 +86,13 @@ correctly.
 
 ## Parameters
 
-| Parameter | Description | Type | Remarks |
-| --- | --- | --- | --- |
-| `type` | Module type. | String | Required; `"HDF5Writer"` (or the block name). |
-| `extraFields` | DOF types written as separate data sets in `nodeData`, when the mesh has them. | Array | Optional; default `["rx","ry","rz","temp","pres","phase"]`. A single string is read as a list of characters. |
-| `prefix` | Name of the file without extension. | String | Optional; default the input file name without `.pro`. Relative to the working directory. |
-| `extension` | Extension of the file. | String | Optional; default `".h5"`. |
+```{pyfem-parameters} pyfem.io.HDF5Writer
+```
+
+The `type` key can be left out when the name in `outputModules` is
+the type itself, for example `outputModules = ["HDF5Writer"];`.
+A single string in `extraFields` is read as a list of characters. The
+`prefix` is relative to the working directory.
 
 ```{note}
 The module has no working `interval` key. The constructor sets

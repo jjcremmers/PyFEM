@@ -7,6 +7,7 @@ from numpy import zeros, array, dot
 from pyfem.fem.Assembly import assembleTangentStiffness
 
 from pyfem.util.logger   import getLogger
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 logger = getLogger()
 
@@ -128,3 +129,31 @@ class RiksSolver( BaseModule ):
       globdat.active=False
       
     self.writeFooter( globdat )      
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Path-following (arc-length) solver that can follow limit points and snap-backs."
+
+  # The parameters of the solver (see pyfem.util.parameters). The defaults
+  # are those set in __init__.
+  parameters = (
+    Parameter( "tol" , "float" , "Tolerance on the norm of the residual, relative to the "
+               "external force." , default = 1.0e-5 , minimum = 0.0 ,
+               open_minimum = True ),
+    Parameter( "iterMax" , "int" , "Iteration count at which the analysis stops with an "
+               "error." , default = 10 , minimum = 1 ),
+    Parameter( "optiter" , "int" , "Optimal number of iterations per step; sets the size "
+               "of the next step unless fixedStep is true." , default = 5 , minimum = 1 ),
+    Parameter( "fixedStep" , "bool" , "Use the previous converged increment as predictor "
+               "without scaling it." , default = False ),
+    Parameter( "maxFactor" , "float" , "Upper bound on the product of all step factors; "
+               "above it the step size is no longer scaled." , default = 1.0e20 ),
+    Parameter( "maxLam" , "float" , "The analysis stops after the first step with a load "
+               "factor larger than maxLam (otherwise after 1001 steps)." ,
+               default = 1.0e20 ),
+  )

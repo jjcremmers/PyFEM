@@ -3,6 +3,7 @@
 
 from typing import Any, Optional
 from pyfem.util.BaseModule import BaseModule
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 from pyfem.util.dataStructures import Properties
 from numpy import ndarray, zeros
 
@@ -78,3 +79,26 @@ class OutputWriter(BaseModule):
 
         # Always write nodes to output file
         globdat.printNodes(self.filename)
+
+    # -- for the GUI --------------------------------------------------------
+    # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+    # one-line summary and the parameters of its block in the input file,
+    # with their kinds and defaults (see pyfem.util.parameters). The analysis
+    # itself does not use them: a command-line-only version of PyFEM can omit
+    # them, together with the import of Parameter.
+
+    summary = "Writes a table with the state of all nodes to a text file."
+
+    # The parameters of the module (see pyfem.util.parameters). The
+    # defaults are those set in __init__.
+    parameters = (
+        Parameter("onScreen", "bool", "Also print the table on the screen.",
+                  default=False),
+        Parameter("filename", "str", "The name of the output file.", default=None,
+                  default_text="<input file name>_glob.out"),
+        Parameter("prefix", "str", "The file name without extension; used when "
+                  "filename is not given.", default=None,
+                  default_text="<input file name>_glob"),
+        Parameter("extension", "str", "The extension of the file; used when "
+                  "filename is not given.", default=".out"),
+    )

@@ -8,6 +8,7 @@ from numpy import zeros, array, dot
 from pyfem.fem.Assembly import assembleInternalForce, assembleMassMatrix
 
 import sys
+from pyfem.util.parameters import Parameter  # for the GUI; see the end of the class
 
 #------------------------------------------------------------------------------
 #
@@ -84,3 +85,23 @@ class ExplicitSolver ( BaseModule ):
     print(f' {stat.time:10.3e} ', end=' ')
     print(f' {0.5 * dot(globdat.velo, (self.Mlumped * globdat.velo)):10.3e} ')
 
+
+  # -- for the GUI --------------------------------------------------------
+  # The lines below describe this class for the PyFEM GUI (pyfem.gui): a
+  # one-line summary and the parameters of its block in the input file,
+  # with their kinds and defaults (see pyfem.util.parameters). The analysis
+  # itself does not use them: a command-line-only version of PyFEM can omit
+  # them, together with the import of Parameter.
+
+  summary = "Explicit time integration (central differences) with a lumped mass matrix."
+
+  # The parameters of the solver (see pyfem.util.parameters). The default of
+  # maxCycle is sys.maxsize, set in __init__.
+  parameters = (
+    Parameter( "dtime" , "float" , "Time step; must be smaller than the critical time "
+               "step." , minimum = 0.0 , open_minimum = True ),
+    Parameter( "lam" , "str" , "Load factor as an expression in the time t; scales the "
+               "external forces and the prescribed values." ),
+    Parameter( "maxCycle" , "int" , "Number of time steps." , default = None ,
+               default_text = "no limit" , minimum = 1 ),
+  )
