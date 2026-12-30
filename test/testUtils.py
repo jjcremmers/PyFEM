@@ -12,6 +12,7 @@ no production code is modified by these tests.
 """
 
 import unittest, os
+from math import factorial
 import numpy as np
 from typing import Any
 import random
@@ -578,7 +579,7 @@ class testIntegrationSchemes(unittest.TestCase):
         xi, weight = tria_scheme(7)
         self.assertEqual(len(xi), 7)
         self.assertEqual(len(weight), 7)
-        self.assertAlmostEqual(np.sum(weight), 1.0, places=10)
+        self.assertAlmostEqual(np.sum(weight), 0.5, places=10)
 
     def test_tria_scheme_invalid_order(self) -> None:
         """Test error for invalid order."""
@@ -1447,6 +1448,27 @@ class TestVtkUtils(unittest.TestCase):
         # shell quad
         self.vtkUtils.insertShell(grid, [8, 9, 10, 11])
         self.assertEqual(grid.GetNumberOfCells(), n0 + 4)
+
+
+
+class testTriangleIntegration(unittest.TestCase):
+    """Tests for the integration schemes of triangles and prisms."""
+
+    def test_exact_for_polynomials(self) -> None:
+        """Each scheme is exact on the unit triangle up to its degree."""
+        for order, degree in [(1, 1), (3, 2), (7, 5)]:
+            xi, weight = tria_scheme(order)
+            for p in range(degree + 1):
+                for q in range(degree + 1 - p):
+                    exact = factorial(p) * factorial(q) / factorial(p + q + 2)
+                    value = sum(w * x[0]**p * x[1]**q for x, w in zip(xi, weight))
+                    self.assertAlmostEqual(value, exact, places=12)
+
+    def test_prism6_volume(self) -> None:
+        """The weights of a Prism6 add up to its parent volume."""
+        for order in (-1, 0):
+            xi, weight = getIntegrationPoints("Prism6", order, "Gauss")
+            self.assertAlmostEqual(sum(weight), 1.0, places=12)
 
 
 
