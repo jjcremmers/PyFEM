@@ -88,7 +88,8 @@ brew install python git
 (installation-gui)=
 ### Install the GUI
 
-The GUI uses Qt through the PySide6 package. Install PyFEM with the `gui`
+The GUI uses Qt through the PySide6 package. Its Geometry page uses Gmsh and
+PyVista, and needs Python 3.10 or newer. Install PyFEM with the `gui`
 extra, in the same folder and with the virtual environment active:
 
 ```bash
@@ -116,6 +117,15 @@ GUI](../introduction/gui.md) shows how to open, change and run a model.
   sudo apt-get install libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0
   ```
 
+  Gmsh, for the Geometry page, also needs:
+
+  ```bash
+  sudo apt-get install libglu1-mesa libxft2 libxcursor1 libxinerama1
+  ```
+- **Licence:** PyFEM has the MIT licence. Gmsh, which pip installs as a separate
+  package, has the GPL (version 2 or later). Check its terms before you distribute
+  a bundle that includes it.
+
 ## Advanced installation
 
 Activate the virtual environment before you run the commands in this
@@ -124,10 +134,10 @@ packages:
 
 | Extra | Installs |
 |---|---|
-| `gui` | PySide6, for the GUI |
+| `gui` | PySide6, Gmsh, PyVista and pyvistaqt, for the GUI and `pyfem.mesher` |
 | `dev` | pytest, coverage and other development tools |
 | `docs` | Sphinx and its extensions, to build this manual |
-| `all` | every optional package for running PyFEM (now only PySide6) |
+| `all` | every optional package for running PyFEM (now the same as `gui`) |
 
 Combine extras with a comma, for example `".[dev,gui]"`.
 

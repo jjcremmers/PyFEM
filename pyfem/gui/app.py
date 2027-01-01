@@ -6,11 +6,14 @@
 The window shows a :class:`~pyfem.gui.project.Project` (the input file and
 its structure) and runs it with an
 :class:`~pyfem.gui.runner.AnalysisRunner` (a separate ``pyfem`` process).
+Its Geometry page (:mod:`pyfem.gui.geometry`) makes 3D meshes.
 """
 
 import ast
 import html
+import os
 import sys
+from pathlib import Path
 
 try:
     from PySide6.QtCore import Qt, QTimer
@@ -30,6 +33,7 @@ try:
         QPushButton,
         QScrollArea,
         QSplitter,
+        QStackedWidget,
         QStatusBar,
         QStyle,
         QTabWidget,
@@ -47,6 +51,7 @@ except ModuleNotFoundError as exc:
         "`pip install \".[gui]\"` or `pip install \".[all]\"`."
     ) from exc
 
+from pyfem.gui.geometry import GeometryPage, prepare_graphics, write_mesh
 from pyfem.gui.loop import LoopPanel
 from pyfem.gui.mesh import (mesh_path, read_graphs, read_mesh, read_node_tables,
                             read_result_steps)
@@ -122,8 +127,13 @@ class MainWindow(QMainWindow):
         self.ribbon = self.build_ribbon()
         layout.addWidget(self.ribbon)
 
-        workspace = self.build_workspace()
-        layout.addWidget(workspace, 1)
+        # The model, or the geometry when the ribbon shows its Geometry tab.
+        self.pages = QStackedWidget()
+        self.pages.addWidget(self.build_workspace())
+        self.geometry_page = GeometryPage()
+        self.pages.addWidget(self.geometry_page)
+        layout.addWidget(self.pages, 1)
+        self.ribbon.currentChanged.connect(self.ribbon_changed)
 
         self.apply_styles()
         self.populate_default_state()
@@ -131,7 +141,7 @@ class MainWindow(QMainWindow):
         self.update_title()
 
     def closeEvent(self, event):  # Qt lifecycle
-        if not self.maybe_save():
+        if not self.maybe_save() or not self.geometry_page.close_editor():
             event.ignore()
             return
         if self.runner.is_running():
@@ -174,6 +184,10 @@ class MainWindow(QMainWindow):
         self.abort_action.triggered.connect(self.abort_run)
         self.abort_action.setEnabled(False)
 
+        self.file_shortcuts = {
+            action: action.shortcut() for action in
+            (self.new_action, self.open_action, self.save_action, self.save_as_action)}
+
         self.about_action = QAction("About", self)
         self.about_action.triggered.connect(self.show_about)
 
@@ -195,7 +209,8 @@ class MainWindow(QMainWindow):
         for label, slot in (("Graphics", self.show_dashboard),
                             ("Input File", self.show_input),
                             ("Mesh", self.show_mesh),
-                            ("Results", self.show_results)):
+                            ("Results", self.show_results),
+                            ("Geometry", self.show_geometry)):
             view_menu.addAction(label).triggered.connect(slot)
         view_menu.addSeparator()
         view_menu.addAction("Messages").triggered.connect(self.focus_messages)
@@ -236,6 +251,14 @@ class MainWindow(QMainWindow):
             ),
             "Home",
         )
+        self.geometry_ribbon = self.build_ribbon_page(
+            [
+                ("Generate Mesh", "Mesh the solids.", self.generate_mesh),
+                ("Use in Model", "Write the mesh to the mesh file of the model, and add "
+                 "its groups to the input file.", self.use_mesh_in_model),
+            ]
+        )
+        ribbon.addTab(self.geometry_ribbon, "Geometry")
         ribbon.addTab(
             self.build_ribbon_page(
                 [
@@ -524,6 +547,12 @@ class MainWindow(QMainWindow):
             QPushButton:hover, QToolButton:hover {
                 background: #d4e1ec;
             }
+            QToolButton:checked {
+                background: #b9cde0;
+            }
+            QPushButton:disabled, QToolButton:disabled {
+                color: #97a5b3;
+            }
             """
         )
 
@@ -616,16 +645,121 @@ class MainWindow(QMainWindow):
         self.mesh_view.set_steps(steps)
 
     def show_dashboard(self):
+        self.show_model()
         self.workspace_tabs.setCurrentIndex(0)
 
     def show_input(self):
+        self.show_model()
         self.workspace_tabs.setCurrentIndex(1)
 
     def show_mesh(self):
+        self.show_model()
         self.workspace_tabs.setCurrentWidget(self.mesh_view)
 
     def show_results(self):
+        self.show_model()
         self.workspace_tabs.setCurrentWidget(self.graph_view)
+
+    # -- geometry -----------------------------------------------------------------
+
+    @property
+    def shows_geometry(self):
+        return self.pages.currentWidget() is self.geometry_page
+
+    def show_geometry(self):
+        self.ribbon.setCurrentWidget(self.geometry_ribbon)
+
+    def show_model(self):
+        """Leave the Geometry page, if it is shown."""
+        if self.shows_geometry:
+            self.ribbon.setCurrentIndex(0)
+
+    def ribbon_changed(self):
+        geometry = self.ribbon.currentWidget() is self.geometry_ribbon
+        if geometry:
+            self.geometry_page.open_editor()
+        self.pages.setCurrentIndex(1 if geometry else 0)
+        # The geometry has its own New, Open and Save with the same shortcuts.
+        # Qt would run neither when both are active.
+        own = geometry and self.geometry_page.editor is not None
+        for action, keys in self.file_shortcuts.items():
+            action.setShortcut(QKeySequence() if own else keys)
+
+    def generate_mesh(self):
+        if self.geometry_page.editor is not None:
+            self.geometry_page.editor.generate_action.trigger()
+
+    def report_geometry(self, text, error=False):
+        """Show a message on the Geometry page and with the other messages."""
+        if self.geometry_page.editor is not None:
+            self.geometry_page.editor.report(text, error=error)
+        self.append_message(text)
+        self.statusBar().showMessage(text, 5000)
+
+    def use_mesh_in_model(self):
+        """Write the mesh of the Geometry page to a mesh file, and refer to it
+        and to its groups in the input file."""
+        editor = self.geometry_page.editor
+        if editor is None:
+            return
+        if not editor.mesh_is_current:
+            self.report_geometry(
+                "Generate the mesh first." if editor.mesh is None else
+                "The geometry has changed: generate the mesh again.", error=True)
+            return
+        mesh = editor.mesh
+        if self.project is None:
+            self.set_project(Project.new())
+        # The mesh file is stored relative to the input file.
+        self.reparse_timer.stop()
+        self.project.set_text(self.input_preview.toPlainText())
+        if self.project.path is None and not self.save_file():
+            self.report_geometry("Mesh not used: the input file was not saved.", error=True)
+            return
+        folder = self.project.path.resolve().parent
+        target, _ = QFileDialog.getSaveFileName(
+            self,
+            caption="Write Mesh File",
+            dir=str(mesh_path(self.project) or self.project.path.with_suffix(".dat")),
+            filter="PyFEM Mesh Files (*.dat)",
+        )
+        if not target:
+            return
+        if not Path(target).suffix:
+            target += ".dat"
+
+        added = []
+
+        def change(project):
+            project.set_mesh_file(
+                Path(os.path.relpath(Path(target).resolve(), folder)).as_posix())
+            added[:] = project.add_mesh_groups(list(mesh.element_groups),
+                                               list(mesh.surface_groups))
+
+        try:
+            # Try it on a copy, so that no mesh is written that cannot be used.
+            change(Project(self.project.text, self.project.path))
+            summary, dropped, backup = write_mesh(mesh, target)
+        except Exception as exc:  # also the errors of the mesher
+            self.report_geometry(f"Mesh not used: {exc}", error=True)
+            return
+        self.edit_project(change, f"The mesh file is now {Path(target).name}.")
+        self.report_geometry(f"Wrote {summary.elements} elements and {summary.nodes} nodes "
+                             f"to {target}.")
+        if added:
+            self.append_message(
+                f"Added to the input file: {', '.join(added)}. Set their material "
+                "constants and loads under Properties.")
+        if dropped:
+            self.append_message(
+                "Left out of the mesh file, because they do not refer to a node group of "
+                f"the new mesh: {' '.join(dropped)} The old file is {backup}.")
+        if not self.node_tables:
+            example = next(iter(mesh.node_groups), "Left")
+            self.append_message(
+                "The mesh file has no supports yet. Add them to it in a section "
+                f"<NodeConstraints>, for example u[{example}] = 0.0;")
+        self.show_mesh()
 
     def update_title(self):
         if self.project is None:
@@ -740,6 +874,7 @@ class MainWindow(QMainWindow):
                 self.append_message("Not run: the input file was not saved.")
                 return
 
+        self.show_model()  # where the messages are
         self.runner.start(self.project.path)
         self.run_action.setEnabled(False)
         self.abort_action.setEnabled(True)
@@ -758,7 +893,7 @@ class MainWindow(QMainWindow):
         self.append_message(message)
         self.statusBar().showMessage(message, 5000)
         self.update_results()
-        if success:
+        if success and not self.shows_geometry:
             # Show the graph if there is one, otherwise the deformed mesh.
             if self.graph_view.graphs:
                 self.show_results()
@@ -780,6 +915,7 @@ class MainWindow(QMainWindow):
         self.output_terminal.appendPlainText(text)
 
     def focus_messages(self):
+        self.show_model()
         self.output_terminal.setFocus()
         self.statusBar().showMessage("Messages panel focused.", 2000)
 
@@ -1111,6 +1247,7 @@ class MainWindow(QMainWindow):
 
 
 def main():
+    prepare_graphics()
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()

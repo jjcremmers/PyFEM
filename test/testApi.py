@@ -4,6 +4,7 @@
 """Unit tests for the public PyFEM API."""
 
 import os
+import re
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -111,14 +112,16 @@ class TestPackageMetadata(unittest.TestCase):
 
         self.assertNotIn("PySide6", dependencies)
         self.assertIn("vtk", dependencies)
-        self.assertEqual(optional["gui"], ["PySide6"])
+        names = [re.match(r"[\w-]+", item).group(0) for item in optional["gui"]]
+        self.assertEqual(names, ["PySide6", "gmsh", "pyvista", "pyvistaqt"])
+        self.assertFalse({"gmsh", "pyvista"} & dependencies)
         self.assertIn("myst-parser>=2.0.0", optional["docs"])
         self.assertIn("sphinx-rtd-theme>=1.2.0", optional["docs"])
         self.assertNotIn("vtk", optional["docs"])
         self.assertIn("pytest", optional["dev"])
         self.assertIn("coverage", optional["dev"])
         self.assertIn("build", optional["dev"])
-        self.assertEqual(optional["all"], ["PySide6"])
+        self.assertEqual(optional["all"], ["pyfem[gui]"])
 
 
 class TestCommandLineInterface(unittest.TestCase):

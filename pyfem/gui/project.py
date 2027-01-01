@@ -45,6 +45,7 @@ TEMPLATE = (
 # single brace.
 _BLOCK_TOKENS = re.compile(
     r'^[ \t]*(?:#|//)[^\n]*|"[^"\n]*"|([A-Za-z_][\w.]*)\s*=\s*\{|\{|\}', re.MULTILINE)
+_INPUT_STATEMENT = re.compile(r'^[ \t]*input\s*=\s*[^;{]*;[ \t]*\n?', re.MULTILINE)
 _INPUT_PATTERN = re.compile(r'^\s*input\s*=\s*"([^"]+)"\s*;', re.MULTILINE)
 # The end of a block after its closing brace: the semicolon and the line end.
 _BLOCK_END = re.compile(r'[ \t]*;?[ \t]*(?:\n|$)')
@@ -662,6 +663,61 @@ class Project:
             brace = body.index("{") + 1
             body = body[:brace] + f'\n  type = "{solver_type}";' + body[brace:]
         self.set_text(self.text[:start] + body + self.text[end:])
+
+    # -- the mesh ----------------------------------------------------------------
+
+    def set_mesh_file(self, name: str) -> None:
+        """Make ``name``, relative to the folder of the input file, the mesh
+        file of the model."""
+        self._require_structure()
+        if re.search(r'[\s;"]', name):
+            raise ValueError(f"PyFEM cannot read a mesh file with a space, ';' or '\"' "
+                             f"in its path: {name}")
+        if name == self.mesh_file:
+            return
+        statement = f'input = "{name}";\n'
+        match = self._top_level(_INPUT_STATEMENT)
+        if match is None:
+            self.set_text(f"{statement}\n{self.text}")
+        else:
+            self.set_text(self.text[:match.start()] + statement + self.text[match.end():])
+
+    def add_mesh_groups(self, elements: List[str], surfaces: List[str]) -> List[str]:
+        """Add a block for each group of a 3D mesh that has none: a
+        SmallStrainContinuum with an Isotropic material for the groups
+        ``elements``, a DistributedLoad for the groups ``surfaces``. The
+        material constants and the loads are left for the user to fill in.
+        Returns the names of the new blocks."""
+        self._require_structure()
+        blocks, names = [], []
+        parts = {part.name: part for part in self.components if len(part.path) == 1}
+        values = {key for key, _ in self.root.values}
+        for name in [*elements, *surfaces]:
+            used = name in values or name == "solver" or name in self.output_modules
+            if name in parts:
+                used = used or parts[name].category in ("solver", "output", "model")
+            if used:
+                raise ValueError(f"the mesh has a group '{name}', but the input file uses "
+                                 "that name for something else; rename the group")
+            if name in parts:
+                continue
+            if name in surfaces:
+                body = '  type = "DistributedLoad";\n'
+            else:
+                body = ('  type = "SmallStrainContinuum";\n\n'
+                        '  material =\n  {\n    type = "Isotropic";\n  };\n')
+            blocks.append(f"{name} =\n{{\n{body}}};\n")
+            names.append(name)
+        if blocks:
+            match = self._top_level(_INPUT_STATEMENT)
+            at = match.end() if match is not None else 0
+            before, after = self.text[:at], self.text[at:]
+            if before and not before.endswith("\n"):
+                before += "\n"
+            start = "\n" if before else ""
+            end = "" if after.startswith("\n") else "\n"
+            self.set_text(before + start + "\n".join(blocks) + end + after)
+        return names
 
     def _top_level(self, pattern: "re.Pattern"):
         """The first match of ``pattern`` outside every block."""

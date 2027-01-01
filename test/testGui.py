@@ -337,7 +337,7 @@ class TestGuiWindow(unittest.TestCase):
         for name in ("Geometry", "Physics", "Quality", "Materials", "Loads"):
             self.assertNotIn(name, labels)
         tabs = [self.window.ribbon.tabText(i) for i in range(self.window.ribbon.count())]
-        self.assertEqual(tabs, ["Home", "Model", "Study", "Results"])
+        self.assertEqual(tabs, ["Home", "Geometry", "Model", "Study", "Results"])
         for button in buttons:
             if button.text():
                 self.assertGreater(button.receivers(SIGNAL("clicked(bool)")), 0, button.text())

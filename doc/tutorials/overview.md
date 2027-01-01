@@ -9,5 +9,7 @@ of tutorials will be expanded.
 :titlesonly:
 
 gmsh_input_tutorial.md
+layered_beam_gui.md
+layered_beam.md
 dissnrg_tutorial.md
 ```

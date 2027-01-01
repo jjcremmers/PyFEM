@@ -51,7 +51,8 @@ OUTLINES = {
 EDGES_3D = {
     4: [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)],                     # Tetra4
     5: [(0, 1), (1, 2), (2, 3), (3, 0), (0, 4), (1, 4), (2, 4), (3, 4)],      # Pyramid5
-    6: [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (0, 3), (1, 4), (2, 5)],  # Prism6
+    # Prism6: pairs of a bottom and a top node.
+    6: [(0, 2), (2, 4), (4, 0), (1, 3), (3, 5), (5, 1), (0, 1), (2, 3), (4, 5)],
     8: [(0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
         (0, 4), (1, 5), (2, 6), (3, 7)],                                       # Hexa8
 }
@@ -226,6 +227,8 @@ def _read_gmsh(path: Path) -> Mesh:
                     continue
                 for idx in indices:
                     nodes = [int(n) for n in mesh.cells_dict[cell_type][idx]]
+                    if cell_type == "wedge":  # Gmsh: the bottom, then the top
+                        nodes = [nodes[i] for i in (0, 3, 1, 4, 2, 5)]
                     elements.append(Element(next_id, group, nodes))
                     next_id += 1
     else:
@@ -270,7 +273,11 @@ def read_node_tables(project: Project) -> List[NodeTable]:
     path = mesh_path(project)
     if path is None or not path.is_file():
         return []
-    text = path.read_text(encoding="utf-8", errors="replace")
+    return parse_node_tables(path.read_text(encoding="utf-8", errors="replace"))
+
+
+def parse_node_tables(text: str) -> List[NodeTable]:
+    """The loads and boundary conditions in the text of a mesh file."""
     tables = []
     for match in _TABLE_START.finditer(text):
         section = match.group(1)
@@ -283,6 +290,27 @@ def read_node_tables(project: Project) -> List[NodeTable]:
         entries = [m.groups() for m in _NODE_DOF.finditer(body)]
         tables.append(NodeTable(section, (match.group(2) or "").strip(), entries))
     return tables
+
+
+def keep_node_tables(text: str, groups: set) -> Tuple[str, List[str]]:
+    """The loads and boundary conditions in ``text`` that also hold for a new
+    mesh with the node groups ``groups``: those that only refer to these
+    groups. Returns them as the text of a mesh file, and a list of the entries
+    that are left out because they refer to node numbers or other groups."""
+    kept, dropped = [], []
+    for table in parse_node_tables(text):
+        lines = []
+        for dof, node, value in table.entries:
+            used = {node, *re.findall(r"\[\s*([^\]]+?)\s*\]", value)}
+            entry = f"{dof}[{node}] = {value};"
+            if {name.strip("\"'") for name in used} <= groups:
+                lines.append(f"  {entry}\n")
+            else:
+                dropped.append(entry)
+        if lines:
+            name = f' name = "{table.name}"' if table.name else ""
+            kept.append(f"<{table.section}{name}>\n{''.join(lines)}</{table.section}>\n")
+    return "\n".join(kept), dropped
 
 
 # -- results ---------------------------------------------------------------

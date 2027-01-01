@@ -3,6 +3,7 @@
 
 The PyFEM GUI is a window around the input file of an analysis. You can:
 
+- make a 3D geometry and mesh it;
 - open a `.pro` file, edit it as text or as a form;
 - run the analysis;
 - view the mesh, the deformed mesh and the GraphWriter results.
@@ -37,7 +38,8 @@ deformed mesh of the last step.
 ```
 
 - **Menu, toolbar and ribbon** (top): New, Open, Save, Run and Abort. The
-  ribbon tabs Model and Results go to the views below. Keyboard shortcuts:
+  ribbon tabs Model and Results go to the views below; the tab Geometry opens
+  the [Geometry page](#gui-geometry). Keyboard shortcuts:
   Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S (Save As) and Ctrl+R (Run).
 - **Model Builder** (left): the parts of the model, sorted by kind. You see:
   - the mesh file;
@@ -153,6 +155,58 @@ modules you can add.
 - **Replace the solver:** drop another solver on the solver card.
 - **Select a card** to show the parameters of the module under Properties.
 
+(gui-geometry)=
+## Make a mesh
+
+```{figure} ../img/gui/gui_geometry.png
+:alt: The Geometry page with a beam meshed with wedge elements
+:width: 100%
+
+The Geometry page with a meshed beam.
+```
+
+The **Geometry** tab of the ribbon opens a page where you make 3D solids and mesh
+them with Gmsh. The [tutorial](#layered-beam-gui) builds a complete model.
+
+1. **Make the solids** with the *Geometry* menu of the page, or import a STEP
+   file with its *File* menu.
+2. **Name the parts** with the *Groups* menu:
+   - *Name elements of a solid*: every solid needs a name, which becomes an
+     element group;
+   - *Name nodes on picked faces*: a node group, for the supports;
+   - *Name surface*: a surface for a load. PyFEM needs faces with 4 nodes here,
+     so use Hex8 elements, or the sides of a Wedge6 mesh.
+3. **Generate the mesh.** Choose the element type in the toolbar of the page and
+   click **Generate Mesh**.
+4. **Use the mesh.** Click **Use in Model** and choose the mesh file. A model
+   that was never saved first gets a file name. The GUI then:
+   - writes the mesh file and makes it the `input` of the model;
+   - adds a `SmallStrainContinuum` with an `Isotropic` material for each new
+     element group, and a `DistributedLoad` for each new surface. Blocks that
+     are already there do not change.
+5. **Complete the model.** Set the material constants, and `trac` or `pressure`
+   of the loads, under Properties. Add the supports to the mesh file, with the
+   names of the node groups:
+
+   ```text
+   <NodeConstraints>
+     u[Left] = 0.0;
+     v[Left] = 0.0;
+     w[Left] = 0.0;
+   </NodeConstraints>
+   ```
+
+To change the mesh later, generate it again and click **Use in Model** with the
+same file. Supports on node groups stay. Entries on node numbers are left out,
+because the numbers change. The Messages panel lists them, and the old file is
+kept with `.bak` after its name.
+
+The page has its own **File** menu for its geometry, which is stored in a
+`.mproj` file. While the page is open, Ctrl+N, Ctrl+O and Ctrl+S work on the
+geometry. The toolbar at the top of the window always works on the input file.
+
+To make a geometry with a script, see [Making meshes with Python](#meshing-with-python).
+
 ## New models and saving
 
 **New** starts a model from a short template with a `NonlinearSolver`, a
@@ -165,7 +219,7 @@ save unsaved changes: **Save**, **Discard** or **Cancel**.
 
 ## What the GUI does not do (yet)
 
-- It doesn't make meshes. Make the mesh with Gmsh or another program, or
+- It makes 3D meshes only. For 2D meshes, use Gmsh or another program, or
   write the `.dat` file yourself; see [InputReader](../io/InputReader.md).
 - It shows loads and boundary conditions but can't edit them.
 - 3D results are shown as coloured points, not as a shaded surface. Use
