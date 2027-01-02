@@ -6,6 +6,12 @@
 #   - builds the PDF manual and uploads it as PyFEM-latest.pdf to the GitHub
 #     release "manual-latest" (a pre-release, created on the first run and
 #     not a release of PyFEM), replacing the previous one
+# Every push to develop does the same for the development version:
+#   - publishes the manual at https://jjcremmers.github.io/PyFEM/develop/
+#     (https://jorisremmers.com/pyfem/develop/ forwards to it)
+#   - uploads PyFEM-develop.pdf to the GitHub release "manual-develop"
+# A push to develop never makes a release.
+#
 # A push to main whose commits change the file .release (written by
 # ./make_release.sh) also:
 #   - tags the pushed commit with the version in .release and pushes the tag
@@ -13,27 +19,34 @@
 #   - publishes the manual at https://jjcremmers.github.io/PyFEM/<version>/;
 #   - builds the PDF manual and uploads it as PyFEM-<version>.pdf to the
 #     GitHub release <version> (created, with generated notes, if missing).
-# Both refresh versions.json, the list of versions that the page
+# All of them refresh versions.json, the list of versions that the page
 # https://jorisremmers.com/pyfem/versions/ on the website shows.
 #
 # Running the workflow by hand (Actions > publish-docs > Run workflow) on a
 # release tag republishes the manual and the PDF of that release; on main it
-# publishes latest. The work is done by tools/publish_docs.sh and
-# tools/build_pdf.sh; no secrets are needed. When a PDF cannot be built, the
+# publishes latest and on develop it publishes develop; on another branch it
+# fails. The work is done by tools/publish_docs.sh and tools/build_pdf.sh; no secrets are needed. When a PDF cannot be built, the
 # HTML manual is still published (without a PDF link) and the run fails.
 # Tags pushed by this workflow do not start the workflow again.
+#
+# A push runs the copy of this file (and of tools/) on the pushed branch, so
+# keep main and develop in step when changing it: the run on main removes every
+# folder of gh-pages that its tools/publish_docs.sh does not know (PRUNE).
 
 name: publish-docs
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     tags: ["20[0-9][0-9].*"]
   workflow_dispatch:
 
-# Publish one run at a time, so that runs do not overwrite each other.
+# One run at a time per branch. Not one group for all branches: GitHub keeps
+# only the newest waiting run of a group, so a push to develop could cancel a
+# waiting run on main, and with it a release. Runs on different branches may
+# overlap; tools/publish_docs.sh retries when its push is rejected.
 concurrency:
-  group: publish-docs
+  group: publish-docs-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -46,6 +59,17 @@ jobs:
       PAGES_REPO: ${{ github.workspace }}/_gh-pages
       PRUNE: "1"
     steps:
+      - name: Determine what to publish
+        id: target
+        run: |
+          case "${GITHUB_REF_TYPE}:${GITHUB_REF_NAME}" in
+            tag:*)          label="${GITHUB_REF_NAME}" ;;
+            branch:main)    label=latest ;;
+            branch:develop) label=develop ;;
+            *) echo "::error::Only main, develop and release tags are published, not ${GITHUB_REF_NAME}"; exit 1 ;;
+          esac
+          echo "label=${label}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout PyFEM
         uses: actions/checkout@v4
         with:
@@ -86,10 +110,9 @@ jobs:
       - name: Build the PDF manual
         id: pdf
         continue-on-error: true
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then label="${GITHUB_REF_NAME}"; else label=latest; fi
-          echo "label=${label}" >> "$GITHUB_OUTPUT"
-          tools/build_pdf.sh "${label}" "${RUNNER_TEMP}/pdf/PyFEM-${label}.pdf"
+        env:
+          LABEL: ${{ steps.target.outputs.label }}
+        run: tools/build_pdf.sh "${LABEL}" "${RUNNER_TEMP}/pdf/PyFEM-${LABEL}.pdf"
 
       - name: Upload the PDF to its GitHub release
         id: upload
@@ -97,22 +120,23 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          LABEL: ${{ steps.pdf.outputs.label }}
+          LABEL: ${{ steps.target.outputs.label }}
         run: tools/upload_pdf.sh "${LABEL}" "${RUNNER_TEMP}/pdf/PyFEM-${LABEL}.pdf" >> "$GITHUB_OUTPUT"
 
-      - name: Publish latest (or the release of a tag)
+      - name: Publish latest or develop (or the release of a tag)
         env:
+          LABEL: ${{ steps.target.outputs.label }}
           PDF_URL: ${{ steps.upload.outputs.url }}
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            tools/publish_docs.sh release "${GITHUB_REF_NAME}"
+            tools/publish_docs.sh release "${LABEL}"
           else
-            tools/publish_docs.sh latest
+            tools/publish_docs.sh "${LABEL}"
           fi
 
       - name: Detect a scheduled release
         id: release
-        if: github.event_name == 'push' && github.ref_type == 'branch'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           BEFORE: ${{ github.event.before }}
         run: |
