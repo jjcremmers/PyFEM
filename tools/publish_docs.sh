@@ -7,18 +7,25 @@
 #
 #   latest/       the manual of the newest commit on main; overwritten on
 #                 every push to main
+#   develop/      the manual of the newest commit on develop; overwritten on
+#                 every push to develop
 #   <version>/    a permanent manual per release, e.g. 2026.12/
 #   versions.json the list of versions, read by the versions page on the
-#                 website (VERSIONS_URL), which shows Latest and every release
+#                 website (VERSIONS_URL), which shows Latest, Develop and
+#                 every release
 #   index.html    forwards to VERSIONS_URL
 #
 # The workflow .github/workflows/publish-docs.yml runs this script on every
-# push to main (latest) and on every release tag (release <tag>).
+# push to main (latest) and to develop (develop), and on every release tag
+# (release <tag>).
 #
 # Usage:
 #
 #   tools/publish_docs.sh latest
 #       Refresh latest/ and versions.json.
+#
+#   tools/publish_docs.sh develop
+#       Refresh develop/ and versions.json.
 #
 #   tools/publish_docs.sh release [<version>]
 #       Add the permanent <version>/ and refresh versions.json.
@@ -33,8 +40,8 @@
 #   PAGES_BRANCH  branch to publish on                  (default: the checkout's branch)
 #   PAGES_SUBDIR  folder inside PAGES_REPO              (default: . , the root)
 #   PRUNE=1       remove everything else from PAGES_SUBDIR (old files of the
-#                 single-manual layout); only latest/, release folders,
-#                 index.html, .nojekyll and CNAME are kept
+#                 single-manual layout); only latest/, develop/, release
+#                 folders, index.html, .nojekyll and CNAME are kept
 #   SITE_URL      URL of PAGES_REPO                     (default: https://jjcremmers.github.io/PyFEM)
 #   VERSIONS_URL  the versions page on the website      (default: https://jorisremmers.com/pyfem/versions/)
 #   MANUAL_HTML   built HTML manual                     (default: <pyfem>/doc/_build/html)
@@ -67,11 +74,11 @@ code_version() {
 
 MODE="${1:-}"
 case "${MODE}" in
-  latest)  VERSION="" ;;
+  latest|develop) VERSION="" ;;
   release) VERSION="${2:-$(code_version)}" ;;
   -h|--help|"") sed -n '2,/^#====/{s/^# \{0,1\}//;/^====/d;p}' "${BASH_SOURCE[0]}"
                 [[ -n "${MODE}" ]] && exit 0 || exit 1 ;;
-  *) die "unknown mode '${MODE}' (use 'latest' or 'release [<version>]')" ;;
+  *) die "unknown mode '${MODE}' (use 'latest', 'develop' or 'release [<version>]')" ;;
 esac
 
 if [[ "${MODE}" == release ]]; then
@@ -92,7 +99,7 @@ else
   if [[ "${MODE}" == release ]]; then
     LABEL="${VERSION}"
   else
-    LABEL="latest"
+    LABEL="${MODE}"
   fi
   info "Building the PyFEM manual (HTML, '${LABEL}')"
   # The API pages in doc/_api are generated, not committed.
@@ -133,11 +140,11 @@ DEST="${PAGES_REPO}/${PAGES_SUBDIR}"
 if [[ "${MODE}" == release ]]; then
   MSG="Publish PyFEM manual ${VERSION}"
 else
-  MSG="Publish PyFEM manual (latest, ${COMMIT}, ${TODAY})"
+  MSG="Publish PyFEM manual (${MODE}, ${COMMIT}, ${TODAY})"
 fi
 
 #------------------------------------------------------------------------------
-# 3. Copy the manual into latest/ (latest) or <version>/ (release)
+# 3. Copy the manual into latest/, develop/ or <version>/ (release)
 #------------------------------------------------------------------------------
 copy_html() {   # $1 = target directory
   rm -rf "$1"
@@ -147,7 +154,7 @@ copy_html() {   # $1 = target directory
 }
 
 #------------------------------------------------------------------------------
-# 4. (Re)generate the landing page listing Latest and every release
+# 4. (Re)generate the list of versions: Latest, Develop and every release
 #------------------------------------------------------------------------------
 write_index() {
   local v commit date pdf sep releases
@@ -169,13 +176,18 @@ write_index() {
   }
 
   # versions.json: read by the versions page on the website (VERSIONS_URL),
-  # which draws a card for Latest and for every release, newest first.
+  # which draws a card for Latest, for Develop and for every release, newest
+  # first. Develop is left out until it has been published once.
   {
     stamp "${DEST}/latest" ""
     echo '{'
     echo "  \"updated\": \"${TODAY}\","
     echo "  \"repository\": \"https://github.com/jjcremmers/PyFEM\","
     echo "  \"latest\": {\"path\": \"latest/\", \"commit\": \"${commit}\", \"date\": \"${date}\", \"pdf\": \"${pdf}\"},"
+    if [[ -d "${DEST}/develop" ]]; then
+      stamp "${DEST}/develop" ""
+      echo "  \"develop\": {\"path\": \"develop/\", \"commit\": \"${commit}\", \"date\": \"${date}\", \"pdf\": \"${pdf}\"},"
+    fi
     echo '  "releases": ['
     sep=""
     for v in "${releases[@]}"; do
@@ -217,7 +229,7 @@ publish_tree() {
     for e in "${DEST}"/* "${DEST}"/.[!.]*; do
       [[ -e "${e}" ]] || continue
       case "$(basename "${e}")" in
-        latest|index.html|versions.json|.nojekyll|CNAME|.git) ;;
+        latest|develop|index.html|versions.json|.nojekyll|CNAME|.git) ;;
         *) [[ "$(basename "${e}")" =~ ^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$ ]] || rm -rf "${e}" ;;
       esac
     done
@@ -231,10 +243,10 @@ publish_tree() {
     echo "${COMMIT} ${TODAY}" > "${DEST}/${VERSION}/.commit"
     [[ -z "${PDF_URL}" ]] || echo "${PDF_URL}" > "${DEST}/${VERSION}/.pdf"
   else
-    info "Publishing the manual to ${PAGES_SUBDIR}/latest/"
-    copy_html "${DEST}/latest"
-    echo "${COMMIT} ${TODAY}" > "${DEST}/latest/.commit"
-    [[ -z "${PDF_URL}" ]] || echo "${PDF_URL}" > "${DEST}/latest/.pdf"
+    info "Publishing the manual to ${PAGES_SUBDIR}/${MODE}/"
+    copy_html "${DEST}/${MODE}"
+    echo "${COMMIT} ${TODAY}" > "${DEST}/${MODE}/.commit"
+    [[ -z "${PDF_URL}" ]] || echo "${PDF_URL}" > "${DEST}/${MODE}/.pdf"
   fi
   write_index
   pages add -A "${PAGES_SUBDIR}" .nojekyll
@@ -255,7 +267,7 @@ fi
 if ((NO_PUSH)); then
   info "Committed locally (NO_PUSH=1); not pushing."
 else
-  # Two publishes (a push to main and a release tag) may overlap. On a
+  # Two publishes (a push to main and one to develop) may overlap. On a
   # rejected push, rebase; if that conflicts (both rewrote versions.json),
   # reset to the remote and publish again on top of it.
   for attempt in 1 2 3 4 5; do
@@ -282,6 +294,6 @@ BASE="${SITE_URL}"
 if [[ "${MODE}" == release ]]; then
   echo "  ${VERSION}: ${BASE}/${VERSION}/"
 else
-  echo "  latest : ${BASE}/latest/"
+  echo "  ${MODE}: ${BASE}/${MODE}/"
 fi
 echo "  list   : ${BASE}/versions.json (shown at ${VERSIONS_URL})"

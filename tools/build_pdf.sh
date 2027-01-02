@@ -6,8 +6,8 @@
 #
 #   tools/build_pdf.sh <label> [<output.pdf>]
 #
-#   <label>       the version printed on the title page: latest, or a release
-#                 such as 2026.12
+#   <label>       the version printed on the title page: latest, develop, or
+#                 a release such as 2026.12
 #   <output.pdf>  where to put the PDF (default: PyFEM-<label>.pdf in the
 #                 current folder)
 #
@@ -16,6 +16,7 @@
 # installs one and uploads the PDF to a GitHub release:
 #
 #   latest     release "manual-latest", file PyFEM-latest.pdf
+#   develop    release "manual-develop", file PyFEM-develop.pdf
 #   <version>  release <version>,        file PyFEM-<version>.pdf
 #==============================================================================
 
@@ -31,8 +32,8 @@ case "${LABEL}" in
   -h|--help|"") sed -n '2,/^#====/{s/^# \{0,1\}//;/^====/d;p}' "${BASH_SOURCE[0]}"
                 [[ -n "${LABEL}" ]] && exit 0 || exit 1 ;;
 esac
-[[ "${LABEL}" == latest || "${LABEL}" =~ ^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$ ]] \
-  || die "label '${LABEL}' is neither 'latest' nor a version YYYY.MM[.patch]"
+[[ "${LABEL}" == latest || "${LABEL}" == develop || "${LABEL}" =~ ^[0-9]{4}\.[0-9]{1,2}(\.[0-9]+)?$ ]] \
+  || die "label '${LABEL}' is not 'latest', 'develop' or a version YYYY.MM[.patch]"
 OUTPUT="${2:-PyFEM-${LABEL}.pdf}"
 
 command -v xelatex >/dev/null || die "xelatex not found; install a TeX distribution with XeLaTeX"

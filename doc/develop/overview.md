@@ -216,8 +216,9 @@ The manual is published on GitHub Pages, from the branch `gh-pages`:
 | Address | Contents | Published when |
 | --- | --- | --- |
 | <https://jjcremmers.github.io/PyFEM/latest/> | manual of the newest commit on `main` | every push to `main` |
+| <https://jjcremmers.github.io/PyFEM/develop/> | manual of the newest commit on `develop`; <https://jorisremmers.com/pyfem/develop/> forwards to it | every push to `develop` |
 | `https://jjcremmers.github.io/PyFEM/<version>/` | manual of a release, for example `2026.12/` | the push that makes the release |
-| `https://jjcremmers.github.io/PyFEM/versions.json` | list of Latest and every release | both |
+| `https://jjcremmers.github.io/PyFEM/versions.json` | list of Latest, Develop and every release | all of these |
 
 Each manual is also built as a PDF (`tools/build_pdf.sh`, with XeLaTeX) and
 stored as a file of a GitHub release (`tools/upload_pdf.sh`):
@@ -225,6 +226,7 @@ stored as a file of a GitHub release (`tools/upload_pdf.sh`):
 | PDF | Stored in | Replaced |
 | --- | --- | --- |
 | `PyFEM-latest.pdf` | the pre-release `manual-latest`, which only holds this file | on every push to `main` |
+| `PyFEM-develop.pdf` | the pre-release `manual-develop`, which only holds this file | on every push to `develop` |
 | `PyFEM-<version>.pdf` | the GitHub release `<version>`, created with generated notes if it does not exist | when the release is overridden |
 
 `versions.json` lists the download address of each PDF, and the versions page
@@ -240,10 +242,16 @@ appears there without a change to the website; only the book edition (1.0) is
 fixed in that page. <https://jjcremmers.github.io/PyFEM/> forwards to it.
 
 The workflow `.github/workflows/publish-docs.yml` does this with
-`tools/publish_docs.sh`, which builds the manual, copies it into `latest/` or
-`<version>/` of the `gh-pages` branch, regenerates `versions.json`, and
-commits and pushes the branch. The workflow `documentation.yml` only checks
-that the manual builds, also for pull requests.
+`tools/publish_docs.sh`, which builds the manual, copies it into `latest/`,
+`develop/` or `<version>/` of the `gh-pages` branch, regenerates
+`versions.json`, and commits and pushes the branch. The workflow
+`documentation.yml` only checks that the manual builds, also for pull requests.
+
+`latest` holds the most important bug fixes and improvements since the latest
+release. `develop` holds the newest developments, such as new models and the
+graphical user interface, which may still change. Other branches are not
+published. GitHub runs the workflow and the scripts of the branch that is
+pushed, so a change to them has to be made on both `main` and `develop`.
 
 A release is scheduled with `make_release.sh` and made by the workflow on the
 next push:
