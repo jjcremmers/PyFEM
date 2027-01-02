@@ -17,6 +17,7 @@ import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.figure import Figure
+from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -149,6 +150,7 @@ class MeshView(_PlotWidget):
         self.step_box = QComboBox()
         self.field_box = QComboBox()
         self.scale_box = QDoubleSpinBox()
+        self.scale_box.setLocale(QLocale.c())  # 1.000, not 1,000, as in the input file
         self.scale_box.setDecimals(3)
         self.scale_box.setRange(0.0, 1.0e9)
         self.scale_box.setValue(1.0)

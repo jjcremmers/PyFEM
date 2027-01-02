@@ -56,6 +56,34 @@ def pause(seconds):
     loop.exec()
 
 
+@unittest.skipIf(QApplication is None, "PySide6 is not installed")
+class TestStyle(unittest.TestCase):
+    """The Windows look, in a process of its own: it changes the application."""
+
+    def test_style_is_applied(self) -> None:
+        code = (
+            "from PySide6.QtWidgets import QApplication\n"
+            "from pyfem.gui import style\n"
+            "from pyfem.gui.app import MainWindow\n"
+            "app = QApplication([])\n"
+            "style.apply_style(app)\n"
+            "window = MainWindow()\n"
+            "window.show()\n"
+            "app.processEvents()\n"
+            "assert '#panelFrame' in app.styleSheet()\n"
+            "assert all(not style.icon(name).isNull() for name in style._GLYPHS)\n"
+            "style.ICON_FONTS = []\n"
+            "assert all(not style.icon(name).isNull() for name in style._GLYPHS)\n"
+            "assert len(list(style.ICONS.glob('*.svg'))) == 4\n"
+            "window.close()\n"
+        )
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True,
+                                text=True, cwd=REPO_ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("parse", result.stderr)   # an error in the style sheet
+        self.assertNotIn("Unknown property", result.stderr)
+
+
 class TestGuiWithoutPySide6(unittest.TestCase):
     """The GUI explains how to install PySide6 when it is missing."""
 

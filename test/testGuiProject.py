@@ -92,7 +92,7 @@ class TestProject(unittest.TestCase):
         self.assertIsNone(project.path)
         self.assertTrue(project.modified)
         self.assertEqual(project.name, "Untitled")
-        self.assertEqual(project.solver_type, "NonlinearSolver")
+        self.assertEqual(project.solver_type, "LinearSolver")
         with self.assertRaises(ValueError):
             project.save()
 

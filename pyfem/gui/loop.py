@@ -65,9 +65,9 @@ DESCRIPTIONS = {
     "MultiSolver": "Runs several solvers one after the other.",
 }
 
-SOLVER_COLOUR = QColor("#2f6db5")
-OUTPUT_COLOUR = QColor("#2e8b57")
-ARROW_COLOUR = QColor("#7a8a99")
+SOLVER_COLOUR = QColor("#0067c0")
+OUTPUT_COLOUR = QColor("#0f7b0f")
+ARROW_COLOUR = QColor("#8a8a8a")
 
 # Item data of a card.
 MODULE_ROLE = Qt.UserRole + 10
@@ -149,13 +149,13 @@ class _CardDelegate(QStyledItemDelegate):
         title = QFont(option.font)
         title.setBold(True)
         painter.setFont(title)
-        painter.setPen(QColor("#1d3143"))
+        painter.setPen(QColor("#1b1b1b"))
         role = "Solver" if module.role == "solver" else "Output"
         painter.drawText(text, Qt.AlignLeft | Qt.AlignTop,
                          painter.fontMetrics().elidedText(
                              f"{module.type}", Qt.ElideRight, text.width()))
         painter.setFont(option.font)
-        painter.setPen(QColor("#53657a"))
+        painter.setPen(QColor("#5d5d5d"))
         second = f"{role}: {module.name}"
         if module.details:
             second += f"  ({module.details})"
@@ -164,7 +164,7 @@ class _CardDelegate(QStyledItemDelegate):
 
         if module.role == "output" and getattr(self.parent(), "editable", True):
             close = self.close_rect(option.rect)
-            painter.setPen(QPen(QColor("#7b8794"), 1.6))
+            painter.setPen(QPen(QColor("#767676"), 1.6))
             painter.drawLine(close.adjusted(5, 5, -5, -5).topLeft(),
                              close.adjusted(5, 5, -5, -5).bottomRight())
             painter.drawLine(close.adjusted(5, 5, -5, -5).topRight(),
@@ -448,7 +448,7 @@ class _Chip(QLabel):
         self.setStyleSheet(
             f"#loopChip {{ background: {_tint(colour, 0.9).name()};"
             f" border: 1px solid {_tint(colour, 0.55).name()}; border-radius: 9px;"
-            f" padding: 2px 8px; color: #1d3143; }}"
+            f" padding: 2px 8px; color: #1b1b1b; }}"
             f"#loopChip:hover {{ border-color: {colour.name()}; }}")
         where = "to replace the solver" if kind == "solver" else "to add it"
         self.setToolTip(f"{DESCRIPTIONS.get(module_type, module_type)}\n"
@@ -492,7 +492,7 @@ class ModulePalette(QWidget):
         for title, kind, names in (("Output modules", "output", available_output_modules()),
                                    ("Solvers", "solver", available_solvers())):
             label = QLabel(title)
-            label.setStyleSheet("color: #53657a; font-weight: 600;")
+            label.setStyleSheet("color: #5d5d5d; font-weight: 600;")
             layout.addWidget(label)
             row = QWidget()
             flow = _FlowLayout(row)
@@ -533,16 +533,16 @@ class LoopPanel(QWidget):
         layout.setSpacing(6)
         self.caption = QLabel("Every step, while the analysis is active:")
         self.caption.setWordWrap(True)
-        self.caption.setStyleSheet("color: #53657a;")
+        self.caption.setStyleSheet("color: #5d5d5d;")
         self.loop = LoopList()
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.message.setStyleSheet("color: #8a5a00;")
+        self.message.setStyleSheet("color: #9d5d00;")
         self.palette = ModulePalette()
         hint = QLabel("Drag a module into the loop. Drag a module out of the loop, "
                       "click its x or press Delete to remove it.")
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #7b8794; font-size: 11px;")
+        hint.setStyleSheet("color: #767676; font-size: 11px;")
         for widget in (self.caption, self.loop, self.message, self.palette, hint):
             layout.addWidget(widget)
         self.palette.remove_requested.connect(self.loop.remove_requested)

@@ -6,8 +6,7 @@ Geometry page of the GUI, without writing any Python. The beam is 40 × 10 × 3 
 two outer plies of 0.5 mm and a core of 2 mm.
 
 The [Python tutorial](layered_beam.md) makes the same model with a script. It
-also explains the analysis. The pictures show the page without the rest of the
-PyFEM window.
+also explains the analysis.
 
 ![The finished mesh](../img/mesher/gui_mesh.png)
 
@@ -164,8 +163,13 @@ To complete the model:
    </NodeConstraints>
    ```
 
-4. Click **Run**. This can take a few minutes. For a quick first run, use an
+4. Click **Run**. This takes one to two minutes. For a quick first run, use an
    element size of 3 and 12 elements per circle in step 8.
+
+After the run, the Mesh tab can show the deformed beam: choose **Results**. The
+free end moves down by 0.039 mm.
+
+![The displacements, enlarged 100 times](../img/mesher/gui_run.png)
 
 To continue in Python, choose **File > Export to Python script**. The script
 builds the same geometry and mesh.

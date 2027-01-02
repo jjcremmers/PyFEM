@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 try:
-    from PySide6.QtCore import Qt, QTimer
-    from PySide6.QtGui import QAction, QFont, QIcon, QKeySequence, QTextCursor
+    from PySide6.QtCore import QSize, Qt, QTimer
+    from PySide6.QtGui import QAction, QIcon, QKeySequence, QTextCursor
     from PySide6.QtWidgets import (
         QApplication,
         QFileDialog,
@@ -35,7 +35,6 @@ try:
         QSplitter,
         QStackedWidget,
         QStatusBar,
-        QStyle,
         QTabWidget,
         QTextEdit,
         QToolBar,
@@ -59,6 +58,7 @@ from pyfem.gui.project import Project, component_class
 from pyfem.util.parameters import fields_of
 from pyfem.gui.properties import PropertiesPanel
 from pyfem.gui.runner import AnalysisRunner
+from pyfem.gui.style import apply_style, code_font, icon
 from pyfem.gui.views import GraphView, MeshView
 
 # Model-tree items keep what they show under this role: ("component", path),
@@ -135,7 +135,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.pages, 1)
         self.ribbon.currentChanged.connect(self.ribbon_changed)
 
-        self.apply_styles()
         self.populate_default_state()
 
         self.update_title()
@@ -151,19 +150,19 @@ class MainWindow(QMainWindow):
 
     def create_actions(self):
         self.new_action = QAction(
-            self.style().standardIcon(QStyle.SP_FileIcon), "New", self
+            icon("new"), "New", self
         )
         self.new_action.setShortcut(QKeySequence("Ctrl+N"))
         self.new_action.triggered.connect(self.new_model)
 
         self.open_action = QAction(
-            self.style().standardIcon(QStyle.SP_DialogOpenButton), "Open", self
+            icon("open"), "Open", self
         )
         self.open_action.setShortcut(QKeySequence("Ctrl+O"))
         self.open_action.triggered.connect(self.load_file)
 
         self.save_action = QAction(
-            self.style().standardIcon(QStyle.SP_DialogSaveButton), "Save", self
+            icon("save"), "Save", self
         )
         self.save_action.setShortcut(QKeySequence("Ctrl+S"))
         self.save_action.triggered.connect(self.save_file)
@@ -173,13 +172,13 @@ class MainWindow(QMainWindow):
         self.save_as_action.triggered.connect(self.save_file_as)
 
         self.run_action = QAction(
-            self.style().standardIcon(QStyle.SP_MediaPlay), "Run", self
+            icon("run"), "Run", self
         )
         self.run_action.setShortcut(QKeySequence("Ctrl+R"))
         self.run_action.triggered.connect(self.execute_script)
 
         self.abort_action = QAction(
-            self.style().standardIcon(QStyle.SP_BrowserStop), "Abort", self
+            icon("stop"), "Abort", self
         )
         self.abort_action.triggered.connect(self.abort_run)
         self.abort_action.setEnabled(False)
@@ -225,7 +224,7 @@ class MainWindow(QMainWindow):
     def create_toolbar(self):
         toolbar = QToolBar("Quick Access", self)
         toolbar.setMovable(False)
-        toolbar.setIconSize(toolbar.iconSize())
+        toolbar.setIconSize(QSize(20, 20))
         toolbar.addAction(self.new_action)
         toolbar.addAction(self.open_action)
         toolbar.addAction(self.save_action)
@@ -238,23 +237,23 @@ class MainWindow(QMainWindow):
         ribbon = QTabWidget()
         ribbon.setDocumentMode(True)
         ribbon.setTabPosition(QTabWidget.North)
-        ribbon.setMinimumHeight(142)
+        ribbon.setFixedHeight(112)
 
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("New", "Start a new model from a template.", self.new_model),
-                    ("Open", "Open a PyFEM input file.", self.load_file),
-                    ("Save", "Save the input file.", self.save_file),
-                    ("Run", "Run the analysis.", self.execute_script),
+                    ("New", "new", "Start a new model from a template.", self.new_model),
+                    ("Open", "open", "Open a PyFEM input file.", self.load_file),
+                    ("Save", "save", "Save the input file.", self.save_file),
+                    ("Run", "run", "Run the analysis.", self.execute_script),
                 ]
             ),
             "Home",
         )
         self.geometry_ribbon = self.build_ribbon_page(
             [
-                ("Generate Mesh", "Mesh the solids.", self.generate_mesh),
-                ("Use in Model", "Write the mesh to the mesh file of the model, and add "
+                ("Generate Mesh", "run", "Mesh the solids.", self.generate_mesh),
+                ("Use in Model", "import", "Write the mesh to the mesh file of the model, and add "
                  "its groups to the input file.", self.use_mesh_in_model),
             ]
         )
@@ -262,8 +261,8 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Mesh", "Show the mesh of the model.", self.show_mesh),
-                    ("Input File", "Edit the input file.", self.show_input),
+                    ("Mesh", "mesh", "Show the mesh of the model.", self.show_mesh),
+                    ("Input File", "edit", "Edit the input file.", self.show_input),
                 ]
             ),
             "Model",
@@ -271,8 +270,8 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Run", "Run the analysis.", self.execute_script),
-                    ("Abort", "Stop a running analysis.", self.abort_run),
+                    ("Run", "run", "Run the analysis.", self.execute_script),
+                    ("Abort", "stop", "Stop a running analysis.", self.abort_run),
                 ]
             ),
             "Study",
@@ -280,10 +279,10 @@ class MainWindow(QMainWindow):
         ribbon.addTab(
             self.build_ribbon_page(
                 [
-                    ("Results", "Plot the GraphWriter output.", self.show_results),
-                    ("Deformed Mesh", "Show the MeshWriter output.", self.show_mesh),
-                    ("Report", "Summarize the loaded model.", self.refresh_dashboard),
-                    ("Messages", "Go to the messages panel.", self.focus_messages),
+                    ("Results", "chart", "Plot the GraphWriter output.", self.show_results),
+                    ("Deformed Mesh", "mesh", "Show the MeshWriter output.", self.show_mesh),
+                    ("Report", "report", "Summarize the loaded model.", self.refresh_dashboard),
+                    ("Messages", "messages", "Go to the messages panel.", self.focus_messages),
                 ]
             ),
             "Results",
@@ -294,17 +293,18 @@ class MainWindow(QMainWindow):
     def build_ribbon_page(self, actions):
         page = QWidget()
         layout = QHBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(10)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setSpacing(4)
 
-        for label, description, callback in actions:
+        for label, symbol, description, callback in actions:
             button = QToolButton()
             button.setText(label)
             button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
-            button.setAutoRaise(False)
-            button.setMinimumWidth(110)
-            button.setMinimumHeight(88)
-            button.setIcon(self.style().standardIcon(QStyle.SP_FileDialogDetailedView))
+            button.setAutoRaise(True)
+            button.setMinimumWidth(84)
+            button.setMinimumHeight(62)
+            button.setIcon(icon(symbol))
+            button.setIconSize(QSize(24, 24))
             button.setToolTip(description)
             button.clicked.connect(callback)
             layout.addWidget(button)
@@ -322,7 +322,8 @@ class MainWindow(QMainWindow):
         splitter.addWidget(left_panel)
         splitter.addWidget(center_panel)
         splitter.addWidget(right_panel)
-        splitter.setSizes([310, 930, 360])
+        splitter.setSizes([310, 880, 410])
+        right_panel.setMinimumWidth(390)
 
         return splitter
 
@@ -360,8 +361,7 @@ class MainWindow(QMainWindow):
         preview_layout.addWidget(preview_header)
 
         self.input_preview = QPlainTextEdit()
-        editor_font = QFont("Courier New")
-        editor_font.setStyleHint(QFont.Monospace)
+        editor_font = code_font()
         self.input_preview.setFont(editor_font)
         self.input_preview.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.input_preview.textChanged.connect(self.reparse_timer.start)
@@ -461,100 +461,6 @@ class MainWindow(QMainWindow):
         label.setObjectName("panelTitle")
         layout.addWidget(label)
         return frame
-
-    def apply_styles(self):
-        self.setStyleSheet(
-            """
-            QMainWindow {
-                background: #dfe5eb;
-            }
-            QMenuBar, QToolBar, QTabWidget::pane {
-                background: #eef2f6;
-            }
-            QTabBar::tab {
-                background: #d7dfe8;
-                color: #203243;
-                padding: 8px 14px;
-                border: 1px solid #b6c3d1;
-                border-bottom: none;
-                min-width: 88px;
-            }
-            QTabBar::tab:selected {
-                background: #f8fafc;
-            }
-            #panelFrame {
-                background: #f8fafc;
-                border: 1px solid #bcc8d4;
-                border-radius: 4px;
-            }
-            #panelTitle {
-                color: #1e3247;
-                font-size: 14px;
-                font-weight: 700;
-                letter-spacing: 0.4px;
-                padding-bottom: 2px;
-            }
-            #workspaceHeader {
-                color: #203243;
-                font-size: 16px;
-                font-weight: 700;
-                padding: 4px 0 2px 2px;
-            }
-            #graphicsView {
-                background: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 1,
-                    stop: 0 #ffffff, stop: 1 #edf3f8
-                );
-                border: 1px solid #bcc8d4;
-                color: #223648;
-                font-size: 13px;
-            }
-            #summaryCard {
-                background: #e9f0f6;
-                border: 1px solid #bcc8d4;
-                border-radius: 4px;
-                color: #294054;
-                padding: 10px;
-            }
-            QTreeWidget, QPlainTextEdit, QTextEdit, QLineEdit {
-                background: #ffffff;
-                border: 1px solid #bcc8d4;
-                color: #1f3344;
-                selection-background-color: #b9cde0;
-                selection-color: #13232f;
-            }
-            QGroupBox {
-                font-weight: 700;
-                color: #213547;
-                border: 1px solid #c7d1db;
-                border-radius: 4px;
-                margin-top: 10px;
-                padding-top: 10px;
-                background: #ffffff;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                left: 10px;
-                padding: 0 4px;
-            }
-            QPushButton, QToolButton {
-                background: #e6edf4;
-                border: 1px solid #b7c4d2;
-                border-radius: 4px;
-                padding: 6px 10px;
-                color: #1d3143;
-            }
-            QPushButton:hover, QToolButton:hover {
-                background: #d4e1ec;
-            }
-            QToolButton:checked {
-                background: #b9cde0;
-            }
-            QPushButton:disabled, QToolButton:disabled {
-                color: #97a5b3;
-            }
-            """
-        )
 
     # -- state ----------------------------------------------------------------
 
@@ -1210,12 +1116,12 @@ class MainWindow(QMainWindow):
         error_html = ""
         if project is not None and project.parse_error:
             error_html = (
-                '<p style="color:#9b1c1c;"><b>The input cannot be read yet:</b> '
+                '<p style="color:#c42b1c;"><b>The input cannot be read yet:</b> '
                 f"{esc(project.parse_error)}</p>"
             )
 
         return f"""
-        <div style="font-family:Segoe UI,Arial,sans-serif; color:#223648;">
+        <div style="color:#1b1b1b;">
           <h2 style="margin-bottom:6px;">PyFEM Analysis Workspace</h2>
           <p style="margin-top:0;">
             Edit, review, and run a PyFEM model.
@@ -1223,10 +1129,10 @@ class MainWindow(QMainWindow):
           {error_html}
           <table style="border-collapse:collapse; width:100%; margin:14px 0 18px 0;">
             <tr>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Project</b><br>{esc(source)}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Solver</b><br>{esc(solver)}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Mesh/Data</b><br>{esc(mesh_file)}</td>
-              <td style="padding:10px; border:1px solid #c5d1dc; background:#f5f8fb;"><b>Outputs</b><br>{esc(outputs)}</td>
+              <td style="padding:10px; border:1px solid #e5e5e5; background:#f9f9f9;"><b>Project</b><br>{esc(source)}</td>
+              <td style="padding:10px; border:1px solid #e5e5e5; background:#f9f9f9;"><b>Solver</b><br>{esc(solver)}</td>
+              <td style="padding:10px; border:1px solid #e5e5e5; background:#f9f9f9;"><b>Mesh/Data</b><br>{esc(mesh_file)}</td>
+              <td style="padding:10px; border:1px solid #e5e5e5; background:#f9f9f9;"><b>Outputs</b><br>{esc(outputs)}</td>
             </tr>
           </table>
           <h3 style="margin-bottom:6px;">Model Sections</h3>
@@ -1249,6 +1155,7 @@ class MainWindow(QMainWindow):
 def main():
     prepare_graphics()
     app = QApplication(sys.argv)
+    apply_style(app)
     window = MainWindow()
     window.show()
     sys.exit(app.exec())

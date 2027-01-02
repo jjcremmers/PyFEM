@@ -1,6 +1,6 @@
 # Tutorial: Using GMSH Input Files in PyFEM
 
-This tutorial explains how to use GMSH-generated meshes as input for PyFEM, based on the examples in the [examples/gmsh](../../examples/gmsh) directory. We will walk through the structure of the input files and how to set up a simulation using GMSH meshes.
+This tutorial explains how to use GMSH-generated meshes as input for PyFEM, based on the examples in the [examples/gmsh](../../examples/gmsh) directory. For 3D solids you can also use the [Geometry page](layered_beam_gui.md) of the GUI, which needs no `.geo` file. We will walk through the structure of the input files and how to set up a simulation using GMSH meshes.
 
 ## Overview of Files
 

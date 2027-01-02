@@ -13,7 +13,8 @@ If you have cloned the repository, run all example commands from its root
 directory unless stated otherwise.
 
 This page uses the command line. To open, run and view a model in a window
-instead, see [Getting started with the GUI](gui.md).
+instead, see [Getting started with the GUI](gui.md). To make a 3D mesh yourself,
+follow the [layered beam tutorial](../tutorials/layered_beam_gui.md).
 
 ## Run your first example
 

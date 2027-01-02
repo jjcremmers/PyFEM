@@ -795,6 +795,8 @@ rows. A new section of the mesh file needs its own reader, called from
 
 - [DataDump](DataDump.md): writes the dump files for a restart.
 - [Gmsh tutorial](../tutorials/gmsh_input_tutorial.md).
+- [Making meshes with Python](../introduction/mesher.md) and the
+  [GUI](../introduction/gui.md): write 3D mesh files in the native format.
 - [Elements overview](../elements/overview.md),
   [materials overview](../materials/overview.md),
   [models overview](../models/overview.md).

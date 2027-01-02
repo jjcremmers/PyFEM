@@ -61,6 +61,11 @@ deformed mesh of the last step.
   (**Properties**), and the solver and output modules that run in every
   step (**Analysis Loop**).
 
+The GUI has the look of Windows. On Windows, the system draws the controls itself.
+On Linux and macOS, a theme imitates Windows 11. In WSL, the GUI uses the fonts and
+icons of your Windows; on other systems it uses similar ones. The GUI always uses
+light colours.
+
 ## A first analysis
 
 This example uses the large-deformation analysis of a cantilever beam in
@@ -159,10 +164,10 @@ modules you can add.
 ## Make a mesh
 
 ```{figure} ../img/gui/gui_geometry.png
-:alt: The Geometry page with a beam meshed with wedge elements
+:alt: The Geometry page with a layered beam, meshed with hexahedra
 :width: 100%
 
-The Geometry page with a meshed beam.
+The Geometry page with the meshed beam of the tutorial.
 ```
 
 The **Geometry** tab of the ribbon opens a page where you make 3D solids and mesh
@@ -185,7 +190,9 @@ them with Gmsh. The [tutorial](#layered-beam-gui) builds a complete model.
      element group, and a `DistributedLoad` for each new surface. Blocks that
      are already there do not change.
 5. **Complete the model.** Set the material constants, and `trac` or `pressure`
-   of the loads, under Properties. Add the supports to the mesh file, with the
+   of the loads, under Properties. A new model has a `LinearSolver`, which applies
+   the load in one step; for a nonlinear analysis, choose another solver in the
+   Analysis Loop. Add the supports to the mesh file, with the
    names of the node groups:
 
    ```text
@@ -209,7 +216,7 @@ To make a geometry with a script, see [Making meshes with Python](#meshing-with-
 
 ## New models and saving
 
-**New** starts a model from a short template with a `NonlinearSolver`, a
+**New** starts a model from a short template with a `LinearSolver`, a
 `MeshWriter` and an `OutputWriter`. It expects the mesh in `mesh.dat`. Add
 the element groups in the Input File tab. The first time you run or save a
 new model, the GUI asks for a file name.

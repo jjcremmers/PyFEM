@@ -33,8 +33,7 @@ TEMPLATE = (
     "\n"
     "solver =\n"
     "{\n"
-    '  type = "NonlinearSolver";\n'
-    "  maxCycle = 20;\n"
+    '  type = "LinearSolver";\n'
     "};\n"
     "\n"
     'outputModules = [ "MeshWriter" , "OutputWriter" ];\n'

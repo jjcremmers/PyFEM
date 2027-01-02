@@ -15,6 +15,7 @@ modular architecture separates concerns into distinct components:
 - **Materials**: Implement constitutive laws relating stress to strain
 - **Solvers**: Orchestrate the solution process and convergence
 - **I/O Modules**: Handle input/output and data management
+- **Mesher**: Makes 3D geometry and meshes, for the GUI and for scripts
 
 All implementations follow object-oriented design patterns and integrate
 seamlessly with PyFEM's assembly routines, DOF management, and output system.
@@ -42,6 +43,7 @@ elements_dev.md
 materials_dev.md
 solvers_dev.md
 io_dev.md
+mesher_dev.md
 ```
 
 ### Element Development
@@ -106,6 +108,13 @@ Key topics:
 - VTK files for visualization
 - Time history tracking
 - State saving and restoration
+
+### Mesher Development
+
+Extend the package that makes 3D geometry and meshes, and the Geometry page of the
+GUI.
+
+See [The mesher and the Geometry page](mesher_dev.md).
 
 ## Getting Started
 
@@ -302,6 +311,7 @@ Leverage existing utilities:
 - [Developing Material Models](materials_dev.md)
 - [Developing Solver Modules](solvers_dev.md)
 - [Developing I/O Modules](io_dev.md)
+- [The mesher and the Geometry page](mesher_dev.md)
 
 ## References
 

@@ -14,11 +14,12 @@ import os
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtGui import QSurfaceFormat
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QToolBar, QVBoxLayout, QWidget
 
 from pyfem.gui.mesh import keep_node_tables
+from pyfem.gui.style import icon
 
 INSTALL_HELP = """
 <h3>The Geometry page needs more packages</h3>
@@ -60,6 +61,18 @@ def _make_editor(page: "GeometryPage"):
     options = {} if page.viewport is None else {"viewport": page.viewport}
     editor = Editor(**options)
     editor.setParent(page, Qt.WindowType.Widget)
+    for action, name in ((editor.save_action, "save"), (editor.undo_action, "undo"),
+                         (editor.redo_action, "redo"), (editor.generate_action, "run"),
+                         (editor.cancel_action, "stop")):
+        action.setIcon(icon(name))
+    for toolbar in editor.findChildren(QToolBar):
+        toolbar.setIconSize(QSize(16, 16))
+        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        # Well-known icons need no text, which leaves room for the other tools.
+        for action in (editor.save_action, editor.undo_action, editor.redo_action):
+            button = toolbar.widgetForAction(action)
+            if button is not None:
+                button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
     return editor
 
 

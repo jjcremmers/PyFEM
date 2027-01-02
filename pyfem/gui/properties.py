@@ -42,8 +42,8 @@ from pyfem.util.parameters import (
     summary_of,
 )
 
-ERROR_STYLE = "border: 1px solid #c0392b; background: #fdecea;"
-NOTE_STYLE = "color: #53657a;"
+ERROR_STYLE = "border: 1px solid #c42b1c; background: #fde7e9;"
+NOTE_STYLE = "color: #5d5d5d;"
 
 
 def parse_value(text: str):
@@ -114,7 +114,7 @@ class PropertiesPanel(QWidget):
         self.layout_.setSpacing(6)
 
         self.title = QLabel()
-        self.title.setStyleSheet("font-weight: 700; font-size: 13px; color: #1e3247;")
+        self.title.setStyleSheet("font-weight: 700; font-size: 13px; color: #1b1b1b;")
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         self.summary.setStyleSheet(NOTE_STYLE)
@@ -132,10 +132,10 @@ class PropertiesPanel(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.message.setStyleSheet("color: #c0392b;")
+        self.message.setStyleSheet("color: #c42b1c;")
         self.note = QLabel()
         self.note.setWordWrap(True)
-        self.note.setStyleSheet("color: #7b8794; font-size: 11px;")
+        self.note.setStyleSheet("color: #767676; font-size: 11px;")
         for widget in (self.title, self.summary, self.type_box, self.form_host,
                        self.table, self.message, self.note):
             self.layout_.addWidget(widget)
@@ -284,7 +284,7 @@ class PropertiesPanel(QWidget):
     def _add_heading(self, text: str) -> None:
         heading = QLabel(text)
         heading.setWordWrap(True)
-        heading.setStyleSheet("font-weight: 600; color: #1e3247; padding-top: 6px;")
+        heading.setStyleSheet("font-weight: 600; color: #1b1b1b; padding-top: 6px;")
         self.form.addRow(heading)
 
     def _add_row(self, key: str, parameter: Optional[Parameter], component: Component) -> None:

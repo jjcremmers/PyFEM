@@ -14,6 +14,8 @@ PyFEM is a Python-based finite element code designed for educational and researc
 - **Comprehensive Element Library**: Continuum elements (2D/3D, small and finite strain), beam elements, plate elements, interface elements
 - **Material Models**: Linear elastic, plasticity with hardening, cohesive zone models for fracture
 - **Nonlinear Solvers**: Newton-Raphson, arc-length (Riks), explicit dynamics
+- **Graphical User Interface** (optional): Edit, run and view models
+- **3D Meshing** (optional): Build solids or import STEP files and mesh them with Gmsh, in the GUI or with Python
 - **I/O Capabilities**: VTK output for ParaView, HDF5, text-based formats
 - **Python API**: Programmatic control for custom analyses and workflows
 - **Multi-scale Modeling**: RVE (Representative Volume Element) with periodic boundary conditions
@@ -48,6 +50,9 @@ shortcuts, see the [Quickstart guide](doc/introduction/quickstart.md).
 
 - **[Installation Guide](doc/installation/installation.md)** - Complete installation instructions
 - **[Quickstart Guide](doc/introduction/quickstart.md)** - Run your first example
+- **[GUI Guide](doc/introduction/gui.md)** - Edit, mesh, run and view models in a window
+- **[Meshing with Python](doc/introduction/mesher.md)** - 3D geometry and meshes in scripts
+- **[Tutorials](doc/tutorials/overview.md)** - Complete analyses, step by step
 - **[Elements](doc/elements/overview.md)** - Available element formulations
 - **[Materials](doc/materials/overview.md)** - Material model documentation
 - **[Modules](doc/modules.md)** - Solvers and input/output modules
@@ -63,6 +68,7 @@ For contributors and those extending PyFEM:
 - **[Implementing Materials](doc/develop/materials_dev.md)** - Developing material models
 - **[Implementing Solvers](doc/develop/solvers_dev.md)** - Creating solution algorithms
 - **[Implementing I/O Modules](doc/develop/io_dev.md)** - Adding input/output capabilities
+- **[Mesher and Geometry Page](doc/develop/mesher_dev.md)** - How the meshing code is organised
 
 ### API Reference
 

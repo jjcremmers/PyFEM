@@ -58,6 +58,9 @@ reproducible research. The code emphasizes readability over micro-optimizations
 and includes a growing set of elements, material models, solvers, and 
 I/O modules to cover common solid mechanics problems.
 
+An optional [graphical user interface](gui.md) edits, runs and shows models. It can
+also make 3D geometry and mesh it with Gmsh, as can [Python scripts](mesher.md).
+
 ## How to Cite
 
 If PyFEM contributes to a publication, please cite the textbook above and
