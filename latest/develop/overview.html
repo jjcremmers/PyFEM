@@ -337,13 +337,17 @@ https://github.com/jjcremmers/PyFEM</p>
 <td><p>manual of the newest commit on <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 <td><p>every push to <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/&lt;version&gt;/</span></code></p></td>
+<tr class="row-odd"><td><p><a class="reference external" href="https://jjcremmers.github.io/PyFEM/develop/">https://jjcremmers.github.io/PyFEM/develop/</a></p></td>
+<td><p>manual of the newest commit on <code class="docutils literal notranslate"><span class="pre">develop</span></code>; <a class="reference external" href="https://jorisremmers.com/pyfem/develop/">https://jorisremmers.com/pyfem/develop/</a> forwards to it</p></td>
+<td><p>every push to <code class="docutils literal notranslate"><span class="pre">develop</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/&lt;version&gt;/</span></code></p></td>
 <td><p>manual of a release, for example <code class="docutils literal notranslate"><span class="pre">2026.12/</span></code></p></td>
 <td><p>the push that makes the release</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/versions.json</span></code></p></td>
-<td><p>list of Latest and every release</p></td>
-<td><p>both</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">https://jjcremmers.github.io/PyFEM/versions.json</span></code></p></td>
+<td><p>list of Latest, Develop and every release</p></td>
+<td><p>all of these</p></td>
 </tr>
 </tbody>
 </table>
@@ -361,7 +365,11 @@ stored as a file of a GitHub release (<code class="docutils literal notranslate"
 <td><p>the pre-release <code class="docutils literal notranslate"><span class="pre">manual-latest</span></code>, which only holds this file</p></td>
 <td><p>on every push to <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PyFEM-&lt;version&gt;.pdf</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PyFEM-develop.pdf</span></code></p></td>
+<td><p>the pre-release <code class="docutils literal notranslate"><span class="pre">manual-develop</span></code>, which only holds this file</p></td>
+<td><p>on every push to <code class="docutils literal notranslate"><span class="pre">develop</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PyFEM-&lt;version&gt;.pdf</span></code></p></td>
 <td><p>the GitHub release <code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span></code>, created with generated notes if it does not exist</p></td>
 <td><p>when the release is overridden</p></td>
 </tr>
@@ -378,10 +386,15 @@ repository <code class="docutils literal notranslate"><span class="pre">jjcremme
 appears there without a change to the website; only the book edition (1.0) is
 fixed in that page. <a class="reference external" href="https://jjcremmers.github.io/PyFEM/">https://jjcremmers.github.io/PyFEM/</a> forwards to it.</p>
 <p>The workflow <code class="docutils literal notranslate"><span class="pre">.github/workflows/publish-docs.yml</span></code> does this with
-<code class="docutils literal notranslate"><span class="pre">tools/publish_docs.sh</span></code>, which builds the manual, copies it into <code class="docutils literal notranslate"><span class="pre">latest/</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&lt;version&gt;/</span></code> of the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, regenerates <code class="docutils literal notranslate"><span class="pre">versions.json</span></code>, and
-commits and pushes the branch. The workflow <code class="docutils literal notranslate"><span class="pre">documentation.yml</span></code> only checks
-that the manual builds, also for pull requests.</p>
+<code class="docutils literal notranslate"><span class="pre">tools/publish_docs.sh</span></code>, which builds the manual, copies it into <code class="docutils literal notranslate"><span class="pre">latest/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">develop/</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;version&gt;/</span></code> of the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, regenerates
+<code class="docutils literal notranslate"><span class="pre">versions.json</span></code>, and commits and pushes the branch. The workflow
+<code class="docutils literal notranslate"><span class="pre">documentation.yml</span></code> only checks that the manual builds, also for pull requests.</p>
+<p><code class="docutils literal notranslate"><span class="pre">latest</span></code> holds the most important bug fixes and improvements since the latest
+release. <code class="docutils literal notranslate"><span class="pre">develop</span></code> holds the newest developments, such as new models and the
+graphical user interface, which may still change. Other branches are not
+published. GitHub runs the workflow and the scripts of the branch that is
+pushed, so a change to them has to be made on both <code class="docutils literal notranslate"><span class="pre">main</span></code> and <code class="docutils literal notranslate"><span class="pre">develop</span></code>.</p>
 <p>A release is scheduled with <code class="docutils literal notranslate"><span class="pre">make_release.sh</span></code> and made by the workflow on the
 next push:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./make_release.sh<span class="w">            </span><span class="c1"># schedule release YYYY.MM of the current month</span>
