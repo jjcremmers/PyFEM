@@ -1,0 +1,204 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.mesher.io.vtu &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/pyfem.ico"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=16816911"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.mesher.io.vtu</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.mesher.io.vtu</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Writer for ASCII VTU files, for inspection in ParaView."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.io.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExportSummary</span><span class="p">,</span> <span class="n">surface_elements</span><span class="p">,</span> <span class="n">write</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.quality</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_quality</span><span class="p">,</span> <span class="n">element_volumes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.sizes</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_sizes</span>
+
+<span class="n">TOPOLOGIES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"Tet4"</span><span class="p">,</span> <span class="s2">"Hex8"</span><span class="p">,</span> <span class="s2">"Wedge6"</span><span class="p">})</span>
+
+<span class="c1"># VTK cell types of surface elements, by number of nodes.</span>
+<span class="n">_FACE_TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="mi">3</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">9</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="write_vtu">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.io.vtu.html#pyfem.mesher.io.vtu.write_vtu">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_vtu</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mesh</span><span class="p">:</span> <span class="n">Mesh</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExportSummary</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write a mesh with its groups as 0/1 fields, element volumes, sizes</span>
+<span class="sd">    and quality.</span>
+
+<span class="sd">    Surface elements are extra cells, with zeros for the last three.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">_lines</span><span class="p">(</span><span class="n">mesh</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_array</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">components</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">yield</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'&lt;DataArray type="</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s1">" Name="</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">" '</span>
+        <span class="sa">f</span><span class="s1">'NumberOfComponents="</span><span class="si">{</span><span class="n">components</span><span class="si">}</span><span class="s1">" format="ascii"&gt;'</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">repr</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="nb">repr</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/DataArray&gt;"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_flags</span><span class="p">(</span><span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ids</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">flags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">flags</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"UInt8"</span><span class="p">,</span> <span class="n">flags</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lines</span><span class="p">(</span><span class="n">mesh</span><span class="p">:</span> <span class="n">Mesh</span><span class="p">):</span>
+    <span class="n">surfaces</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">surface_elements</span><span class="p">(</span><span class="n">mesh</span><span class="p">))</span>
+    <span class="n">n_cells</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">n_elements</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">surfaces</span><span class="p">)</span>
+    <span class="n">connectivity</span> <span class="o">=</span> <span class="p">[</span><span class="n">nodes</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">elements</span><span class="p">()]</span>
+    <span class="n">connectivity</span> <span class="o">+=</span> <span class="p">[</span><span class="n">nodes</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">]</span>
+    <span class="n">types</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">vtk_type</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">blocks</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">b</span><span class="o">.</span><span class="n">connectivity</span><span class="p">]</span>
+    <span class="n">types</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_FACE_TYPES</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">]</span>
+    <span class="n">volumes</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">element_volumes</span><span class="p">(</span><span class="n">mesh</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="o">*</span><span class="p">(</span><span class="mf">0.0</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">)]</span>
+    <span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">element_sizes</span><span class="p">(</span><span class="n">mesh</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="o">*</span><span class="p">(</span><span class="mf">0.0</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">)]</span>
+    <span class="n">quality</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">name</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">values</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="o">*</span><span class="p">(</span><span class="mf">0.0</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">element_quality</span><span class="p">(</span><span class="n">mesh</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">surface_groups</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="p">:</span>
+        <span class="n">ids</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+
+    <span class="k">yield</span> <span class="s1">'&lt;?xml version="1.0"?&gt;'</span>
+    <span class="k">yield</span> <span class="s1">'&lt;VTKFile type="UnstructuredGrid" version="1.0" byte_order="LittleEndian"&gt;'</span>
+    <span class="k">yield</span> <span class="s2">"&lt;UnstructuredGrid&gt;"</span>
+    <span class="k">yield</span> <span class="sa">f</span><span class="s1">'&lt;Piece NumberOfPoints="</span><span class="si">{</span><span class="n">mesh</span><span class="o">.</span><span class="n">n_nodes</span><span class="si">}</span><span class="s1">" NumberOfCells="</span><span class="si">{</span><span class="n">n_cells</span><span class="si">}</span><span class="s1">"&gt;'</span>
+    <span class="k">yield</span> <span class="s2">"&lt;Points&gt;"</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"Points"</span><span class="p">,</span> <span class="s2">"Float64"</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/Points&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;Cells&gt;"</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"connectivity"</span><span class="p">,</span> <span class="s2">"Int64"</span><span class="p">,</span> <span class="n">connectivity</span><span class="p">)</span>
+    <span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="k">for</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">connectivity</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"offsets"</span><span class="p">,</span> <span class="s2">"Int64"</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"types"</span><span class="p">,</span> <span class="s2">"UInt8"</span><span class="p">,</span> <span class="n">types</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/Cells&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;PointData&gt;"</span>
+    <span class="k">yield from</span> <span class="n">_flags</span><span class="p">(</span><span class="s2">"node_group"</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">node_groups</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">n_nodes</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/PointData&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;CellData&gt;"</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"volume"</span><span class="p">,</span> <span class="s2">"Float64"</span><span class="p">,</span> <span class="n">volumes</span><span class="p">)</span>
+    <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"Float64"</span><span class="p">,</span> <span class="n">sizes</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">quality</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">yield from</span> <span class="n">_array</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"Float64"</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+    <span class="k">yield from</span> <span class="n">_flags</span><span class="p">(</span><span class="s2">"element_group"</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">element_groups</span><span class="p">,</span> <span class="n">n_cells</span><span class="p">)</span>
+    <span class="k">yield from</span> <span class="n">_flags</span><span class="p">(</span><span class="s2">"surface_group"</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">n_cells</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/CellData&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/Piece&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/UnstructuredGrid&gt;"</span>
+    <span class="k">yield</span> <span class="s2">"&lt;/VTKFile&gt;"</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.mesher.meshing.fields &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/pyfem.ico"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=16816911"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.mesher.meshing.fields</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.mesher.meshing.fields</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Element sizes that vary in space."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeshingError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">Project</span>
+
+<span class="n">Entity</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="apply_sizes">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.meshing.fields.html#pyfem.mesher.meshing.fields.apply_sizes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_sizes</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">refined</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Entity</span><span class="p">]],</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Apply the global size, the refinements and the curvature.</span>
+
+<span class="sd">    ``refined`` gives the surfaces or curves of every refinement. Curvature is</span>
+<span class="sd">    taken from all entities of dimension ``dim``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"Set the global element size first"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">option</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">{</span>
+        <span class="s2">"Mesh.MeshSizeMax"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
+        <span class="s2">"Mesh.MeshSizeMin"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="s2">"Mesh.MeshSizeExtendFromBoundary"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="s2">"Mesh.MeshSizeFromPoints"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="s2">"Mesh.MeshSizeFromCurvature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">option</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="n">fields</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">refinement</span><span class="p">,</span> <span class="n">entities</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">refinements</span><span class="p">,</span> <span class="n">refined</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">refinement</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"A refinement size exceeds the global element size"</span><span class="p">)</span>
+        <span class="n">slope</span> <span class="o">=</span> <span class="n">refinement</span><span class="o">.</span><span class="n">slope</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+        <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_grow</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">entities</span><span class="p">,</span> <span class="n">refinement</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">slope</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">project</span><span class="o">.</span><span class="n">curvature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">slope</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">curvature</span><span class="o">.</span><span class="n">growth</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">size</span><span class="p">,</span> <span class="n">entities</span> <span class="ow">in</span> <span class="n">_curved</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_grow</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">entities</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">slope</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">fields</span><span class="p">:</span>
+        <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span>
+        <span class="n">smallest</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Min"</span><span class="p">)</span>
+        <span class="n">field</span><span class="o">.</span><span class="n">setNumbers</span><span class="p">(</span><span class="n">smallest</span><span class="p">,</span> <span class="s2">"FieldsList"</span><span class="p">,</span> <span class="n">fields</span><span class="p">)</span>
+        <span class="n">field</span><span class="o">.</span><span class="n">setAsBackgroundMesh</span><span class="p">(</span><span class="n">smallest</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_grow</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">entities</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Entity</span><span class="p">],</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">slope</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a field with a size at entities that increases with the distance."""</span>
+    <span class="n">boxes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getBoundingBox</span><span class="p">(</span><span class="o">*</span><span class="n">entity</span><span class="p">)</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">entities</span><span class="p">])</span>
+    <span class="n">length</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">boxes</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:]</span> <span class="o">-</span> <span class="n">boxes</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Distance"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">dim</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"CurvesList"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"SurfacesList"</span><span class="p">)):</span>
+        <span class="n">field</span><span class="o">.</span><span class="n">setNumbers</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">t</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">entities</span> <span class="k">if</span> <span class="n">d</span> <span class="o">==</span> <span class="n">dim</span><span class="p">}))</span>
+    <span class="c1"># Gmsh measures the distance to points on the entities. Points that are much</span>
+    <span class="c1"># further apart than the elements would make the refinement patchy.</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">length</span> <span class="o">/</span> <span class="n">size</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span>
+    <span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="s2">"Sampling"</span><span class="p">,</span> <span class="n">samples</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"MathEval"</span><span class="p">)</span>
+    <span class="n">field</span><span class="o">.</span><span class="n">setString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">size</span><span class="si">!r}</span><span class="s2"> + </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">slope</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> * F</span><span class="si">{</span><span class="n">distance</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_curved</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Entity</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Return the curved entities that need refinement, by element size.</span>
+
+<span class="sd">    The smallest radius on an entity sets the size for all of it.</span>
+<span class="sd">    """</span>
+    <span class="n">control</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">curvature</span>
+    <span class="n">floor</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span> <span class="o">/</span> <span class="mi">10</span> <span class="k">if</span> <span class="n">control</span><span class="o">.</span><span class="n">min_size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">control</span><span class="o">.</span><span class="n">min_size</span>
+    <span class="k">if</span> <span class="n">floor</span> <span class="o">&gt;</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"The smallest size exceeds the global element size"</span><span class="p">)</span>
+
+    <span class="n">found</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Entity</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.98</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntities</span><span class="p">(</span><span class="n">dim</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getType</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Plane"</span><span class="p">,</span> <span class="s2">"Line"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getParametrizationBounds</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+        <span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">steps</span><span class="p">]</span> <span class="o">*</span> <span class="n">dim</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="p">(</span><span class="n">lower</span> <span class="o">+</span> <span class="n">grid</span> <span class="o">*</span> <span class="p">(</span><span class="n">upper</span> <span class="o">-</span> <span class="n">lower</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getCurvature</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">points</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getPrincipalCurvatures</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">points</span><span class="p">)[:</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
+        <span class="n">largest</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="k">if</span> <span class="n">largest</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">largest</span> <span class="o">/</span> <span class="n">control</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">&lt;</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="n">found</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">dim</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">found</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

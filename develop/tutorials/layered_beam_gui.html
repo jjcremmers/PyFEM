@@ -1,0 +1,386 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10.2. Mesh a layered beam in the GUI &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=16816911"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="10.3. Mesh a layered beam with Python" href="layered_beam.html" />
+    <link rel="prev" title="10.1. Tutorial: Using GMSH Input Files in PyFEM" href="gmsh_input_tutorial.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">9. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">10. Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="gmsh_input_tutorial.html">10.1. Tutorial: Using GMSH Input Files in PyFEM</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">10.2. Mesh a layered beam in the GUI</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#step-1-open-the-geometry-page">10.2.1. Step 1: Open the Geometry page</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-2-add-the-beam-and-a-cylinder-for-the-hole">10.2.2. Step 2: Add the beam and a cylinder for the hole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-3-drill-the-hole">10.2.3. Step 3: Drill the hole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-4-divide-the-beam-into-plies">10.2.4. Step 4: Divide the beam into plies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-5-name-the-plies">10.2.5. Step 5: Name the plies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-6-name-the-loaded-surface">10.2.6. Step 6: Name the loaded surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-7-name-the-clamped-end">10.2.7. Step 7: Name the clamped end</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-8-set-the-element-sizes">10.2.8. Step 8: Set the element sizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-9-generate-and-check-the-mesh">10.2.9. Step 9: Generate and check the mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-10-save-and-use-the-mesh">10.2.10. Step 10: Save and use the mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-11-change-the-hole">10.2.11. Step 11: Change the hole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#if-something-goes-wrong">10.2.12. If something goes wrong</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="layered_beam.html">10.3. Mesh a layered beam with Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dissnrg_tutorial.html">10.4. Tutorial: The dissipated energy pathfollowing solver</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">10. </span>Tutorials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">10.2. </span>Mesh a layered beam in the GUI</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/layered_beam_gui.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="mesh-a-layered-beam-in-the-gui">
+<span id="layered-beam-gui"></span><h1><span class="section-number">10.2. </span>Mesh a layered beam in the GUI<a class="headerlink" href="#mesh-a-layered-beam-in-the-gui" title="Link to this heading"></a></h1>
+<p>In this tutorial you build and mesh a sandwich beam with a pin hole on the
+Geometry page of the GUI, without writing any Python. The beam is 40 × 10 × 3 mm, with
+two outer plies of 0.5 mm and a core of 2 mm.</p>
+<p>The <a class="reference internal" href="layered_beam.html"><span class="std std-doc">Python tutorial</span></a> makes the same model with a script. It
+also explains the analysis.</p>
+<p><img alt="The finished mesh" src="../_images/gui_mesh.png" /></p>
+<section id="step-1-open-the-geometry-page">
+<h2><span class="section-number">10.2.1. </span>Step 1: Open the Geometry page<a class="headerlink" href="#step-1-open-the-geometry-page" title="Link to this heading"></a></h2>
+<p>Start the GUI with <code class="docutils literal notranslate"><span class="pre">pyfem-gui</span></code> and click the <strong>Geometry</strong> tab of the ribbon. The
+menus in this tutorial are those of the page, below the ribbon. The page has
+five parts:</p>
+<ul class="simple">
+<li><p><strong>Toolbar</strong>, at the top: the most used commands, the mesh type and the view.</p></li>
+<li><p><strong>Model</strong>, on the left: a tree with everything in your model.</p></li>
+<li><p><strong>Viewport</strong>, in the middle: the geometry or the mesh.</p></li>
+<li><p><strong>Properties</strong>, on the right: the settings of what you select.</p></li>
+<li><p><strong>Messages</strong>, at the bottom: what happened, with errors in red.</p></li>
+</ul>
+<p>To move the view, drag with the left mouse button to turn it and use the wheel to
+zoom. Press F to see the whole model from the starting direction again.</p>
+<p>Select <strong>Model (mm)</strong> at the top of the tree. Change the name to <code class="docutils literal notranslate"><span class="pre">LayeredBeam</span></code>
+under <em>Properties</em> and click <strong>Apply</strong>.</p>
+</section>
+<section id="step-2-add-the-beam-and-a-cylinder-for-the-hole">
+<h2><span class="section-number">10.2.2. </span>Step 2: Add the beam and a cylinder for the hole<a class="headerlink" href="#step-2-add-the-beam-and-a-cylinder-for-the-hole" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Choose <strong>Geometry &gt; Box</strong>. Fill in the values below and click <strong>OK</strong>.</p></li>
+<li><p>Choose <strong>Geometry &gt; Cylinder</strong> and do the same.</p></li>
+</ol>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Origin</p></th>
+<th class="head"><p>Size or axis</p></th>
+<th class="head"><p>Radius</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Box</p></td>
+<td><p>0, 0, 0</p></td>
+<td><p>40, 10, 3</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cylinder</p></td>
+<td><p>8, 5, -1</p></td>
+<td><p>0, 0, 5</p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Cylinder dialog" src="../_images/gui_cylinder.png" /></p>
+<p>The cylinder is longer than the beam is thick, so that it cuts all the way
+through. The length of its axis is its height.</p>
+</section>
+<section id="step-3-drill-the-hole">
+<h2><span class="section-number">10.2.3. </span>Step 3: Drill the hole<a class="headerlink" href="#step-3-drill-the-hole" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>In the tree, click <strong>Solid 0.0 (Box)</strong>. Hold Ctrl and click <strong>Solid 1.0
+(Cylinder)</strong>.</p></li>
+<li><p>Choose <strong>Geometry &gt; Subtract</strong>.</p></li>
+<li><p>Leave <em>Subtract from</em> at the box and click <strong>OK</strong>.</p></li>
+</ol>
+<p><img alt="Both solids selected" src="../_images/gui_solids.png" /></p>
+<p>You now have one solid, <strong>Solid 2.0 (Subtract)</strong>. The box and the cylinder are
+still under <em>History</em>, where you can change them later.</p>
+</section>
+<section id="step-4-divide-the-beam-into-plies">
+<h2><span class="section-number">10.2.4. </span>Step 4: Divide the beam into plies<a class="headerlink" href="#step-4-divide-the-beam-into-plies" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Select <strong>Solid 2.0 (Subtract)</strong> and choose <strong>Geometry &gt; Partition</strong>. Set the
+axis to <code class="docutils literal notranslate"><span class="pre">z</span></code> and the value to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, and click <strong>OK</strong>.</p></li>
+<li><p>Select <strong>Solid 3.1 (Partition)</strong>, which is the part above the cut. Partition
+it in the same way at z = <code class="docutils literal notranslate"><span class="pre">2.5</span></code>.</p></li>
+</ol>
+<p>You now have three solids:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Solid</p></th>
+<th class="head"><p>Ply</p></th>
+<th class="head"><p>From z</p></th>
+<th class="head"><p>Thickness</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Solid 3.0</p></td>
+<td><p>Lower</p></td>
+<td><p>0</p></td>
+<td><p>0.5 mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Solid 4.0</p></td>
+<td><p>Core</p></td>
+<td><p>0.5</p></td>
+<td><p>2 mm</p></td>
+</tr>
+<tr class="row-even"><td><p>Solid 4.1</p></td>
+<td><p>Upper</p></td>
+<td><p>2.5</p></td>
+<td><p>0.5 mm</p></td>
+</tr>
+</tbody>
+</table>
+<p>Select a solid to see it in orange and to check its size under <em>Properties</em>. The
+plies share their nodes, because they come from a partition.</p>
+<p><img alt="The core selected" src="../_images/gui_plies.png" /></p>
+</section>
+<section id="step-5-name-the-plies">
+<h2><span class="section-number">10.2.5. </span>Step 5: Name the plies<a class="headerlink" href="#step-5-name-the-plies" title="Link to this heading"></a></h2>
+<p>The solver needs a name for each ply, to give it a material.</p>
+<ol class="arabic simple">
+<li><p>Select <strong>Solid 3.0</strong> and choose <strong>Groups &gt; Name elements of a solid</strong>. Enter
+<code class="docutils literal notranslate"><span class="pre">Lower</span></code> and click <strong>OK</strong>.</p></li>
+<li><p>Do the same for <strong>Solid 4.0</strong> with the name <code class="docutils literal notranslate"><span class="pre">Core</span></code>.</p></li>
+<li><p>Do the same for <strong>Solid 4.1</strong> with the name <code class="docutils literal notranslate"><span class="pre">Upper</span></code>.</p></li>
+</ol>
+</section>
+<section id="step-6-name-the-loaded-surface">
+<h2><span class="section-number">10.2.6. </span>Step 6: Name the loaded surface<a class="headerlink" href="#step-6-name-the-loaded-surface" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Make sure that the toolbar shows <strong>Pick faces</strong>.</p></li>
+<li><p>Click the top of the beam in the viewport. The face turns orange.</p></li>
+<li><p>Under <em>Properties</em>, click <strong>Name surface</strong>. Enter <code class="docutils literal notranslate"><span class="pre">Top</span></code> and click <strong>OK</strong>.</p></li>
+</ol>
+</section>
+<section id="step-7-name-the-clamped-end">
+<h2><span class="section-number">10.2.7. </span>Step 7: Name the clamped end<a class="headerlink" href="#step-7-name-the-clamped-end" title="Link to this heading"></a></h2>
+<p>The clamped end is the one nearest the hole. It faces away from you at first.</p>
+<ol class="arabic simple">
+<li><p>Drag to the left across about half of the viewport, until you see the end
+near the hole. Zoom in if the plies look thin.</p></li>
+<li><p>Click the end of one ply. Hold Ctrl and click the ends of the other two.
+<em>Properties</em> must say <strong>3 faces picked</strong>, with areas of 5, 20 and 5 mm².</p></li>
+<li><p>Click <strong>Name nodes on picked faces</strong>. Enter <code class="docutils literal notranslate"><span class="pre">Left</span></code> and click <strong>OK</strong>.</p></li>
+<li><p>Press F to go back to the first view.</p></li>
+</ol>
+<p><img alt="The three faces at the end" src="../_images/gui_picked.png" /></p>
+<p>If you pick a wrong face, hold Ctrl and click it again.</p>
+</section>
+<section id="step-8-set-the-element-sizes">
+<h2><span class="section-number">10.2.8. </span>Step 8: Set the element sizes<a class="headerlink" href="#step-8-set-the-element-sizes" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Choose <strong>Hex8 swept</strong> as the mesh type in the toolbar, where it says <em>Tet4</em>.
+This repeats a cross-section in layers.</p></li>
+<li><p>Select <strong>Mesh</strong> at the bottom of the tree.</p></li>
+<li><p>Set the element size to <code class="docutils literal notranslate"><span class="pre">1.5</span></code>, the elements per circle to <code class="docutils literal notranslate"><span class="pre">24</span></code> and the layers
+to <code class="docutils literal notranslate"><span class="pre">2</span></code>. Leave <em>Smallest size</em> empty, the grading at 1 and the axis at z.</p></li>
+<li><p>Click <strong>Apply</strong>.</p></li>
+</ol>
+<p><img alt="Settings for the whole mesh" src="../_images/gui_mesh_settings.png" /></p>
+<p>The core is thicker, so give it more layers:</p>
+<ol class="arabic simple" start="5">
+<li><p>Select <strong>Solid 4.0</strong>, set its layers to <code class="docutils literal notranslate"><span class="pre">4</span></code> and click <strong>Apply</strong>.</p></li>
+</ol>
+<p><img alt="Layers of the core" src="../_images/gui_core_layers.png" /></p>
+</section>
+<section id="step-9-generate-and-check-the-mesh">
+<h2><span class="section-number">10.2.9. </span>Step 9: Generate and check the mesh<a class="headerlink" href="#step-9-generate-and-check-the-mesh" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Click <strong>Generate</strong>, or press F5. The viewport changes to the mesh.</p></li>
+<li><p>Select <strong>Mesh</strong> in the tree and look at <em>Properties</em>. You should see about
+2208 elements, a volume of 1162.73 mm³ and no errors.</p></li>
+<li><p>Select <strong>Core</strong> under <em>Element groups</em> to see its elements in orange, or
+<strong>Left</strong> and <strong>Top</strong> to check the other groups.</p></li>
+</ol>
+<p>To see the inside, click <strong>Colour by element size</strong> and change <em>No cut</em> to <strong>Cut
+y</strong>. Move the slider beside it to move the cut. Click an element to see its
+number and size.</p>
+<p><img alt="Element sizes in a cut through the beam" src="../_images/gui_sizes.png" /></p>
+<p>Set the cut back to <strong>No cut</strong> when you are done.</p>
+</section>
+<section id="step-10-save-and-use-the-mesh">
+<h2><span class="section-number">10.2.10. </span>Step 10: Save and use the mesh<a class="headerlink" href="#step-10-save-and-use-the-mesh" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Choose <strong>File &gt; Save</strong> and name the geometry <code class="docutils literal notranslate"><span class="pre">beam.mproj</span></code>. The file keeps the
+geometry and the mesh.</p></li>
+<li><p>Click <strong>Use in Model</strong> in the ribbon. Name the input file <code class="docutils literal notranslate"><span class="pre">beam.pro</span></code> and the
+mesh file <code class="docutils literal notranslate"><span class="pre">beam.dat</span></code>.</p></li>
+</ol>
+<p>The GUI shows the mesh in the model, with a block for each ply and for <code class="docutils literal notranslate"><span class="pre">Top</span></code>.
+To complete the model:</p>
+<ol class="arabic">
+<li><p>Select the material of <code class="docutils literal notranslate"><span class="pre">Lower</span></code> in the Model Builder. Set <code class="docutils literal notranslate"><span class="pre">E</span></code> to <code class="docutils literal notranslate"><span class="pre">70000.0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">nu</span></code> to <code class="docutils literal notranslate"><span class="pre">0.3</span></code>. Do the same for <code class="docutils literal notranslate"><span class="pre">Upper</span></code>. For <code class="docutils literal notranslate"><span class="pre">Core</span></code>, set <code class="docutils literal notranslate"><span class="pre">E</span></code> to <code class="docutils literal notranslate"><span class="pre">1000.0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">nu</span></code> to <code class="docutils literal notranslate"><span class="pre">0.3</span></code>.</p></li>
+<li><p>Select <code class="docutils literal notranslate"><span class="pre">Top</span></code> and set <code class="docutils literal notranslate"><span class="pre">pressure</span></code> to <code class="docutils literal notranslate"><span class="pre">-0.01</span></code>. It is negative, because a positive
+pressure pulls on the surface.</p></li>
+<li><p>Add the supports to the end of <code class="docutils literal notranslate"><span class="pre">beam.dat</span></code> with a text editor:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+  u[Left] = 0.0;
+  v[Left] = 0.0;
+  w[Left] = 0.0;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+</li>
+<li><p>Click <strong>Run</strong>. This takes one to two minutes. For a quick first run, use an
+element size of 3 and 12 elements per circle in step 8.</p></li>
+</ol>
+<p>After the run, the Mesh tab can show the deformed beam: choose <strong>Results</strong>. The
+free end moves down by 0.039 mm.</p>
+<p><img alt="The displacements, enlarged 100 times" src="../_images/gui_run.png" /></p>
+<p>To continue in Python, choose <strong>File &gt; Export to Python script</strong>. The script
+builds the same geometry and mesh.</p>
+</section>
+<section id="step-11-change-the-hole">
+<h2><span class="section-number">10.2.11. </span>Step 11: Change the hole<a class="headerlink" href="#step-11-change-the-hole" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Under <em>History</em>, select <strong>1: Cylinder</strong>. Set the radius to <code class="docutils literal notranslate"><span class="pre">3</span></code> and click
+<strong>Apply</strong>.</p></li>
+<li><p>If you look at the mesh, it now has a red warning that it is out of date. You
+cannot export it.</p></li>
+<li><p>Press F5 to generate a new mesh. All groups and sizes still apply.</p></li>
+<li><p>Click <strong>Use in Model</strong> and choose <code class="docutils literal notranslate"><span class="pre">beam.dat</span></code> again. The supports stay, because
+they refer to the node group <code class="docutils literal notranslate"><span class="pre">Left</span></code>.</p></li>
+</ol>
+<p><img alt="Warning for a mesh that is out of date" src="../_images/gui_outdated.png" /></p>
+<p>Undo (Ctrl+Z) works for every change to the model.</p>
+</section>
+<section id="if-something-goes-wrong">
+<h2><span class="section-number">10.2.12. </span>If something goes wrong<a class="headerlink" href="#if-something-goes-wrong" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>What you see</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A menu item is grey</p></td>
+<td><p>Select something first: one solid to partition or name, two or more to subtract, or a picked face</p></td>
+</tr>
+<tr class="row-odd"><td><p>Clicking the viewport selects a whole solid</p></td>
+<td><p>Choose <strong>Pick faces</strong> in the toolbar</p></td>
+</tr>
+<tr class="row-even"><td><p>No layers under <em>Properties</em> of a solid</p></td>
+<td><p>Choose <strong>Hex8 swept</strong> in the toolbar. After a change, wait a moment until the geometry is updated</p></td>
+</tr>
+<tr class="row-odd"><td><p>A group is red in the tree</p></td>
+<td><p>It no longer matches a face. Delete it with the Delete key and pick the face again</p></td>
+</tr>
+<tr class="row-even"><td><p>PyFEM export says that elements have no group</p></td>
+<td><p>Name the elements of every solid, as in step 5</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="gmsh_input_tutorial.html" class="btn btn-neutral float-left" title="10.1. Tutorial: Using GMSH Input Files in PyFEM" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="layered_beam.html" class="btn btn-neutral float-right" title="10.3. Mesh a layered beam with Python" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

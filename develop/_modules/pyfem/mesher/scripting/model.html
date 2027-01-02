@@ -1,0 +1,629 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.mesher.scripting.model &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/pyfem.ico"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=16816911"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.mesher.scripting.model</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.mesher.scripting.model</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""The public modelling API."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeometryError</span><span class="p">,</span> <span class="n">MeshingError</span><span class="p">,</span> <span class="n">SelectionError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.project</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Boolean</span><span class="p">,</span>
+    <span class="n">BoundaryFaces</span><span class="p">,</span>
+    <span class="n">Box</span><span class="p">,</span>
+    <span class="n">Copy</span><span class="p">,</span>
+    <span class="n">Curvature</span><span class="p">,</span>
+    <span class="n">Cylinder</span><span class="p">,</span>
+    <span class="n">CylindricalFaces</span><span class="p">,</span>
+    <span class="n">ImportStep</span><span class="p">,</span>
+    <span class="n">InheritedFaces</span><span class="p">,</span>
+    <span class="n">Partition</span><span class="p">,</span>
+    <span class="n">PlanarFaces</span><span class="p">,</span>
+    <span class="n">Project</span><span class="p">,</span>
+    <span class="n">Ref</span><span class="p">,</span>
+    <span class="n">Refinement</span><span class="p">,</span>
+    <span class="n">Rotate</span><span class="p">,</span>
+    <span class="n">Rule</span><span class="p">,</span>
+    <span class="n">SolidNodes</span><span class="p">,</span>
+    <span class="n">Translate</span><span class="p">,</span>
+    <span class="n">direction</span><span class="p">,</span>
+    <span class="n">finite</span><span class="p">,</span>
+    <span class="n">positive</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.geometry.inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">SolidInfo</span><span class="p">,</span> <span class="n">inspect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.io.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExportSummary</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.io.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">export</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.io.project_file</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_mesh</span><span class="p">,</span> <span class="n">open_project</span><span class="p">,</span> <span class="n">save_project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.quality</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Measure</span><span class="p">,</span>
+    <span class="n">QualityLimits</span><span class="p">,</span>
+    <span class="n">Report</span><span class="p">,</span>
+    <span class="n">require_valid</span><span class="p">,</span>
+    <span class="n">summarise_quality</span><span class="p">,</span>
+    <span class="n">validate</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.sizes</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizeSummary</span><span class="p">,</span> <span class="n">summarise</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.meshing</span><span class="w"> </span><span class="kn">import</span> <span class="n">gmsh_adapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.scripting.script</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_script</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_plane</span><span class="p">(</span><span class="n">coordinate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">coordinate</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">coordinate</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">SelectionError</span><span class="p">(</span><span class="s2">"Give exactly one of x, y or z"</span><span class="p">)</span>
+    <span class="p">[(</span><span class="n">axis</span><span class="p">,</span> <span class="n">value</span><span class="p">)]</span> <span class="o">=</span> <span class="n">coordinate</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="k">return</span> <span class="s2">"xyz"</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">axis</span><span class="p">),</span> <span class="n">finite</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"plane position"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Faces">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Faces</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Rules that select faces of a solid. They are resolved when meshing."""</span>
+
+    <span class="n">solid</span><span class="p">:</span> <span class="s2">"Solid"</span>
+
+<div class="viewcode-block" id="Faces.at">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces.at">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">coordinate</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PlanarFaces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select the faces on a coordinate plane, such as ``at(x=0)``."""</span>
+        <span class="k">return</span> <span class="n">PlanarFaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">ref</span><span class="p">,</span> <span class="o">*</span><span class="n">_plane</span><span class="p">(</span><span class="n">coordinate</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Faces.cylindrical">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces.cylindrical">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cylindrical</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CylindricalFaces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select cylindrical faces by axis direction and radius.</span>
+
+<span class="sd">        Meshing fails unless exactly ``count`` faces match. Use ``None`` to</span>
+<span class="sd">        accept any number of faces above zero.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">CylindricalFaces</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">ref</span><span class="p">,</span> <span class="n">direction</span><span class="p">(</span><span class="n">axis</span><span class="p">),</span> <span class="n">positive</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="s2">"radius"</span><span class="p">),</span> <span class="n">count</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Faces.all">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces.all">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoundaryFaces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select every face of the solid."""</span>
+        <span class="k">return</span> <span class="n">BoundaryFaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">ref</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Faces.exterior">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces.exterior">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exterior</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoundaryFaces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select the faces that are not shared with a bonded solid."""</span>
+        <span class="k">return</span> <span class="n">BoundaryFaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">ref</span><span class="p">,</span> <span class="n">exterior</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Faces.inherited_from">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Faces.inherited_from">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inherited_from</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="s2">"Solid"</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">n_faces</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InheritedFaces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select the faces that come from another solid, such as a drilled tool.</span>
+
+<span class="sd">        The selection follows the source when its parameters are edited. ``face``</span>
+<span class="sd">        limits it to one face of the source, which must have ``n_faces`` faces.</span>
+<span class="sd">        Scripts written by the application use this for picked faces.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">face</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n_faces</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">SelectionError</span><span class="p">(</span><span class="s2">"Give both the face and the number of faces"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">model</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">GeometryError</span><span class="p">(</span><span class="s2">"The solid belongs to another model"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">InheritedFaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solid</span><span class="o">.</span><span class="n">ref</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">ref</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">n_faces</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Solid">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Solid">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Solid</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A handle to a solid in a model. It stays valid when the model is edited."""</span>
+
+    <span class="n">model</span><span class="p">:</span> <span class="s2">"Model"</span>
+    <span class="n">ref</span><span class="p">:</span> <span class="n">Ref</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">faces</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Faces</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Face selections of this solid."""</span>
+        <span class="k">return</span> <span class="n">Faces</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nodes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolidNodes</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""All nodes of this solid, to combine with other selections."""</span>
+        <span class="k">return</span> <span class="n">SolidNodes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ref</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="MeshControls">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MeshControls</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Mesh settings, generation and validation of a model."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="s2">"Model"</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">project</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span><span class="p">:</span> <span class="n">Mesh</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The current mesh. Raises an error if it is missing or stale."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"Generate a mesh first"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span><span class="o">.</span><span class="n">revision</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">revision</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"The model has changed: generate the mesh again"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span>
+
+<div class="viewcode-block" id="MeshControls.set_size">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.set_size">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the global element size for Tet4 meshes."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">set_size</span><span class="p">(</span><span class="n">size</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.set_divisions">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.set_divisions">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_divisions</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">z</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">grading</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+        <span class="n">solid</span><span class="p">:</span> <span class="s2">"Solid | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the number of elements along each axis for structured meshes.</span>
+
+<span class="sd">        ``grading`` gives the size of the last element divided by the first,</span>
+<span class="sd">        along each axis. With ``solid``, the settings are for that solid and</span>
+<span class="sd">        its later parts only.</span>
+<span class="sd">        """</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">solid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">set_divisions</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">),</span> <span class="n">grading</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.set_layers">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.set_layers">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_layers</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">grading</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="s2">"Solid | None"</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the number of element layers for swept meshes.</span>
+
+<span class="sd">        ``grading`` gives the size of the last layer divided by the first.</span>
+<span class="sd">        With ``solid``, the settings are for that solid and its later parts.</span>
+<span class="sd">        """</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">solid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">set_layers</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">grading</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.set_sweep_axis">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.set_sweep_axis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_sweep_axis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the axis along which cross-sections are swept: x, y or z."""</span>
+        <span class="k">if</span> <span class="n">axis</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The sweep axis must be x, y or z, got </span><span class="si">{</span><span class="n">axis</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">set_sweep_axis</span><span class="p">(</span><span class="s2">"xyz"</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">axis</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.refine">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.refine">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">refine</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">faces</span><span class="p">:</span> <span class="n">Rule</span><span class="p">,</span>
+        <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">growth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Refine Tet4 and swept meshes to ``size`` at the faces.</span>
+
+<span class="sd">        Give either the ``distance`` at which the global size is reached, or</span>
+<span class="sd">        the ``growth`` rate between neighbouring elements, such as 1.3.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">add_refinement</span><span class="p">(</span><span class="n">Refinement</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">distance</span><span class="p">,</span> <span class="n">growth</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.refine_curvature">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.refine_curvature">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">refine_curvature</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">elements</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">min_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">growth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.3</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Refine all curved faces to a number of elements per full circle.</span>
+
+<span class="sd">        Sizes stay above ``min_size``, by default a tenth of the global size.</span>
+<span class="sd">        ``None`` as the number of elements removes this refinement.</span>
+<span class="sd">        """</span>
+        <span class="n">curvature</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">elements</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">curvature</span> <span class="o">=</span> <span class="n">Curvature</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">min_size</span><span class="p">,</span> <span class="n">growth</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">set_curvature</span><span class="p">(</span><span class="n">curvature</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.generate">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.generate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">element</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Tet4"</span><span class="p">,</span> <span class="n">swept</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Generate a mesh. A failure keeps the previous mesh.</span>
+
+<span class="sd">        Tet4 meshes are unstructured. Hex8 meshes are structured, or swept in</span>
+<span class="sd">        layers with ``swept``. Wedge6 meshes are always swept.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span> <span class="o">=</span> <span class="n">gmsh_adapter</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">swept</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_project</span><span class="o">.</span><span class="n">mesh_type</span> <span class="o">=</span> <span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">swept</span> <span class="ow">or</span> <span class="n">element</span> <span class="o">==</span> <span class="s2">"Wedge6"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.sizes">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.sizes">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">element_group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SizeSummary</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Summarise the element sizes of the mesh or of one element group.</span>
+
+<span class="sd">        The size of an element is its mean edge length. ``element_sizes`` in</span>
+<span class="sd">        ``pyfem.mesher.mesh.sizes`` gives the size of every element.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">summarise</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_elements</span><span class="p">(</span><span class="n">element_group</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="MeshControls.quality">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.quality">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">quality</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">element_group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Measure</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Summarise the quality of the mesh or of one element group.</span>
+
+<span class="sd">        ``element_quality`` in ``pyfem.mesher.mesh.quality`` describes the measures</span>
+<span class="sd">        and gives them for every element.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">summarise_quality</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_elements</span><span class="p">(</span><span class="n">element_group</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">group</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">group</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">element_groups</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There is no element group </span><span class="si">{</span><span class="n">group</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">element_groups</span><span class="p">[</span><span class="n">group</span><span class="p">]</span>
+
+<div class="viewcode-block" id="MeshControls.validate">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.MeshControls.validate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">raise_on_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">limits</span><span class="p">:</span> <span class="n">QualityLimits</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Report</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check the current mesh. Elements beyond the limits give a warning."""</span>
+        <span class="n">check</span> <span class="o">=</span> <span class="n">require_valid</span> <span class="k">if</span> <span class="n">raise_on_error</span> <span class="k">else</span> <span class="n">validate</span>
+        <span class="k">return</span> <span class="n">check</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">limits</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Model">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A parametric solid model with named groups and mesh controls."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">units</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span> <span class="o">=</span> <span class="n">MeshControls</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Model.box">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.box">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">box</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add an axis-aligned box."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Box</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">size</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.cylinder">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.cylinder">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cylinder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add a cylinder. The length of ``axis`` sets the height."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Cylinder</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">radius</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.import_step">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.import_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">import_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">solids</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Solid</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Import a STEP file and convert it to the units of the model.</span>
+
+<span class="sd">        Building the model fails if the file does not contain exactly</span>
+<span class="sd">        ``solids`` closed solids. More than one solid gives a tuple.</span>
+<span class="sd">        """</span>
+        <span class="n">imported</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_all</span><span class="p">(</span><span class="n">ImportStep</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">solids</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">imported</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">solids</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">imported</span></div>
+
+
+<div class="viewcode-block" id="Model.copy">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.copy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Copy a solid. The original stays in the model."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="Model.translate">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.translate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">translate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="n">vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Move a solid. The result replaces it."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Translate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">),</span> <span class="n">vector</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.rotate">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.rotate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rotate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">angle</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Rotate a solid about an axis in degrees. The result replaces it."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Rotate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">),</span> <span class="n">origin</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">angle</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.subtract">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.subtract">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">subtract</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="o">*</span><span class="n">tools</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Subtract solids from the first one. The result replaces them all."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_boolean</span><span class="p">(</span><span class="s2">"subtract"</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">tools</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.union">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.union">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">union</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Merge solids into one. Groups on the first solid cover the result."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_boolean</span><span class="p">(</span><span class="s2">"union"</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">others</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.intersect">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.intersect">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">intersect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Keep what the solids have in common. The result replaces them all."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_boolean</span><span class="p">(</span><span class="s2">"intersect"</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">others</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.partition">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.partition">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="o">**</span><span class="n">coordinate</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Solid</span><span class="p">,</span> <span class="n">Solid</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Split a solid on a coordinate plane, such as ``x=50``.</span>
+
+<span class="sd">        Returns the parts below and above the plane. Their meshes share the</span>
+<span class="sd">        nodes on the interface.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_all</span><span class="p">(</span><span class="n">Partition</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">),</span> <span class="o">*</span><span class="n">_plane</span><span class="p">(</span><span class="n">coordinate</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="Model.bond">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.bond">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">bond</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">solids</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Share nodes where touching solids meet. By default they stay separate."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">add_bond</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span> <span class="k">for</span> <span class="n">solid</span> <span class="ow">in</span> <span class="n">solids</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.edit">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.edit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">edit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="o">**</span><span class="n">parameters</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Change parameters of the operation that created a solid.</span>
+
+<span class="sd">        For example, ``model.edit(tool, radius=15)`` also updates everything</span>
+<span class="sd">        that was made with the tool. A partition takes a new plane, such as</span>
+<span class="sd">        ``x=60``, and an imported solid the ``path`` of a new STEP file.</span>
+<span class="sd">        """</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span><span class="o">.</span><span class="n">operation</span>
+        <span class="n">operation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">operations</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">Partition</span><span class="p">):</span>
+            <span class="n">axis</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">_plane</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
+            <span class="n">parameters</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"axis"</span><span class="p">:</span> <span class="n">axis</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">value</span><span class="p">}</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">ImportStep</span><span class="p">)</span> <span class="ow">and</span> <span class="n">parameters</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">}:</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="n">ImportStep</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])</span>
+            <span class="n">parameters</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">new</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">new</span><span class="o">.</span><span class="n">content</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">edit_operation</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">parameters</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.inspect">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.inspect">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inspect</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Solid</span><span class="p">,</span> <span class="n">SolidInfo</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Build the geometry and measure the volume, size and face count."""</span>
+        <span class="n">measured</span> <span class="o">=</span> <span class="n">inspect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">Solid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">):</span> <span class="n">info</span> <span class="k">for</span> <span class="n">ref</span><span class="p">,</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">measured</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span></div>
+
+
+<div class="viewcode-block" id="Model.element_group">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.element_group">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">element_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name the elements of a solid."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">add_element_group</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">solid</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Model.node_group">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.node_group">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">node_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">selection</span><span class="p">:</span> <span class="n">Rule</span> <span class="o">|</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name the nodes on faces, with their edges and corners, or of a solid.</span>
+
+<span class="sd">        Combine selections with ``|``, ``&amp;`` and ``-``. For example, the</span>
+<span class="sd">        intersection of two adjacent faces gives the nodes on their edge.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">selection</span><span class="p">,</span> <span class="n">Solid</span><span class="p">):</span>
+            <span class="n">selection</span> <span class="o">=</span> <span class="n">SolidNodes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">selection</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">add_node_group</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">selection</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.surface_group">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.surface_group">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">surface_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">faces</span><span class="p">:</span> <span class="n">Rule</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name faces, to apply a load to for example.</span>
+
+<span class="sd">        Dawn and PyFEM get these as separate elements in an element group with</span>
+<span class="sd">        this name. The nodes are ordered so that the normal points out of the</span>
+<span class="sd">        solid that the faces were selected from.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">add_surface_group</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">faces</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solids</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Solid</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The solids that are currently in the model."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">Solid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span> <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">active_solids</span><span class="p">()]</span>
+
+<div class="viewcode-block" id="Model.save">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.save">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save the model to a ``.mproj`` file, with its mesh if that is current."""</span>
+        <span class="n">mesh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">_mesh</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">mesh</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">mesh</span><span class="o">.</span><span class="n">revision</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">revision</span>
+        <span class="n">save_project</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">,</span> <span class="n">mesh</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.save_script">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.save_script">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write a Python script that builds and meshes the same model.</span>
+
+<span class="sd">        Imported STEP files are written to a folder next to the script.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">write_script</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Model.open">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.open">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Model"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Open a ``.mproj`` file, with its mesh if it has one.</span>
+
+<span class="sd">        Use ``solids`` to get at the solids of the model.</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="s2">"Model"</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="n">open_project</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">mesh</span> <span class="o">=</span> <span class="n">MeshControls</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">_mesh</span> <span class="o">=</span> <span class="n">open_mesh</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">project</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">model</span></div>
+
+
+<div class="viewcode-block" id="Model.export">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.scripting.model.html#pyfem.mesher.Model.export">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExportSummary</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Validate the current mesh and write it as dawn, pyfem or vtu."""</span>
+        <span class="k">return</span> <span class="n">export</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="nb">format</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_boolean</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Solid</span><span class="p">,</span> <span class="n">tools</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+        <span class="n">refs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span> <span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="n">tools</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add</span><span class="p">(</span><span class="n">Boolean</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ref</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="n">refs</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Solid</span><span class="p">:</span>
+        <span class="p">[</span><span class="n">solid</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_all</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">solid</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Solid</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="n">refs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">add_operation</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">Solid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span> <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">refs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Solid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ref</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">solid</span><span class="o">.</span><span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">GeometryError</span><span class="p">(</span><span class="s2">"The solid belongs to another model"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">solid</span><span class="o">.</span><span class="n">ref</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

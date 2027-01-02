@@ -1,0 +1,386 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10.3. Mesh a layered beam with Python &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=16816911"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="10.4. Tutorial: The dissipated energy pathfollowing solver" href="dissnrg_tutorial.html" />
+    <link rel="prev" title="10.2. Mesh a layered beam in the GUI" href="layered_beam_gui.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">9. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">10. Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="gmsh_input_tutorial.html">10.1. Tutorial: Using GMSH Input Files in PyFEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="layered_beam_gui.html">10.2. Mesh a layered beam in the GUI</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">10.3. Mesh a layered beam with Python</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#step-1-make-the-beam">10.3.1. Step 1: Make the beam</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-2-drill-the-hole">10.3.2. Step 2: Drill the hole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-3-divide-the-beam-into-plies">10.3.3. Step 3: Divide the beam into plies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-4-name-the-parts">10.3.4. Step 4: Name the parts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-5-choose-the-element-sizes">10.3.5. Step 5: Choose the element sizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-6-generate-and-check-the-mesh">10.3.6. Step 6: Generate and check the mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-7-export-the-mesh">10.3.7. Step 7: Export the mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-8-solve-it">10.3.8. Step 8: Solve it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-9-check-the-result">10.3.9. Step 9: Check the result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-10-change-the-design">10.3.10. Step 10: Change the design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-same-model-in-the-gui">10.3.11. The same model in the GUI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#if-something-goes-wrong">10.3.12. If something goes wrong</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dissnrg_tutorial.html">10.4. Tutorial: The dissipated energy pathfollowing solver</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">10. </span>Tutorials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">10.3. </span>Mesh a layered beam with Python</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/layered_beam.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="mesh-a-layered-beam-with-python">
+<span id="layered-beam-python"></span><h1><span class="section-number">10.3. </span>Mesh a layered beam with Python<a class="headerlink" href="#mesh-a-layered-beam-with-python" title="Link to this heading"></a></h1>
+<p>In this tutorial you mesh a sandwich beam with a pin hole and solve it in
+PyFEM. You will learn how to</p>
+<ul class="simple">
+<li><p>divide a solid into plies that share their nodes,</p></li>
+<li><p>sweep a mesh in layers, with a different number of layers in each ply,</p></li>
+<li><p>name the parts that need a material, a support or a load,</p></li>
+<li><p>check the mesh and export it.</p></li>
+</ul>
+<p><img alt="Mesh of the beam, with the core in orange" src="../_images/layered_beam_mesh.png" /></p>
+<p>The beam is 40 × 10 × 3 mm. Its stiff outer plies are 0.5 mm thick and its soft
+core is 2 mm thick. The left end is clamped, and a pressure of 0.01 MPa pushes
+down on the top. The materials, supports and load values
+go in the input files of the analysis, in step 8.</p>
+<p>You need PyFEM with the <code class="docutils literal notranslate"><span class="pre">gui</span></code> extra; see <a class="reference internal" href="../installation/installation.html#installation-gui"><span class="std std-ref">Install the GUI</span></a>.
+Put the Python code below in one file, for example <code class="docutils literal notranslate"><span class="pre">beam.py</span></code>, or type it in a
+Python session. <code class="docutils literal notranslate"><span class="pre">examples/mesher/layered_beam.py</span></code> has the finished model.</p>
+<section id="step-1-make-the-beam">
+<h2><span class="section-number">10.3.1. </span>Step 1: Make the beam<a class="headerlink" href="#step-1-make-the-beam" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="s2">"LayeredBeam"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">)</span>
+<span class="n">beam</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The plies will be stacked along z, and the length of the beam is along x.</p>
+</section>
+<section id="step-2-drill-the-hole">
+<h2><span class="section-number">10.3.2. </span>Step 2: Drill the hole<a class="headerlink" href="#step-2-drill-the-hole" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pin</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cylinder</span><span class="p">(</span><span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">beam</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">pin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The cylinder starts 1 mm below the beam and ends 1 mm above it, so that it cuts
+all the way through. <code class="docutils literal notranslate"><span class="pre">subtract</span></code> returns a new solid that replaces both others,
+so keep using its result.</p>
+</section>
+<section id="step-3-divide-the-beam-into-plies">
+<h2><span class="section-number">10.3.3. </span>Step 3: Divide the beam into plies<a class="headerlink" href="#step-3-divide-the-beam-into-plies" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lower</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">core</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">partition</span></code> returns the part below the plane first, then the part above it. The
+parts of a partition stay bonded: they share the nodes on their interface.</p>
+<p>Check the result before you go on:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">solid</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Lower"</span><span class="p">,</span> <span class="n">lower</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Core"</span><span class="p">,</span> <span class="n">core</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Upper"</span><span class="p">,</span> <span class="n">upper</span><span class="p">)):</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">inspect</span><span class="p">()[</span><span class="n">solid</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">volume</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mm3"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Lower: 193.7 mm3
+Core: 774.9 mm3
+Upper: 193.7 mm3
+</pre></div>
+</div>
+</section>
+<section id="step-4-name-the-parts">
+<h2><span class="section-number">10.3.4. </span>Step 4: Name the parts<a class="headerlink" href="#step-4-name-the-parts" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">element_group</span><span class="p">(</span><span class="s2">"Lower"</span><span class="p">,</span> <span class="n">lower</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">element_group</span><span class="p">(</span><span class="s2">"Core"</span><span class="p">,</span> <span class="n">core</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">element_group</span><span class="p">(</span><span class="s2">"Upper"</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span>
+
+<span class="n">left</span> <span class="o">=</span> <span class="n">lower</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="n">core</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="n">upper</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Left"</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">surface_group</span><span class="p">(</span><span class="s2">"Top"</span><span class="p">,</span> <span class="n">upper</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind of group</p></th>
+<th class="head"><p>Used for</p></th>
+<th class="head"><p>Here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Element group</p></td>
+<td><p>A material</p></td>
+<td><p>One for each ply</p></td>
+</tr>
+<tr class="row-odd"><td><p>Node group</p></td>
+<td><p>A support</p></td>
+<td><p>The left end, which has a face on each ply. <code class="docutils literal notranslate"><span class="pre">|</span></code> joins them</p></td>
+</tr>
+<tr class="row-even"><td><p>Surface group</p></td>
+<td><p>A pressure or traction</p></td>
+<td><p>The top of the upper ply</p></td>
+</tr>
+</tbody>
+</table>
+<p>The groups describe which faces you mean, not which nodes. They are worked out
+again for every new mesh.</p>
+</section>
+<section id="step-5-choose-the-element-sizes">
+<h2><span class="section-number">10.3.5. </span>Step 5: Choose the element sizes<a class="headerlink" href="#step-5-choose-the-element-sizes" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_layers</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_layers</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">solid</span><span class="o">=</span><span class="n">core</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_size</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">refine_curvature</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A swept mesh repeats one cross-section in layers along z:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">set_layers</span></code> sets the number of elements through the thickness. The first line
+is for all solids, and the second one replaces it for the core.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set_size</span></code> and <code class="docutils literal notranslate"><span class="pre">refine_curvature</span></code> control the cross-section. The elements are
+about 1.5 mm, with 24 elements around the hole.</p></li>
+</ul>
+</section>
+<section id="step-6-generate-and-check-the-mesh">
+<h2><span class="section-number">10.3.6. </span>Step 6: Generate and check the mesh<a class="headerlink" href="#step-6-generate-and-check-the-mesh" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Hex8"</span><span class="p">,</span> <span class="n">swept</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">raise_on_error</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">sizes</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sizes</span><span class="o">.</span><span class="n">count</span><span class="si">}</span><span class="s2"> elements, volume </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">volume</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mm3"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sizes from </span><span class="si">{</span><span class="n">sizes</span><span class="o">.</span><span class="n">smallest</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">sizes</span><span class="o">.</span><span class="n">largest</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mm"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>2208 elements, volume 1162.7 mm3
+Sizes from 0.39 to 1.36 mm
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">validate</span></code> stops with an error if the mesh has, for example, inverted elements.
+The exact volume is 40 × 10 × 3 − π × 2² × 3 = 1162.3 mm³. The mesh has slightly
+more, because straight element edges cut the corners of the round hole. Your
+number of elements can differ a little with another version of Gmsh.</p>
+<p>For wedges instead of hexahedra, use <code class="docutils literal notranslate"><span class="pre">model.mesh.generate(&quot;Wedge6&quot;,</span> <span class="pre">swept=True)</span></code>.
+PyFEM cannot load the <code class="docutils literal notranslate"><span class="pre">Top</span></code> surface of a wedge mesh, because it consists of
+triangles.</p>
+</section>
+<section id="step-7-export-the-mesh">
+<h2><span class="section-number">10.3.7. </span>Step 7: Export the mesh<a class="headerlink" href="#step-7-export-the-mesh" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="s2">"beam_pyfem.dat"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"pyfem"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="s2">"beam.vtu"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"beam.mproj"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">beam.vtu</span></code> in ParaView to look at the mesh and its groups. <code class="docutils literal notranslate"><span class="pre">beam.mproj</span></code> is
+the geometry file, which you can also open in the <a class="reference internal" href="../introduction/gui.html#gui-geometry"><span class="std std-ref">Geometry page</span></a> of
+the GUI.</p>
+</section>
+<section id="step-8-solve-it">
+<h2><span class="section-number">10.3.8. </span>Step 8: Solve it<a class="headerlink" href="#step-8-solve-it" title="Link to this heading"></a></h2>
+<p>PyFEM reads the supports from the mesh file. Add them to the end of it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"beam_pyfem.dat"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+    <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">&lt;NodeConstraints&gt;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  u[Left] = 0.0;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  v[Left] = 0.0;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"  w[Left] = 0.0;</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"&lt;/NodeConstraints&gt;</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<p>Every export writes a new file, so add the supports again after each export.</p>
+<p>Save this as <code class="docutils literal notranslate"><span class="pre">beam_pyfem.pro</span></code>. The name of a block is the name of its group in
+step 4:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input = "beam_pyfem.dat";
+
+Lower =
+{
+  type = "SmallStrainContinuum";
+  material = { type = "Isotropic"; E = 70000.0; nu = 0.3; };
+};
+
+Core =
+{
+  type = "SmallStrainContinuum";
+  material = { type = "Isotropic"; E = 1000.0; nu = 0.3; };
+};
+
+Upper =
+{
+  type = "SmallStrainContinuum";
+  material = { type = "Isotropic"; E = 70000.0; nu = 0.3; };
+};
+
+Top =
+{
+  type = "DistributedLoad";
+  pressure = -0.01;
+};
+
+solver = { type = "LinearSolver"; };
+
+outputModules = [ "vtk" ];
+
+vtk = { type = "MeshWriter"; };
+</pre></div>
+</div>
+<p>Run it with <code class="docutils literal notranslate"><span class="pre">pyfem</span> <span class="pre">beam_pyfem.pro</span></code>. The result is in <code class="docutils literal notranslate"><span class="pre">beam_pyfem_t1.vtu</span></code>. This
+takes a minute or two. For a quick first run,
+set the size to 3 and the elements per circle to 12 in step 5.</p>
+<p>The pressure is <strong>negative</strong>, because a positive pressure pulls on the surface.</p>
+</section>
+<section id="step-9-check-the-result">
+<h2><span class="section-number">10.3.9. </span>Step 9: Check the result<a class="headerlink" href="#step-9-check-the-result" title="Link to this heading"></a></h2>
+<p><img alt="Deflection of the beam, enlarged 100 times" src="../_images/layered_beam_deflection.png" /></p>
+<p>Open the result in ParaView and show the displacement. The free end moves down by
+0.039 mm.</p>
+<p>As a check, sandwich beam theory gives 0.0354 mm for a beam without a
+hole: 0.0287 mm from bending and 0.0067 mm from shear in the core. The hole near the
+clamped end makes the beam more flexible, so a larger value is expected.</p>
+</section>
+<section id="step-10-change-the-design">
+<h2><span class="section-number">10.3.10. </span>Step 10: Change the design<a class="headerlink" href="#step-10-change-the-design" title="Link to this heading"></a></h2>
+<p>You do not have to start again for another hole. Edit the cylinder and generate
+a new mesh:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="n">pin</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Hex8"</span><span class="p">,</span> <span class="n">swept</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">node_groups</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</pre></div>
+</div>
+<p>The plies, groups and sizes follow the change. After an edit, PyFEM refuses to
+export the old mesh until you generate a new one.</p>
+</section>
+<section id="the-same-model-in-the-gui">
+<h2><span class="section-number">10.3.11. </span>The same model in the GUI<a class="headerlink" href="#the-same-model-in-the-gui" title="Link to this heading"></a></h2>
+<p>The <a class="reference internal" href="layered_beam_gui.html"><span class="std std-doc">GUI tutorial</span></a> builds this beam step by step without
+Python.</p>
+</section>
+<section id="if-something-goes-wrong">
+<h2><span class="section-number">10.3.12. </span>If something goes wrong<a class="headerlink" href="#if-something-goes-wrong" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>“cannot be swept along z: its cross-section changes at z = …”</p></td>
+<td><p>Partition the solid at that height</p></td>
+</tr>
+<tr class="row-odd"><td><p>“share a side but have 3 and 5 layers there”</p></td>
+<td><p>Give the two solids the same layers. This applies to solids side by side, not to stacked plies</p></td>
+</tr>
+<tr class="row-even"><td><p>“No face matches …”</p></td>
+<td><p>Check the coordinate in <code class="docutils literal notranslate"><span class="pre">faces.at(...)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>“The model has changed: generate the mesh again”</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">generate</span></code> after the last change</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="layered_beam_gui.html" class="btn btn-neutral float-left" title="10.2. Mesh a layered beam in the GUI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dissnrg_tutorial.html" class="btn btn-neutral float-right" title="10.4. Tutorial: The dissipated energy pathfollowing solver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

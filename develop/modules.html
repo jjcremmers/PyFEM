@@ -1,0 +1,271 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9. Modules &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="_static/pyfem.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=16816911"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="9.1.1. LinearSolver" href="solvers/LinearSolver.html" />
+    <link rel="prev" title="8.2. RVE (Representative Volume Element)" href="models/rve.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="index.html" class="icon icon-home">
+    PyFEM
+      <img src="_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/overview.html">8. Models</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">9. Modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#solvers">9.1. Solvers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="solvers/LinearSolver.html">9.1.1. LinearSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/NonlinearSolver.html">9.1.2. NonlinearSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/MultiSolver.html">9.1.3. MultiSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/RiksSolver.html">9.1.4. RiksSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/DissipatedEnergySolver.html">9.1.5. DissipatedEnergySolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/ExplicitSolver.html">9.1.6. ExplicitSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/DynEigSolver.html">9.1.7. DynEigSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/BuckEigSolver.html">9.1.8. BuckEigSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/ModalSolver.html">9.1.9. ModalSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/StaggeredSolver.html">9.1.10. StaggeredSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/ReducedOrderSolver.html">9.1.11. ReducedOrderSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers/ROMBasisBuilder.html">9.1.12. ROMBasisBuilder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#output-writers">9.2. Output writers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="io/OutputWriter.html">9.2.1. OutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/MeshWriter.html">9.2.2. MeshWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/GraphWriter.html">9.2.3. GraphWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/ContourWriter.html">9.2.4. ContourWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/HDF5Writer.html">9.2.5. HDF5Writer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/ROMSnapshotWriter.html">9.2.6. ROMSnapshotWriter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#input-and-restart">9.3. Input and restart</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="io/InputReader.html">9.3.1. InputReader</a></li>
+<li class="toctree-l3"><a class="reference internal" href="io/DataDump.html">9.3.2. DataDump</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">9. </span>Modules</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/modules.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="modules">
+<h1><span class="section-number">9. </span>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h1>
+<p>PyFEM modules run an analysis and exchange model and results data with files.
+They are configured in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> input file and combined into a complete
+analysis: a solver advances the solution, the input reader reads the model,
+and output writers store the results for post-processing. The pages in this
+chapter describe each solver and input/output module, the keys it reads, and
+how it is implemented.</p>
+<section id="solvers">
+<span id="modules-solvers"></span><h2><span class="section-number">9.1. </span>Solvers<a class="headerlink" href="#solvers" title="Link to this heading"></a></h2>
+<p>A solver is selected with the block <code class="docutils literal notranslate"><span class="pre">solver</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;;</span> <span class="pre">...</span> <span class="pre">};</span></code> in the
+<code class="docutils literal notranslate"><span class="pre">.pro</span></code> file; see <a class="reference internal" href="solvers/NonlinearSolver.html#nonlinearsolver-selection"><span class="std std-ref">NonlinearSolver</span></a> for how the
+solver is selected and how loads and prescribed displacements are applied in
+each step.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Solver</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/LinearSolver.html"><span class="std std-doc">LinearSolver</span></a></p></td>
+<td><p>Solves a linear problem in a single step with the prescribed displacements and external forces of the mesh file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/NonlinearSolver.html"><span class="std std-doc">NonlinearSolver</span></a></p></td>
+<td><p>Applies the load in steps controlled by a load function or table and finds equilibrium in each step with the full Newton–Raphson method.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/MultiSolver.html"><span class="std std-doc">MultiSolver</span></a></p></td>
+<td><p>Runs several solver blocks one after the other, each continuing from the state the previous one left.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/RiksSolver.html"><span class="std std-doc">RiksSolver</span></a></p></td>
+<td><p>Arc-length (Riks) path following with nodal reference loads, for snap-through and buckling past limit points.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/DissipatedEnergySolver.html"><span class="std std-doc">DissipatedEnergySolver</span></a></p></td>
+<td><p>Path following that starts with arc-length control and switches to control of the dissipated energy, for delamination and other material failure.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/ExplicitSolver.html"><span class="std std-doc">ExplicitSolver</span></a></p></td>
+<td><p>Explicit time integration (central differences with a lumped mass) for fast dynamic events such as stress waves and impact.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/DynEigSolver.html"><span class="std std-doc">DynEigSolver</span></a></p></td>
+<td><p>Computes the lowest natural frequencies and mass-normalised vibration modes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/BuckEigSolver.html"><span class="std std-doc">BuckEigSolver</span></a></p></td>
+<td><p>Linear buckling analysis: critical load factors and buckling modes for a reference load.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/ModalSolver.html"><span class="std std-doc">ModalSolver</span></a></p></td>
+<td><p>An older eigenfrequency solver that cannot be used in the current code; use <code class="docutils literal notranslate"><span class="pre">DynEigSolver</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/StaggeredSolver.html"><span class="std std-doc">StaggeredSolver</span></a></p></td>
+<td><p>Solves two groups of degree-of-freedom types (for example phase field and displacements) one after the other in each step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solvers/ReducedOrderSolver.html"><span class="std std-doc">ReducedOrderSolver</span></a></p></td>
+<td><p>Newton–Raphson solver in a reduced basis of modes; the online stage of the reduced-order workflow.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers/ROMBasisBuilder.html"><span class="std std-doc">ROMBasisBuilder</span></a></p></td>
+<td><p>Computes a POD basis from stored snapshots for the reduced-order workflow.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="output-writers">
+<span id="modules-output-writers"></span><h2><span class="section-number">9.2. </span>Output writers<a class="headerlink" href="#output-writers" title="Link to this heading"></a></h2>
+<p>Output modules are listed in <code class="docutils literal notranslate"><span class="pre">outputModules</span> <span class="pre">=</span> <span class="pre">[...];</span></code> with a block of the same
+name for each; see <a class="reference internal" href="io/OutputWriter.html#outputwriter-output-modules"><span class="std std-ref">Output modules in an analysis</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="io/OutputWriter.html"><span class="std std-doc">OutputWriter</span></a></p></td>
+<td><p>Writes all nodal degrees of freedom, internal forces and nodal output to <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_glob.out</span></code> after every step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="io/MeshWriter.html"><span class="std std-doc">MeshWriter</span></a></p></td>
+<td><p>Writes VTK files (<code class="docutils literal notranslate"><span class="pre">.vtu</span></code>) and a ParaView collection (<code class="docutils literal notranslate"><span class="pre">.pvd</span></code>) with the mesh, displacements, nodal output and eigenmodes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="io/GraphWriter.html"><span class="std std-doc">GraphWriter</span></a></p></td>
+<td><p>Writes chosen quantities, such as a displacement, a reaction force or the load factor, as one line per step, and can plot them.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="io/ContourWriter.html"><span class="std std-doc">ContourWriter</span></a></p></td>
+<td><p>Writes the coordinates, degrees of freedom and nodal output of a list of nodes to a new file at every output step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="io/HDF5Writer.html"><span class="std std-doc">HDF5Writer</span></a></p></td>
+<td><p>Writes the mesh and the results of every step, or the eigenmodes, to one HDF5 file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="io/ROMSnapshotWriter.html"><span class="std std-doc">ROMSnapshotWriter</span></a></p></td>
+<td><p>Appends the state after every step to an HDF5 snapshot file for building a reduced-order basis.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="input-and-restart">
+<span id="modules-input"></span><h2><span class="section-number">9.3. </span>Input and restart<a class="headerlink" href="#input-and-restart" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">InputReader</span></code> reads the model at the start of every analysis. <code class="docutils literal notranslate"><span class="pre">DataDump</span></code>
+stores the complete state of an analysis, which can be inspected or continued
+later.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="io/InputReader.html"><span class="std std-doc">InputReader</span></a></p></td>
+<td><p>Reads the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> property file and the mesh file (or a Gmsh mesh), and restores a saved state for a restart.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="io/DataDump.html"><span class="std std-doc">DataDump</span></a></p></td>
+<td><p>Writes the complete analysis state to a file, so that it can be inspected or continued with <code class="docutils literal notranslate"><span class="pre">pyfem</span> <span class="pre">-d</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="models/rve.html" class="btn btn-neutral float-left" title="8.2. RVE (Representative Volume Element)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solvers/LinearSolver.html" class="btn btn-neutral float-right" title="9.1.1. LinearSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,537 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.mesher.meshing.sweep &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/pyfem.ico"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=16816911"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.mesher.meshing.sweep</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.mesher.meshing.sweep</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Sweep a cross-section along an axis in layers of wedges or hexahedra.</span>
+
+<span class="sd">Solids that touch are projected on one plane. That plan is meshed once, and</span>
+<span class="sd">every node of the result is a node of the plan at a certain level. Solids on</span>
+<span class="sd">top of each other or side by side therefore share their nodes, as long as they</span>
+<span class="sd">have the same levels along a shared side.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeshingError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">Layers</span><span class="p">,</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Ref</span><span class="p">,</span> <span class="n">face_rules</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">occ</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.topology</span><span class="w"> </span><span class="kn">import</span> <span class="n">Topology</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.meshing.entities</span><span class="w"> </span><span class="kn">import</span> <span class="n">EntityMesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.meshing.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_sizes</span>
+
+<span class="c1"># Values of Mesh.Algorithm, RecombinationAlgorithm and SubdivisionAlgorithm.</span>
+<span class="n">_QUADRILATERAL_METHODS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">_GOOD_QUALITY</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Column</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A volume between two parallel planes. Faces and curves are Gmsh tags."""</span>
+
+    <span class="n">solid</span><span class="p">:</span> <span class="n">Ref</span>
+    <span class="n">volume</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">bottom</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">top</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">sides</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">levels</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Side</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A surface parallel to the axis.</span>
+
+<span class="sd">    ``curves`` are at its lower end. ``upright`` gives the extent of the others.</span>
+<span class="sd">    """</span>
+
+    <span class="n">low</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">high</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">curves</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">upright</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="sweep">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.meshing.sweep.html#pyfem.mesher.meshing.sweep.sweep">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sweep</span><span class="p">(</span>
+    <span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">geometry</span><span class="p">:</span> <span class="n">occ</span><span class="o">.</span><span class="n">Geometry</span><span class="p">,</span> <span class="n">topology</span><span class="p">:</span> <span class="n">Topology</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EntityMesh</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Mesh all solids in layers along the sweep axis of the project."""</span>
+    <span class="n">refined</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="nb">sorted</span><span class="p">({</span><span class="n">tag</span> <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">face_rules</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">geometry</span><span class="o">.</span><span class="n">faces</span><span class="p">[</span><span class="n">rule</span><span class="p">]})</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">refinements</span>
+    <span class="p">]</span>
+    <span class="n">heights</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">sides</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">_Side</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">_column</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ref</span><span class="p">,</span> <span class="n">volumes</span> <span class="ow">in</span> <span class="n">geometry</span><span class="o">.</span><span class="n">solids</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">volume</span> <span class="ow">in</span> <span class="n">volumes</span>
+    <span class="p">]</span>
+    <span class="n">_check_levels</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">sides</span><span class="p">)</span>
+    <span class="n">plan</span> <span class="o">=</span> <span class="n">_project</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">{</span><span class="n">region</span> <span class="k">for</span> <span class="n">face</span> <span class="ow">in</span> <span class="n">faces</span> <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">face</span><span class="p">]}</span>
+            <span class="k">for</span> <span class="n">faces</span> <span class="ow">in</span> <span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">bottom</span><span class="p">,</span> <span class="n">column</span><span class="o">.</span><span class="n">top</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">lower</span> <span class="o">!=</span> <span class="n">upper</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">column</span><span class="o">.</span><span class="n">solid</span><span class="p">,</span> <span class="s2">"its two ends differ"</span><span class="p">)</span>
+
+    <span class="n">flat</span> <span class="o">=</span> <span class="p">[[</span><span class="n">e</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">tags</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">_on_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">tag</span><span class="p">)]</span> <span class="k">for</span> <span class="n">tags</span> <span class="ow">in</span> <span class="n">refined</span><span class="p">]</span>
+    <span class="n">apply_sizes</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">flat</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">topology</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"Hex8"</span><span class="p">:</span>
+        <span class="n">_divide_in_quadrilaterals</span><span class="p">(</span><span class="n">gmsh</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_stack</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">topology</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_divide_in_quadrilaterals</span><span class="p">(</span><span class="n">gmsh</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Mesh the plan with quadrilaterals only.</span>
+
+<span class="sd">    No method of Gmsh always succeeds without triangles, except the last ones,</span>
+<span class="sd">    which divide every face of a mixed mesh. That gives more and less regular</span>
+<span class="sd">    elements. The first good result is used, or else the best valid one.</span>
+<span class="sd">    """</span>
+    <span class="n">mesh</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"Mesh.RecombineAll"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">attempt</span><span class="p">(</span><span class="n">method</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the lowest scaled Jacobian, or -1 for an unusable mesh."""</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Algorithm"</span><span class="p">,</span> <span class="s2">"RecombinationAlgorithm"</span><span class="p">,</span> <span class="s2">"SubdivisionAlgorithm"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mesh.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="n">mesh</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># Gmsh has no other type, for example for an odd edge.</span>
+            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">triangle</span><span class="p">,</span> <span class="n">quadrilateral</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">mesh</span><span class="o">.</span><span class="n">getElementType</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Triangle"</span><span class="p">,</span> <span class="s2">"Quadrangle"</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementsByType</span><span class="p">(</span><span class="n">triangle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]):</span>
+            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">elements</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">getElementsByType</span><span class="p">(</span><span class="n">quadrilateral</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementQualities</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="s2">"minSJ"</span><span class="p">),</span> <span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">_QUADRILATERAL_METHODS</span><span class="p">:</span>
+        <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">]</span> <span class="o">=</span> <span class="n">attempt</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">_GOOD_QUALITY</span><span class="p">:</span>
+            <span class="k">return</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">results</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="n">best</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">attempt</span><span class="p">(</span><span class="n">best</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span>
+            <span class="s2">"The cross-section could not be divided into quadrilaterals. Change the "</span>
+            <span class="s2">"element size, or use Wedge6 elements"</span>
+        <span class="p">)</span>
+
+
+<div class="viewcode-block" id="layer_levels">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.meshing.sweep.html#pyfem.mesher.meshing.sweep.layer_levels">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">layer_levels</span><span class="p">(</span><span class="n">low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">layers</span><span class="p">:</span> <span class="n">Layers</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the positions of the layer boundaries."""</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">count</span><span class="p">)</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">sizes</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">grading</span><span class="o">**</span><span class="n">steps</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">low</span> <span class="o">+</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">sizes</span><span class="p">))</span> <span class="o">/</span> <span class="n">sizes</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">levels</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">high</span>
+    <span class="k">return</span> <span class="n">levels</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Ref</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MeshingError</span><span class="p">:</span>
+    <span class="n">axis</span> <span class="o">=</span> <span class="s2">"xyz"</span><span class="p">[</span><span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">MeshingError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span><span class="si">}</span><span class="s2"> cannot be swept along </span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_column</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Ref</span><span class="p">,</span> <span class="n">volume</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check that a volume is a straight column and collect its surfaces."""</span>
+    <span class="n">axis</span><span class="p">,</span> <span class="n">tolerance</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">others</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">occ</span><span class="o">.</span><span class="n">boundary</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="p">[</span><span class="n">volume</span><span class="p">]):</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="n">_height</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">height</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">others</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">flat</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">height</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">flat</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="s2">"it has no flat ends"</span><span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="nb">max</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">ends</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">tag</span><span class="p">:</span> <span class="nb">min</span><span class="p">((</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">end</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="n">height</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">h</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="n">flat</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="n">flat</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">height</span> <span class="o">-</span> <span class="n">ends</span><span class="p">[</span><span class="n">tag</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="s2">"xyz"</span><span class="p">[</span><span class="n">axis</span><span class="p">]</span>
+            <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span>
+                <span class="n">project</span><span class="p">,</span>
+                <span class="n">solid</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"its cross-section changes at </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">height</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">. "</span>
+                <span class="s2">"Partition the solid there"</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="n">bottom</span> <span class="o">=</span> <span class="p">[</span><span class="n">tag</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ends</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="n">low</span><span class="p">]</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="p">[</span><span class="n">tag</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ends</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="n">high</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">bottom</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">top</span> <span class="ow">or</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">tolerance</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="s2">"it has only one flat end"</span><span class="p">)</span>
+
+    <span class="n">mass</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">getMass</span>
+    <span class="n">area</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">mass</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">bottom</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">mass</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">volume</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">area</span> <span class="o">*</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-5</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="s2">"its cross-section is not constant"</span><span class="p">)</span>
+    <span class="n">layers</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">layers_of</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"Set the number of layers first"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">others</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">tag</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sides</span><span class="p">:</span>
+            <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">_side</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+    <span class="n">heights</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">ends</span><span class="p">)</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">layer_levels</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">layers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_Column</span><span class="p">(</span><span class="n">solid</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">others</span><span class="p">,</span> <span class="n">levels</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_height</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the position of a face that is perpendicular to the axis."""</span>
+    <span class="k">if</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getType</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Plane"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getParametrizationBounds</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+    <span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">normal</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getNormal</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">middle</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">normal</span><span class="p">[</span><span class="n">axis</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-9</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getValue</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">middle</span><span class="p">)[</span><span class="n">axis</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_side</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">solid</span><span class="p">:</span> <span class="n">Ref</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Side</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Find the lower curves and the extent of a surface along the axis."""</span>
+    <span class="n">ranges</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">curves</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getBoundary</span><span class="p">([(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">)],</span> <span class="n">combined</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">oriented</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">curve</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">curves</span><span class="p">):</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getParametrizationBounds</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">curve</span><span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getValue</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">curve</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">low</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">high</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">5</span><span class="p">))</span>
+        <span class="n">along</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">))[:,</span> <span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">]</span>
+        <span class="n">ranges</span><span class="p">[</span><span class="n">curve</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">along</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">along</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ranges</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">end</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ranges</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">lower</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="ow">in</span> <span class="n">ranges</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">end</span> <span class="o">-</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lower</span> <span class="ow">or</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">_not_sweepable</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="s2">"a side is not parallel to the axis"</span><span class="p">)</span>
+    <span class="n">upright</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">curve</span><span class="p">:</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">curve</span><span class="p">,</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="ow">in</span> <span class="n">ranges</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">_Side</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upright</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_within</span><span class="p">(</span><span class="n">levels</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">levels</span><span class="p">[(</span><span class="n">levels</span> <span class="o">&gt;=</span> <span class="n">low</span> <span class="o">-</span> <span class="n">tolerance</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">levels</span> <span class="o">&lt;=</span> <span class="n">high</span> <span class="o">+</span> <span class="n">tolerance</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_levels</span><span class="p">(</span><span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Column</span><span class="p">],</span> <span class="n">sides</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compare the layers of solids that share a side or an upright edge."""</span>
+    <span class="n">seen</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">_Column</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="n">extents</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span> <span class="p">(</span><span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">high</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">sides</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">sides</span><span class="p">:</span>
+            <span class="n">extents</span><span class="o">.</span><span class="n">update</span><span class="p">({(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span> <span class="n">e</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">upright</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+        <span class="k">for</span> <span class="n">entity</span><span class="p">,</span> <span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span> <span class="ow">in</span> <span class="n">extents</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">levels</span> <span class="o">=</span> <span class="n">_within</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">levels</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">)</span>
+            <span class="c1"># A neighbour can end halfway, where this column needs a level too.</span>
+            <span class="n">ends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="o">.</span><span class="n">outer</span><span class="p">([</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">],</span> <span class="n">levels</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="p">(</span><span class="n">ends</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">solid</span><span class="p">)</span><span class="si">}</span><span class="s2"> needs a layer boundary at "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, where a neighbour starts or ends. "</span>
+                    <span class="s2">"Change its layers or partition it there"</span>
+                <span class="p">)</span>
+            <span class="n">other</span><span class="p">,</span> <span class="n">expected</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">levels</span><span class="p">))</span>
+            <span class="n">pair</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">solid</span><span class="p">)</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">solid</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2"> share a side but have </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> and "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> layers there"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">levels</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2"> share a side but have layers of different height there. "</span>
+                    <span class="s2">"Give them the same grading"</span>
+                <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_touching</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Column</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">_Column</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Group the columns that share a point, curve or surface."""</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">set</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Column</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="n">entities</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="n">column</span><span class="o">.</span><span class="n">volume</span><span class="p">)]</span>
+        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getBoundary</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">combined</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">oriented</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">entities</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="n">entity</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">current</span><span class="p">)</span> <span class="k">if</span> <span class="n">entity</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">joined</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span> <span class="k">if</span> <span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">entities</span><span class="p">]</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">entities</span><span class="p">]</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">entities</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">joined</span><span class="p">)),</span>
+                <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">joined</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">group</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="p">[</span><span class="n">column</span><span class="p">],</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">members</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_project</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Replace the solids by their plan.</span>
+
+<span class="sd">    Returns the curves or surfaces of the plan for every end face, as key</span>
+<span class="sd">    ``(2, face)``, and for every side, also as ``(2, face)``.</span>
+<span class="sd">    """</span>
+    <span class="n">kernel</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span>
+    <span class="n">copies</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">_touching</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">columns</span><span class="p">):</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">bottom</span> <span class="o">+</span> <span class="n">column</span><span class="o">.</span><span class="n">top</span><span class="p">:</span>
+                <span class="n">inputs</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">heights</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">sides</span><span class="p">:</span>
+                <span class="n">inputs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                    <span class="p">{(</span><span class="mi">1</span><span class="p">,</span> <span class="n">curve</span><span class="p">):</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">low</span> <span class="k">for</span> <span class="n">curve</span> <span class="ow">in</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">curves</span><span class="p">}</span>
+                <span class="p">)</span>
+        <span class="c1"># Fragmenting starts from a surface.</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">entity</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">entity</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">entity</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="n">flat</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">copy</span><span class="p">([</span><span class="n">entity</span><span class="p">])</span>
+            <span class="n">shift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">shift</span><span class="p">[</span><span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">inputs</span><span class="p">[</span><span class="n">entity</span><span class="p">]</span>
+            <span class="n">kernel</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="o">*</span><span class="n">shift</span><span class="p">)</span>
+            <span class="n">flat</span> <span class="o">+=</span> <span class="n">new</span>
+        <span class="n">copies</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">order</span><span class="p">,</span> <span class="n">flat</span><span class="p">))</span>
+    <span class="n">kernel</span><span class="o">.</span><span class="n">remove</span><span class="p">([(</span><span class="mi">3</span><span class="p">,</span> <span class="n">column</span><span class="o">.</span><span class="n">volume</span><span class="p">)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">],</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">pieces</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">order</span><span class="p">,</span> <span class="n">flat</span> <span class="ow">in</span> <span class="n">copies</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">mapping</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">fragment</span><span class="p">(</span><span class="n">flat</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">flat</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+        <span class="k">for</span> <span class="n">entity</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">mapping</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">pieces</span><span class="p">[</span><span class="n">entity</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">tag</span> <span class="k">for</span> <span class="n">dim</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">result</span> <span class="k">if</span> <span class="n">dim</span> <span class="o">==</span> <span class="n">entity</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="n">kernel</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+
+    <span class="n">plan</span> <span class="o">=</span> <span class="p">{</span><span class="n">entity</span><span class="p">:</span> <span class="n">tags</span> <span class="k">for</span> <span class="n">entity</span><span class="p">,</span> <span class="n">tags</span> <span class="ow">in</span> <span class="n">pieces</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">entity</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">side</span> <span class="ow">in</span> <span class="n">sides</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">plan</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">t</span> <span class="k">for</span> <span class="n">curve</span> <span class="ow">in</span> <span class="n">side</span><span class="o">.</span><span class="n">curves</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">curve</span><span class="p">]})</span>
+    <span class="n">plan</span><span class="p">[</span><span class="s2">"sides"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">sides</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">plan</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_on_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+    <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"sides"</span><span class="p">]</span> <span class="k">else</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">dim</span><span class="p">,</span> <span class="n">piece</span><span class="p">)</span> <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">tag</span><span class="p">]]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stack</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">topology</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">sides</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EntityMesh</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Repeat the mesh of the plan at every level."""</span>
+    <span class="n">axis</span><span class="p">,</span> <span class="n">tolerance</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span>
+    <span class="n">tags</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getNodes</span><span class="p">()</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span>
+    <span class="n">tags</span> <span class="o">=</span> <span class="n">tags</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">coordinates</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">))[</span><span class="n">order</span><span class="p">]</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">topology</span><span class="o">.</span><span class="n">n_nodes</span> <span class="o">//</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cells</span><span class="p">(</span><span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="n">n_nodes</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">dim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">corners</span>
+        <span class="n">types</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">found</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElements</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+        <span class="n">sizes</span> <span class="o">=</span> <span class="p">{</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementProperties</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">types</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">sizes</span> <span class="o">!=</span> <span class="p">{</span><span class="n">n_nodes</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The cross-section could not be divided into </span><span class="si">{</span><span class="n">n_nodes</span><span class="si">}</span><span class="s2">-node faces"</span>
+            <span class="p">)</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">tags</span><span class="p">,</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="c1"># Counterclockwise around the axis, so that all volumes are positive.</span>
+            <span class="n">plane</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">nodes</span><span class="p">][:,</span> <span class="p">:,</span> <span class="p">[(</span><span class="n">axis</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="n">axis</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span><span class="p">]]</span>
+            <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">plane</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="n">area</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">nodes</span><span class="p">[</span><span class="n">area</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">nodes</span><span class="p">[</span><span class="n">area</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">nodes</span>
+
+    <span class="n">needed</span> <span class="o">=</span> <span class="p">{</span><span class="n">entity</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">heights</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">_on_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">tag</span><span class="p">)}</span>
+    <span class="n">needed</span> <span class="o">|=</span> <span class="p">{</span><span class="n">entity</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">sides</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">_on_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">tag</span><span class="p">)}</span>
+    <span class="n">pieces</span> <span class="o">=</span> <span class="p">{</span><span class="n">entity</span><span class="p">:</span> <span class="n">cells</span><span class="p">(</span><span class="o">*</span><span class="n">entity</span><span class="p">)</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">needed</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">flat</span><span class="p">(</span><span class="n">tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">pieces</span><span class="p">[</span><span class="n">entity</span><span class="p">]</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">_on_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">tag</span><span class="p">)])</span>
+
+    <span class="c1"># Levels that are equal within the tolerance become one level.</span>
+    <span class="n">every</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">column</span><span class="o">.</span><span class="n">levels</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">]))</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">every</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">every</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">index</span><span class="p">(</span><span class="n">position</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">position</span><span class="p">,</span> <span class="n">levels</span><span class="p">))</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">nodes</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span> <span class="o">+</span> <span class="n">level</span>
+
+    <span class="n">volumes</span><span class="p">,</span> <span class="n">surfaces</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="n">plan_cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">flat</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">bottom</span><span class="p">])</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="n">index</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">MeshingError</span><span class="p">(</span><span class="s2">"A layer is thinner than the tolerance of the model"</span><span class="p">)</span>
+        <span class="n">volumes</span><span class="p">[</span><span class="n">column</span><span class="o">.</span><span class="n">volume</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">at</span><span class="p">(</span><span class="n">plan_cells</span><span class="p">,</span> <span class="n">low</span><span class="p">),</span> <span class="n">at</span><span class="p">(</span><span class="n">plan_cells</span><span class="p">,</span> <span class="n">high</span><span class="p">)])</span>
+                <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">steps</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">steps</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">bottom</span> <span class="o">+</span> <span class="n">column</span><span class="o">.</span><span class="n">top</span><span class="p">:</span>
+            <span class="n">surfaces</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">at</span><span class="p">(</span><span class="n">flat</span><span class="p">(</span><span class="n">tag</span><span class="p">),</span> <span class="n">index</span><span class="p">(</span><span class="n">heights</span><span class="p">[</span><span class="n">tag</span><span class="p">]))]</span>
+        <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">column</span><span class="o">.</span><span class="n">sides</span><span class="p">:</span>
+            <span class="n">lines</span> <span class="o">=</span> <span class="n">flat</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span>
+            <span class="n">steps</span> <span class="o">=</span> <span class="n">index</span><span class="p">(</span>
+                <span class="n">_within</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">levels</span><span class="p">,</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">sides</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">surfaces</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span>
+                    <span class="p">[</span>
+                        <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">at</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">low</span><span class="p">),</span> <span class="n">at</span><span class="p">(</span><span class="n">lines</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">high</span><span class="p">)])</span>
+                        <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">steps</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">steps</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                    <span class="p">]</span>
+                <span class="p">)</span>
+            <span class="p">]</span>
+
+    <span class="n">used</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">v</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">volumes</span><span class="o">.</span><span class="n">values</span><span class="p">()]))</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">used</span> <span class="o">//</span> <span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">nodes</span><span class="p">[:,</span> <span class="n">axis</span><span class="p">]</span> <span class="o">=</span> <span class="n">levels</span><span class="p">[</span><span class="n">used</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">EntityMesh</span><span class="p">(</span>
+        <span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+        <span class="n">volumes</span><span class="o">=</span><span class="p">{</span><span class="n">tag</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">used</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">volumes</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+        <span class="n">surfaces</span><span class="o">=</span><span class="p">{</span>
+            <span class="n">tag</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">used</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">faces</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">faces</span> <span class="ow">in</span> <span class="n">surfaces</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

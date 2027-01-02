@@ -1,0 +1,335 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Making meshes with Python &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../_static/pyfem.ico"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=16816911"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6. Elements" href="../elements/overview.html" />
+    <link rel="prev" title="4. Getting started with the GUI" href="gui.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">5. Making meshes with Python</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#example">5.1. Example</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#solids">5.1.1. Solids</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#changing-the-geometry">5.1.2. Changing the geometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#selections-and-project-files">5.1.3. Selections and project files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#element-sizes">5.1.4. Element sizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#structured-and-swept-meshes">5.1.5. Structured and swept meshes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#element-quality">5.1.6. Element quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#loads">5.1.7. Loads</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5. </span>Making meshes with Python</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/introduction/mesher.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="making-meshes-with-python">
+<span id="meshing-with-python"></span><h1><span class="section-number">5. </span>Making meshes with Python<a class="headerlink" href="#making-meshes-with-python" title="Link to this heading"></a></h1>
+<p>The package <code class="docutils literal notranslate"><span class="pre">pyfem.mesher</span></code> makes 3D solids and meshes them with Gmsh. It is the
+engine of the <a class="reference internal" href="gui.html#gui-geometry"><span class="std std-ref">Geometry page</span></a> of the GUI, and you can also use it in
+a script. Install it with the <code class="docutils literal notranslate"><span class="pre">gui</span></code> extra; see <a class="reference internal" href="../installation/installation.html#installation-gui"><span class="std std-ref">Install the GUI</span></a>.</p>
+<p>It makes Tet4, Hex8 and Wedge6 elements. It exports to PyFEM (<code class="docutils literal notranslate"><span class="pre">format=&quot;pyfem&quot;</span></code>), to
+<a class="reference external" href="https://jorisremmers.com/software/dawn/">Dawn</a> (<code class="docutils literal notranslate"><span class="pre">format=&quot;dawn&quot;</span></code>) and to VTU files
+for ParaView.</p>
+<section id="example">
+<h2><span class="section-number">5.1. </span>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="s2">"Cube"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">)</span>
+<span class="n">cube</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">element_group</span><span class="p">(</span><span class="s2">"Solid"</span><span class="p">,</span> <span class="n">cube</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Left"</span><span class="p">,</span> <span class="n">cube</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_divisions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"Hex8"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="s2">"cube.dat"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"pyfem"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><a class="reference download internal" download="" href="../_downloads/e54c73fa0f5de70d78c2315ac116eadc/plate_with_hole.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/mesher/plate_with_hole.py</span></code></span></a> meshes a plate with a
+refined bore. Run it with <code class="docutils literal notranslate"><span class="pre">--radius</span> <span class="pre">15</span></code> to change the hole.</p>
+<section id="solids">
+<h3><span class="section-number">5.1.1. </span>Solids<a class="headerlink" href="#solids" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Call</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">box(origin,</span> <span class="pre">size)</span></code></p></td>
+<td><p>An axis-aligned box</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinder(origin,</span> <span class="pre">axis,</span> <span class="pre">radius)</span></code></p></td>
+<td><p>A cylinder; the length of <code class="docutils literal notranslate"><span class="pre">axis</span></code> is its height</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">import_step(path,</span> <span class="pre">solids=1)</span></code></p></td>
+<td><p>The solids of a STEP file, in the units of the model</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">copy(solid)</span></code></p></td>
+<td><p>A copy; the original stays</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">translate(solid,</span> <span class="pre">vector)</span></code></p></td>
+<td><p>The moved solid</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rotate(solid,</span> <span class="pre">origin,</span> <span class="pre">axis,</span> <span class="pre">angle)</span></code></p></td>
+<td><p>The rotated solid, with the angle in degrees</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">subtract(target,</span> <span class="pre">*tools)</span></code></p></td>
+<td><p>The target without the tools</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">union(target,</span> <span class="pre">*others)</span></code></p></td>
+<td><p>One solid</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">intersect(target,</span> <span class="pre">*others)</span></code></p></td>
+<td><p>What the solids have in common</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition(solid,</span> <span class="pre">x=50)</span></code></p></td>
+<td><p>The parts below and above a plane</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="changing-the-geometry">
+<h3><span class="section-number">5.1.2. </span>Changing the geometry<a class="headerlink" href="#changing-the-geometry" title="Link to this heading"></a></h3>
+<p>The examples from here to <em>Element sizes</em> belong together:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="s2">"Plate"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">)</span>
+<span class="n">plate</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+<span class="n">tool</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cylinder</span><span class="p">(</span><span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">solid</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">plate</span><span class="p">,</span> <span class="n">tool</span><span class="p">)</span>
+<span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">solid</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Bore"</span><span class="p">,</span> <span class="n">left</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">inherited_from</span><span class="p">(</span><span class="n">tool</span><span class="p">))</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="n">tool</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>An operation replaces the solids it uses, so continue with its result. A
+handle to a used solid, such as <code class="docutils literal notranslate"><span class="pre">tool</span></code>, still works for <code class="docutils literal notranslate"><span class="pre">edit</span></code>.</p></li>
+<li><p>Groups on the first solid of an operation move on to the result.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faces.inherited_from(tool)</span></code> follows the tool when it is edited. A rule with a
+fixed radius or position does not, and meshing fails if it no longer matches.</p></li>
+<li><p>Partitioned parts share nodes. Other touching solids stay separate unless you
+call <code class="docutils literal notranslate"><span class="pre">model.bond(first,</span> <span class="pre">second)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model.inspect()</span></code> gives the volume, size and face count of each solid. Use it
+to check the dimensions of an imported STEP file.</p></li>
+</ul>
+<p>See <a class="reference download internal" download="" href="../_downloads/9c3b3ddeefbcfc653fc9fdd15213389e/two_region_plate.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/mesher/two_region_plate.py</span></code></span></a>.</p>
+</section>
+<section id="selections-and-project-files">
+<h3><span class="section-number">5.1.3. </span>Selections and project files<a class="headerlink" href="#selections-and-project-files" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">end</span><span class="p">,</span> <span class="n">bottom</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">left</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Edge"</span><span class="p">,</span> <span class="n">end</span> <span class="o">&amp;</span> <span class="n">bottom</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Both"</span><span class="p">,</span> <span class="n">end</span> <span class="o">|</span> <span class="n">bottom</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Outside"</span><span class="p">,</span> <span class="n">left</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">exterior</span><span class="p">())</span>
+<span class="n">model</span><span class="o">.</span><span class="n">node_group</span><span class="p">(</span><span class="s2">"Everything"</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"plate.mproj"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"plate.mproj"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">save_script</span><span class="p">(</span><span class="s2">"plate_model.py"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A project file keeps the mesh with its exact numbering, if it was up to date. The
+script builds and meshes the same model without the project file. Imported STEP
+files go in a folder next to it. On the Geometry page, use <em>File &gt; Export to Python
+script</em>.</p>
+</section>
+<section id="element-sizes">
+<h3><span class="section-number">5.1.4. </span>Element sizes<a class="headerlink" href="#element-sizes" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bore</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">inherited_from</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span> <span class="o">|</span> <span class="n">right</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">inherited_from</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_size</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">refine</span><span class="p">(</span><span class="n">bore</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">growth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">)</span>  <span class="c1"># each next element 30% larger</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">refine</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># back to 8 mm after 10 mm</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">refine_curvature</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 24 elements per full circle</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Tet4"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">sizes</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Where several controls apply, the smallest size wins. The size of an element is
+its mean edge length. Gmsh treats the requested size as a target, and typical
+elements come out about 20% larger. See <a class="reference download internal" download="" href="../_downloads/f3791e396110c91a0710b15e430969f9/graded_plate.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/mesher/graded_plate.py</span></code></span></a>.</p>
+</section>
+<section id="structured-and-swept-meshes">
+<h3><span class="section-number">5.1.5. </span>Structured and swept meshes<a class="headerlink" href="#structured-and-swept-meshes" title="Link to this heading"></a></h3>
+<p>For boxes and for solids with a constant cross-section, where <code class="docutils literal notranslate"><span class="pre">right</span></code> and <code class="docutils literal notranslate"><span class="pre">ply</span></code> are
+solids of the model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_divisions</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># for all boxes</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_divisions</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">grading</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">solid</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Hex8"</span><span class="p">)</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_layers</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># for all solids</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_layers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">grading</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">solid</span><span class="o">=</span><span class="n">ply</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">set_sweep_axis</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Hex8"</span><span class="p">,</span> <span class="n">swept</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># or "Wedge6"</span>
+</pre></div>
+</div>
+<p>The grading is the size of the last element divided by that of the first. A
+swept mesh needs flat ends and a constant cross-section; partition a solid where
+the cross-section changes. Its element size and refinements apply to the
+cross-section. Solids that share a side need the same divisions or layers there,
+and PyFEM names the two solids if they differ. On the Geometry page, choose the
+mesh type in the toolbar and select <em>Mesh</em> or a solid to edit these settings.
+See <a class="reference download internal" download="" href="../_downloads/1f0f40908a5fc9e2903dc64d1dcb140a/layered_beam.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">examples/mesher/layered_beam.py</span></code></span></a> and the
+step-by-step tutorials <a class="reference internal" href="../tutorials/layered_beam.html#layered-beam-python"><span class="std std-ref">in Python</span></a> and
+<a class="reference internal" href="../tutorials/layered_beam_gui.html#layered-beam-gui"><span class="std std-ref">in the GUI</span></a>.</p>
+</section>
+<section id="element-quality">
+<h3><span class="section-number">5.1.6. </span>Element quality<a class="headerlink" href="#element-quality" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.quality</span><span class="w"> </span><span class="kn">import</span> <span class="n">QualityLimits</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">quality</span><span class="p">())</span>  <span class="c1"># the worst and median values</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">QualityLimits</span><span class="p">(</span><span class="n">scaled_jacobian</span><span class="o">=</span><span class="mf">0.2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">warnings</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">poor</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Measure</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Default limit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Scaled Jacobian</p></td>
+<td><p>How close the worst corner is to that of an ideal element: 1 is ideal, 0 or less is invalid</p></td>
+<td><p>At least 0.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Jacobian ratio</p></td>
+<td><p>Smallest Jacobian divided by the largest, at the nodes and quadrature points: 1 is undistorted, and always holds for Tet4</p></td>
+<td><p>At least 0.1</p></td>
+</tr>
+<tr class="row-even"><td><p>Aspect ratio</p></td>
+<td><p>Longest edge divided by the shortest</p></td>
+<td><p>At most 20</p></td>
+</tr>
+</tbody>
+</table>
+<p>An invalid element is an error and blocks export. An element beyond a limit only
+gives a warning. <code class="docutils literal notranslate"><span class="pre">report.poor</span></code> holds the numbers of both. A limit of <code class="docutils literal notranslate"><span class="pre">None</span></code>
+skips that check.</p>
+<p>On the Geometry page, choose <em>Mesh &gt; Isolate poor elements</em> (I) to see only those
+elements inside an outline of the mesh, and click one for its values. <em>View</em> has
+colours for each measure. <em>Mesh &gt; Quality limits</em> changes the limits until you
+close the GUI; they are not saved in the project.</p>
+</section>
+<section id="loads">
+<h3><span class="section-number">5.1.7. </span>Loads<a class="headerlink" href="#loads" title="Link to this heading"></a></h3>
+<p>To apply a load, name a surface:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">surface_group</span><span class="p">(</span><span class="s2">"Top"</span><span class="p">,</span> <span class="n">upper</span><span class="o">.</span><span class="n">faces</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The solver gets it as extra elements in an element group with that name. Their
+normals point out of the solid. In PyFEM, a positive <code class="docutils literal notranslate"><span class="pre">pressure</span></code> of a
+<code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code> pulls on the surface and a negative one pushes; in Dawn it is the
+other way around. PyFEM can only load faces with 4 nodes.</p>
+<p>Node groups can use <code class="docutils literal notranslate"><span class="pre">|</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, which work on nodes. A refinement accepts
+faces and unions of faces.</p>
+<p>To add the supports and run the mesh, see
+<a class="reference internal" href="../tutorials/layered_beam.html#layered-beam-python"><span class="std std-ref">step 8 of the Python tutorial</span></a>. How the package is built is
+described in the <a class="reference internal" href="../develop/mesher_dev.html"><span class="std std-doc">developer’s guide</span></a>.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="gui.html" class="btn btn-neutral float-left" title="4. Getting started with the GUI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../elements/overview.html" class="btn btn-neutral float-right" title="6. Elements" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

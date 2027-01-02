@@ -1,0 +1,408 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pyfem.mesher.io.project_file &mdash; PyFEM develop documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=32e84219" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/pyfem.ico"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=16816911"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../../index.html" class="icon icon-home">
+    PyFEM
+      <img src="../../../../_static/pyfem_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version pyfem-version">develop</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation/installation.html">2. PyFEM Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/quickstart.html">3. Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/gui.html">4. Getting started with the GUI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/mesher.html">5. Making meshes with Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../elements/overview.html">6. Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../materials/overview.html">7. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models/overview.html">8. Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">9. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/overview.html">10. Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">11. API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/overview.html">12. Developer’s Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyFEM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pyfem.mesher.io.project_file</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pyfem.mesher.io.project_file</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 Joris J.C. Remmers</span>
+
+<span class="sd">"""Save and open ``.mproj`` files.</span>
+
+<span class="sd">A project file is a ZIP archive with ``project.json`` and the imported STEP</span>
+<span class="sd">files under ``assets``. ``mesh.npz`` holds the mesh, if there was a current one.</span>
+<span class="sd">All of this is plain data, so opening a project runs no code.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">fields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span><span class="p">,</span> <span class="n">version</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span> <span class="k">as</span> <span class="n">core</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProjectFileError</span><span class="p">,</span> <span class="n">MesherError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.core.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImportStep</span><span class="p">,</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Ref</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementBlock</span><span class="p">,</span> <span class="n">Mesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.quality</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfem.mesher.mesh.topology</span><span class="w"> </span><span class="kn">import</span> <span class="n">TOPOLOGIES</span>
+
+<span class="c1"># Format 2 added surface groups, format 3 growth rates and curvature, and</span>
+<span class="c1"># format 4 layers, grading and settings per solid.</span>
+<span class="n">FORMAT</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">_ENTRY</span> <span class="o">=</span> <span class="s2">"project.json"</span>
+<span class="c1"># Earlier versions ignore this entry, so it does not need a new format.</span>
+<span class="n">_MESH</span> <span class="o">=</span> <span class="s2">"mesh.npz"</span>
+<span class="n">_GROUPS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"node_groups"</span><span class="p">,</span> <span class="s2">"element_groups"</span><span class="p">,</span> <span class="s2">"surface_groups"</span><span class="p">)</span>
+<span class="n">_TYPES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="bp">cls</span>
+    <span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Box</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Cylinder</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">ImportStep</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Copy</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Translate</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Rotate</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Partition</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Boolean</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">PlanarFaces</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">CylindricalFaces</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">InheritedFaces</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">BoundaryFaces</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">SolidNodes</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Combined</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Refinement</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Curvature</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Grid</span><span class="p">,</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">Layers</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_versions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">package</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pyfem"</span><span class="p">,</span> <span class="s2">"gmsh"</span><span class="p">,</span> <span class="s2">"numpy"</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">found</span><span class="p">[</span><span class="n">package</span><span class="p">]</span> <span class="o">=</span> <span class="n">version</span><span class="p">(</span><span class="n">package</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
+            <span class="n">found</span><span class="p">[</span><span class="n">package</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="k">return</span> <span class="n">found</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_encode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">assets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">bytes</span><span class="p">]):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">:</span>
+            <span class="n">assets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"asset"</span><span class="p">:</span> <span class="n">assets</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Ref</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"ref"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_encode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="ow">in</span> <span class="n">_TYPES</span><span class="p">:</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">),</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="o">**</span><span class="n">content</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_decode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">assets</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">]):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">if</span> <span class="s2">"asset"</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">assets</span><span class="p">[</span><span class="n">value</span><span class="p">[</span><span class="s2">"asset"</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="s2">"ref"</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+        <span class="n">operation</span><span class="p">,</span> <span class="n">output</span> <span class="o">=</span> <span class="n">value</span><span class="p">[</span><span class="s2">"ref"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">Ref</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">operation</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">output</span><span class="p">))</span>
+    <span class="n">content</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_decode</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"type"</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">_TYPES</span><span class="p">[</span><span class="n">value</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]](</span><span class="o">**</span><span class="n">content</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pairs</span><span class="p">(</span><span class="n">controls</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">assets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">bytes</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">[[</span><span class="n">_encode</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span> <span class="n">_encode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">assets</span><span class="p">)]</span> <span class="k">for</span> <span class="n">ref</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">controls</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+
+
+<div class="viewcode-block" id="save_project">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.io.project_file.html#pyfem.mesher.io.project_file.save_project">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">save_project</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">,</span> <span class="n">mesh</span><span class="p">:</span> <span class="n">Mesh</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write a project to a temporary file, then replace the destination.</span>
+
+<span class="sd">    The mesh must belong to the current state of the project.</span>
+<span class="sd">    """</span>
+    <span class="n">assets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">bytes</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"format"</span><span class="p">:</span> <span class="n">FORMAT</span><span class="p">,</span>
+        <span class="s2">"versions"</span><span class="p">:</span> <span class="n">_versions</span><span class="p">(),</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+        <span class="s2">"units"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
+        <span class="s2">"tolerance"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">tolerance</span><span class="p">,</span>
+        <span class="s2">"operations"</span><span class="p">:</span> <span class="p">[</span><span class="n">_encode</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">operations</span><span class="p">],</span>
+        <span class="s2">"bonds"</span><span class="p">:</span> <span class="p">[</span><span class="n">_encode</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">bond</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">bonds</span><span class="p">],</span>
+        <span class="s2">"node_groups"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">node_groups</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+        <span class="s2">"element_groups"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">element_groups</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+        <span class="s2">"surface_groups"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">surface_groups</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+        <span class="s2">"size"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
+        <span class="s2">"grid"</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">grid</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span>
+        <span class="s2">"layers"</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">layers</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span>
+        <span class="s2">"sweep_axis"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">sweep_axis</span><span class="p">,</span>
+        <span class="s2">"local_grids"</span><span class="p">:</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">local_grids</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span>
+        <span class="s2">"local_layers"</span><span class="p">:</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">local_layers</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span>
+        <span class="s2">"refinements"</span><span class="p">:</span> <span class="p">[</span><span class="n">_encode</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">refinements</span><span class="p">],</span>
+        <span class="s2">"curvature"</span><span class="p">:</span> <span class="n">_encode</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">curvature</span><span class="p">,</span> <span class="n">assets</span><span class="p">),</span>
+        <span class="s2">"mesh_type"</span><span class="p">:</span> <span class="n">project</span><span class="o">.</span><span class="n">mesh_type</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">temporary</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">.tmp"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">temporary</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZIP_DEFLATED</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+            <span class="n">archive</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="n">_ENTRY</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">content</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">assets</span><span class="p">):</span>
+                <span class="n">archive</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="sa">f</span><span class="s2">"assets/</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.step"</span><span class="p">,</span> <span class="n">content</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">mesh</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># The arrays are compressed already.</span>
+                <span class="n">archive</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="n">_MESH</span><span class="p">,</span> <span class="n">_pack</span><span class="p">(</span><span class="n">mesh</span><span class="p">),</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZIP_STORED</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temporary</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">temporary</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pack</span><span class="p">(</span><span class="n">mesh</span><span class="p">:</span> <span class="n">Mesh</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">arrays</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"nodes"</span><span class="p">:</span> <span class="n">mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">}</span>
+    <span class="n">arrays</span><span class="p">[</span><span class="s2">"topologies"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">block</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">blocks</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">block</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">blocks</span><span class="p">):</span>
+        <span class="n">arrays</span><span class="p">[</span><span class="sa">f</span><span class="s2">"block.</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">connectivity</span>
+    <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">_GROUPS</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">arrays</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span>
+    <span class="n">file</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">savez_compressed</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="o">**</span><span class="n">arrays</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="open_mesh">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.io.project_file.html#pyfem.mesher.io.project_file.open_mesh">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">open_mesh</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Project</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read the mesh of a project that was just opened.</span>
+
+<span class="sd">    Returns None if there is no mesh, or none that is valid for the project.</span>
+<span class="sd">    The mesh can then be generated again.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">_MESH</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">archive</span><span class="o">.</span><span class="n">namelist</span><span class="p">():</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_MESH</span><span class="p">))</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">arrays</span><span class="p">:</span>
+            <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">kind</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">_GROUPS</span><span class="p">}</span>
+            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">arrays</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+                <span class="n">kind</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">:</span>
+                    <span class="n">groups</span><span class="p">[</span><span class="n">kind</span><span class="p">][</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">arrays</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+            <span class="n">blocks</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">ElementBlock</span><span class="p">(</span><span class="n">TOPOLOGIES</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)],</span> <span class="n">arrays</span><span class="p">[</span><span class="sa">f</span><span class="s2">"block.</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+                <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">arrays</span><span class="p">[</span><span class="s2">"topologies"</span><span class="p">])</span>
+            <span class="p">)</span>
+            <span class="n">mesh</span> <span class="o">=</span> <span class="n">Mesh</span><span class="p">(</span><span class="n">arrays</span><span class="p">[</span><span class="s2">"nodes"</span><span class="p">],</span> <span class="n">blocks</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">project</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span> <span class="o">**</span><span class="n">groups</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">zipfile</span><span class="o">.</span><span class="n">BadZipFile</span><span class="p">,</span> <span class="n">zlib</span><span class="o">.</span><span class="n">error</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">same_groups</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">==</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">_GROUPS</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">mesh</span> <span class="k">if</span> <span class="n">same_groups</span> <span class="ow">and</span> <span class="n">validate</span><span class="p">(</span><span class="n">mesh</span><span class="p">)</span><span class="o">.</span><span class="n">ok</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="open_project">
+<a class="viewcode-back" href="../../../../_api/pyfem.mesher.io.project_file.html#pyfem.mesher.io.project_file.open_project">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">open_project</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Project</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read a project. Every step passes the same checks as in the API."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_ENTRY</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">FORMAT</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ProjectFileError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> was made with a newer version of PyFEM"</span>
+                <span class="p">)</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="n">ImportStep</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"operations"</span><span class="p">])</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"assets/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">.step"</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">)}</span>
+            <span class="n">stored</span> <span class="o">=</span> <span class="n">names</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">namelist</span><span class="p">())</span>
+            <span class="n">assets</span> <span class="o">=</span> <span class="p">{</span><span class="n">names</span><span class="p">[</span><span class="n">name</span><span class="p">]:</span> <span class="n">archive</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">_restore</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">ProjectFileError</span><span class="p">:</span>
+        <span class="k">raise</span>
+    <span class="k">except</span> <span class="n">MesherError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ProjectFileError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> is not valid: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+    <span class="k">except</span> <span class="p">(</span>
+        <span class="n">zipfile</span><span class="o">.</span><span class="n">BadZipFile</span><span class="p">,</span>
+        <span class="ne">KeyError</span><span class="p">,</span>
+        <span class="ne">IndexError</span><span class="p">,</span>
+        <span class="ne">TypeError</span><span class="p">,</span>
+        <span class="ne">ValueError</span><span class="p">,</span>
+        <span class="ne">AttributeError</span><span class="p">,</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ProjectFileError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> is not a valid geometry file"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_restore</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">assets</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Project</span><span class="p">:</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"units"</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"operations"</span><span class="p">]:</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">add_operation</span><span class="p">(</span><span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">))</span>
+
+    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">ref</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">operations</span><span class="p">))</span> <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">outputs</span><span class="p">(</span><span class="n">i</span><span class="p">)}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="o">*</span><span class="n">refs</span><span class="p">:</span> <span class="n">Ref</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># These may be used by a later operation, so they need not be active.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">known</span><span class="o">.</span><span class="n">issuperset</span><span class="p">(</span><span class="n">refs</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ProjectFileError</span><span class="p">(</span><span class="s2">"The project refers to a solid that does not exist"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_rule</span><span class="p">(</span><span class="n">rule</span><span class="p">:</span> <span class="n">core</span><span class="o">.</span><span class="n">Rule</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">rule</span><span class="o">.</span><span class="n">leaves</span><span class="p">():</span>
+            <span class="n">check</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">solid</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">,</span> <span class="n">leaf</span><span class="o">.</span><span class="n">solid</span><span class="p">))</span>
+
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"bonds"</span><span class="p">]:</span>
+        <span class="n">bond</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">check</span><span class="p">(</span><span class="o">*</span><span class="n">bond</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">bonds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">bond</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"node_groups"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">rule</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">check_rule</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">node_groups</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">node_groups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">rule</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"element_groups"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">check</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">element_groups</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">element_groups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ref</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"surface_groups"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">rule</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">check_rule</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span>
+        <span class="n">core</span><span class="o">.</span><span class="n">face_rules</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span>
+        <span class="n">used</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">element_groups</span> <span class="o">|</span> <span class="n">project</span><span class="o">.</span><span class="n">surface_groups</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">check_name</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">used</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">surface_groups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">rule</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"refinements"</span><span class="p">]:</span>
+        <span class="n">refinement</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">check_rule</span><span class="p">(</span><span class="n">refinement</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">refinements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">refinement</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">"size"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">set_size</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"size"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"divisions"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># up to format 3</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">set_divisions</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"divisions"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"grid"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">grid</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"grid"</span><span class="p">],</span> <span class="n">assets</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"layers"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">layers</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"layers"</span><span class="p">],</span> <span class="n">assets</span><span class="p">)</span>
+    <span class="n">project</span><span class="o">.</span><span class="n">set_sweep_axis</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sweep_axis"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"local_grids"</span><span class="p">,</span> <span class="s2">"local_layers"</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">ref</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="n">solid</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+            <span class="n">check</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
+            <span class="nb">getattr</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">name</span><span class="p">)[</span><span class="n">solid</span><span class="p">]</span> <span class="o">=</span> <span class="n">_decode</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"curvature"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">set_curvature</span><span class="p">(</span><span class="n">_decode</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"curvature"</span><span class="p">],</span> <span class="n">assets</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mesh_type"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">element</span><span class="p">,</span> <span class="n">swept</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"mesh_type"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">element</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TOPOLOGIES</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">swept</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ProjectFileError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown mesh type </span><span class="si">{</span><span class="n">element</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">mesh_type</span> <span class="o">=</span> <span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">swept</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">project</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
